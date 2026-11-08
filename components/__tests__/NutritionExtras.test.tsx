@@ -246,3 +246,14 @@ test('marks only AI-completed individual vitamins and minerals and their heading
   screen.rerender(<NutritionBreakdown nutrition={{ ...nutrition, vitaminsByType: { vitamin_c: 80 }, mineralsByType: { calcium: 120 } }} keyPrefix="micros" />);
   expect(screen.queryByLabelText('journal:nutritionLogger.aiEstimatedValue')).toBeNull();
 });
+
+test.each([
+  ['spermidine', 'journal:nutritionLogger.bioactiveCompounds', /spermidineAmount/],
+  ['zinc', 'Mineraler', /mineralLabels.zinc.*—/],
+  ['vitamin_c', 'Vitaminer', /vitaminLabels.vitamin_c.*—/],
+  ['lysine', 'journal:nutritionLogger.protein', /aminoAcidLabels.lysine.*—/],
+] as const)('opens the group for %s and shows its target row', (focusedNutrient, heading, row) => {
+  const screen = render(<NutritionBreakdown nutrition={nutrition} keyPrefix="test" existingDataOnly focusedNutrient={focusedNutrient} />);
+  expect(screen.getByRole('button', { name: heading, expanded: true })).toBeTruthy();
+  expect(screen.getByText(row)).toBeTruthy();
+});

@@ -10,6 +10,7 @@ export const tipGroupIds = [
   'light_infrared',
   'light_sleep',
   'nitric_oxide',
+  'bioactive_compounds',
 ] as const;
 
 export type TipGroupId = (typeof tipGroupIds)[number];

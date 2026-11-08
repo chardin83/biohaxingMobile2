@@ -25,11 +25,12 @@ import OptionSelector from '../ui/inputs/OptionSelector';
 import Notice from '../ui/Notice';
 
 export interface ProductAmountBottomSheetRef {
-  present: (product: BarcodeProduct) => void;
+  present: (product: BarcodeProduct, details?: string) => void;
   dismiss: () => void;
 }
 
 interface ProductAmountBottomSheetProps {
+  focusedNutrient?: string;
   onDiscoverPremium?: () => void;
   onAnalyzePremium?: (product: BarcodeProduct, amount: number, productType: BarcodeProductType, time: Date) => void;
   onSave: (product: BarcodeProduct, grams: number, productType: BarcodeProductType, time?: Date) => void;
@@ -71,7 +72,7 @@ const ProductEnergyWarning = ({ product, productType, calorieOverride, onChange 
 };
 
 const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, ProductAmountBottomSheetProps>(
-  ({ onSave, onAnalyzePremium, onDiscoverPremium }, ref) => {
+  ({ onSave, onAnalyzePremium, onDiscoverPremium, focusedNutrient }, ref) => {
     const { colors } = useTheme();
     const { t, i18n } = useTranslation();
     const sheetDesign = useBottomSheetDesign(colors);
@@ -99,6 +100,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
     }, [isSaving]);
 
     const [product, setProduct] = useState<BarcodeProduct | null>(null);
+    const [productDetails, setProductDetails] = useState<string>();
     const [gramsText, setGramsText] = useState('100');
     const [calorieOverride, setCalorieOverride] = useState<number>();
     const [productType, setProductType] = useState<'food' | 'drink'>();
@@ -110,11 +112,12 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
     useImperativeHandle(
       ref,
       () => ({
-        present: nextProduct => {
+        present: (nextProduct, details) => {
           savingRef.current = false;
           setIsSaving(false);
           setHasSubmitted(false);
           setProduct(nextProduct);
+          setProductDetails(details?.trim());
           setCalorieOverride(undefined);
           setAlcoholPercent(getAlcoholPercent(nextProduct));
           setGramsText(String(getDefaultProductAmount(nextProduct)));
@@ -254,6 +257,11 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
 
                 <View style={styles.productInfo}>
                   <ThemedText type="title2">{product.name}</ThemedText>
+                  {!!productDetails && (
+                    <ThemedText type="caption" style={{ color: colors.textMuted }}>
+                      {productDetails}
+                    </ThemedText>
+                  )}
                   {productType === 'drink' && (
                     <View style={styles.timeSection}>
                       <DateTimeInput value={time} onChange={setTime} showTime showDate={false} />
@@ -402,7 +410,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
 
               {scaledNutrition && (
                 <View style={[styles.nutrition, { borderColor: colors.border }]}>
-                  <NutritionBreakdown nutrition={scaledNutrition} keyPrefix="product" existingDataOnly={product.fromCatalog === true} />
+                  <NutritionBreakdown nutrition={scaledNutrition} keyPrefix="product" focusedNutrient={focusedNutrient} existingDataOnly={product.fromCatalog === true} />
                 </View>
               )}
 

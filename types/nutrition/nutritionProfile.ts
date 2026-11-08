@@ -26,6 +26,8 @@ export type NutritionComposition = {
   // True when the catalog GI uses a related preparation/product as a proxy.
   glycemicIndexIsEstimate?: boolean;
   caffeineMg?: number;
+  spermidineMg?: number;
+  ergothioneineMg?: number;
   alcoholGrams?: number;
   fiberByType?: Partial<Record<FiberType, number>>;
   fiberSubtypeTotals?: Partial<Record<FiberSubtype, number>>;

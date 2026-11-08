@@ -125,7 +125,7 @@
           "details": "A 250 ml glass of fortified milk or plant milk delivers about 100-130 IU vitamin D."
         },
         "chanterelles": {
-          "details": "100 g chanterelles provide around 400 IU vitamin D and are rich in potassium and iron."
+          "details": "Chanterelles contain vitamin D2. The app uses 5.3 micrograms, about 212 IU, per 100 g of fresh chanterelles."
         }
       }
     }
@@ -743,6 +743,30 @@
       }
     }
   },
+  "mushroom_beta_glucans": {
+    "title": "Mushroom beta-glucans",
+    "description": "Mushroom beta-glucans are fibers found in fungal cell walls, including those of shiitake, king oyster and oyster mushrooms. Their branching structure differs from the beta-glucans in oats and barley.\n\nGut bacteria can use some of these fibers as a food source. When researchers fermented king oyster and oyster mushrooms with human gut bacteria in the lab, the bacteria produced short-chain fatty acids including acetate, propionate and butyrate. Butyrate provides energy to the cells lining the colon. The experiments show what can happen when mushrooms are broken down. The effects of typical servings in people are less well studied.\n\nMushroom beta-glucans are also studied for their effects on the immune system. In a randomized trial in children with recurrent respiratory infections, 36 percent had no infections during treatment with pleuran, an oyster mushroom extract, plus vitamin C. The corresponding figure was 21 percent with vitamin C alone. The result applies to the tested supplement and study population.",
+    "areas": {
+      "digestiveHealth": "Mushrooms provide fibers that some gut bacteria can break down into short-chain fatty acids. This has been observed in laboratory experiments using human gut bacteria.",
+      "immuneSupport": "In a randomized trial in children with recurrent respiratory infections, more children stayed infection-free with pleuran from oyster mushrooms plus vitamin C than with vitamin C alone. The study tested an extract. The effects of eating whole mushrooms are less well studied."
+    },
+    "nutritionFoods": {
+      "items": {
+        "chanterelles": {
+          "details": "Weigh the chanterelles fresh. The reference value is based on the cap and converted from dry weight."
+        },
+        "shiitakeMushrooms": {
+          "details": "Weigh the mushrooms fresh before cooking. The reference value is converted from dry weight using measured moisture."
+        },
+        "kingOysterMushrooms": {
+          "details": "Weigh the mushrooms fresh before cooking. The reference value is converted from dry weight using measured moisture."
+        },
+        "oysterMushrooms": {
+          "details": "Weigh the mushrooms fresh before cooking. The reference value is converted from dry weight using measured moisture."
+        }
+      }
+    }
+  },
   "oat_barley_beta_glucans_ldl": {
     "title": "Beta-glucans for lower LDL",
     "description": "Beta-glucans from oats and barley are soluble, viscous fibers that can help lower LDL cholesterol. They form a gel in the gut and can reduce bile acid reabsorption, increasing the liver’s use of cholesterol to make new bile acids. Effects depend on dose, viscosity and food processing.\n\nThe daily target is 3 g of oat or barley beta-glucans, the amount underlying European cholesterol health claims. This means beta-glucans, not the weight of oats or total fiber. The LDL evidence concerns oats and barley. Mushroom and yeast beta-glucans have a different structure and cannot be assumed to have the same effect (EFSA, 2010; doi:10.2903/j.efsa.2010.1885).\n\nChoose foods such as oats, oat bran or barley products. The amount needed depends on the product’s beta-glucan content; prefer declared values when available. The catalog’s oat value is an estimate, and dry oats must not be confused with the same weight of cooked porridge. Intake can be spread across meals. Increase gradually according to tolerance.\n\nThis target supports regular intake, not a guaranteed LDL reduction. Effects should be assessed with blood tests and also depend on the rest of the diet.",
@@ -1263,6 +1287,61 @@
     "areas": {
       "sleepQuality": "A clear contrast between daylight and dim evening light supports circadian timing. LED intensity, spectrum and timing matter for melatonin and sleep.",
       "nervousSystem": "Light reaching the eyes influences nervous system regulation of alertness and circadian timing. Flicker can place demands on the visual system and cause eyestrain, headaches or migraine symptoms in susceptible people. Certain flashing patterns can trigger seizures in photosensitive epilepsy. Effects depend partly on frequency and modulation depth; not all LED modulation has been shown to produce a general nervous system stress response."
+    }
+  },
+  "spermidine": {
+    "title": "Spermidine",
+    "description": "Spermidine is a polyamine, a small molecule the body makes that is also present in food. Polyamines help cells grow and divide and interact with DNA and RNA. Cell and animal studies have linked spermidine to autophagy, the process by which cells break down and recycle some of their contents. Researchers are investigating whether this matters for human aging.\n\nWheat germ, soybeans and some mushrooms, including shiitake, contain spermidine. Aged Parmesan is another example. Levels can vary with variety, preparation and aging. As rough examples, 10 g of wheat germ provides 3.5 mg, 100 g of cooked soybeans provides 5.1 mg, and 100 g of fresh shiitake provides 5.6 mg.\n\nLinks between spermidine-rich diets and health in observational studies may also reflect other differences in diet and lifestyle. In the randomized SmartAge trial, one year of supplementation with 0.9 mg of spermidine per day did not improve the primary memory outcome compared with placebo. The effect of supplementation on human lifespan remains unknown.",
+    "targetDescription": "The app uses 5 mg per day as a tracking benchmark. When you analyze a meal, AI estimates spermidine from confirmed ingredients, portion weights and preparation. For supplements, log the amount of spermidine in mg shown on the label. The app adds food and logged supplements for the day.",
+    "nutritionFoods": {
+      "items": {
+        "chanterelles": {
+          "details": "Weigh the chanterelles fresh. Spermidine levels can vary between mushroom samples."
+        },
+        "soybeans": {
+          "details": "Cooked soybeans contain spermidine. Weigh the beans after cooking and draining when you log your portion."
+        },
+        "shiitakeMushrooms": {
+          "details": "Weigh the mushrooms fresh. The spermidine value is for fresh shiitake."
+        },
+        "kingOysterMushrooms": {
+          "details": "Weigh the king oyster mushrooms fresh. The reference value is based on fresh weight."
+        },
+        "oysterMushrooms": {
+          "details": "Weigh the oyster mushrooms fresh. The spermidine value is estimated from a dry-weight measurement."
+        },
+        "parmesan": {
+          "details": "Measured spermidine levels in Parmesan vary widely between studies."
+        }
+      }
+    },
+    "areas": {
+      "longevity": "Spermidine is studied in aging research because it can influence cellular recycling in experimental models. What this means for human lifespan remains uncertain.",
+      "mind": "Spermidine has been studied for its possible effects on memory. In SmartAge, one year of supplementation did not improve the primary memory outcome compared with placebo in older adults with subjective cognitive decline."
+    }
+  },
+  "ergothioneine": {
+    "title": "Ergothioneine",
+    "description": "Ergothioneine is a sulfur-containing compound produced by fungi and some other organisms. Shiitake, oyster mushrooms and other edible mushrooms are dietary sources. Levels vary by species and growing conditions. A small human study detected uptake of ergothioneine after a meal containing mushrooms.\n\nA 12-week trial in 80 healthy women compared tablets made from an ergothioneine-rich oyster mushroom strain with placebo. After eight weeks, the mushroom group had higher skin moisture at the temple. The trial tested a mushroom preparation providing 25 mg of ergothioneine per day. The contribution of ergothioneine alone and the effect of typical mushroom servings remain uncertain.",
+    "targetDescription": "The app uses 5 mg per day from food as a tracking benchmark. For logged fresh mushrooms, the amount is scaled to the serving weight. Meal analysis estimates the amount from confirmed ingredients.",
+    "areas": {
+      "longevity": "Ergothioneine is studied for its antioxidant properties and possible role in aging. Its effect on human lifespan is unknown. In a placebo-controlled trial, tablets made from ergothioneine-rich oyster mushrooms increased skin moisture at the temple after eight weeks. The study measured skin moisture and tested a mushroom preparation, so the contribution of ergothioneine alone remains unclear."
+    },
+    "nutritionFoods": {
+      "items": {
+        "chanterelles": {
+          "details": "Fresh chanterelles contained very little ergothioneine in the measurement used for this value."
+        },
+        "kingOysterMushrooms": {
+          "details": "Weigh the mushrooms fresh. The ergothioneine value is estimated from a dry-weight measurement."
+        },
+        "oysterMushrooms": {
+          "details": "Weigh the mushrooms fresh. Ergothioneine levels can vary between crops."
+        },
+        "shiitakeMushrooms": {
+          "details": "Weigh shiitake fresh. One analysis of fresh shiitake samples found an average of about 11 mg of ergothioneine per 100 g."
+        }
+      }
     }
   },
   "urolithin_a": {

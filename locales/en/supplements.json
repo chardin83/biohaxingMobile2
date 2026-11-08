@@ -31,6 +31,7 @@
         { "id": "turmeric", "name": "Turmeric (Curcumin)", "quantity": "500", "unit": "mg" },
         { "id": "greenTeaExtract", "name": "Green Tea Extract", "quantity": "500", "unit": "mg" },
         { "id": "lutein", "name": "Lutein", "quantity": "10", "unit": "mg" },
+        { "id": "spermidine", "name": "Spermidine", "quantity": "", "unit": "mg" },
         { "id": "resveratrol", "name": "Resveratrol", "quantity": "200", "unit": "mg" },
         { "id": "elderberry", "name": "Elderberry", "quantity": "500", "unit": "mg" },
         { "id": "milkThistle", "name": "Milk Thistle", "quantity": "150", "unit": "mg" },

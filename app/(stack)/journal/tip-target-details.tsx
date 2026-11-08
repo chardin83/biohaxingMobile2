@@ -33,7 +33,7 @@ import { useSupplementMap } from '@/locales/supplements';
 import { getTipTargetIconName, type NutrientTag, tips } from '@/locales/tips';
 import { getNutritionCompletion } from '@/services/targetProgress/completedNutritionProgress';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
-import { toGrams, toMicrograms, toMilligrams } from '@/services/targetProgress/nutritionTargetProgress';
+import { resolveDailyNutritionTargetDetails, toGrams, toMicrograms, toMilligrams } from '@/services/targetProgress/nutritionTargetProgress';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES, type FoodServing } from '@/types/nutrition/foodProfiles';
 import { type NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
 import { formatMonthDayRange, fromDateKey, toDateKey } from '@/utils/dateUtils';
@@ -227,6 +227,10 @@ const getTargetValueFromMilligrams = (value: number, targetUnit: NutritionTarget
 const getNutritionEntryContributionForTarget = (entry: NutritionEntry, targetTag: string, targetUnit: NutritionTargetUnit): number => {
   if (targetUnit === 'items' || targetUnit === 'count' || targetUnit === 'plants') {
     return 0;
+  }
+
+  if (targetTag === 'spermidine' || targetTag === 'ergothioneine') {
+    return getTargetValueFromMilligrams(entry[`${targetTag}Mg`] ?? 0, targetUnit);
   }
 
   if (targetTag === 'caffeine') {
@@ -583,6 +587,16 @@ export default function TipTargetDetailsScreen() {
   }, [isWeeklyTarget, weeklyNutritionTracking, selectedWeekBounds.weekStartKey, selectedDateKey, targetTagParam]);
 
   const { foodAmount, supplementAmount } = useMemo(() => {
+    if ((currentTarget?.trackingKey === 'spermidine' || currentTarget?.trackingKey === 'ergothioneine') && !isWeeklyTarget) {
+      const { foodActual, supplementActual } = resolveDailyNutritionTargetDetails({
+        target: currentTarget,
+        dateKey: selectedDateKey,
+        dailyNutritionTracking,
+        takenDates,
+      });
+      return { foodAmount: foodActual, supplementAmount: supplementActual };
+    }
+
     const mealSummaries = selectedDateKeys.map(dateKey => dailyNutritionTracking[dateKey]);
 
     const supplementsForPeriod = selectedDateKeys.flatMap(dateKey => {
@@ -594,7 +608,7 @@ export default function TipTargetDetailsScreen() {
     });
 
     return calculateIntakeForTarget(targetTagParam, targetUnit, mealSummaries, supplementsForPeriod, selectedTrackingValue);
-  }, [selectedDateKeys, dailyNutritionTracking, takenDates, targetTagParam, targetUnit, targetSupplementIds, selectedTrackingValue]);
+  }, [currentTarget, isWeeklyTarget, selectedDateKey, selectedDateKeys, dailyNutritionTracking, takenDates, targetTagParam, targetUnit, targetSupplementIds, selectedTrackingValue]);
 
   const supplementActual = completedTarget ? (completedTarget.supplementActual ?? 0) : supplementAmount;
   const foodActual = completedTarget ? (completedTarget.foodActual ?? Math.max(0, completedTarget.actual - supplementActual)) : foodAmount;
@@ -751,8 +765,8 @@ export default function TipTargetDetailsScreen() {
     [router, selectedDateKey, tipId]
   );
 
-  const handleOpenFoodSheet = React.useCallback((foodKey: FoodKey, foodName: string) => {
-    foodAmountBottomSheetRef.current?.present(getFoodProduct(foodKey, foodName));
+  const handleOpenFoodSheet = React.useCallback((foodKey: FoodKey, foodName: string, details: string) => {
+    foodAmountBottomSheetRef.current?.present(getFoodProduct(foodKey, foodName), details);
   }, []);
 
   const handleFoodSaved = React.useCallback(() => {
@@ -956,7 +970,7 @@ export default function TipTargetDetailsScreen() {
           </ThemedText>
           {nutritionFoodItems.length > 0 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.foodSourceScrollContent}>
-              {nutritionFoodItems.map(({ key, foodKey, name }) => {
+              {nutritionFoodItems.map(({ key, foodKey, name, details }) => {
                 const foodSourceKey = foodKey;
                 const foodProfile = isFoodProfileKey(foodSourceKey) ? FOOD_NUTRIENT_PROFILES[foodSourceKey] : null;
                 const foodImage: ImageSourcePropType | undefined = isFoodProfileKey(foodSourceKey)
@@ -968,7 +982,7 @@ export default function TipTargetDetailsScreen() {
                     key={key}
                     onPress={() => {
                       if (servingSizes.length > 0 && isFoodProfileKey(foodSourceKey)) {
-                        handleOpenFoodSheet(foodSourceKey, name);
+                        handleOpenFoodSheet(foodSourceKey, name, details);
                       } else {
                         todaySelectedFoodSource(foodSourceKey);
                       }
@@ -1012,7 +1026,7 @@ export default function TipTargetDetailsScreen() {
           )}
         </View>
 
-        <ProductAmountBottomSheet ref={foodAmountBottomSheetRef} onSave={handleSaveFood} />
+        <ProductAmountBottomSheet ref={foodAmountBottomSheetRef} onSave={handleSaveFood} focusedNutrient={targetTagParam} />
 
         <BottomSheetModal
           ref={medalInfoBottomSheetRef}

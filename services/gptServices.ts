@@ -78,6 +78,8 @@ export interface NutritionAnalysisResponse {
     fiber?: number;
     glycemicIndex?: number;
     caffeineMg?: number;
+    spermidineMg?: number;
+    ergothioneineMg?: number;
     alcoholGrams?: number;
 
     nutritionDetails?: {

@@ -13,6 +13,7 @@ import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { PlanCategory } from '@/types/planCategory';
 import { TrainingActivityType } from '@/types/training';
 
+import type { BodyPart } from './bodyParts';
 import { supplementIds } from './supplementIds';
 import type { TipGroupId } from './tipGroups';
 
@@ -44,6 +45,7 @@ export type TargetPeriod = NutritionTargetPeriod;
 
 export const FIBER_SUBTYPE_LABELS: Record<FiberSubtype, string> = {
   beta_glucans: 'Beta-glukaner',
+  mushroom_beta_glucans: 'Betaglukaner från svamp',
   pectin: 'Pektin',
   psyllium: 'Psyllium',
   mucilage: 'Slemfibrer (mucilage)',
@@ -214,7 +216,7 @@ type TipBase = {
   requiresCalculatedMacros?: boolean;
   veganInfo?: string;
   nutritionFoods?: TipNutritionFood[]; // Rekommenderade livsmedel för nutritionstips
-  bodyParts?: string[]; // Rekommenderade delar av kroppen för detta tip
+  bodyParts?: BodyPart['id'][]; // Rekommenderade delar av kroppen för detta tip
   microbiomeIds?: string[]; // Koppling till microbiome-bakterier
 };
 
@@ -254,24 +256,34 @@ export type Tip = TipBase & (TipWithoutTargets | TipWithTargets);
 
 const rawTips: Tip[] = [
   {
-    id: 'glycemic_index', level: 1, xp: 300,
-    title: 'glycemic_index.title', descriptionKey: 'glycemic_index.description',
+    id: 'glycemic_index',
+    level: 1,
+    xp: 300,
+    title: 'glycemic_index.title',
+    descriptionKey: 'glycemic_index.description',
     areas: [
       { id: 'energy', descriptionKey: 'glycemic_index.areas.energy' },
       { id: 'longevity', descriptionKey: 'glycemic_index.areas.longevity' },
     ],
-    planCategory: ['nutrition'], timeRule: 'anytime',
-    targetPeriod: 'daily', targetIconName: 'target',
+    planCategory: ['nutrition'],
+    timeRule: 'anytime',
+    targetPeriod: 'daily',
+    targetIconName: 'target',
     trackingTargets: [
       { trackingKey: 'glycemic_index_meals', amount: 1, unit: 'count' },
       { trackingKey: 'glycemic_index_review', amount: 1, unit: 'count' },
     ],
-    goalLinks: [{
-      id: 'glycemic-index', titleKey: 'glycemic_index.goalReview.link', icon: 'chart',
-      href: { pathname: '/(stack)/plan/[tipId]/metric/[metricId]', params: { tipId: 'glycemic_index', metricId: 'glycemic_index' } },
-    }],
+    goalLinks: [
+      {
+        id: 'glycemic-index',
+        titleKey: 'glycemic_index.goalReview.link',
+        icon: 'chart',
+        href: { pathname: '/(stack)/plan/[tipId]/metric/[metricId]', params: { tipId: 'glycemic_index', metricId: 'glycemic_index' } },
+      },
+    ],
     goalConfirmation: {
-      trackingKey: 'glycemic_index_review', seconds: 5,
+      trackingKey: 'glycemic_index_review',
+      seconds: 5,
       pendingTitleKey: 'glycemic_index.goalReview.pendingTitle',
       pendingDescriptionKey: 'glycemic_index.goalReview.pendingDescription',
       completedTitleKey: 'glycemic_index.goalReview.completedTitle',
@@ -296,7 +308,44 @@ const rawTips: Tip[] = [
     timeRule: 'anytime',
     planCategory: ['supplement'],
     nutritionFoods: [{ key: 'barberry' }],
-    bodyParts: ['digestiveSystem', 'cells'],
+    bodyParts: ['digestiveSystem'],
+  },
+  {
+    id: 'spermidine',
+    groupIds: ['bioactive_compounds'],
+    level: 1,
+    xp: 300,
+    areas: [
+      { id: 'longevity', descriptionKey: 'spermidine.areas.longevity' },
+      { id: 'mind', descriptionKey: 'spermidine.areas.mind' },
+    ],
+    title: 'spermidine.title',
+    descriptionKey: 'spermidine.description',
+    targetDescriptionKey: 'spermidine.targetDescription',
+    supplements: [{ id: supplementIds.spermidine }],
+    planCategory: ['nutrition', 'supplement'],
+    timeRule: 'anytime',
+    targetPeriod: 'daily',
+    targetIconName: 'target',
+    nutrientTargets: [{ tag: 'spermidine', amount: 5, unit: 'mg' }],
+    bodyParts: ['brain'],
+    nutritionFoods: [{ key: 'soybeans' }, { key: 'shiitakeMushrooms' }, { key: 'parmesan' }, { key: 'kingOysterMushrooms' }, { key: 'oysterMushrooms' }, { key: 'chanterelles' }],
+  },
+  {
+    id: 'ergothioneine',
+    groupIds: ['bioactive_compounds'],
+    level: 2,
+    xp: 300,
+    areas: [{ id: 'longevity', descriptionKey: 'ergothioneine.areas.longevity' }],
+    title: 'ergothioneine.title',
+    descriptionKey: 'ergothioneine.description',
+    targetDescriptionKey: 'ergothioneine.targetDescription',
+    planCategory: ['nutrition'],
+    targetPeriod: 'daily',
+    targetIconName: 'target',
+    nutrientTargets: [{ tag: 'ergothioneine', amount: 5, unit: 'mg' }],
+    bodyParts: ['digestiveSystem', 'skin'],
+    nutritionFoods: [{ key: 'shiitakeMushrooms' }, { key: 'kingOysterMushrooms' }, { key: 'oysterMushrooms' }, { key: 'chanterelles' }],
   },
   {
     id: 'urolithin_a',
@@ -313,7 +362,7 @@ const rawTips: Tip[] = [
     targetPeriod: 'daily',
     targetIconName: 'polyphenol',
     polyphenolTargets: [{ tag: 'ellagitannins', amount: 200, unit: 'mg', sourceBackedWeight: 1, inferredWeight: 0.7 }],
-    bodyParts: ['muscles', 'cells'],
+    bodyParts: ['muscles'],
     nutritionFoods: [
       {
         key: 'pomegranate',
@@ -548,7 +597,7 @@ const rawTips: Tip[] = [
     targetIconName: 'mineral',
     mineralTargets: [{ tag: 'selenium', amount: 0.055, unit: 'mg', sourceBackedWeight: 1, inferredWeight: 0.7 }],
     nutritionFoods: [{ key: 'brazilNuts' }, { key: 'sardines' }, { key: 'eggs' }, { key: 'shiitakeMushrooms' }, { key: 'cod' }, { key: 'sunflowerSeeds' }],
-    bodyParts: ['thyroid', 'immuneSystem', 'hair'],
+    bodyParts: ['endocrineSystem', 'immuneSystem', 'hair'],
   },
   {
     id: 'iodine_thyroid_balance',
@@ -570,7 +619,7 @@ const rawTips: Tip[] = [
     targetIconName: 'mineral',
     mineralTargets: [{ tag: 'iodine', amount: 0.15, unit: 'mg', sourceBackedWeight: 1, inferredWeight: 0.7 }],
     nutritionFoods: [{ key: 'iodizedSeaSalt' }, { key: 'fortifiedDairy' }, { key: 'eggs' }, { key: 'cod' }],
-    bodyParts: ['thyroid', 'hair'],
+    bodyParts: ['endocrineSystem', 'hair'],
   },
   {
     id: 'calm_alertness_ltheanine',
@@ -717,7 +766,7 @@ const rawTips: Tip[] = [
     trainingRelation: 'anytime',
     timeRule: 'anytime',
     planCategory: ['supplement'],
-    bodyParts: ['cells', 'liver', 'brain'],
+    bodyParts: ['liver', 'brain'],
   },
   {
     id: 'muscle_leucine',
@@ -937,7 +986,7 @@ const rawTips: Tip[] = [
     timeRule: 'anytime',
     planCategory: ['nutrition', 'supplement'],
     nutritionFoods: [{ key: 'broccoli' }, { key: 'avocado' }, { key: 'spinach' }],
-    bodyParts: ['liver', 'immuneSystem', 'cells'],
+    bodyParts: ['liver', 'immuneSystem'],
   },
   {
     id: 'box_breathing',
@@ -1372,7 +1421,7 @@ const rawTips: Tip[] = [
       { tag: 'carbohydrates', amount: 0, unit: 'g' },
       { tag: 'fat', amount: 0, unit: 'g' },
     ],
-    bodyParts: ['cells', 'muscles'],
+    bodyParts: ['muscles'],
   },
   {
     id: 'protein_older_adults',
@@ -1441,13 +1490,22 @@ const rawTips: Tip[] = [
     planCategory: ['nutrition'],
     targetPeriod: 'weekly',
     targetIconName: 'target',
-    trackingTargets: [{
-      trackingKey: 'resistant_starch_meals',
-      amount: 3,
-      unit: 'count',
-      aiInstruction: "Return a numeric count of 1 for this meal when the confirmed ingredients/description support an unripe green banana, or cooked pasta, potatoes or rice served cold/cooled, or reheated after earlier cooling/refrigeration. Return 0 otherwise. Do not infer cooling merely from cooked, hot, warm or heated food. Use the confirmed preparation field and user description: cold or cooled qualifies; previously cooled then reheated also qualifies; cooked alone does not. Reheated food qualifies when prior cooling is supported; heated or warmed alone does not establish this. No refrigeration duration is required. Count the meal once even if several qualifying foods are present. Keep this preparation-based count separate from nutrition: a small estimated resistant-starch amount alone must not qualify a freshly cooked meal, and a qualifying meal does not require a fixed resistant-starch gram threshold. Do not estimate grams in this tracking signal.",
-    }],
-    nutritionFoods: [{ key: 'greenBanana' }, { key: 'cookedCooledPotato' }, { key: 'cookedCooledPasta' }, { key: 'cookedCooledJasmineRice' }, { key: 'cookedCooledBasmatiRice' }],
+    trackingTargets: [
+      {
+        trackingKey: 'resistant_starch_meals',
+        amount: 3,
+        unit: 'count',
+        aiInstruction:
+          'Return a numeric count of 1 for this meal when the confirmed ingredients/description support an unripe green banana, or cooked pasta, potatoes or rice served cold/cooled, or reheated after earlier cooling/refrigeration. Return 0 otherwise. Do not infer cooling merely from cooked, hot, warm or heated food. Use the confirmed preparation field and user description: cold or cooled qualifies; previously cooled then reheated also qualifies; cooked alone does not. Reheated food qualifies when prior cooling is supported; heated or warmed alone does not establish this. No refrigeration duration is required. Count the meal once even if several qualifying foods are present. Keep this preparation-based count separate from nutrition: a small estimated resistant-starch amount alone must not qualify a freshly cooked meal, and a qualifying meal does not require a fixed resistant-starch gram threshold. Do not estimate grams in this tracking signal.',
+      },
+    ],
+    nutritionFoods: [
+      { key: 'greenBanana' },
+      { key: 'cookedCooledPotato' },
+      { key: 'cookedCooledPasta' },
+      { key: 'cookedCooledJasmineRice' },
+      { key: 'cookedCooledBasmatiRice' },
+    ],
     bodyParts: ['digestiveSystem'],
   },
   {
@@ -1485,9 +1543,7 @@ const rawTips: Tip[] = [
     planCategory: ['nutrition'],
     targetPeriod: 'daily',
     targetIconName: 'fiber',
-    fiberTargets: [
-      { tag: 'fiber_fermentable', amount: 15, unit: 'g', sourceBackedWeight: 1, inferredWeight: 0.7 },
-    ],
+    fiberTargets: [{ tag: 'fiber_fermentable', amount: 15, unit: 'g', sourceBackedWeight: 1, inferredWeight: 0.7 }],
     nutritionFoods: [
       {
         key: 'oats',
@@ -1518,6 +1574,27 @@ const rawTips: Tip[] = [
     microbiomeIds: ['Roseburia', 'Faecalibacterium', 'Ruminococcus'],
   },
   {
+    id: 'mushroom_beta_glucans',
+    level: 3,
+    xp: 300,
+    groupIds: ['fiber_microbiome', 'medicinal_mushrooms'],
+    areas: [
+      { id: 'digestiveHealth', descriptionKey: 'mushroom_beta_glucans.areas.digestiveHealth' },
+      { id: 'immuneSupport', descriptionKey: 'mushroom_beta_glucans.areas.immuneSupport' },
+    ],
+    title: 'mushroom_beta_glucans.title',
+    descriptionKey: 'mushroom_beta_glucans.description',
+    planCategory: ['nutrition'],
+    noNutritionTarget: true,
+    bodyParts: ['digestiveSystem', 'immuneSystem'],
+    nutritionFoods: [
+      { key: 'shiitakeMushrooms', fiberSubtypes: ['mushroom_beta_glucans'] },
+      { key: 'kingOysterMushrooms', fiberSubtypes: ['mushroom_beta_glucans'] },
+      { key: 'oysterMushrooms', fiberSubtypes: ['mushroom_beta_glucans'] },
+      { key: 'chanterelles', fiberSubtypes: ['mushroom_beta_glucans'] },
+    ],
+  },
+  {
     id: 'oat_barley_beta_glucans_ldl',
     minAge: 18,
     level: 3,
@@ -1530,14 +1607,23 @@ const rawTips: Tip[] = [
     targetPeriod: 'daily',
     targetIconName: 'fiber',
     bodyParts: ['digestiveSystem'],
-    areas: [{ id: 'longevity', descriptionKey: 'oat_barley_beta_glucans_ldl.areas.longevity' }, { id: 'digestiveHealth', descriptionKey: 'oat_barley_beta_glucans_ldl.areas.digestiveHealth' }],
+    areas: [
+      { id: 'longevity', descriptionKey: 'oat_barley_beta_glucans_ldl.areas.longevity' },
+      { id: 'digestiveHealth', descriptionKey: 'oat_barley_beta_glucans_ldl.areas.digestiveHealth' },
+    ],
     title: 'oat_barley_beta_glucans_ldl.title',
     descriptionKey: 'oat_barley_beta_glucans_ldl.description',
     targetDescriptionKey: 'oat_barley_beta_glucans_ldl.targetDescription',
     fiberTargets: [{ tag: 'beta_glucans', amount: 3, unit: 'g' }],
     nutritionFoods: [
       { key: 'oats', nutrientTags: ['fiber_gel_forming'], fiberSubtypes: ['beta_glucans'] },
-      { key: 'oatBran', nutrientTags: ['fiber_gel_forming'], fiberSubtypes: ['beta_glucans'], sourceRefs: ['https://www.kungsornen.se/produkter/havrekli-300g/'], defaultConfidence: 'high' },
+      {
+        key: 'oatBran',
+        nutrientTags: ['fiber_gel_forming'],
+        fiberSubtypes: ['beta_glucans'],
+        sourceRefs: ['https://www.kungsornen.se/produkter/havrekli-300g/'],
+        defaultConfidence: 'high',
+      },
     ],
   },
   {
@@ -1553,7 +1639,10 @@ const rawTips: Tip[] = [
     targetPeriod: 'daily',
     targetIconName: 'fiber',
     bodyParts: ['digestiveSystem'],
-    areas: [{ id: 'longevity', descriptionKey: 'psyllium_ldl.areas.longevity' }, { id: 'digestiveHealth', descriptionKey: 'psyllium_ldl.areas.digestiveHealth' }],
+    areas: [
+      { id: 'longevity', descriptionKey: 'psyllium_ldl.areas.longevity' },
+      { id: 'digestiveHealth', descriptionKey: 'psyllium_ldl.areas.digestiveHealth' },
+    ],
     title: 'psyllium_ldl.title',
     descriptionKey: 'psyllium_ldl.description',
     targetDescriptionKey: 'psyllium_ldl.targetDescription',
@@ -1691,7 +1780,7 @@ const rawTips: Tip[] = [
         defaultConfidence: 'high',
       },
     ],
-    bodyParts: ['cardiovascularSystem', 'brain'],
+    bodyParts: ['circulatorySystem', 'brain'],
     microbiomeIds: ['Akkermansia', 'Roseburia', 'Faecalibacterium'],
   },
   {
@@ -1746,7 +1835,7 @@ const rawTips: Tip[] = [
         defaultConfidence: 'medium',
       },
     ],
-    bodyParts: ['digestiveSystem', 'cells'],
+    bodyParts: ['digestiveSystem'],
     microbiomeIds: ['Akkermansia', 'Gordonibacter', 'Lactobacillus'],
   },
   {
@@ -1918,7 +2007,7 @@ const rawTips: Tip[] = [
     preferredDayParts: ['morning'],
     timeRule: 'anytime',
     planCategory: ['supplement'],
-    bodyParts: ['immuneSystem', 'cells'],
+    bodyParts: ['immuneSystem'],
   },
   {
     id: 'cordyceps_adaptogen',

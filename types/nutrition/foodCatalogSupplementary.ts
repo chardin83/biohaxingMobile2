@@ -193,6 +193,8 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
   },
   soybeans: {
     plantName: 'soybean',
+    // Cooked soybeans, 9.7 mg per 190 g. https://pmc.ncbi.nlm.nih.gov/articles/PMC3022763/#T0002
+    spermidineMg: 5.1,
     // GI (glucose = 100): Cooked soya beans; pooled mean, Table 1.
     // https://doi.org/10.2337/dc08-1239
     glycemicIndex: 16,
@@ -1064,9 +1066,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":38,"labelKey":"halfKiwi"},{"grams":76,"labelKey":"oneKiwi"},{"grams":152,"labelKey":"twoKiwis"}]
   },
   chanterelles: {
+    // Fresh chanterelles, 74.5 mg/kg. https://doi.org/10.1007/s00217-009-1148-3
+    spermidineMg: 7.45,
+    // Fresh chanterelles, 0.06 mg/kg (Ey et al.). https://doi.org/10.1021/jf071328f
+    ergothioneineMg: 0.006,
     fiberByType: { fiber_non_gel_forming: 2.2, fiber_fermentable: 1.2 },
     fiberSubtypeTotals: {
-      beta_glucans: 0.4,
+      // Sari et al. (2017), Table 1, cap: 23.586 g/100 g dry weight; 91.491% water.
+      // https://prod-media.megazyme.com/media/pdf/25/07/d6/screening-of-beta-glucan-contents-in-commercially-cultivated-and-wild-sari-et-al-2017.pdf
+      mushroom_beta_glucans: 2.01,
       cellulose: 1,
       hemicellulose: 0.8,
     },
@@ -1286,10 +1294,56 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     ],
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
   },
+  parmesan: {
+    // Upper measured value in hard-ripened cheese, 73.1 mg/kg.
+    // https://www.sciencedirect.com/science/article/abs/pii/S0889157512001615
+    spermidineMg: 7.31,
+    // Sari et al. (2017), Table 1: 24.231 g/100 g dry weight; 94.280% water.
+    fiberSubtypeTotals: { mushroom_beta_glucans: 1.39 },
+    defaultServings: [{ grams: 10 }, { grams: 20 }, { grams: 30 }],
+  },
+  // Mushroom beta-glucans below use the moisture measured in the same study.
+  // https://prod-media.megazyme.com/media/pdf/25/07/d6/screening-of-beta-glucan-contents-in-commercially-cultivated-and-wild-sari-et-al-2017.pdf
+  kingOysterMushrooms: {
+    // Raw composition and 90.2% water: https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08025_7
+    calories: 31,
+    protein: 2.8,
+    fat: 0.4,
+    carbohydrates: 6,
+    fiber: 3.4,
+    // Estimated fresh-weight equivalent of 1.72 mg/g dry weight.
+    // https://patents.google.com/patent/US20070244175A1/en
+    ergothioneineMg: 16.9,
+    // Fresh weight, Table 21: https://repositorio.ufmg.br/bitstreams/b70fd8a7-4a21-4680-a390-13ed6a672fc9/download
+    spermidineMg: 7.87,
+    // Sari et al. (2017), Table 1: 15.321 g/100 g dry weight; 85.420% water.
+    fiberSubtypeTotals: { mushroom_beta_glucans: 2.23 },
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
+  },
+  oysterMushrooms: {
+    // Raw composition: https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08026_7
+    calories: 34,
+    protein: 3.3,
+    fat: 0.3,
+    carbohydrates: 6.2,
+    fiber: 2.6,
+    // Gray oyster mushrooms, 0.103 mg/g wet weight (Kalaras et al., Table 1).
+    // https://pubmed.ncbi.nlm.nih.gov/28530594/
+    ergothioneineMg: 10.3,
+    // 0.69 mg/g dry weight, converted using 89.4% water from the raw profile.
+    // https://www.mdpi.com/2304-8158/14/16/2833 (Table 3)
+    spermidineMg: 7.31,
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
+  },
   shiitakeMushrooms: {
+    // Fresh shiitake, 0.112 mg/g wet weight. https://pubmed.ncbi.nlm.nih.gov/28530594/ (Table 1)
+    ergothioneineMg: 11.2,
+    // Fresh shiitake, 56.4 mg/kg. https://pmc.ncbi.nlm.nih.gov/articles/PMC5807879/
+    spermidineMg: 5.64,
     fiberByType: { fiber_fermentable: 1, fiber_non_gel_forming: 1.2 },
     fiberSubtypeTotals: {
-      beta_glucans: 0.5,
+      // Sari et al. (2017), Table 1, cap: 19.779 g/100 g dry weight; 93.457% water.
+      mushroom_beta_glucans: 1.29,
       cellulose: 0.4,
       hemicellulose: 0.3,
       pectin: 0.1,
@@ -1306,13 +1360,13 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       {
         microbe: 'Bifidobacterium',
         supportLevel: 'medium',
-        linkedNutrients: ['beta_glucans', 'fiber_fermentable'],
+        linkedNutrients: ['mushroom_beta_glucans', 'fiber_fermentable'],
         likelyFoods: ['shiitakeMushrooms'],
       },
       {
         microbe: 'Lactobacillus',
         supportLevel: 'medium',
-        linkedNutrients: ['beta_glucans', 'fiber_total'],
+        linkedNutrients: ['mushroom_beta_glucans', 'fiber_total'],
         likelyFoods: ['shiitakeMushrooms'],
       },
     ],

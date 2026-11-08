@@ -194,8 +194,17 @@
     "sesameSeeds": {
       "name": "Sesamfrön"
     },
+    "parmesan": {
+      "name": "Parmesan"
+    },
+    "kingOysterMushrooms": {
+      "name": "Färsk kungsmussling"
+    },
+    "oysterMushrooms": {
+      "name": "Färsk ostronskivling"
+    },
     "shiitakeMushrooms": {
-      "name": "Shiitake-svamp"
+      "name": "Färsk shiitake"
     },
     "chickenWings": {
       "name": "Kycklingvingar"

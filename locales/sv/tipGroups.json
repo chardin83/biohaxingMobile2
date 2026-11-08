@@ -1,4 +1,8 @@
 {
+  "bioactive_compounds": {
+    "title": "Bioaktiva ämnen",
+    "description": "Tips om bioaktiva ämnen i maten, deras källor och vad forskningen visar."
+  },
   "breathwork_parasympathetic": {
     "title": "Andningsövningar",
     "description": "Andningsövningar har en lång historia, bland annat inom yogans pranayama. I dag används de också för avslappning och stresshantering.\n\nAndning och hjärta samspelar: När lungorna fylls och töms ändras deras volym och trycket i bröstkorgen. Det påverkar blodets återflöde till hjärtat. Sträckreceptorer i lungorna skickar också signaler via vagusnerven till hjärnstammen. Tillsammans med hjärnans andningsstyrning och blodtrycksreflexer bidrar detta till att pulsen normalt ökar vid inandning och sjunker vid utandning.\n\nLugn, långsam andning kan förstärka denna rytmiska variation och påverka vagusnervens reglering av hjärtat. Det kan hjälpa vissa att varva ned. Sambandet gäller hur lungornas volym förändras under andetaget, inte att större lungor automatiskt ger bättre hjärthälsa. Andas bekvämt utan att pressa; avbryt om du blir yr."

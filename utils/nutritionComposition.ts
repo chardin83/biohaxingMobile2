@@ -16,6 +16,8 @@ export const scaleNutritionComposition = (composition: NutritionComposition, fac
     fiber: round1(composition.fiber * factor),
     alcoholGrams: composition.alcoholGrams === undefined ? undefined : composition.alcoholGrams * factor,
     caffeineMg: composition.caffeineMg === undefined ? undefined : Math.round(composition.caffeineMg * factor),
+    spermidineMg: composition.spermidineMg === undefined ? undefined : composition.spermidineMg * factor,
+    ergothioneineMg: composition.ergothioneineMg === undefined ? undefined : composition.ergothioneineMg * factor,
     fiberByType: scaleRecord(composition.fiberByType, factor),
     fiberSubtypeTotals: scaleRecord(composition.fiberSubtypeTotals, factor),
     polyphenolByType: scaleRecord(composition.polyphenolByType, factor),

@@ -28,6 +28,7 @@ export const supplementIds = {
   greenTeaExtract: 'greenTeaExtract',
   lutein: 'lutein',
   resveratrol: 'resveratrol',
+  spermidine: 'spermidine',
   elderberry: 'elderberry',
   milkThistle: 'milkThistle',
   melatonin: 'melatonin',

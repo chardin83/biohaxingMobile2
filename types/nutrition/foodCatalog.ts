@@ -2660,6 +2660,14 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "proline": 810
     }
   },
+  // USDA NDB 01033: Cheese, parmesan, hard
+  parmesan: {
+    calories: 392,
+    protein: 35.75,
+    fat: 25.83,
+    carbohydrates: 3.22,
+    fiber: 0,
+  },
   // USDA NDB 11238: Mushrooms, shiitake, raw
   shiitakeMushrooms: {
     "calories": 34,
@@ -3245,6 +3253,11 @@ export const USDA_FOOD_SOURCES = {
     "ndbNumber": 12023,
     "fdcId": 170150,
     "description": "Seeds, sesame seeds, whole, dried"
+  },
+  "parmesan": {
+    "ndbNumber": 1033,
+    "fdcId": 170848,
+    "description": "Cheese, parmesan, hard"
   },
   "shiitakeMushrooms": {
     "ndbNumber": 11238,

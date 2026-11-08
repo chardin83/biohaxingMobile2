@@ -25,6 +25,7 @@ const FIBER_FERMENTABLE_SUBTYPES = [
   'galactooligosaccharides',
   'pectic_oligosaccharides',
   'beta_glucans',
+  'mushroom_beta_glucans',
   'pectin',
   'mucilage',
 ] as const;

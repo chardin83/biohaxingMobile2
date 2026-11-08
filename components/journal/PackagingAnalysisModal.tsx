@@ -78,6 +78,8 @@ const PackagingAnalysisModal: React.FC<PackagingAnalysisModalProps> = ({ visible
           isOptional
           onChangeText={setMealDescription}
           multilineInput
+          returnKeyType="done"
+          submitBehavior="blurAndSubmit"
           autoCapitalize="sentences"
           autoCorrect={false}
           containerStyle={styles.descriptionInput}

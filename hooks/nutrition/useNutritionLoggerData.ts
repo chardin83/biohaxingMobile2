@@ -135,6 +135,10 @@ export const useNutritionLoggerData = (selectedDate: string) => {
       fiber: summary?.totals.fiber,
       alcoholGrams: entries.some(entry => entry.alcoholGrams !== undefined) ? entries.reduce((sum, entry) => sum + (entry.alcoholGrams ?? 0), 0) : undefined,
       caffeineMg: entries.some(entry => entry.caffeineMg !== undefined) ? entries.reduce((sum, entry) => sum + Math.round(entry.caffeineMg ?? 0), 0) : undefined,
+      spermidineMg: entries.some(entry => entry.spermidineMg !== undefined) ? entries.reduce((sum, entry) => sum + (entry.spermidineMg ?? 0), 0) : undefined,
+      ergothioneineMg: entries.some(entry => entry.ergothioneineMg !== undefined)
+        ? entries.reduce((sum, entry) => sum + (entry.ergothioneineMg ?? 0), 0)
+        : undefined,
       fiberByType: sumTypedTotals(entries, 'fiberByType'),
       fiberSubtypeTotals: sumTypedTotals(entries, 'fiberSubtypeTotals'),
       polyphenolByType: sumTypedTotals(entries, 'polyphenolByType'),

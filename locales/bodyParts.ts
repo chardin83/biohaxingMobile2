@@ -1,11 +1,11 @@
 export type BodyPart = {
-  id: string;
+  id: (typeof bodyParts)[number]['id'];
   title: string;
   description: string;
   icon: string;
 };
 
-export const bodyParts: BodyPart[] = [
+export const bodyParts = [
   { id: 'nervousSystem', title: 'nervousSystem.title', description: 'nervousSystem.description', icon: 'emoticon-neutral' },
   { id: 'eye', title: 'eye.title', description: 'eye.description', icon: 'eye' },
   { id: 'muscles', title: 'muscles.title', description: 'muscles.description', icon: 'arm-flex' },
@@ -41,4 +41,4 @@ export const bodyParts: BodyPart[] = [
     //{ id: 'abdomen', title: 'abdomen.title', description: 'abdomen.description', icon: 'abdomen' }
     
   // Lägg till fler efter behov
-];
+] as const;

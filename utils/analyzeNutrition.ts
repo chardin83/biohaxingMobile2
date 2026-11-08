@@ -1,4 +1,3 @@
-import { normalizeGlycemicIndex } from './glycemicIndex';
 import { NutritionData, WeeklyTrackingItem } from '@/app/context/storage/nutrition/nutritionTypes';
 import { ALL_AMINO_ACID_KEYS, AminoAcidType } from '@/constants/aminoAcids';
 import { FIBER_CATEGORY_SUBTYPES, FIBER_TYPE_KEYS, type FiberSubtype } from '@/constants/fiber';
@@ -8,6 +7,7 @@ import { VITAMIN_TYPE_KEYS, VitaminType } from '@/constants/vitamins';
 import { MicrobiomeSupportEntry } from '@/types/microbiome';
 
 import { handleNoMacroData, handleNoStructuredData } from '../components/nutritionAnalysisHelpers';
+import { normalizeGlycemicIndex } from './glycemicIndex';
 
 export type NutritionEvidence = {
   sources: string[];
@@ -245,7 +245,7 @@ const normalizeFlavonoidClassTag = (value: unknown): PolyphenolType | null => {
 };
 
 const applyMeasuredByTypeFromCandidate = (candidate: any, totals: TypedTotalsAccumulator) => {
-  const { fiberByType, fiberSubtypeTotals, polyphenolByType, mineralsByType, mineralsConfidenceByType, vitaminsByType, aminoAcidsByType } = totals;
+  const { fiberByType, fiberSubtypeTotals, polyphenolByType, mineralsByType, mineralsConfidenceByType, aminoAcidsByType } = totals;
 
   const fiberMap = candidate?.fiberByType;
   const fiberSubtypeMap = candidate?.fiberSubtypeTotals;
@@ -259,7 +259,6 @@ const applyMeasuredByTypeFromCandidate = (candidate: any, totals: TypedTotalsAcc
   const polyMap = candidate?.polyphenolsByType ?? candidate?.polyphenolByType;
 
   const mineralMap = candidate?.mineralsByType ?? candidate?.mineralByType;
-  const vitaminMap = candidate?.vitaminsByType ?? candidate?.vitaminByType;
   const aminoMap = candidate?.aminoAcidsByType;
 
   if (fiberMap && typeof fiberMap === 'object') {
@@ -284,10 +283,6 @@ const applyMeasuredByTypeFromCandidate = (candidate: any, totals: TypedTotalsAcc
         setMineralConfidence(mineralsConfidenceByType, tag, 'medium');
       }
     });
-  }
-
-  if (vitaminMap && typeof vitaminMap === 'object') {
-    VITAMIN_TYPE_KEYS.forEach(tag => addToTotals(vitaminsByType, tag, vitaminMap?.[tag]));
   }
 
   if (aminoMap && typeof aminoMap === 'object') {
@@ -439,24 +434,32 @@ const applyMineralDetails = (minerals: any, totals: TypedTotalsAccumulator) => {
   });
 };
 
-const applyVitaminDetails = (vitamins: any, totals: TypedTotalsAccumulator) => {
-  if (!vitamins) return;
+const readVitaminAmounts = (candidates: any[]): Record<string, number> => {
+  const amounts: Record<string, number> = {};
+  const setVitaminAmount = (tag: VitaminType, value: unknown) => {
+    if (amounts[tag] !== undefined) return;
+    const amount = parseNumberValue(value);
+    if (amount !== null && Number.isFinite(amount) && amount >= 0) amounts[tag] = amount;
+  };
 
-  const { vitaminsByType } = totals;
+  // The backend can return the same vitamins in its details and legacy map.
+  for (const candidate of candidates) {
+    const vitamins = candidate?.nutritionDetails?.vitamins;
+    for (const tag of VITAMIN_TYPE_KEYS) setVitaminAmount(tag, vitamins?.[tag]);
 
-  VITAMIN_TYPE_KEYS.forEach(tag => {
-    addToTotals(vitaminsByType, tag, vitamins?.[tag]);
-  });
-
-  getLegacyRows(vitamins).forEach((item: any) => {
-    const key = normalizeNutrientKey(item?.name ?? item?.tag);
-
-    if (!VITAMIN_TYPE_KEYS.includes(key as VitaminType)) {
-      return;
+    for (const item of getLegacyRows(vitamins)) {
+      const tag = normalizeNutrientKey(item?.name ?? item?.tag) as VitaminType;
+      if (!VITAMIN_TYPE_KEYS.includes(tag)) continue;
+      setVitaminAmount(tag, item?.amountMg ?? item?.amount_mg ?? item?.amount);
     }
+  }
 
-    addToTotals(vitaminsByType, key, item?.amountMg ?? item?.amount_mg ?? item?.amount);
-  });
+  for (const candidate of candidates) {
+    const vitaminMap = candidate?.vitaminsByType ?? candidate?.vitaminByType;
+    for (const tag of VITAMIN_TYPE_KEYS) setVitaminAmount(tag, vitaminMap?.[tag]);
+  }
+
+  return amounts;
 };
 
 const applyDetailsFromCandidate = (candidate: any, totals: TypedTotalsAccumulator) => {
@@ -473,8 +476,6 @@ const applyDetailsFromCandidate = (candidate: any, totals: TypedTotalsAccumulato
   applyAminoAcidDetails(details.aminoAcids, totals);
 
   applyMineralDetails(details.minerals, totals);
-
-  applyVitaminDetails(details.vitamins, totals);
 };
 
 export const extractTypedTotals = (data: any, parsedContent: any) => {
@@ -509,24 +510,25 @@ export const extractTypedTotals = (data: any, parsedContent: any) => {
     applyDetailsFromCandidate(candidate, totals);
   }
 
+  Object.assign(totals.vitaminsByType, readVitaminAmounts(candidates));
   return totals;
 };
 
 export const hasAnyTypedTotals = (values: Record<string, number>) => Object.values(values).some(value => (value ?? 0) > 0);
 
 const readAlcoholGrams = (candidate: any): number | null =>
-  pickFirstNumber(candidate, ['alcoholGrams', 'alcohol_grams'])
-  ?? pickFirstNumber(candidate?.nutritionDetails, ['alcoholGrams', 'alcohol_grams']);
+  pickFirstNumber(candidate, ['alcoholGrams', 'alcohol_grams']) ?? pickFirstNumber(candidate?.nutritionDetails, ['alcoholGrams', 'alcohol_grams']);
 
-const readGlycemicIndex = (candidate: any): number | undefined => normalizeGlycemicIndex(
-  pickFirstNumber(candidate, ['glycemicIndex', 'glycemic_index', 'gi'])
-  ?? pickFirstNumber(candidate?.nutritionDetails, ['glycemicIndex', 'glycemic_index', 'gi'])
-);
+const readGlycemicIndex = (candidate: any): number | undefined =>
+  normalizeGlycemicIndex(
+    pickFirstNumber(candidate, ['glycemicIndex', 'glycemic_index', 'gi']) ??
+      pickFirstNumber(candidate?.nutritionDetails, ['glycemicIndex', 'glycemic_index', 'gi'])
+  );
 
 const readCaffeineMg = (candidate: any): number | null =>
-  pickFirstNumber(candidate, ['caffeineMg', 'caffeine_mg'])
-  ?? pickFirstNumber(candidate?.nutritionDetails, ['caffeineMg', 'caffeine_mg'])
-  ?? pickFirstNumber(candidate?.nutritionDetails?.caffeine, ['totalMg', 'total_mg']);
+  pickFirstNumber(candidate, ['caffeineMg', 'caffeine_mg']) ??
+  pickFirstNumber(candidate?.nutritionDetails, ['caffeineMg', 'caffeine_mg']) ??
+  pickFirstNumber(candidate?.nutritionDetails?.caffeine, ['totalMg', 'total_mg']);
 
 const extractFromCandidate = (candidate: any): NutritionData | null => {
   if (!candidate || typeof candidate !== 'object') return null;
@@ -611,6 +613,13 @@ const extractFromText = (text: string): NutritionData | null => {
   };
 };
 
+const readBioactiveCompoundMg = (candidate: any, compound: string): number | undefined => {
+  const key = `${compound}Mg`;
+  const alternateKey = `${compound}_mg`;
+  const values = [candidate?.[key], candidate?.[alternateKey], candidate?.nutritionDetails?.[key], candidate?.nutritionDetails?.[alternateKey]];
+  return values.find(value => typeof value === 'number' && Number.isFinite(value) && value >= 0);
+};
+
 export const extractStructuredAnalysis = (data: any, parsedContent: any): NutritionData | null => {
   const candidates = [
     data?.nutrition,
@@ -626,17 +635,29 @@ export const extractStructuredAnalysis = (data: any, parsedContent: any): Nutrit
     parsedContent?.macros,
   ];
 
+  const bioactiveCandidates = [...candidates, data];
+  const spermidineMg = bioactiveCandidates.map(candidate => readBioactiveCompoundMg(candidate, 'spermidine')).find(value => value !== undefined);
+  const ergothioneineMg = bioactiveCandidates.map(candidate => readBioactiveCompoundMg(candidate, 'ergothioneine')).find(value => value !== undefined);
+
   for (const candidate of candidates) {
     const extracted = extractFromCandidate(candidate);
     if (extracted) {
       const caffeineMg = extracted.caffeineMg ?? readCaffeineMg(data) ?? readCaffeineMg(parsedContent);
       const alcoholGrams = extracted.alcoholGrams ?? readAlcoholGrams(data) ?? readAlcoholGrams(parsedContent);
-      return { ...extracted, glycemicIndex: extracted.glycemicIndex ?? readGlycemicIndex(data) ?? readGlycemicIndex(parsedContent), alcoholGrams: alcoholGrams === null ? undefined : Math.max(0, alcoholGrams), caffeineMg: caffeineMg === null ? undefined : Math.round(Math.max(0, caffeineMg)) };
+      return {
+        ...extracted,
+        spermidineMg,
+        ergothioneineMg,
+        glycemicIndex: extracted.glycemicIndex ?? readGlycemicIndex(data) ?? readGlycemicIndex(parsedContent),
+        alcoholGrams: alcoholGrams === null ? undefined : Math.max(0, alcoholGrams),
+        caffeineMg: caffeineMg === null ? undefined : Math.round(Math.max(0, caffeineMg)),
+      };
     }
   }
 
   if (typeof data?.content === 'string') {
-    return extractFromText(data.content);
+    const extracted = extractFromText(data.content);
+    return extracted ? { ...extracted, spermidineMg, ergothioneineMg } : null;
   }
 
   return null;
@@ -917,6 +938,8 @@ export const extractAndValidateNutritionAnalysis = ({
 
   const hasTypedNutritionData =
     (analysis.caffeineMg ?? 0) > 0 ||
+    (analysis.spermidineMg ?? 0) > 0 ||
+    (analysis.ergothioneineMg ?? 0) > 0 ||
     (analysis.alcoholGrams ?? 0) > 0 ||
     hasAnyTypedTotals(typedTotals.fiberByType) ||
     hasAnyTypedTotals(typedTotals.fiberSubtypeTotals) ||

@@ -116,6 +116,7 @@ const getNumericRecordValue = (source: object | undefined, key: string): number 
 
 const resolveNutritionValueFromEntries = (entries: NutritionEntry[], trackingKey: string): number =>
   entries.reduce((total, entry) => {
+    if (trackingKey === 'spermidine' || trackingKey === 'ergothioneine') return total + getNumericRecordValue(entry, `${trackingKey}Mg`);
     if (trackingKey === 'caffeine') return total + getNumericRecordValue(entry, 'caffeineMg');
     const sources = [entry.fiberByType, entry.fiberSubtypeTotals, entry.polyphenolByType, entry.mineralsByType, entry.vitaminsByType, entry.aminoAcidsByType];
 

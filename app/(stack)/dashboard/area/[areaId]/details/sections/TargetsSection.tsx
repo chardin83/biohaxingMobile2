@@ -38,7 +38,7 @@ export default function TargetsSection({
     { targets: tip.vitaminTargets, labelGroup: 'vitaminLabels' },
     { targets: tip.aminoAcidTargets, labelGroup: 'aminoAcidLabels' },
     { targets: tip.trackingTargets, labelGroup: 'weeklyTrackingLabels' },
-    { targets: tip.nutrientTargets, labelGroup: '' },
+    { targets: tip.nutrientTargets, labelGroup: 'nutrientLabels' },
   ];
   const rows = [
     ...nutritionGroups.flatMap(({ targets, labelGroup }) =>

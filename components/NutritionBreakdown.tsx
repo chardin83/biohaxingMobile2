@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
-import { ESSENTIAL_AMINO_ACID_KEYS, OTHER_AMINO_ACID_KEYS } from '@/constants/aminoAcids';
-import { FIBER_CATEGORY_SUBTYPES, FIBER_TYPE_KEYS, type FiberSubtype } from '@/constants/fiber';
-import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
-import { POLYPHENOL_TYPE_KEYS } from '@/constants/polyphenols';
+import { ESSENTIAL_AMINO_ACID_KEYS, isAminoAcidTargetTag, OTHER_AMINO_ACID_KEYS } from '@/constants/aminoAcids';
+import { FIBER_CATEGORY_SUBTYPES, FIBER_TYPE_KEYS, type FiberSubtype, isFiberSubtypeTargetTag, isFiberTargetTag } from '@/constants/fiber';
+import { isMineralTargetTag, MINERAL_TYPE_KEYS } from '@/constants/minerals';
+import { isPolyphenolTargetTag, POLYPHENOL_TYPE_KEYS } from '@/constants/polyphenols';
 import { PREMIUM } from '@/constants/Premium';
-import { VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
+import { isVitaminTargetTag, VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
 import { useFreePhotoAnalysesRemaining } from '@/hooks/nutrition/useFreePhotoAnalysesRemaining';
 
 import { Collapsible } from './Collapsible';
@@ -29,6 +29,22 @@ type NutritionContentProps = {
 
 type NutritionBreakdownProps = NutritionContentProps & {
   existingDataOnly?: boolean;
+  focusedNutrient?: string;
+};
+
+const focusedRowStyle = (colors: ReturnType<typeof useTheme>['colors']): ViewStyle => ({
+  borderWidth: 1,
+  borderColor: colors.primary,
+  borderBottomColor: colors.primary,
+  borderRadius: 6,
+  backgroundColor: colors.primaryVeryWeak,
+  paddingHorizontal: 8,
+  paddingVertical: 4,
+});
+
+const FocusedNutrientRow = ({ focused, children }: React.PropsWithChildren<{ focused: boolean }>) => {
+  const { colors } = useTheme();
+  return focused ? <View style={focusedRowStyle(colors)}>{children}</View> : <>{children}</>;
 };
 
 const hasAnyTypedTotals = (values?: Partial<Record<string, number>>): boolean => Object.values(values ?? {}).some(value => (value ?? 0) > 0);
@@ -130,7 +146,11 @@ type NutrientDetailsProps = NutritionContentProps & {
   showAnalysisInfo: boolean;
 };
 
-type PremiumNutrientDetailsProps = NutrientDetailsProps & {
+type FocusableNutrientDetailsProps = NutrientDetailsProps & {
+  focusedNutrient?: string;
+};
+
+type PremiumNutrientDetailsProps = FocusableNutrientDetailsProps & {
   showPremiumLink: boolean;
   analysisPanelColor: ViewStyle;
   onPremium: () => void;
@@ -144,6 +164,7 @@ type AlcoholSectionProps = {
 const ProteinSection = ({
   nutrition,
   keyPrefix,
+  focusedNutrient = '',
   hasAnalysisAccess,
   showAnalysisInfo,
   showPremiumLink,
@@ -153,14 +174,14 @@ const ProteinSection = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { protein, aminoAcidsByType } = nutrition;
-  const hasAminoAcids = hasAnyTypedTotals(aminoAcidsByType);
+  const hasAminoAcids = hasAnyTypedTotals(aminoAcidsByType) || isAminoAcidTargetTag(focusedNutrient);
 
   return (
-    <View style={[styles.nutrientRow, { borderColor: colors.textMuted }]}>
+    <View style={[styles.nutrientRow, { borderColor: colors.textMuted }, focusedNutrient === 'protein' && focusedRowStyle(colors)]}>
       <Collapsible
         {...collapsibleHeader(t('journal:nutritionLogger.protein', { value: protein }), nutrition.aiEstimatedNutrients?.includes('protein'))}
         titleType="default"
-        initialCollapsed
+        initialCollapsed={!(focusedNutrient === 'protein' || isAminoAcidTargetTag(focusedNutrient))}
         leftContent={<IconSymbol name="protein" size={14} color={colors.textMuted} />}
       >
         <View style={[styles.biohaxingPanel, analysisPanelColor]} testID="nutrition-amino-acids">
@@ -176,22 +197,24 @@ const ProteinSection = ({
               </ThemedText>
 
               <ThemedText type="default" style={{ color: colors.textMuted }}>
-                • {t('journal:nutritionLogger.essentialAminoAcidsTotal')}: {(getEssentialAminoTotalMg(aminoAcidsByType!) / 1000).toFixed(1)} g
+                • {t('journal:nutritionLogger.essentialAminoAcidsTotal')}: {(getEssentialAminoTotalMg(aminoAcidsByType ?? {}) / 1000).toFixed(1)} g
               </ThemedText>
 
               {ESSENTIAL_AMINO_ACID_KEYS.map(key => {
                 const value = aminoAcidsByType?.[key] ?? 0;
 
-                if (value <= 0) return null;
+                if (value <= 0 && focusedNutrient !== key) return null;
 
                 return (
-                  <ThemedText key={`${keyPrefix}_${key}`} type="default">
-                    • {t(`journal:nutritionLogger.aminoAcidLabels.${key}`)}: {(value / 1000).toFixed(1)} g
-                  </ThemedText>
+                  <FocusedNutrientRow key={`${keyPrefix}_${key}`} focused={focusedNutrient === key}>
+                    <ThemedText type="default">
+                      • {t(`journal:nutritionLogger.aminoAcidLabels.${key}`)}: {aminoAcidsByType?.[key] === undefined ? '—' : `${(value / 1000).toFixed(1)} g`}
+                    </ThemedText>
+                  </FocusedNutrientRow>
                 );
               })}
 
-              {OTHER_AMINO_ACID_KEYS.some(key => (aminoAcidsByType?.[key] ?? 0) > 0) && (
+              {OTHER_AMINO_ACID_KEYS.some(key => (aminoAcidsByType?.[key] ?? 0) > 0 || focusedNutrient === key) && (
                 <>
                   <ThemedText type="caption" style={[styles.aminoGroupHeader, styles.aminoGroupHeaderSecond, { color: colors.textMuted }]}>
                     {t('journal:nutritionLogger.otherAminoAcidsTitle')}
@@ -200,12 +223,15 @@ const ProteinSection = ({
                   {OTHER_AMINO_ACID_KEYS.map(key => {
                     const value = aminoAcidsByType?.[key] ?? 0;
 
-                    if (value <= 0) return null;
+                    if (value <= 0 && focusedNutrient !== key) return null;
 
                     return (
-                      <ThemedText key={`${keyPrefix}_${key}`} type="default">
-                        • {t(`journal:nutritionLogger.aminoAcidLabels.${key}`)}: {(value / 1000).toFixed(1)} g
-                      </ThemedText>
+                      <FocusedNutrientRow key={`${keyPrefix}_${key}`} focused={focusedNutrient === key}>
+                        <ThemedText type="default">
+                          • {t(`journal:nutritionLogger.aminoAcidLabels.${key}`)}:{' '}
+                          {aminoAcidsByType?.[key] === undefined ? '—' : `${(value / 1000).toFixed(1)} g`}
+                        </ThemedText>
+                      </FocusedNutrientRow>
                     );
                   })}
                 </>
@@ -227,6 +253,7 @@ const ProteinSection = ({
 const FiberSection = ({
   nutrition,
   keyPrefix,
+  focusedNutrient = '',
   hasAnalysisAccess,
   showAnalysisInfo,
   showPremiumLink,
@@ -252,7 +279,7 @@ const FiberSection = ({
         label: t(`journal:nutritionLogger.fiberSubtypeLabels.${subtype}`),
         amount: fiberSubtypeTotals?.[subtype] ?? 0,
       }))
-      .filter(item => item.amount > 0);
+      .filter(item => item.amount > 0 || item.subtype === focusedNutrient);
   };
 
   let premiumMessageKey = 'journal:nutritionLogger.fiberTypesPremium';
@@ -263,12 +290,12 @@ const FiberSection = ({
   }
 
   return (
-    <View style={[styles.nutrientRow, { borderColor: colors.textMuted }]}>
+    <View style={[styles.nutrientRow, { borderColor: colors.textMuted }, focusedNutrient === 'fiber_total' && focusedRowStyle(colors)]}>
       <Collapsible
         {...collapsibleHeader(t('journal:nutritionLogger.fiber', { value: fiber }), nutrition.aiEstimatedNutrients?.includes('fiber'))}
         titleType="default"
         contentStyle={[styles.premiumDropdown, analysisPanelColor]}
-        initialCollapsed
+        initialCollapsed={!(isFiberTargetTag(focusedNutrient) || isFiberSubtypeTargetTag(focusedNutrient))}
         leftContent={<IconSymbol name="fiber" size={14} color={colors.textMuted} />}
       >
         {!hasAnalysisAccess ? (
@@ -283,24 +310,32 @@ const FiberSection = ({
             {t('journal:nutritionLogger.extraNutritionMissing')}
           </ThemedText>
         )}
-        {hasAnalyzedFiberTypes &&
+        {(hasAnalyzedFiberTypes || isFiberTargetTag(focusedNutrient) || isFiberSubtypeTargetTag(focusedNutrient)) &&
           FIBER_TYPE_KEYS.map(key => {
             const value = fiberByType?.[key] ?? 0;
 
             const subtypeRows = getFiberSubtypeAmountsForCategory(key);
-            if (value <= 0 && subtypeRows.length === 0) return null;
+            if (value <= 0 && subtypeRows.length === 0 && (focusedNutrient !== key || key === 'fiber_total')) return null;
+            const isFocused = focusedNutrient === key;
+            const showAmount = value > 0 || (isFocused && fiberByType?.[key] !== undefined);
+            let amountText = isFocused ? ': —' : '';
+            if (showAmount) amountText = `: ${value.toFixed(1)} g`;
 
             return (
               <View key={`${keyPrefix}_${key}`} style={styles.fiberCategoryRow}>
-                <ThemedText type="default">
-                  • {t(`journal:nutritionLogger.fiberLabels.${key}`)}
-                  {value > 0 ? `: ${value.toFixed(1)} g` : ''}
-                </ThemedText>
+                <FocusedNutrientRow focused={focusedNutrient === key}>
+                  <ThemedText type="default">
+                    • {t(`journal:nutritionLogger.fiberLabels.${key}`)}
+                    {amountText}
+                  </ThemedText>
+                </FocusedNutrientRow>
 
                 {subtypeRows.map(row => (
-                  <ThemedText key={`${keyPrefix}_${key}_${row.subtype}`} type="caption" style={styles.fiberSubtypeText}>
-                    - {row.label}: {row.amount.toFixed(1)} g
-                  </ThemedText>
+                  <FocusedNutrientRow key={`${keyPrefix}_${key}_${row.subtype}`} focused={focusedNutrient === row.subtype}>
+                    <ThemedText type="caption" style={styles.fiberSubtypeText}>
+                      - {row.label}: {fiberSubtypeTotals?.[row.subtype] === undefined ? '—' : `${row.amount.toFixed(1)} g`}
+                    </ThemedText>
+                  </FocusedNutrientRow>
                 ))}
               </View>
             );
@@ -311,13 +346,16 @@ const FiberSection = ({
   );
 };
 
-const MineralsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysisInfo }: NutrientDetailsProps) => {
+const MineralsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAnalysisAccess, showAnalysisInfo }: FocusableNutrientDetailsProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { mineralsByType, mineralsConfidenceByType } = nutrition;
 
   return (
-    <View style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }]} testID="nutrition-minerals">
+    <View
+      style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }, focusedNutrient === 'minerals_total' && focusedRowStyle(colors)]}
+      testID="nutrition-minerals"
+    >
       <Collapsible
         {...collapsibleHeader(
           t('journal:nutritionLogger.minerals', {
@@ -326,7 +364,7 @@ const MineralsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysis
           Boolean(nutrition.aiEstimatedMinerals?.length)
         )}
         titleType="default"
-        initialCollapsed
+        initialCollapsed={!isMineralTargetTag(focusedNutrient)}
       >
         {showAnalysisInfo && !PREMIUM && (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
@@ -341,16 +379,18 @@ const MineralsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysis
         {MINERAL_TYPE_KEYS.filter(key => key !== 'minerals_total').map(key => {
           const value = mineralsByType?.[key];
 
-          if (value === undefined) return null;
+          if (value === undefined && focusedNutrient !== key) return null;
 
           return (
-            <NutrientValue key={`${keyPrefix}_${key}`} aiEstimated={nutrition.aiEstimatedMinerals?.includes(key)}>
-              <ThemedText type="default">
-                • {t(`journal:nutritionLogger.mineralLabels.${key}`)}: {value.toFixed(1)} mg
-                {' • '}
-                {t(getConfidenceLabelKey(mineralsConfidenceByType?.[key] ?? 'unknown'))}
-              </ThemedText>
-            </NutrientValue>
+            <FocusedNutrientRow key={`${keyPrefix}_${key}`} focused={focusedNutrient === key}>
+              <NutrientValue aiEstimated={nutrition.aiEstimatedMinerals?.includes(key)}>
+                <ThemedText type="default">
+                  • {t(`journal:nutritionLogger.mineralLabels.${key}`)}: {value === undefined ? '—' : `${value.toFixed(1)} mg`}
+                  {' • '}
+                  {t(getConfidenceLabelKey(mineralsConfidenceByType?.[key] ?? 'unknown'))}
+                </ThemedText>
+              </NutrientValue>
+            </FocusedNutrientRow>
           );
         })}
       </Collapsible>
@@ -358,13 +398,16 @@ const MineralsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysis
   );
 };
 
-const VitaminsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysisInfo }: NutrientDetailsProps) => {
+const VitaminsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAnalysisAccess, showAnalysisInfo }: FocusableNutrientDetailsProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { vitaminsByType } = nutrition;
 
   return (
-    <View style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }]} testID="nutrition-vitamins">
+    <View
+      style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }, focusedNutrient === 'vitamins_total' && focusedRowStyle(colors)]}
+      testID="nutrition-vitamins"
+    >
       <Collapsible
         {...collapsibleHeader(
           t('journal:nutritionLogger.vitamins', {
@@ -373,7 +416,7 @@ const VitaminsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysis
           Boolean(nutrition.aiEstimatedVitamins?.length)
         )}
         titleType="default"
-        initialCollapsed
+        initialCollapsed={!isVitaminTargetTag(focusedNutrient)}
       >
         {showAnalysisInfo && !PREMIUM && (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
@@ -388,14 +431,16 @@ const VitaminsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysis
         {VITAMIN_TYPE_KEYS.filter(key => key !== 'vitamins_total').map(key => {
           const value = vitaminsByType?.[key];
 
-          if (value === undefined) return null;
+          if (value === undefined && focusedNutrient !== key) return null;
 
           return (
-            <NutrientValue key={`${keyPrefix}_${key}`} aiEstimated={nutrition.aiEstimatedVitamins?.includes(key)}>
-              <ThemedText type="default">
-                • {t(`journal:nutritionLogger.vitaminLabels.${key}`)}: {formatMilligramValue(value)} mg
-              </ThemedText>
-            </NutrientValue>
+            <FocusedNutrientRow key={`${keyPrefix}_${key}`} focused={focusedNutrient === key}>
+              <NutrientValue aiEstimated={nutrition.aiEstimatedVitamins?.includes(key)}>
+                <ThemedText type="default">
+                  • {t(`journal:nutritionLogger.vitaminLabels.${key}`)}: {value === undefined ? '—' : `${formatMilligramValue(value)} mg`}
+                </ThemedText>
+              </NutrientValue>
+            </FocusedNutrientRow>
           );
         })}
       </Collapsible>
@@ -451,7 +496,7 @@ const MicrobiomeSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalys
   );
 };
 
-const PolyphenolsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysisInfo }: NutrientDetailsProps) => {
+const PolyphenolsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAnalysisAccess, showAnalysisInfo }: FocusableNutrientDetailsProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { polyphenolByType } = nutrition;
@@ -467,7 +512,14 @@ const PolyphenolsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnaly
   }
 
   return (
-    <View style={[styles.nutrientRow, { borderBottomColor: hasAnalysisAccess ? colors.infoDefault : colors.goldSoft }]} testID="nutrition-polyphenols">
+    <View
+      style={[
+        styles.nutrientRow,
+        { borderBottomColor: hasAnalysisAccess ? colors.infoDefault : colors.goldSoft },
+        focusedNutrient === 'polyphenols_total' && focusedRowStyle(colors),
+      ]}
+      testID="nutrition-polyphenols"
+    >
       <Collapsible
         {...collapsibleHeader(
           t('journal:nutritionLogger.polyphenols', {
@@ -475,7 +527,7 @@ const PolyphenolsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnaly
           })
         )}
         titleType="default"
-        initialCollapsed
+        initialCollapsed={!isPolyphenolTargetTag(focusedNutrient)}
         leftContent={<IconSymbol name="polyphenol" size={14} color={colors.textMuted} />}
       >
         {showAnalysisInfo && !hasAnalysisAccess && (
@@ -496,16 +548,44 @@ const PolyphenolsSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnaly
           </ThemedText>
         )}
         {POLYPHENOL_TYPE_KEYS.filter(key => key !== 'polyphenols_total').map(key => {
-          const value = polyphenolByType?.[key] ?? 0;
+          const value = polyphenolByType?.[key];
 
-          if (value <= 0) return null;
+          if ((value ?? 0) <= 0 && focusedNutrient !== key) return null;
 
           return (
-            <ThemedText key={`${keyPrefix}_${key}`} type="default">
-              • {t(`journal:nutritionLogger.polyphenolLabels.${key}`)}: {value.toFixed(1)} mg
-            </ThemedText>
+            <FocusedNutrientRow key={`${keyPrefix}_${key}`} focused={focusedNutrient === key}>
+              <ThemedText type="default">
+                • {t(`journal:nutritionLogger.polyphenolLabels.${key}`)}: {value === undefined ? '—' : `${value.toFixed(1)} mg`}
+              </ThemedText>
+            </FocusedNutrientRow>
           );
         })}
+      </Collapsible>
+    </View>
+  );
+};
+
+const BioactiveCompoundsSection = ({ spermidineMg, ergothioneineMg, focusedNutrient }: Pick<NutritionData, 'spermidineMg' | 'ergothioneineMg'> & { focusedNutrient?: string }) => {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+
+  return (
+    <View style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }]} testID="nutrition-bioactive-compounds">
+      <Collapsible {...collapsibleHeader(t('journal:nutritionLogger.bioactiveCompounds'))} titleType="default" initialCollapsed={focusedNutrient !== 'spermidine' && focusedNutrient !== 'ergothioneine'}>
+        <View style={[styles.nutrientValue, focusedNutrient === 'spermidine' && focusedRowStyle(colors)]}>
+          <NutrientText
+            text={t('journal:nutritionLogger.spermidineAmount', {
+              value: spermidineMg === undefined ? '—' : `${formatMilligramValue(spermidineMg)} mg`,
+            })}
+          />
+        </View>
+        <View style={[styles.nutrientValue, focusedNutrient === 'ergothioneine' && focusedRowStyle(colors)]}>
+          <NutrientText
+            text={t('journal:nutritionLogger.ergothioneineAmount', {
+              value: ergothioneineMg === undefined ? '—' : `${formatMilligramValue(ergothioneineMg)} mg`,
+            })}
+          />
+        </View>
       </Collapsible>
     </View>
   );
@@ -542,7 +622,7 @@ const AlcoholSection = ({ nutrition, onAlcoholInfo }: AlcoholSectionProps) => {
   );
 };
 
-const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyPrefix, existingDataOnly = false }) => {
+const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyPrefix, existingDataOnly = false, focusedNutrient }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const trialsRemaining = useFreePhotoAnalysesRemaining();
@@ -556,11 +636,13 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
   const [premiumVisible, setPremiumVisible] = useState(false);
   const [alcoholInfoVisible, setAlcoholInfoVisible] = useState(false);
 
-  const { calories, carbohydrates, fat, caffeineMg } = nutrition;
+  const { calories, carbohydrates, fat, caffeineMg, glycemicIndex, glycemicIndexIsEstimate } = nutrition;
+  const glycemicIndexPrefix = glycemicIndexIsEstimate ? '≈' : '';
+  const glycemicIndexValue = glycemicIndex === undefined ? '—' : `${glycemicIndexPrefix}${Math.round(glycemicIndex)}`;
 
   return (
     <>
-      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }]}>
+      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }, focusedNutrient === 'calories' && focusedRowStyle(colors)]}>
         <IconSymbol name="flame" size={16} color={colors.textMuted} />
         <NutrientText aiEstimated={nutrition.aiEstimatedNutrients?.includes('calories')} text={t('journal:nutritionLogger.calories', { value: calories })} />
       </View>
@@ -568,6 +650,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
       <ProteinSection
         nutrition={nutrition}
         keyPrefix={keyPrefix}
+        focusedNutrient={focusedNutrient}
         hasAnalysisAccess={hasAnalysisAccess}
         showAnalysisInfo={showAnalysisInfo}
         showPremiumLink={showPremiumLink}
@@ -575,7 +658,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
         onPremium={() => setPremiumVisible(true)}
       />
 
-      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }]}>
+      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }, focusedNutrient === 'carbohydrates' && focusedRowStyle(colors)]}>
         <IconSymbol name="carbs" size={16} color={colors.textMuted} />
         <NutrientText
           aiEstimated={nutrition.aiEstimatedNutrients?.includes('carbohydrates')}
@@ -583,7 +666,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
         />
       </View>
 
-      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }]}>
+      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }, focusedNutrient === 'fat' && focusedRowStyle(colors)]}>
         <IconSymbol name="fat" size={16} color={colors.textMuted} />
         <NutrientText aiEstimated={nutrition.aiEstimatedNutrients?.includes('fat')} text={t('journal:nutritionLogger.fat', { value: fat })} />
       </View>
@@ -591,6 +674,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
       <FiberSection
         nutrition={nutrition}
         keyPrefix={keyPrefix}
+        focusedNutrient={focusedNutrient}
         hasAnalysisAccess={hasAnalysisAccess}
         showAnalysisInfo={showAnalysisInfo}
         showPremiumLink={showPremiumLink}
@@ -598,11 +682,26 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
         onPremium={() => setPremiumVisible(true)}
       />
 
-      <MineralsSection nutrition={nutrition} keyPrefix={keyPrefix} hasAnalysisAccess={hasAnalysisAccess} showAnalysisInfo={showAnalysisInfo} />
+      <MineralsSection
+        focusedNutrient={focusedNutrient}
+        nutrition={nutrition}
+        keyPrefix={keyPrefix}
+        hasAnalysisAccess={hasAnalysisAccess}
+        showAnalysisInfo={showAnalysisInfo}
+      />
 
-      <VitaminsSection nutrition={nutrition} keyPrefix={keyPrefix} hasAnalysisAccess={hasAnalysisAccess} showAnalysisInfo={showAnalysisInfo} />
+      <VitaminsSection
+        focusedNutrient={focusedNutrient}
+        nutrition={nutrition}
+        keyPrefix={keyPrefix}
+        hasAnalysisAccess={hasAnalysisAccess}
+        showAnalysisInfo={showAnalysisInfo}
+      />
 
-      <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }]} testID="nutrition-caffeine">
+      <View
+        style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }, focusedNutrient === 'caffeine' && focusedRowStyle(colors)]}
+        testID="nutrition-caffeine"
+      >
         <IconSymbol name="caffeine" size={16} color={colors.textMuted} />
         <NutrientText
           aiEstimated={nutrition.aiEstimatedNutrients?.includes('caffeineMg')}
@@ -610,8 +709,12 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
         />
       </View>
       <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }]} testID="nutrition-gi">
-        <NutrientText aiEstimated={nutrition.aiEstimatedNutrients?.includes('glycemicIndex')}
-          text={t('journal:nutritionLogger.glycemicIndexAmount', { value: nutrition.glycemicIndex === undefined ? '—' : `${nutrition.glycemicIndexIsEstimate ? '≈' : ''}${Math.round(nutrition.glycemicIndex)}` })} />
+        <NutrientText
+          aiEstimated={nutrition.aiEstimatedNutrients?.includes('glycemicIndex')}
+          text={t('journal:nutritionLogger.glycemicIndexAmount', {
+            value: glycemicIndexValue,
+          })}
+        />
       </View>
       {nutrition.glycemicIndexCoverage !== undefined && (
         <ThemedText type="caption" style={{ color: colors.textMuted }}>
@@ -623,7 +726,19 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
       <View style={[styles.biohaxingPanel, analysisPanelColor]} testID="nutrition-biohaxing-extras">
         <MicrobiomeSection nutrition={nutrition} keyPrefix={keyPrefix} hasAnalysisAccess={hasAnalysisAccess} showAnalysisInfo={showAnalysisInfo} />
 
-        <PolyphenolsSection nutrition={nutrition} keyPrefix={keyPrefix} hasAnalysisAccess={hasAnalysisAccess} showAnalysisInfo={showAnalysisInfo} />
+        <PolyphenolsSection
+          focusedNutrient={focusedNutrient}
+          nutrition={nutrition}
+          keyPrefix={keyPrefix}
+          hasAnalysisAccess={hasAnalysisAccess}
+          showAnalysisInfo={showAnalysisInfo}
+        />
+
+        <BioactiveCompoundsSection
+          focusedNutrient={focusedNutrient}
+          spermidineMg={nutrition.spermidineMg}
+          ergothioneineMg={nutrition.ergothioneineMg}
+        />
 
         {showPremiumLink && (
           <View style={styles.premiumFooter} testID="nutrition-extras-premium-footer">

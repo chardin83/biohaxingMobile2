@@ -15,7 +15,7 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import TextInput from '@/components/ui/inputs/TextInput';
 import Notice from '@/components/ui/Notice';
 import { PressableCard } from '@/components/ui/PressableCard';
-import { bodyParts as allBodyParts } from '@/locales/bodyParts';
+import { type BodyPart, bodyParts as allBodyParts } from '@/locales/bodyParts';
 import { TargetPeriod, Tip, tips } from '@/locales/tips';
 import { PlanCategory } from '@/types/planCategory';
 import { getTipUserAge, matchesTipAge } from '@/utils/tipAge';
@@ -39,7 +39,7 @@ export default function TipsSearchScreen() {
   const [showFilter, setShowFilter] = useState(false);
   const [selectedLevels, setSelectedLevels] = useState<number[]>([]);
   const [selectedPlanCategories, setSelectedPlanCategories] = useState<PlanCategory[]>([]);
-  const [selectedBodyParts, setSelectedBodyParts] = useState<string[]>([]);
+  const [selectedBodyParts, setSelectedBodyParts] = useState<BodyPart['id'][]>([]);
   const [selectedTargetPeriods, setSelectedTargetPeriods] = useState<TargetPeriod[]>([]);
   const [hasTargetsFilter, setHasTargetsFilter] = useState<boolean | null>(null);
   const [inPlanFilter, setInPlanFilter] = useState<boolean | null>(null);

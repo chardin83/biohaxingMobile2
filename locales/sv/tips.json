@@ -97,7 +97,7 @@
           "details": "Ett glas 250 ml berikad mjölk eller växtdryck ger omkring 100-130 IE D-vitamin."
         },
         "chanterelles": {
-          "details": "100 g kantareller ger ungefär 400 IE D-vitamin och är rika på kalium och järn."
+          "details": "Kantareller innehåller D2. Appens referensvärde för 100 g färska kantareller är 5,3 mikrogram, cirka 212 IE."
         }
       }
     }
@@ -636,6 +636,30 @@
         },
         "chicoryRoot": {
           "details": "Cikoriarot är en källa till inulin. Koncentrerade produkter kan ge gasbesvär; börja försiktigt."
+        }
+      }
+    }
+  },
+  "mushroom_beta_glucans": {
+    "title": "Betaglukaner från svamp",
+    "description": "Betaglukaner från svamp är fibrer i svampens cellväggar. De finns bland annat i shiitake, kungsmussling och ostronskivling. Deras förgrenade struktur skiljer sig från betaglukanerna i havre och korn.\n\nTarmbakterier kan använda vissa av de här fibrerna som näring. När forskare lät mänskliga tarmbakterier fermentera kungsmussling och ostronskivling i laboratoriet bildades kortkedjiga fettsyror, bland annat acetat, propionat och butyrat. Butyrat är en energikälla för cellerna i tjocktarmens slemhinna. Försöken visar vad som kan hända när svampen bryts ned. Effekten av vanliga portioner hos människor är mindre väl undersökt.\n\nSvampens betaglukaner studeras också för sin påverkan på immunförsvaret. I en randomiserad studie på barn med återkommande luftvägsinfektioner var 36 procent infektionsfria under behandlingen med pleuran, ett extrakt från ostronskivling, och C-vitamin. Motsvarande andel var 21 procent med enbart C-vitamin. Resultatet gäller det testade tillskottet och den studerade gruppen.",
+    "areas": {
+      "digestiveHealth": "Svamp bidrar med fibrer som vissa tarmbakterier kan bryta ned till kortkedjiga fettsyror. Den effekten har observerats i laboratorieförsök med mänskliga tarmbakterier.",
+      "immuneSupport": "I en randomiserad studie på barn med återkommande luftvägsinfektioner var fler infektionsfria med pleuran från ostronskivling och C-vitamin än med enbart C-vitamin. Studien gällde ett extrakt. Effekten av att äta vanlig matsvamp är mindre väl undersökt."
+    },
+    "nutritionFoods": {
+      "items": {
+        "chanterelles": {
+          "details": "Väg kantarellerna färska. Referensvärdet bygger på svamphatten och har räknats om från torrvikt."
+        },
+        "shiitakeMushrooms": {
+          "details": "Väg svampen färsk före tillagning. Referensvärdet har räknats om från torrvikt med uppmätt vattenhalt."
+        },
+        "kingOysterMushrooms": {
+          "details": "Väg svampen färsk före tillagning. Referensvärdet har räknats om från torrvikt med uppmätt vattenhalt."
+        },
+        "oysterMushrooms": {
+          "details": "Väg svampen färsk före tillagning. Referensvärdet har räknats om från torrvikt med uppmätt vattenhalt."
         }
       }
     }
@@ -1265,6 +1289,61 @@
     "areas": {
       "sleepQuality": "Tydlig skillnad mellan dagsljus och dämpat kvällsljus hjälper dygnsrytmen. LED-ljusets styrka, spektrum och tidpunkt spelar roll för melatonin och sömn.",
       "nervousSystem": "Ljus via ögonen påverkar nervsystemets reglering av vakenhet och dygnsrytm. Flimmer kan belasta synsystemet och ge ögontrötthet, huvudvärk eller migränbesvär hos känsliga personer. Vissa blinkmönster kan utlösa anfall vid fotosensitiv epilepsi. Effekten beror bland annat på frekvens och hur kraftigt ljuset varierar; det är inte visat att allt LED-flimmer ger ett generellt stresspåslag i nervsystemet."
+    }
+  },
+  "spermidine": {
+    "title": "Spermidin",
+    "description": "Spermidin är en polyamin, en liten molekyl som kroppen själv bildar och som också finns i maten. Polyaminer hjälper celler att växa och dela sig och samverkar med DNA och RNA. I cell- och djurstudier har spermidin kopplats till autofagi, den process där cellen bryter ned och återvinner delar av sitt innehåll. Forskarna undersöker om detta har betydelse för hur människor åldras.\n\nVetegroddar, sojabönor och vissa svampar, som shiitake, är exempel på livsmedel med spermidin. Lagrad parmesan är också ett exempel. Halten kan variera med sort, tillagning och lagring. Som ungefärliga exempel ger 10 g vetegroddar 3,5 mg, 100 g kokta sojabönor 5,1 mg och 100 g färsk shiitake 5,6 mg.\n\nSamband mellan spermidinrik kost och hälsa i observationsstudier kan också spegla andra skillnader i kost och levnadsvanor. I den randomiserade SmartAge-studien förbättrade ett års tillskott med 0,9 mg spermidin per dag inte studiens primära minnesmått jämfört med placebo. Effekten av tillskott på människors livslängd är fortfarande okänd.",
+    "targetDescription": "Appens uppföljningsmål är 5 mg per dag. Det är ett valt spårningsvärde. När du analyserar en måltid uppskattar AI mängden spermidin utifrån bekräftade ingredienser, portionsvikter och tillagning. För tillskott loggar du mängden spermidin i mg enligt etiketten. Appen summerar mat och loggade tillskott för dagen.",
+    "nutritionFoods": {
+      "items": {
+        "chanterelles": {
+          "details": "Väg kantarellerna färska. Halten av spermidin kan variera mellan svampprover."
+        },
+        "soybeans": {
+          "details": "Kokta sojabönor innehåller spermidin. Väg bönorna efter kokning och avrinning när du loggar portionen."
+        },
+        "shiitakeMushrooms": {
+          "details": "Väg svampen färsk. Spermidinvärdet gäller färsk shiitake."
+        },
+        "kingOysterMushrooms": {
+          "details": "Väg kungsmusslingen färsk. Referensvärdet gäller färskvikt."
+        },
+        "oysterMushrooms": {
+          "details": "Väg ostronskivlingen färsk. Spermidinvärdet är omräknat från en mätning på torrvikt."
+        },
+        "parmesan": {
+          "details": "Den uppmätta halten av spermidin i parmesan varierar mycket mellan olika studier."
+        }
+      }
+    },
+    "areas": {
+      "longevity": "Spermidin studeras inom åldrandeforskning eftersom det i experimentella modeller kan påverka cellernas återvinning. Det finns ännu begränsad kunskap om vad detta betyder för människors livslängd.",
+      "mind": "Spermidin har studerats för sin möjliga påverkan på minnet. I SmartAge-studien förbättrade ett års tillskott inte det primära minnesmåttet jämfört med placebo hos äldre personer som upplevde att minnet försämrats."
+    }
+  },
+  "ergothioneine": {
+    "title": "Ergotionein",
+    "description": "Ergotionein är ett svavelhaltigt ämne som bildas av bland annat svampar. Shiitake, ostronskivling och andra matsvampar är källor i kosten. Halten varierar mellan arter och odlingar. I en liten studie på människor kunde forskare mäta upptag av ergotionein efter en måltid med svamp.\n\nI en tolv veckor lång studie på 80 friska kvinnor jämfördes tabletter av en ergotioneinrik ostronskivling med placebo. Efter åtta veckor hade svampgruppen högre hudfukt vid tinningen. Studien gällde ett svamppreparat med 25 mg ergotionein per dag. Hur mycket ergotioneinet i sig bidrog och vilken effekt vanliga svampportioner har är fortfarande oklart.",
+    "targetDescription": "Appens uppföljningsmål är 5 mg per dag från mat. Det är ett valt spårningsvärde. För loggad färsk svamp räknas mängden om efter portionsvikten, och vid måltidsanalys uppskattas mängden från bekräftade ingredienser.",
+    "areas": {
+      "longevity": "Ergotionein studeras för sina antioxidativa egenskaper och sin möjliga roll vid åldrande. Effekten på människors livslängd är okänd. I en placebokontrollerad studie gav tabletter av ergotioneinrik ostronskivling högre hudfukt vid tinningen efter åtta veckor. Studien gällde hudfukt och testade ett svamppreparat, där ergotioneinets enskilda bidrag är oklart."
+    },
+    "nutritionFoods": {
+      "items": {
+        "chanterelles": {
+          "details": "Färska kantareller innehöll mycket lite ergotionein i den mätning som ligger till grund för värdet."
+        },
+        "kingOysterMushrooms": {
+          "details": "Väg svampen färsk. Värdet för ergotionein är omräknat från en mätning på torrvikt."
+        },
+        "oysterMushrooms": {
+          "details": "Väg svampen färsk. Halten av ergotionein kan variera mellan odlingar."
+        },
+        "shiitakeMushrooms": {
+          "details": "Väg shiitaken färsk. I en analys av färska shiitakeprover var medelvärdet cirka 11 mg ergotionein per 100 g."
+        }
+      }
     }
   },
   "urolithin_a": {

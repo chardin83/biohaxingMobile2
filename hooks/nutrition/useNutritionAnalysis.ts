@@ -41,6 +41,23 @@ const emptyReview = (overrides: Partial<PendingAnalysisReview> = {}): PendingAna
   ...overrides,
 });
 
+const requestNutritionAnalysis = (
+  options: Parameters<typeof NutritionAnalyze>[0],
+  trackingTargets: NutritionAnalysisTrackingTarget[],
+  reservedAnalysis: boolean,
+  barcodeContext?: BarcodeAnalysisContext
+) => {
+  const mealStage = options.confirmedFoods ? 'analyze' : 'identify';
+  const nonPremiumTier = reservedAnalysis ? 'trial' : 'free';
+  return NutritionAnalyze({
+    ...options,
+    stage: barcodeContext ? 'enrich' : mealStage,
+    barcodeProduct: barcodeContext ? buildBarcodeEnrichmentInput(barcodeContext) : undefined,
+    analysisTier: PREMIUM ? 'premium' : nonPremiumTier,
+    trackingTargets: trackingTargets.filter(target => PREMIUM || reservedAnalysis || !target.aiInstruction?.trim()),
+  });
+};
+
 export const useNutritionAnalysis = ({
   selectedDate,
   trackingPrompt,
@@ -116,6 +133,113 @@ export const useNutritionAnalysis = ({
     [t]
   );
 
+  const showIdentifiedFoods = useCallback(
+    (data: NutritionAnalysisResponse) => {
+      if (
+        data?.type !== 'identification' ||
+        typeof data.mealName !== 'string' ||
+        (data.detectedFoods?.length && !data.mealName.trim()) ||
+        !Array.isArray(data.detectedFoods) ||
+        !data.detectedFoods.every(
+          food =>
+            food &&
+            typeof food.name === 'string' &&
+            food.name.trim() &&
+            Number.isFinite(food.amount) &&
+            food.amount > 0 &&
+            (food.unit === 'g' || food.unit === 'ml') &&
+            (food.preparation == null || (typeof food.preparation === 'string' && food.preparation.length <= 200))
+        )
+      ) {
+        throw new Error(data.message || 'Invalid food identification response');
+      }
+      dismissAnalysisSheet();
+      setFoodReviewMealName(data.mealName);
+      setFoodReviewFoods(data.detectedFoods);
+    },
+    [dismissAnalysisSheet]
+  );
+
+  const showAnalyzedNutrition = useCallback(
+    (data: NutritionAnalysisResponse, confirmedFoods: IdentifiedFood[], barcodeContext?: BarcodeAnalysisContext) => {
+      const analyzedFoods = data.analyzedFoods;
+      if (
+        !Array.isArray(analyzedFoods) ||
+        analyzedFoods.length !== confirmedFoods.length ||
+        !analyzedFoods.every(
+          (food, index) =>
+            food?.name === confirmedFoods[index].name.trim() &&
+            food.amount === confirmedFoods[index].amount &&
+            food.unit === confirmedFoods[index].unit &&
+            (food.preparation?.trim() || null) === (confirmedFoods[index].preparation?.trim() || null)
+        )
+      ) {
+        throw new Error(t('journal:nutritionLogger.analysisIngredientsMismatch'));
+      }
+      const result = extractAndValidateNutritionAnalysis({
+        data,
+        t,
+        activeTrackingKeys,
+        setAnalysisResult,
+        setPendingAnalysisReview,
+        setIsAnalysisReviewModalVisible,
+        setSelectedNutrition: value => {
+          if (!value) clearSelectedNutrition();
+        },
+      });
+      if (!result) return false;
+      setPendingAnalysisReview({
+        barcodeContext,
+        analyzedFoods: analyzedFoods.map(food => ({ ...food })),
+        analysis: {
+          ...result.analysis,
+          glycemicIndex: barcodeContext ? (buildBarcodeEnrichmentInput(barcodeContext).knownNutritionPer100.glycemicIndex ?? result.analysis.glycemicIndex) : result.analysis.glycemicIndex,
+          aiEstimatedNutrients: result.analysis.glycemicIndex === undefined ? undefined : ['glycemicIndex'],
+          analysisTier: data.analysisTier ?? (PREMIUM ? 'premium' : 'trial'),
+          ...(barcodeContext && {
+            aiEstimatedNutrients: getAiEstimatedBarcodeNutrients(barcodeContext, result.analysis),
+            ...getAiEstimatedBarcodeMicronutrients(barcodeContext, data.nutritionDetails),
+          }),
+        },
+        weeklyTrackingSignals: result.mealWeeklyTrackingSignals,
+        detectedDrinks: (barcodeContext ? [] : (data.detectedDrinks ?? [])).map(drink => ({
+          ...drink,
+          confirmed: false,
+        })),
+        evidence: result.evidence,
+        aiDescription: result.aiResponseDescription,
+        evidenceMessage: result.evidenceMessage,
+        statusMessage: t('journal:nutritionLogger.analysisReadyToSave'),
+      });
+      setAnalysisResult(t('journal:nutritionLogger.analysisReadyToSave'));
+      dismissAnalysisSheet();
+      setTimeout(() => {
+        setPackagingMealImage(null);
+        setIsAnalysisReviewModalVisible(true);
+      }, 250);
+      return true;
+    },
+    [activeTrackingKeys, clearSelectedNutrition, dismissAnalysisSheet, t]
+  );
+
+  const showAnalysisFailure = useCallback(
+    (err: unknown, barcodeContext?: BarcodeAnalysisContext) => {
+      console.error('Error analyzing image:', err);
+      const errMsg = err instanceof Error ? err.message : '';
+      const failureMessage = errMsg === t('journal:nutritionLogger.analysisIngredientsMismatch')
+        ? errMsg
+        : (t('journal:dayEdit.analysisFailed') ?? '❌ Misslyckades med att analysera bilden.');
+      const statusMessage = errMsg.toLowerCase().includes('socket hang up')
+        ? '❌ Backend tappade anslutning till AI (socket hang up). Prova igen med en mindre bild.'
+        : failureMessage;
+      setAnalysisResult(statusMessage);
+      setPendingAnalysisReview(emptyReview({ statusMessage, barcodeContext }));
+      setIsAnalysisReviewModalVisible(true);
+      clearSelectedNutrition();
+    },
+    [clearSelectedNutrition, t]
+  );
+
   const runNutritionImageAnalysis = useCallback(
     async (
       mealFile: SelectedImageFile | null,
@@ -139,129 +263,45 @@ export const useNutritionAnalysis = ({
       setPendingAnalysisReview(null);
       setIsAnalysisReviewModalVisible(false);
       clearSelectedNutrition();
+      const needsReservation = !!confirmedFoods && !PREMIUM;
       let reservedAnalysis = false;
       let successfulAnalysis = false;
       try {
-        if (confirmedFoods && !PREMIUM) reservedAnalysis = await reserveFreePhotoAnalysis();
-        if (confirmedFoods && !PREMIUM && !reservedAnalysis) {
+        if (needsReservation) reservedAnalysis = await reserveFreePhotoAnalysis();
+        if (needsReservation && !reservedAnalysis) {
           setAnalysisResult(t('journal:nutritionLogger.mealLogger.noAnalysesRemaining'));
           Alert.alert(t('common:premium.title'), t('journal:nutritionLogger.mealLogger.noAnalysesRemaining'));
           return;
         }
-        const data = await NutritionAnalyze({
-          stage: barcodeContext ? 'enrich' : confirmedFoods ? 'analyze' : 'identify',
-          barcodeProduct: barcodeContext ? buildBarcodeEnrichmentInput(barcodeContext) : undefined,
-          confirmedFoods,
-          mealName: confirmedMealName,
-          uri: mealFile?.uri,
-          name: mealFile?.name,
-          type: mealFile?.type,
-          mealDescription,
-          ingredientListUri: ingredientFile?.uri,
-          ingredientListName: ingredientFile?.name,
-          ingredientListType: ingredientFile?.type,
-          locale,
-          analysisTier: PREMIUM ? 'premium' : reservedAnalysis ? 'trial' : 'free',
-          prompt: trackingPrompt,
-          trackingTargets: trackingTargets.filter(target => PREMIUM || reservedAnalysis || !target.aiInstruction?.trim()),
-        });
+        const data = await requestNutritionAnalysis(
+          {
+            confirmedFoods,
+            mealName: confirmedMealName,
+            uri: mealFile?.uri,
+            name: mealFile?.name,
+            type: mealFile?.type,
+            mealDescription,
+            ingredientListUri: ingredientFile?.uri,
+            ingredientListName: ingredientFile?.name,
+            ingredientListType: ingredientFile?.type,
+            locale,
+            prompt: trackingPrompt,
+          },
+          trackingTargets,
+          reservedAnalysis,
+          barcodeContext
+        );
         if (!confirmedFoods) {
-          if (
-            data?.type !== 'identification' ||
-            typeof data.mealName !== 'string' ||
-            (data.detectedFoods?.length && !data.mealName.trim()) ||
-            !Array.isArray(data.detectedFoods) ||
-            !data.detectedFoods.every(
-              food =>
-                food &&
-                typeof food.name === 'string' &&
-                food.name.trim() &&
-                Number.isFinite(food.amount) &&
-                food.amount > 0 &&
-                (food.unit === 'g' || food.unit === 'ml') &&
-                (food.preparation == null || (typeof food.preparation === 'string' && food.preparation.length <= 200))
-            )
-          ) {
-            throw new Error(data.message || 'Invalid food identification response');
-          }
-          dismissAnalysisSheet();
-          setFoodReviewMealName(data.mealName);
-          setFoodReviewFoods(data.detectedFoods);
+          showIdentifiedFoods(data);
           return;
         }
         if (data?.type === 'error') {
           handleNutritionError(data, barcodeContext);
           return;
         }
-        const analyzedFoods = data.analyzedFoods;
-        if (
-          !Array.isArray(analyzedFoods) ||
-          analyzedFoods.length !== confirmedFoods.length ||
-          !analyzedFoods.every(
-            (food, index) =>
-              food &&
-              food.name === confirmedFoods[index].name.trim() &&
-              food.amount === confirmedFoods[index].amount &&
-              food.unit === confirmedFoods[index].unit &&
-              (food.preparation?.trim() || null) === (confirmedFoods[index].preparation?.trim() || null)
-          )
-        ) {
-          throw new Error(t('journal:nutritionLogger.analysisIngredientsMismatch'));
-        }
-        const result = extractAndValidateNutritionAnalysis({
-          data,
-          t,
-          activeTrackingKeys,
-          setAnalysisResult,
-          setPendingAnalysisReview,
-          setIsAnalysisReviewModalVisible,
-          setSelectedNutrition: value => {
-            if (!value) clearSelectedNutrition();
-          },
-        });
-        if (!result) return;
-        successfulAnalysis = true;
-        setPendingAnalysisReview({
-          barcodeContext,
-          analyzedFoods: analyzedFoods.map(food => ({ ...food })),
-          analysis: {
-            ...result.analysis,
-            glycemicIndex: barcodeContext ? (buildBarcodeEnrichmentInput(barcodeContext).knownNutritionPer100.glycemicIndex ?? result.analysis.glycemicIndex) : result.analysis.glycemicIndex,
-            aiEstimatedNutrients: result.analysis.glycemicIndex === undefined ? undefined : ['glycemicIndex'],
-            analysisTier: data.analysisTier ?? (PREMIUM ? 'premium' : 'trial'),
-            ...(barcodeContext && {
-              aiEstimatedNutrients: getAiEstimatedBarcodeNutrients(barcodeContext, result.analysis),
-              ...getAiEstimatedBarcodeMicronutrients(barcodeContext, data.nutritionDetails),
-            }),
-          },
-          weeklyTrackingSignals: result.mealWeeklyTrackingSignals,
-          detectedDrinks: (barcodeContext ? [] : (data.detectedDrinks ?? [])).map(drink => ({
-            ...drink,
-            confirmed: false,
-          })),
-          evidence: result.evidence,
-          aiDescription: result.aiResponseDescription,
-          evidenceMessage: result.evidenceMessage,
-          statusMessage: t('journal:nutritionLogger.analysisReadyToSave'),
-        });
-        setAnalysisResult(t('journal:nutritionLogger.analysisReadyToSave'));
-        dismissAnalysisSheet();
-        setTimeout(() => {
-          setPackagingMealImage(null);
-          setIsAnalysisReviewModalVisible(true);
-        }, 250);
+        successfulAnalysis = showAnalyzedNutrition(data, confirmedFoods, barcodeContext);
       } catch (err) {
-        console.error('Error analyzing image:', err);
-        const errMsg = err instanceof Error ? err.message : '';
-        const statusMessage = errMsg.toLowerCase().includes('socket hang up')
-          ? '❌ Backend tappade anslutning till AI (socket hang up). Prova igen med en mindre bild.'
-          : errMsg === t('journal:nutritionLogger.analysisIngredientsMismatch')
-            ? errMsg
-            : (t('journal:dayEdit.analysisFailed') ?? '❌ Misslyckades med att analysera bilden.');
-        setAnalysisResult(statusMessage);
-        setPendingAnalysisReview(emptyReview({ statusMessage, barcodeContext }));
-        setIsAnalysisReviewModalVisible(true);
-        clearSelectedNutrition();
+        showAnalysisFailure(err, barcodeContext);
       } finally {
         if (confirmedFoods && !successfulAnalysis) dismissAnalysisSheet();
         if (reservedAnalysis && !successfulAnalysis) await refundFreePhotoAnalysis().catch(console.error);
@@ -269,13 +309,15 @@ export const useNutritionAnalysis = ({
       }
     },
     [
-      activeTrackingKeys,
       clearSelectedNutrition,
       dismissAnalysisSheet,
       handleNutritionError,
       i18n.language,
       i18n.resolvedLanguage,
       selectedDate,
+      showAnalysisFailure,
+      showAnalyzedNutrition,
+      showIdentifiedFoods,
       t,
       trackingPrompt,
       trackingTargets,

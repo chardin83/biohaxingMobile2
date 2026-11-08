@@ -194,8 +194,17 @@
     "sesameSeeds": {
       "name": "Sesame seeds"
     },
+    "parmesan": {
+      "name": "Parmesan"
+    },
+    "kingOysterMushrooms": {
+      "name": "Fresh king oyster mushrooms"
+    },
+    "oysterMushrooms": {
+      "name": "Fresh oyster mushrooms"
+    },
     "shiitakeMushrooms": {
-      "name": "Shiitake mushrooms"
+      "name": "Fresh shiitake mushrooms"
     },
     "chickenWings": {
       "name": "Chicken wings"
