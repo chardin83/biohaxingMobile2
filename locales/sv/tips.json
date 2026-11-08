@@ -93,8 +93,9 @@
         "eggs": {
           "details": "Två hela ägg ger cirka 80-100 IE D-vitamin."
         },
-        "fortifiedDairy": {
-          "details": "Ett glas 250 ml berikad mjölk eller växtdryck ger omkring 100-130 IE D-vitamin."
+        "milk": {
+          "name": "Mjölk",
+          "details": "Värdet gäller D-vitaminberikad mellanmjölk. Ett glas på 250 ml ger ungefär 2,5 µg D-vitamin."
         },
         "chanterelles": {
           "details": "Kantareller innehåller D2. Appens referensvärde för 100 g färska kantareller är 5,3 mikrogram, cirka 212 IE."
@@ -936,8 +937,9 @@
         "iodizedSeaSalt": {
           "details": "1/2 tesked joderat havssalt ger nära 150 mikrogram jod."
         },
-        "fortifiedDairy": {
-          "details": "Ett glas (250 ml) berikad mjölk eller berikad växtdryck kan ge omkring 40-60 mikrogram jod."
+        "milk": {
+          "name": "Mjölk",
+          "details": "Ett glas mellanmjölk på 250 ml ger cirka 55 µg jod enligt referensvärdet."
         },
         "eggs": {
           "details": "Två ägg ger ungefär 50 mikrogram jod."

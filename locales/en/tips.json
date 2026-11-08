@@ -121,8 +121,9 @@
         "eggs": {
           "details": "Two whole eggs supply roughly 80-100 IU vitamin D."
         },
-        "fortifiedDairy": {
-          "details": "A 250 ml glass of fortified milk or plant milk delivers about 100-130 IU vitamin D."
+        "milk": {
+          "name": "Milk",
+          "details": "The reference is fortified semi-skimmed milk. A 250 ml glass provides about 2.5 µg of vitamin D."
         },
         "chanterelles": {
           "details": "Chanterelles contain vitamin D2. The app uses 5.3 micrograms, about 212 IU, per 100 g of fresh chanterelles."
@@ -1037,8 +1038,9 @@
         "iodizedSeaSalt": {
           "details": "Half a teaspoon of iodized sea salt provides close to 150 μg iodine."
         },
-        "fortifiedDairy": {
-          "details": "A 250 ml glass of fortified milk or fortified plant milk can deliver around 40-60 μg iodine."
+        "milk": {
+          "name": "Milk",
+          "details": "A 250 ml glass of semi-skimmed milk provides about 55 µg of iodine using the reference value."
         },
         "eggs": {
           "details": "Two eggs provide roughly 50 μg iodine."

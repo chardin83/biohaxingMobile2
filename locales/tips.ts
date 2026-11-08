@@ -9,6 +9,7 @@ import { NutrientType } from '@/constants/nutrients';
 import { PolyphenolType } from '@/constants/polyphenols';
 import { WHO_ADULT_AMINO_ACID_TARGETS } from '@/constants/proteinRotation';
 import { VitaminType } from '@/constants/vitamins';
+import type { DrinkType } from '@/services/gptServices';
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { PlanCategory } from '@/types/planCategory';
 import { TrainingActivityType } from '@/types/training';
@@ -170,6 +171,7 @@ export type HabitTarget = {
 
 export type TipNutritionFood = {
   key: string;
+  drinkType?: DrinkType;
   detailsKey?: string; // Optional override when detail uses a separate translation key
   nutrientTags?: NutrientTag[];
   fiberSubtypes?: FiberSubtype[];
@@ -452,7 +454,7 @@ const rawTips: Tip[] = [
       { tag: 'vitamin_k', amount: 0.1, unit: 'mg', supplementIds: ['vitaminK2'] },
     ],
     planCategory: ['nutrition'],
-    nutritionFoods: [{ key: 'sardines' }, { key: 'eggs' }, { key: 'fortifiedDairy' }, { key: 'chanterelles' }],
+    nutritionFoods: [{ key: 'sardines' }, { key: 'eggs' }, { key: 'milk', drinkType: 'milk' }, { key: 'chanterelles' }],
     bodyParts: ['immuneSystem', 'muscles', 'nervousSystem', 'bones'],
   },
   {
@@ -618,7 +620,7 @@ const rawTips: Tip[] = [
     targetPeriod: 'daily',
     targetIconName: 'mineral',
     mineralTargets: [{ tag: 'iodine', amount: 0.15, unit: 'mg', sourceBackedWeight: 1, inferredWeight: 0.7 }],
-    nutritionFoods: [{ key: 'iodizedSeaSalt' }, { key: 'fortifiedDairy' }, { key: 'eggs' }, { key: 'cod' }],
+    nutritionFoods: [{ key: 'iodizedSeaSalt' }, { key: 'milk', drinkType: 'milk' }, { key: 'eggs' }, { key: 'cod' }],
     bodyParts: ['endocrineSystem', 'hair'],
   },
   {

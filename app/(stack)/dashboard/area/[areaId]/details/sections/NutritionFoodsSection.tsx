@@ -11,6 +11,7 @@ import { InformationCardLink } from '@/components/ui/InformationCardLink';
 import ReadConfirmation from '@/components/ui/ReadConfirmation';
 import XPBadge from '@/components/ui/XPBadge';
 import { XP_FOR_RELATED_FOODS_READ } from '@/constants/XP';
+import { getDrinkImage } from '@/locales/drinkCatalog';
 import type { Tip } from '@/locales/tips';
 import { FOOD_IMAGES } from '@/types/nutrition/foodImages';
 
@@ -32,7 +33,7 @@ export default function NutritionFoodsSection({ tip }: Props) {
       defaultValue: t(`tips:${tip.id}.nutritionFoods.items.${food.key}.name`, { defaultValue: food.key }),
     }),
     details: t(`tips:${tip.id}.nutritionFoods.items.${food.detailsKey ?? food.key}.details`, { defaultValue: '' }),
-    image: FOOD_IMAGES[food.key as keyof typeof FOOD_IMAGES] as ImageSourcePropType | undefined,
+    image: food.drinkType ? getDrinkImage(food.drinkType) : (FOOD_IMAGES[food.key as keyof typeof FOOD_IMAGES] as ImageSourcePropType | undefined),
   }));
   const title = t('common:tipDetails.relatedFoodsTitle');
   const subtitle = foods.map((food, index) => (index === 0 ? food.name : food.name.charAt(0).toLocaleLowerCase() + food.name.slice(1))).join(', ');

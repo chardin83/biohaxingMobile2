@@ -1,10 +1,13 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { MineralType } from '@/constants/minerals';
 import type { PolyphenolType } from '@/constants/polyphenols';
+import type { VitaminType } from '@/constants/vitamins';
 import type { DrinkType } from '@/services/gptServices';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 import { hasCaffeine } from '@/utils/drinkCaffeine';
+import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients';
 
 const DRINK_IMAGES: Record<DrinkType, ImageSourcePropType> = {
   water: require('@/assets/images/drinks/water.png'),
@@ -16,6 +19,8 @@ const DRINK_IMAGES: Record<DrinkType, ImageSourcePropType> = {
   sugar_free_energy_drink: require('@/assets/images/drinks/energyDrink.png'),
   juice: require('@/assets/images/drinks/juice.png'),
   milk: require('@/assets/images/drinks/milk.png'),
+  oat_drink: require('@/assets/images/drinks/oatDrink.png'),
+  almond_drink: require('@/assets/images/drinks/oatDrink.png'),
   red_wine: require('@/assets/images/drinks/redWine.png'),
   white_wine: require('@/assets/images/drinks/whiteWine.png'),
   beer: require('@/assets/images/drinks/beer.png'),
@@ -43,6 +48,8 @@ type DrinkDefaults = {
   per100ml: DrinkNutritionPer100ml;
   polyphenolsMgPer100ml?: Partial<Record<PolyphenolType, number>>;
   caffeineMgPer100ml?: number;
+  vitaminsMgPer100ml?: Partial<Record<VitaminType, number>>;
+  mineralsMgPer100ml?: Partial<Record<MineralType, number>>;
   alcoholPercent?: number;
 };
 
@@ -58,8 +65,18 @@ const n = (calories: number, protein: number, carbohydrates: number, fat: number
 // Caffeine estimates: https://www.efsa.europa.eu/en/topics/topic/caffeine
 const DRINK_DEFAULTS: Record<DrinkType, DrinkDefaults> = {
   water: { amountMl: 250, per100ml: n(0, 0, 0, 0) },
-  coffee: { amountMl: 200, per100ml: n(1, 0.1, 0, 0), caffeineMgPer100ml: 45, polyphenolsMgPer100ml: { polyphenols_total: 200, chlorogenic_acids: 150, phenolic_acids: 170 } },
-  tea: { amountMl: 250, per100ml: n(1, 0, 0.2, 0), caffeineMgPer100ml: 50 / 2.2, polyphenolsMgPer100ml: { polyphenols_total: 110, flavonoids_total: 80, flavanols: 60, catechins: 40 } },
+  coffee: {
+    amountMl: 200,
+    per100ml: n(1, 0.1, 0, 0),
+    caffeineMgPer100ml: 45,
+    polyphenolsMgPer100ml: { polyphenols_total: 200, chlorogenic_acids: 150, phenolic_acids: 170 },
+  },
+  tea: {
+    amountMl: 250,
+    per100ml: n(1, 0, 0.2, 0),
+    caffeineMgPer100ml: 50 / 2.2,
+    polyphenolsMgPer100ml: { polyphenols_total: 110, flavonoids_total: 80, flavanols: 60, catechins: 40 },
+  },
   // GI reference: soda mean, Atkinson et al. 2008, Table 1 (glucose = 100).
   // https://doi.org/10.2337/dc08-1239. Generic reference, not every brand/formulation.
   soft_drink: { amountMl: 330, per100ml: n(42, 0, 10.6, 0), glycemicIndex: 59, glycemicIndexIsEstimate: true },
@@ -72,24 +89,80 @@ const DRINK_DEFAULTS: Record<DrinkType, DrinkDefaults> = {
   // https://cdn-s1.lyreco.com/staticswebshop/sds/ITCH/1249411.pdf
   sugar_free_energy_drink: { amountMl: 250, per100ml: n(3, 0, 0, 0), caffeineMgPer100ml: 32 },
   // Orange juice GI mean, Atkinson 2008 Table 1; proxy for unspecified juice.
-  juice: { glycemicIndex: 50, glycemicIndexIsEstimate: true, amountMl: 200, per100ml: n(45, 0.5, 10.5, 0.1, 0.2), polyphenolsMgPer100ml: { polyphenols_total: 70, flavonoids_total: 45 } },
+  juice: {
+    glycemicIndex: 50,
+    glycemicIndexIsEstimate: true,
+    amountMl: 200,
+    per100ml: n(45, 0.5, 10.5, 0.1, 0.2),
+    polyphenolsMgPer100ml: { polyphenols_total: 70, flavonoids_total: 45 },
+  },
   // Semi-skimmed Arla milk GI 34, Henry et al. 2005, listed at https://glycemicindex.com/gi-search/.
-  milk: { glycemicIndex: 34, glycemicIndexIsEstimate: true, amountMl: 200, per100ml: n(46, 3.4, 4.8, 1.5) },
+  // Micronutrient reference: fortified Swedish semi-skimmed milk.
+  // https://kund.arla.se/sortiment/produkt/arla-ko/farsk-mellanmjolk-15-15pct-1500ml-580147/
+  milk: {
+    glycemicIndex: 34,
+    glycemicIndexIsEstimate: true,
+    amountMl: 200,
+    per100ml: n(46, 3.4, 4.8, 1.5),
+    vitaminsMgPer100ml: { vitamin_d: 0.001 },
+    // Sodium is estimated from the label's 0.09 g salt per 100 ml.
+    mineralsMgPer100ml: { calcium: 124, phosphorus: 139, potassium: 160, sodium: 36, iodine: 0.022 },
+  },
+  // Livsmedelsverkets Livsmedelsdatabas (2026-07-01), per 100 g.
+  // Approximate 100 g as 100 ml for these water-based drinks.
+  // Havredryck fett 1,5% berikad: https://soknaringsinnehall.livsmedelsverket.se/Home/FoodDetails/700
+  // GI proxy: calcium-enriched Vitasoy oat milk (Sydney University GI Research Service).
+  // https://glycemicindex.com/gi-search/
+  oat_drink: {
+    glycemicIndex: 69,
+    glycemicIndexIsEstimate: true,
+    amountMl: 200,
+    per100ml: n(48, 1, 7.1, 1.5, 0.8),
+    vitaminsMgPer100ml: { vitamin_b1: 0.03, vitamin_b2: 0.29, vitamin_b3: 0.08, vitamin_b12: 0.00038, vitamin_d: 0.00132, vitamin_e: 0.6 },
+    mineralsMgPer100ml: { calcium: 125, iodine: 0.02, phosphorus: 65, potassium: 102, sodium: 44, zinc: 0.1 },
+  },
+  // Mandeldryck osötad berikad: https://soknaringsinnehall.livsmedelsverket.se/Home/FoodDetails/6903
+  almond_drink: {
+    amountMl: 200,
+    per100ml: n(15, 0, 1, 1.2, 0.3),
+    vitaminsMgPer100ml: { vitamin_b2: 0.24, vitamin_b9: 0.0017, vitamin_b12: 0.0003, vitamin_c: 0.1, vitamin_d: 0.00065, vitamin_e: 2.9 },
+    mineralsMgPer100ml: { calcium: 150, iodine: 0.0002, iron: 0.1, magnesium: 9, phosphorus: 75, potassium: 16, selenium: 0.0001, sodium: 48, zinc: 0.1 },
+  },
   red_wine: {
     alcoholPercent: 12.5,
     amountMl: 150,
     per100ml: n(85, 0.1, 2.6, 0),
     polyphenolsMgPer100ml: { polyphenols_total: 220, flavonoids_total: 90, anthocyanins: 25, flavanols: 30, phenolic_acids: 40, ellagitannins: 8 },
   },
-  white_wine: { alcoholPercent: 12, amountMl: 150, per100ml: n(82, 0.1, 2.6, 0), polyphenolsMgPer100ml: { polyphenols_total: 25, phenolic_acids: 15, ellagitannins: 2 } },
-  beer: { alcoholPercent: 5, amountMl: 330, per100ml: n(43, 0.5, 3.6, 0), polyphenolsMgPer100ml: { polyphenols_total: 40, phenolic_acids: 15, flavonoids_total: 10 } },
+  white_wine: {
+    alcoholPercent: 12,
+    amountMl: 150,
+    per100ml: n(82, 0.1, 2.6, 0),
+    polyphenolsMgPer100ml: { polyphenols_total: 25, phenolic_acids: 15, ellagitannins: 2 },
+  },
+  beer: {
+    alcoholPercent: 5,
+    amountMl: 330,
+    per100ml: n(43, 0.5, 3.6, 0),
+    polyphenolsMgPer100ml: { polyphenols_total: 40, phenolic_acids: 15, flavonoids_total: 10 },
+  },
   spirits: { alcoholPercent: 40, amountMl: 40, per100ml: n(231, 0, 0, 0) },
   oak_aged_spirits: { alcoholPercent: 40, amountMl: 40, per100ml: n(235, 0, 0.1, 0), polyphenolsMgPer100ml: { polyphenols_total: 5, ellagitannins: 3 } },
   drink: { amountMl: 200, per100ml: n(40, 0, 10, 0) },
 };
 
 export const getDrinkProduct = (type: DrinkType, name: string): BarcodeProduct => {
-  const { amountMl, per100ml, polyphenolsMgPer100ml, caffeineMgPer100ml, alcoholPercent, glycemicIndex, glycemicIndexIsEstimate } = DRINK_DEFAULTS[type];
+  const {
+    amountMl,
+    per100ml,
+    polyphenolsMgPer100ml,
+    caffeineMgPer100ml,
+    vitaminsMgPer100ml,
+    mineralsMgPer100ml,
+    alcoholPercent,
+    glycemicIndex,
+    glycemicIndexIsEstimate,
+  } = DRINK_DEFAULTS[type];
 
   return {
     barcode: '',
@@ -112,17 +185,30 @@ export const getDrinkProduct = (type: DrinkType, name: string): BarcodeProduct =
       alcoholGramsPer100g: (alcoholPercent ?? 0) * 0.789,
       caffeineMgPer100g: caffeineMgPer100ml ?? 0,
       polyphenolsMgPer100g: polyphenolsMgPer100ml,
+      ...(vitaminsMgPer100ml && { vitaminsMgPer100g: vitaminsMgPer100ml }),
+      ...(mineralsMgPer100ml && { mineralsMgPer100g: mineralsMgPer100ml }),
     },
   };
 };
 
 export const getDrinkNutritionData = (type: DrinkType, name: string, amountMl?: number): NutritionData => {
-  const { amountMl: defaultAmountMl, per100ml, polyphenolsMgPer100ml, caffeineMgPer100ml, alcoholPercent, glycemicIndex, glycemicIndexIsEstimate } = DRINK_DEFAULTS[type];
+  const {
+    amountMl: defaultAmountMl,
+    per100ml,
+    polyphenolsMgPer100ml,
+    caffeineMgPer100ml,
+    vitaminsMgPer100ml,
+    mineralsMgPer100ml,
+    alcoholPercent,
+    glycemicIndex,
+    glycemicIndexIsEstimate,
+  } = DRINK_DEFAULTS[type];
   const factor = (amountMl ?? defaultAmountMl) / 100;
   const round1 = (value: number) => Math.round(value * 10) / 10;
 
   return {
     name,
+    ...scaleBarcodeMicronutrients({ vitaminsMgPer100g: vitaminsMgPer100ml, mineralsMgPer100g: mineralsMgPer100ml }, factor),
     glycemicIndex,
     glycemicIndexIsEstimate,
     calories: Math.round(per100ml.calories * factor),

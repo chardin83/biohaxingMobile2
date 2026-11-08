@@ -33,6 +33,8 @@ export type DrinkType =
   | 'sugar_free_energy_drink'
   | 'juice'
   | 'milk'
+  | 'oat_drink'
+  | 'almond_drink'
   | 'red_wine'
   | 'white_wine'
   | 'beer'

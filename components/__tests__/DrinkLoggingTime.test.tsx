@@ -54,3 +54,32 @@ it('keeps a catalog drink GI reference unchanged while scaling its carbs', () =>
   act(() => result.current(getDrinkProduct('juice', 'Juice'), 200, 'drink'));
   expect(mockAddNutrition).toHaveBeenCalledWith('2026-10-16', expect.objectContaining({ carbohydrates: 21, glycemicIndex: 50, glycemicIndexIsEstimate: true }));
 });
+
+it('logs catalog milk as a drink with vitamin D and minerals scaled to the serving volume', () => {
+  const selectedDate = '2026-10-16';
+  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  act(() => result.current(getDrinkProduct('milk', 'Mjölk'), 250, 'drink'));
+
+  expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({
+    type: 'drink',
+    vitaminsByType: { vitamin_d: 0.0025 },
+    mineralsByType: { calcium: 310, phosphorus: 347.5, potassium: 400, sodium: 90, iodine: expect.closeTo(0.055) },
+  }));
+  expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type: 'milk', amountMl: 250 }));
+});
+
+it.each([
+  ['oat_drink', 0.0033, 312.5],
+  ['almond_drink', 0.001625, 375],
+] as const)('logs %s using Livsmedelsverket vitamin D and calcium values', (type, vitaminD, calcium) => {
+  const selectedDate = '2026-10-16';
+  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  act(() => result.current(getDrinkProduct(type, type), 250, 'drink'));
+
+  expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({
+    type: 'drink',
+    vitaminsByType: expect.objectContaining({ vitamin_d: expect.closeTo(vitaminD, 8) }),
+    mineralsByType: expect.objectContaining({ calcium }),
+  }));
+  expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type, amountMl: 250 }));
+});

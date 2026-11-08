@@ -2,7 +2,7 @@ import { DRINK_TYPES, getDrinkNutritionData, getDrinkProduct } from '@/locales/d
 import { hasCaffeine } from '../drinkCaffeine';
 import { getGlycemicIndexSummary } from '../glycemicIndex';
 
-it.each(['soft_drink', 'juice', 'milk'] as const)('preserves the %s GI reference when changing drink volume', type => {
+it.each(['soft_drink', 'juice', 'milk', 'oat_drink'] as const)('preserves the %s GI reference when changing drink volume', type => {
   const small = getDrinkNutritionData(type, type, 100);
   const large = getDrinkNutritionData(type, type, 300);
   const product = getDrinkProduct(type, type);

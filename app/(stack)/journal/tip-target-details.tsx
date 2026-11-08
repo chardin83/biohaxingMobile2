@@ -29,6 +29,7 @@ import { isMineralTargetTag } from '@/constants/minerals';
 import { isPolyphenolTargetTag } from '@/constants/polyphenols';
 import { isVitaminTargetTag } from '@/constants/vitamins';
 import { useSaveNutritionProduct } from '@/hooks/nutrition/useSaveNutritionProduct';
+import { getDrinkImage, getDrinkProduct } from '@/locales/drinkCatalog';
 import { useSupplementMap } from '@/locales/supplements';
 import { getTipTargetIconName, type NutrientTag, tips } from '@/locales/tips';
 import { getNutritionCompletion } from '@/services/targetProgress/completedNutritionProgress';
@@ -535,7 +536,7 @@ export default function TipTargetDetailsScreen() {
     .filter((supplement): supplement is NonNullable<typeof supplement> => Boolean(supplement));
   const nutritionFoodItems = useMemo(() => {
     if (!tipMeta?.nutritionFoods?.length || !tipMeta.id) {
-      return [] as { key: string; foodKey: string; name: string; details: string }[];
+      return [];
     }
 
     const matchingFoods = targetTagParam ? tipMeta.nutritionFoods.filter(food => food.nutrientTags?.includes(targetTagParam as NutrientTag)) : [];
@@ -553,6 +554,7 @@ export default function TipTargetDetailsScreen() {
       return {
         key: `${itemKey}:${detailKey}`,
         foodKey: itemKey,
+        drinkType: food.drinkType,
         name,
         details,
       };
@@ -970,18 +972,21 @@ export default function TipTargetDetailsScreen() {
           </ThemedText>
           {nutritionFoodItems.length > 0 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.foodSourceScrollContent}>
-              {nutritionFoodItems.map(({ key, foodKey, name, details }) => {
+              {nutritionFoodItems.map(({ key, foodKey, drinkType, name, details }) => {
                 const foodSourceKey = foodKey;
                 const foodProfile = isFoodProfileKey(foodSourceKey) ? FOOD_NUTRIENT_PROFILES[foodSourceKey] : null;
                 const foodImage: ImageSourcePropType | undefined = isFoodProfileKey(foodSourceKey)
                   ? (FOOD_IMAGES[foodSourceKey] as ImageSourcePropType | undefined)
                   : undefined;
+                const sourceImage = drinkType ? getDrinkImage(drinkType) : foodImage;
                 const servingSizes: FoodServing[] = foodProfile?.defaultServings ?? [];
                 return (
                   <Pressable
                     key={key}
                     onPress={() => {
-                      if (servingSizes.length > 0 && isFoodProfileKey(foodSourceKey)) {
+                      if (drinkType) {
+                        foodAmountBottomSheetRef.current?.present(getDrinkProduct(drinkType, name), details);
+                      } else if (servingSizes.length > 0 && isFoodProfileKey(foodSourceKey)) {
                         handleOpenFoodSheet(foodSourceKey, name, details);
                       } else {
                         todaySelectedFoodSource(foodSourceKey);
@@ -997,7 +1002,7 @@ export default function TipTargetDetailsScreen() {
                       },
                     ]}
                   >
-                    {!!foodImage && <Image source={foodImage} style={styles.foodSourceImage} resizeMode="cover" />}
+                    {!!sourceImage && <Image source={sourceImage} style={styles.foodSourceImage} resizeMode="cover" />}
                     <View style={styles.foodSourceTextBlock}>
                       <ThemedText type="defaultSemiBold" numberOfLines={2}>
                         {name}
