@@ -11,10 +11,12 @@ export type SelectedImageFile = {
 
 export type ReviewDrink = DetectedDrink & {
   confirmed: boolean;
+  catalogMatched?: boolean;
 };
 
 export type PendingAnalysisReview = {
   barcodeContext?: BarcodeAnalysisContext;
+  catalogDrinkOnly?: boolean;
   analyzedFoods?: IdentifiedFood[];
   analysis: NutritionData | null;
   weeklyTrackingSignals: WeeklyTrackingSignals;

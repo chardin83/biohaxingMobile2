@@ -252,3 +252,53 @@ test('enriches a barcode serving directly, preserving label values and the chose
   expect(result.current.mealTime).toEqual(time);
   expect(result.current.analyzingFoods).toEqual([{ name: product.name, amount: 250, unit: 'ml', preparation: null }]);
 });
+
+test('reviews a single catalog drink without requesting a second analysis', async () => {
+  jest.mocked(NutritionAnalyze).mockResolvedValueOnce({
+    type: 'identification',
+    mealName: 'Kaffe',
+    detectedFoods: [{ name: 'Kaffe', amount: 200, unit: 'ml' }],
+    detectedDrinks: [{ type: 'coffee', name: 'Kaffe', confidence: 'high' }],
+  });
+
+  const { result } = renderHook(() => useNutritionAnalysis(params));
+  act(() => result.current.handleAnalyzePackaging(file, '', null));
+
+  await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
+  expect(result.current.foodReviewFoods).toBeNull();
+  expect(result.current.pendingAnalysisReview?.detectedDrinks?.[0]).toMatchObject({ type: 'coffee', amountMl: 200 });
+  expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ name: 'Kaffe', caffeineMg: 90 });
+  expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
+  expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
+});
+
+test('reviews a catalog drink alongside food and adds its nutrition after analyzing only the food', async () => {
+  const food = { name: 'Smörgås', amount: 120, unit: 'g' as const };
+  const drink = { type: 'juice' as const, name: 'Apelsinjuice', amountMl: 200, confidence: 'high' as const };
+  jest.mocked(NutritionAnalyze)
+    .mockResolvedValueOnce({
+      type: 'identification',
+      mealName: 'Frukost',
+      detectedFoods: [food, { name: drink.name, amount: drink.amountMl, unit: 'ml' }],
+      detectedDrinks: [drink],
+    })
+    .mockResolvedValueOnce({ type: 'nutrition', analyzedFoods: [food], detectedDrinks: [drink] });
+  jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
+    analysis: { name: 'Frukost', calories: 300, protein: 10, carbohydrates: 40, fat: 10, fiber: 4 },
+    mealWeeklyTrackingSignals: {},
+    evidence: null,
+    aiResponseDescription: '',
+    evidenceMessage: '',
+  });
+
+  const { result } = renderHook(() => useNutritionAnalysis(params));
+  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([food]));
+  expect(result.current.foodReviewDrinks).toEqual([{ ...drink, catalogMatched: true, confirmed: true }]);
+
+  act(() => result.current.confirmFoods());
+  await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
+  expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'analyze', confirmedFoods: [food] }));
+  expect(result.current.pendingAnalysisReview?.detectedDrinks).toEqual([{ ...drink, catalogMatched: true, confirmed: true }]);
+  expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ calories: 390, carbohydrates: 61 });
+});

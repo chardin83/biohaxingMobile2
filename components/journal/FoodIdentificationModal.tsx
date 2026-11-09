@@ -3,11 +3,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
+import type { IdentifiedFood, ReviewDrink } from '@/types/nutrition/nutritionAnalysis';
 
 import { ThemedModal } from '../ThemedModal';
 import { ThemedText } from '../ThemedText';
 import AppButton from '../ui/AppButton';
+import { DetectedDrinks } from './DetectedDrinks';
 
 interface Ingredient extends Omit<IdentifiedFood, 'amount'> {
   amount: string;
@@ -15,6 +16,8 @@ interface Ingredient extends Omit<IdentifiedFood, 'amount'> {
 
 export default function FoodIdentificationModal({
   value,
+  drinks = [],
+  onToggleDrink,
   mealName,
   onMealNameChange,
   onChange,
@@ -22,6 +25,8 @@ export default function FoodIdentificationModal({
   onConfirm,
 }: {
   value: IdentifiedFood[] | null;
+  drinks?: ReviewDrink[];
+  onToggleDrink?: (index: number) => void;
   mealName: string;
   onMealNameChange: (value: string) => void;
   onChange: (value: IdentifiedFood[]) => void;
@@ -55,7 +60,7 @@ export default function FoodIdentificationModal({
   };
   const invalid =
     !mealName.trim() ||
-    ingredients.length === 0 ||
+    (ingredients.length === 0 && !drinks.some(drink => drink.confirmed)) ||
     ingredients.some(item => !item.name.trim() || !/^\d+(?:[.,]\d+)?$/.test(item.amount) || Number(item.amount.replace(',', '.')) <= 0);
   const inputStyle = [styles.input, { color: colors.text, borderColor: colors.border }];
 
@@ -162,6 +167,7 @@ export default function FoodIdentificationModal({
             )}
           </View>
         ))}
+        {value !== null ? <DetectedDrinks drinks={drinks} onToggleDrink={onToggleDrink} allowCatalogToggle /> : null}
         <AppButton
           title={t(key + 'add')}
           variant="secondary"

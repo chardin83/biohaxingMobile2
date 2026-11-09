@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
 import { PREMIUM } from '@/constants/Premium';
-import { type NutritionAnalysisResponse, NutritionAnalyze } from '@/services/gptServices';
+import { DRINK_TYPES, getDrinkNutritionData } from '@/locales/drinkCatalog';
+import { type DetectedDrink, type NutritionAnalysisResponse, NutritionAnalyze } from '@/services/gptServices';
 import { refundFreePhotoAnalysis, reserveFreePhotoAnalysis } from '@/services/nutrition/photoAnalysisQuota';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
 import type { BarcodeAnalysisContext } from '@/types/nutrition/barcodeAnalysis';
-import type { IdentifiedFood, PendingAnalysisReview, SelectedImageFile } from '@/types/nutrition/nutritionAnalysis';
+import type { IdentifiedFood, PendingAnalysisReview, ReviewDrink, SelectedImageFile } from '@/types/nutrition/nutritionAnalysis';
+import { addCatalogDrinkNutrition } from '@/utils/addCatalogDrinkNutrition';
 import { extractAndValidateNutritionAnalysis, type WeeklyTrackingSignals } from '@/utils/analyzeNutrition';
 import { buildBarcodeEnrichmentInput, getAiEstimatedBarcodeMicronutrients, getAiEstimatedBarcodeNutrients } from '@/utils/barcodeAnalysis';
 import { toDateKey } from '@/utils/dateUtils';
@@ -70,6 +72,7 @@ export const useNutritionAnalysis = ({
 }: UseNutritionAnalysisParams) => {
   const { t, i18n } = useTranslation();
   const [foodReviewMealName, setFoodReviewMealName] = useState('');
+  const [foodReviewDrinks, setFoodReviewDrinks] = useState<ReviewDrink[]>([]);
   const [foodReviewFoods, setFoodReviewFoods] = useState<IdentifiedFood[] | null>(null);
   const [analyzingFoods, setAnalyzingFoods] = useState<IdentifiedFood[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -84,6 +87,7 @@ export const useNutritionAnalysis = ({
     barcodeContext?: BarcodeAnalysisContext;
     mealDescription: string;
     ingredientFile: SelectedImageFile | null;
+    reviewDrinks?: ReviewDrink[];
     confirmedFoods?: IdentifiedFood[];
     confirmedMealName?: string;
   } | null>(null);
@@ -92,6 +96,25 @@ export const useNutritionAnalysis = ({
     setIsAnalysisReviewModalVisible(false);
     setPendingAnalysisReview(null);
   }, []);
+
+  const toggleFoodReviewDrink = useCallback((index: number) => {
+    setFoodReviewDrinks(drinks => drinks.map((drink, i) => i === index ? { ...drink, confirmed: !drink.confirmed } : drink));
+  }, []);
+
+  const showCatalogDrinkReview = useCallback((mealName: string, drinks: ReviewDrink[]) => {
+    const [first, ...rest] = drinks;
+    const statusMessage = t('journal:nutritionLogger.analysisReadyToSave');
+    const firstServing = getDrinkNutritionData(first.type, first.name, first.amountMl, first.milkAmountMl);
+    setAnalysisResult(statusMessage);
+    setPendingAnalysisReview(emptyReview({
+      catalogDrinkOnly: true,
+      detectedDrinks: drinks,
+      analysis: { ...addCatalogDrinkNutrition(firstServing, rest), name: mealName || first.name },
+      statusMessage,
+    }));
+    setPackagingMealImage(null);
+    setIsAnalysisReviewModalVisible(true);
+  }, [t]);
 
   const handleToggleDrinkConfirmation = useCallback((index: number) => {
     setPendingAnalysisReview(current => {
@@ -154,11 +177,44 @@ export const useNutritionAnalysis = ({
       ) {
         throw new Error(data.message || 'Invalid food identification response');
       }
+      const detectedDrinks = Array.isArray(data.detectedDrinks) ? data.detectedDrinks : [];
+      const catalogDrinks = detectedDrinks.filter(
+        drink => drink && drink.type !== 'drink' && DRINK_TYPES.includes(drink.type) && typeof drink.name === 'string' && drink.name.trim() &&
+          (drink.milkAmountMl == null || (Number.isFinite(drink.milkAmountMl) && drink.milkAmountMl >= 0))
+      );
+      const normalize = (name: string) => name.trim().toLowerCase();
+      const foods: IdentifiedFood[] = [];
+      const drinks: ReviewDrink[] = [];
+      const addDrink = (drink: DetectedDrink) => drinks.push({ ...drink, catalogMatched: true, confirmed: true });
+      for (const food of data.detectedFoods) {
+        if (food.unit === 'ml') {
+          const name = normalize(food.name);
+          const detected = catalogDrinks.find(drink => normalize(drink.name) === name);
+          const type = detected?.type ?? DRINK_TYPES.find(type => type !== 'drink' && normalize(t(`journal:nutritionLogger.drinkTypes.${type}`)) === name);
+          if (type) {
+            addDrink({ ...detected, type, name: food.name.trim(), amountMl: food.amount, confidence: detected?.confidence ?? 'high' });
+            continue;
+          }
+        }
+        foods.push(food);
+      }
+      for (const drink of catalogDrinks) {
+        if (drink.amountMl && Number.isFinite(drink.amountMl) && drink.amountMl > 0 &&
+          !drinks.some(item => normalize(item.name) === normalize(drink.name))) {
+          addDrink(drink);
+        }
+      }
+
       dismissAnalysisSheet();
+      if (!foods.length && drinks.length === 1 && detectedDrinks.length <= 1) {
+        showCatalogDrinkReview(data.mealName, drinks);
+        return;
+      }
       setFoodReviewMealName(data.mealName);
-      setFoodReviewFoods(data.detectedFoods);
+      setFoodReviewDrinks(drinks);
+      setFoodReviewFoods(foods);
     },
-    [dismissAnalysisSheet]
+    [dismissAnalysisSheet, showCatalogDrinkReview, t]
   );
 
   const showAnalyzedNutrition = useCallback(
@@ -189,12 +245,18 @@ export const useNutritionAnalysis = ({
         },
       });
       if (!result) return false;
+      const reviewedDrinks = barcodeContext ? [] : (lastAnalyzedFilesRef.current?.reviewDrinks ?? []);
+      const catalogDrinks = reviewedDrinks.filter(drink => drink.confirmed);
+      const analyzedDrinks = barcodeContext || (reviewedDrinks.length && !confirmedFoods.some(food => food.unit === 'ml'))
+        ? []
+        : (data.detectedDrinks ?? []);
+      const analysis = addCatalogDrinkNutrition(result.analysis, catalogDrinks);
       setPendingAnalysisReview({
         barcodeContext,
         analyzedFoods: analyzedFoods.map(food => ({ ...food })),
         analysis: {
-          ...result.analysis,
-          glycemicIndex: barcodeContext ? (buildBarcodeEnrichmentInput(barcodeContext).knownNutritionPer100.glycemicIndex ?? result.analysis.glycemicIndex) : result.analysis.glycemicIndex,
+          ...analysis,
+          glycemicIndex: barcodeContext ? (buildBarcodeEnrichmentInput(barcodeContext).knownNutritionPer100.glycemicIndex ?? result.analysis.glycemicIndex) : analysis.glycemicIndex,
           aiEstimatedNutrients: result.analysis.glycemicIndex === undefined ? undefined : ['glycemicIndex'],
           analysisTier: data.analysisTier ?? (PREMIUM ? 'premium' : 'trial'),
           ...(barcodeContext && {
@@ -204,10 +266,10 @@ export const useNutritionAnalysis = ({
           }),
         },
         weeklyTrackingSignals: result.mealWeeklyTrackingSignals,
-        detectedDrinks: (barcodeContext ? [] : (data.detectedDrinks ?? [])).map(drink => ({
-          ...drink,
-          confirmed: false,
-        })),
+        detectedDrinks: [
+          ...catalogDrinks,
+          ...analyzedDrinks.map(drink => ({ ...drink, confirmed: false })),
+        ],
         evidence: result.evidence,
         aiDescription: result.aiResponseDescription,
         evidenceMessage: result.evidenceMessage,
@@ -422,8 +484,9 @@ export const useNutritionAnalysis = ({
       runNutritionImageAnalysis(null, undefined, null, last.confirmedFoods, last.confirmedMealName, last.barcodeContext).catch(console.error);
       return;
     }
-    if (last.confirmedFoods?.length) {
+    if (last.confirmedFoods) {
       setFoodReviewMealName(last.confirmedMealName ?? '');
+      setFoodReviewDrinks(last.reviewDrinks ?? []);
       setFoodReviewFoods(last.confirmedFoods.map(food => ({ ...food })));
       return;
     }
@@ -434,9 +497,10 @@ export const useNutritionAnalysis = ({
   const confirmFoods = useCallback(() => {
     const last = lastAnalyzedFilesRef.current;
     const foods = foodReviewFoods ?? [];
+    const drinks = foodReviewDrinks.filter(drink => drink.confirmed);
     if (
       !last ||
-      !foods.length ||
+      (!foods.length && !drinks.length) ||
       isAnalyzing ||
       foods.some(food => !food.name.trim() || !Number.isFinite(food.amount) || food.amount <= 0 || (food.unit !== 'g' && food.unit !== 'ml'))
     )
@@ -444,14 +508,20 @@ export const useNutritionAnalysis = ({
     if (!foodReviewMealName.trim()) return;
     last.confirmedMealName = foodReviewMealName.trim();
     last.confirmedFoods = foods;
+    last.reviewDrinks = foodReviewDrinks;
     setFoodReviewFoods(null);
+    if (!foods.length) {
+      showCatalogDrinkReview(last.confirmedMealName, drinks);
+      return;
+    }
     requestAnimationFrame(presentAnalysisSheet);
     runNutritionImageAnalysis(last.mealFile, last.mealDescription || undefined, last.ingredientFile, foods, last.confirmedMealName).catch(console.error);
-  }, [foodReviewFoods, foodReviewMealName, isAnalyzing, presentAnalysisSheet, runNutritionImageAnalysis]);
+  }, [foodReviewDrinks, foodReviewFoods, foodReviewMealName, isAnalyzing, presentAnalysisSheet, runNutritionImageAnalysis, showCatalogDrinkReview]);
 
   useEffect(() => {
     setFoodReviewFoods(null);
     setFoodReviewMealName('');
+    setFoodReviewDrinks([]);
     setIsPackagingModalVisible(false);
     setPackagingMealImage(null);
   }, [selectedDate]);
@@ -461,6 +531,8 @@ export const useNutritionAnalysis = ({
     setFoodReviewMealName,
     analyzingFoods,
     foodReviewFoods,
+    foodReviewDrinks,
+    toggleFoodReviewDrink,
     setFoodReviewFoods,
     confirmFoods,
     isAnalyzing,

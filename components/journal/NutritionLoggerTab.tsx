@@ -188,6 +188,8 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     setFoodReviewMealName,
     analyzingFoods,
     foodReviewFoods,
+    foodReviewDrinks,
+    toggleFoodReviewDrink,
     setFoodReviewFoods,
     confirmFoods,
     isAnalyzing,
@@ -365,14 +367,15 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     const { name, ...nutrition } = analysis;
     const recordedAt = toRecordedAt(selectedDate, mealTime);
 
-    const confirmedDrinks = (pendingAnalysisReview.detectedDrinks ?? []).filter(drink => drink.confirmed).map(({ confirmed: _confirmed, ...drink }) => drink);
+    const confirmedDrinks = (pendingAnalysisReview.detectedDrinks ?? []).filter(drink => drink.confirmed).map(({ confirmed: _confirmed, catalogMatched: _catalogMatched, ...drink }) => drink);
 
     const barcodeContext = pendingAnalysisReview.barcodeContext;
+    const isDrink = pendingAnalysisReview.catalogDrinkOnly || barcodeContext?.productType === 'drink';
     const newEntry = addNutritionEntry(selectedDate, {
       recordedAt,
       name: name?.trim() || t('journal:nutritionLogger.unnamedMeal'),
       ...nutrition,
-      type: barcodeContext?.productType === 'drink' ? 'drink' : 'meal',
+      type: isDrink ? 'drink' : 'meal',
     });
 
     const nutritionEntryId = newEntry.id;
@@ -411,7 +414,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     setSelectedNutritionName(newEntry.name);
     setSelectedNutrition(newEntry);
 
-    setAnalysisResult(t(barcodeContext?.productType === 'drink' ? 'journal:nutritionLogger.drinkAnalysisSaved' : 'journal:nutritionLogger.mealAnalysisSaved'));
+    setAnalysisResult(t(isDrink ? 'journal:nutritionLogger.drinkAnalysisSaved' : 'journal:nutritionLogger.mealAnalysisSaved'));
     triggerLightHaptic();
     closeAnalysisReviewModal();
   };
@@ -564,6 +567,8 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           mealName={foodReviewMealName}
           onMealNameChange={setFoodReviewMealName}
           value={foodReviewFoods}
+          drinks={foodReviewDrinks}
+          onToggleDrink={toggleFoodReviewDrink}
           onChange={setFoodReviewFoods}
           onClose={() => setFoodReviewFoods(null)}
           onConfirm={confirmFoods}
