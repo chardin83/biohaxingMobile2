@@ -3,8 +3,9 @@ import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupple
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import { getBarcodeFoodImage, getFoodProduct } from '@/utils/foodProduct';
 
-it('keeps complementary estimates and app metadata outside USDA records', () => {
+it('keeps complementary estimates outside USDA records', () => {
   const allowed = new Set([
+    'preparation',
     'calories',
     'protein',
     'carbohydrates',
@@ -24,6 +25,7 @@ it('keeps complementary estimates and app metadata outside USDA records', () => 
   expect(FOOD_SUPPLEMENTARY_PROFILES.garlic.fiberSubtypeTotals?.inulin_type_fructans).toBe(12.5);
   expect(USDA_FOOD_NUTRIENT_PROFILES.garlic).not.toHaveProperty('fiberSubtypeTotals');
   expect(USDA_FOOD_SOURCES.broccoli.ndbNumber).toBe(11090);
+  expect(USDA_FOOD_NUTRIENT_PROFILES.broccoli.preparation).toBe('raw');
   expect(FOOD_SUPPLEMENTARY_PROFILES.broccoli).toBeDefined();
 });
 it('retains USDA nutrients and supplementary values when creating a catalog product', () => {
@@ -153,4 +155,14 @@ it('matches branded barcode foods to catalog illustrations', () => {
   expect(getBarcodeFoodImage({ ...product, name: 'Lazzat Basmati ris', brand: 'Lazzat' })).toBe(FOOD_IMAGES.cookedCooledBasmatiRice);
   expect(getBarcodeFoodImage({ ...product, name: 'Brand Extra virgin olive oil', brand: 'Brand' })).toBe(FOOD_IMAGES.extraVirginOliveOil);
   expect(getBarcodeFoodImage({ ...product, name: 'Okänd produkt' })).toBeUndefined();
+});
+
+it('exposes preparation on catalog profiles without assuming it for unspecified sources', () => {
+  for (const key of ['potatoes', 'broccoli', 'blackCurrants', 'raspberries', 'strawberries', 'greenBanana', 'kingOysterMushrooms', 'oysterMushrooms'] as const) {
+    expect(FOOD_NUTRIENT_PROFILES[key].preparation).toBe('raw');
+  }
+  expect(FOOD_NUTRIENT_PROFILES.chickpeas.preparation).toBe('boiled');
+  expect(FOOD_NUTRIENT_PROFILES.chickenBreast.preparation).toBe('roasted');
+  expect(FOOD_NUTRIENT_PROFILES.cookedCooledPotato.preparation).toBe('cooked_cooled');
+  expect(FOOD_NUTRIENT_PROFILES.almonds.preparation).toBeUndefined();
 });

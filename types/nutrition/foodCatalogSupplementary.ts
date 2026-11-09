@@ -232,6 +232,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":12,"labelKey":"oneTablespoon"},{"grams":24,"labelKey":"twoTablespoons"},{"grams":48,"labelKey":"fourTablespoons"}]
   },
   greenBanana: {
+    preparation: 'raw',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'banana',
     calories: 90,
@@ -257,6 +258,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   cookedCooledPasta: {
+    preparation: 'cooked_cooled',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'wheat',
     // GI (glucose = 100): Cooked white spaghetti proxy, Table 1; no numerical cooling reduction assumed. Not a chilled-pasta assay.
@@ -276,6 +278,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
   },
   cookedCooledJasmineRice: {
+    preparation: 'cooked_cooled',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'rice',
     // GI (glucose = 100): Cooked SunRice Jasmine reference, Sydney GI service (2006); proxy for this chilled catalog entry. No cooling reduction assumed.
@@ -299,6 +302,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
   },
   cookedCooledBasmatiRice: {
+    preparation: 'cooked_cooled',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'rice',
     // GI (glucose = 100): Cooked SunRice basmati reference, Kataoka et al. (2013); proxy for this chilled catalog entry. No cooling reduction assumed.
@@ -322,6 +326,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
   },
   cookedCooledPotato: {
+    preparation: 'cooked_cooled',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'potato',
     vegetableColor: 'white',
@@ -803,6 +808,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 7 }, { grams: 14 }, { grams: 28 }],
   },
   greekYogurt: {
+    preparation: 'fermented',
     aminoAcidsByType: {
       leucine: 950,
       isoleucine: 530,
@@ -837,6 +843,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 3 }, { grams: 6 }, { grams: 12 }],
   },
   kefir: {
+    preparation: 'fermented',
     calories: 61,
     protein: 3.5,
     carbohydrates: 4.5,
@@ -900,6 +907,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":120,"labelKey":"halfCup"},{"grams":240,"labelKey":"oneCup"},{"grams":480,"labelKey":"twoCups"}],
   },
   kimchi: {
+    preparation: 'fermented',
     fiberByType: { fiber_fermentable: 0.8, fiber_non_gel_forming: 0.6 },
     fiberSubtypeTotals: {
       cellulose: 0.35,
@@ -1253,6 +1261,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
   // Mushroom beta-glucans below use the moisture measured in the same study.
   // https://prod-media.megazyme.com/media/pdf/25/07/d6/screening-of-beta-glucan-contents-in-commercially-cultivated-and-wild-sari-et-al-2017.pdf
   kingOysterMushrooms: {
+    preparation: 'raw',
     // Raw composition and 90.2% water: https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08025_7
     calories: 31,
     protein: 2.8,
@@ -1269,6 +1278,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
   },
   oysterMushrooms: {
+    preparation: 'raw',
     // Raw composition: https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08026_7
     calories: 34,
     protein: 3.3,
