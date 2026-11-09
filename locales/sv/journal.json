@@ -97,6 +97,8 @@
     "alcohol": "Alkohol",
     "caffeine": "Koffein",
     "alcoholPortionInfo": "{{grams}} g alkohol · {{glasses}} standardglas",
+    "totalDrinkAmount": "Total mängd",
+    "drinkMilkAmount": "Mjölk",
     "alcoholStrength": "Alkoholhalt",
     "alcoholLabel": "Alkohol",
     "glycemicIndexAmount": "GI (glykemiskt index): {{value}}",
@@ -316,6 +318,8 @@
     "drinkTypes": {
       "water": "Vatten",
       "coffee": "Kaffe",
+      "coffee_with_milk": "Kaffe med mjölk",
+      "tea_with_milk": "Te med mjölk",
       "tea": "Te",
       "sugar_free_soft_drink": "Sockerfri läsk",
       "sugar_free_energy_drink": "Sockerfri energidryck",

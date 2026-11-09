@@ -97,6 +97,8 @@
     "alcohol": "Alcohol",
     "caffeine": "Caffeine",
     "alcoholPortionInfo": "{{grams}} g alcohol · {{glasses}} standard drinks",
+    "totalDrinkAmount": "Total amount",
+    "drinkMilkAmount": "Milk",
     "alcoholStrength": "Alcohol strength",
     "alcoholLabel": "Alcohol",
     "glycemicIndexAmount": "GI (glycemic index): {{value}}",
@@ -316,6 +318,8 @@
     "drinkTypes": {
       "water": "Water",
       "coffee": "Coffee",
+      "coffee_with_milk": "Coffee with milk",
+      "tea_with_milk": "Tea with milk",
       "tea": "Tea",
       "sugar_free_soft_drink": "Sugar-free soft drink",
       "sugar_free_energy_drink": "Sugar-free energy drink",

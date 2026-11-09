@@ -7,6 +7,7 @@ import type { VitaminType } from '@/constants/vitamins';
 import type { FoodServing } from '@/types/nutrition/foodCatalogTypes';
 import type { FoodColor } from '@/types/nutrition/foodColor';
 import type { NutritionComposition } from '@/types/nutrition/nutritionProfile';
+import { getDefaultProductAmount } from '@/utils/barcodeQuantity';
 import { normalizeGlycemicIndex } from '@/utils/glycemicIndex';
 import { getOpenFoodFactsCalories } from '@/utils/openFoodFactsEnergy';
 import { getOpenFoodFactsMicronutrients } from '@/utils/openFoodFactsMicronutrients';
@@ -53,6 +54,7 @@ export interface BarcodeProduct {
   nutritionGrade?: string;
   productType?: BarcodeProductType;
   drinkType?: DrinkType;
+  milkAmountMl?: number;
   caffeinated?: boolean;
   alcoholPercent?: number;
   fromCatalog?: boolean;
@@ -93,6 +95,7 @@ interface OpenFoodFactsProduct {
   serving_size?: string;
   image_front_url?: string;
   ingredients_text?: string;
+  ingredients?: { id?: string; percent?: number }[];
   nutrition_grades?: string;
   categories_tags?: string[];
   nutriments?: OpenFoodFactsNutriments;
@@ -129,7 +132,7 @@ const getProductClassification = (product: OpenFoodFactsProduct): ProductClassif
 
   if (hasCategory('en:waters', 'en:water', 'en:mineral-waters', 'en:spring-waters')) {
     drinkType = 'water';
-  } else if (hasCategory('en:coffees', 'en:coffee', 'en:coffee-drinks')) {
+  } else if (hasCategory('en:coffees', 'en:coffee', 'en:coffee-drinks', 'en:coffee-based-beverages')) {
     drinkType = 'coffee';
   } else if (hasCategory('en:teas', 'en:tea', 'en:tea-based-beverages', 'en:iced-teas')) {
     drinkType = 'tea';
@@ -172,6 +175,7 @@ const fetchProductByBarcode = async (normalizedBarcode: string): Promise<Barcode
     'serving_size',
     'image_front_url',
     'ingredients_text',
+    'ingredients',
     'nutrition_grades',
     'categories_tags',
     'nutriments',
@@ -204,7 +208,7 @@ const fetchProductByBarcode = async (normalizedBarcode: string): Promise<Barcode
   const nutriments = product.nutriments ?? {};
   const classification = getProductClassification(product);
 
-  return {
+  const result: BarcodeProduct = {
     barcode: product.code ?? normalizedBarcode,
     name: product.product_name?.trim() || 'Okänd produkt',
 
@@ -245,6 +249,19 @@ const fetchProductByBarcode = async (normalizedBarcode: string): Promise<Barcode
       caffeineMgPer100g: nutriments.caffeine_100g === undefined ? undefined : nutriments.caffeine_100g * 1000,
     },
   };
+
+  if (result.productType === 'drink') {
+    const milk = product.ingredients?.find(ingredient =>
+      ['en:milk', 'en:whole-milk', 'en:semi-skimmed-milk', 'en:skimmed-milk', 'en:cows-milk'].includes(ingredient.id ?? '')
+    );
+    const percent = milk?.percent;
+    if (typeof percent === 'number' && percent > 0 && percent <= 100) {
+      // Approximate mass fraction as volume fraction for liquid milk drinks.
+      result.milkAmountMl = getDefaultProductAmount(result) * percent / 100;
+    }
+  }
+
+  return result;
 };
 
 export const getProductByBarcode = async (barcode: string): Promise<BarcodeProduct | null> => {

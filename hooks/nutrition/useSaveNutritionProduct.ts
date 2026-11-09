@@ -59,6 +59,7 @@ export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved }: UseSaveNu
           caffeinated: hasCaffeine({ type: product.drinkType, caffeinated: product.caffeinated }),
           name: product.name,
           amountMl: amount,
+          ...(product.milkAmountMl !== undefined && { milkAmountMl: product.milkAmountMl }),
           recordedAt,
           source: 'manual',
         });

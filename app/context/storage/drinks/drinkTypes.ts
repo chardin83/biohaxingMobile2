@@ -8,6 +8,7 @@ export type DrinkEntry = {
   type: DrinkType;
   name: string;
   amountMl?: number;
+  milkAmountMl?: number;
   sugarFree?: boolean;
   caffeinated?: boolean;
   alcoholPercent?: number;

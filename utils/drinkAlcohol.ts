@@ -2,8 +2,11 @@ import { ALCOHOL_TYPES } from '@/services/gptServices';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 
 export function getAlcoholPercent(product: BarcodeProduct): number | undefined {
-  if (product.alcoholPercent !== undefined) return product.alcoholPercent;
+  if (product.alcoholPercent !== undefined) {
+    return product.alcoholPercent > 0 ? product.alcoholPercent : undefined;
+  }
   if (product.nutrition.alcoholGramsPer100g !== undefined && product.nutrition.alcoholGramsPer100g > 0) return product.nutrition.alcoholGramsPer100g / 0.789;
+  if (product.barcode) return undefined;
   if (!ALCOHOL_TYPES.some(type => type === product.drinkType)) return undefined;
   if (product.drinkType === 'beer') return 5;
   if (product.drinkType === 'red_wine') return 12.5;

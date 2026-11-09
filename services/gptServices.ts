@@ -27,6 +27,8 @@ export type DrinkType =
   | 'water'
   | 'coffee'
   | 'tea'
+  | 'coffee_with_milk'
+  | 'tea_with_milk'
   | 'soft_drink'
   | 'sugar_free_soft_drink'
   | 'energy_drink'

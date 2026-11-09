@@ -1,3 +1,5 @@
+import type { ImageSourcePropType } from 'react-native';
+
 import { USDA_FOOD_NUTRIENT_PROFILES } from './foodCatalog';
 import { FOOD_SUPPLEMENTARY_PROFILES } from './foodCatalogSupplementary';
 import type { FoodNutrientProfile } from './foodCatalogTypes';
@@ -6,7 +8,7 @@ import { FOOD_IMAGES } from './foodImages';
 export type { FoodNutrientProfile, FoodServing } from './foodCatalogTypes';
 export { FOOD_IMAGES };
 export type FoodKey = keyof typeof FOOD_SUPPLEMENTARY_PROFILES;
-export type FoodImageSourceMap = Partial<Record<FoodKey, ReturnType<typeof require>>>;
+export type FoodImageSourceMap = Partial<Record<FoodKey, ImageSourcePropType>>;
 
 // Consumers use this combined view; source data stays separate in the two files.
 export const FOOD_NUTRIENT_PROFILES = Object.fromEntries(

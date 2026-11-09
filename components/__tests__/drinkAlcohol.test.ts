@@ -18,3 +18,15 @@ it('updates alcohol and energy without changing other nutrients or the original 
 it('does not tag alcohol-free wine', () => {
   expect(syncAlcoholLifeStyle({}, { '2026-10-16': [{ id: 'wine', name: 'Wine', type: 'red_wine', alcoholPercent: 0, recordedAt: '2026-10-16T20:00:00Z', source: 'manual' }] })).toEqual({});
 });
+
+it.each([undefined, 0, 5])('shows only positive alcohol content for scanned beer: %s', percent => {
+  const product = {
+    ...getDrinkProduct('beer', 'Beer'),
+    fromCatalog: false,
+    barcode: '1234567890123',
+    alcoholPercent: percent,
+    nutrition: {},
+  };
+
+  expect(getAlcoholPercent(product)).toBe(percent === 0 ? undefined : percent);
+});

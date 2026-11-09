@@ -85,3 +85,23 @@ it.each([
   }));
   expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type, amountMl: 250 }));
 });
+
+it.each([
+  ['coffee_with_milk', 68],
+  ['tea_with_milk', 34],
+] as const)('logs the selected milk volume and mixed nutrition for %s', (type, caffeineMg) => {
+  const selectedDate = '2026-10-16';
+  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  expect(getDrinkProduct(type, type).milkAmountMl).toBe(30);
+
+  act(() => result.current(getDrinkProduct(type, type, 200, 50), 200, 'drink'));
+
+  expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type, amountMl: 200, milkAmountMl: 50 }));
+  expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({
+    caffeineMg,
+    sugarsGrams: expect.closeTo(2.35),
+    mineralsByType: expect.objectContaining({ calcium: 62 }),
+    vitaminsByType: { vitamin_d: 0.0005 },
+  }));
+  expect(getDrinkProduct(type, type, 20, 50)).toMatchObject({ milkAmountMl: 20, caffeinated: false });
+});

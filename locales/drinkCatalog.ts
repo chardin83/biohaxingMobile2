@@ -12,7 +12,9 @@ import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients'
 const DRINK_IMAGES: Record<DrinkType, ImageSourcePropType> = {
   water: require('@/assets/images/drinks/water.png'),
   coffee: require('@/assets/images/drinks/coffee.png'),
+  coffee_with_milk: require('@/assets/images/drinks/coffeeWithMilk.png'),
   tea: require('@/assets/images/drinks/tea.png'),
+  tea_with_milk: require('@/assets/images/drinks/teaWithMilk.png'),
   soft_drink: require('@/assets/images/drinks/softDrink.png'),
   sugar_free_soft_drink: require('@/assets/images/drinks/softDrink.png'),
   energy_drink: require('@/assets/images/drinks/energyDrink.png'),
@@ -65,7 +67,9 @@ const n = (calories: number, protein: number, carbohydrates: number, fat: number
 
 // Approximate typical values per 100 ml and a common serving size.
 // Caffeine estimates: https://www.efsa.europa.eu/en/topics/topic/caffeine
-const DRINK_DEFAULTS: Record<DrinkType, DrinkDefaults> = {
+type DrinkWithMilk = 'coffee_with_milk' | 'tea_with_milk';
+
+const DRINK_DEFAULTS: Record<Exclude<DrinkType, DrinkWithMilk>, DrinkDefaults> = {
   water: { amountMl: 250, per100ml: n(0, 0, 0, 0), sugarsGramsPer100ml: 0 },
   coffee: {
     amountMl: 200,
@@ -165,13 +169,46 @@ const DRINK_DEFAULTS: Record<DrinkType, DrinkDefaults> = {
   },
   spirits: { alcoholPercent: 40, amountMl: 40, per100ml: n(231, 0, 0, 0), sugarsGramsPer100ml: 0 }, // USDA FDC 174815.,
   // USDA FDC 174819, whiskey used as a reference, 100 g ≈ 100 ml.
-  oak_aged_spirits: { alcoholPercent: 40, amountMl: 40, per100ml: n(235, 0, 0.1, 0), sugarsGramsPer100ml: 0.1, polyphenolsMgPer100ml: { polyphenols_total: 5, ellagitannins: 3 } },
+  oak_aged_spirits: {
+    alcoholPercent: 40,
+    amountMl: 40,
+    per100ml: n(235, 0, 0.1, 0),
+    sugarsGramsPer100ml: 0.1,
+    polyphenolsMgPer100ml: { polyphenols_total: 5, ellagitannins: 3 },
+  },
   drink: { amountMl: 200, per100ml: n(40, 0, 10, 0) },
 };
 
-export const getDrinkProduct = (type: DrinkType, name: string): BarcodeProduct => {
+const scaleDrinkNutrients = <T extends string>(values: Partial<Record<T, number>> | undefined, fraction: number) =>
+  values && Object.fromEntries(Object.entries(values).map(([key, value]) => [key, (value as number) * fraction]));
+
+function getDrinkDefaults(type: DrinkType, amountMl?: number, milkAmountMl = 30): DrinkDefaults & { milkAmountMl?: number } {
+  if (type !== 'coffee_with_milk' && type !== 'tea_with_milk') return DRINK_DEFAULTS[type];
+
+  const base = DRINK_DEFAULTS[type === 'coffee_with_milk' ? 'coffee' : 'tea'];
+  const milk = DRINK_DEFAULTS.milk;
+  const total = amountMl ?? base.amountMl;
+  const milkVolume = Math.min(Math.max(0, total), Math.max(0, milkAmountMl));
+  const milkFraction = total > 0 ? milkVolume / total : 0;
+  const baseFraction = 1 - milkFraction;
+  const mix = (key: keyof DrinkNutritionPer100ml) => base.per100ml[key] * baseFraction + milk.per100ml[key] * milkFraction;
+
+  return {
+    amountMl: total,
+    milkAmountMl: milkVolume,
+    per100ml: n(mix('calories'), mix('protein'), mix('carbohydrates'), mix('fat'), mix('fiber')),
+    caffeineMgPer100ml: (base.caffeineMgPer100ml ?? 0) * baseFraction,
+    sugarsGramsPer100ml: (base.sugarsGramsPer100ml ?? 0) * baseFraction + (milk.sugarsGramsPer100ml ?? 0) * milkFraction,
+    polyphenolsMgPer100ml: scaleDrinkNutrients(base.polyphenolsMgPer100ml, baseFraction),
+    vitaminsMgPer100ml: milkVolume > 0 ? scaleDrinkNutrients(milk.vitaminsMgPer100ml, milkFraction) : undefined,
+    mineralsMgPer100ml: milkVolume > 0 ? scaleDrinkNutrients(milk.mineralsMgPer100ml, milkFraction) : undefined,
+  };
+}
+
+export const getDrinkProduct = (type: DrinkType, name: string, totalMl?: number, milkMl?: number): BarcodeProduct => {
   const {
     amountMl,
+    milkAmountMl,
     per100ml,
     polyphenolsMgPer100ml,
     caffeineMgPer100ml,
@@ -182,7 +219,7 @@ export const getDrinkProduct = (type: DrinkType, name: string): BarcodeProduct =
     alcoholPercent,
     glycemicIndex,
     glycemicIndexIsEstimate,
-  } = DRINK_DEFAULTS[type];
+  } = getDrinkDefaults(type, totalMl, milkMl);
 
   return {
     barcode: '',
@@ -191,8 +228,9 @@ export const getDrinkProduct = (type: DrinkType, name: string): BarcodeProduct =
     quantityUnit: 'ml',
     productType: 'drink',
     drinkType: type,
+    ...(milkAmountMl !== undefined && { milkAmountMl }),
     alcoholPercent,
-    caffeinated: hasCaffeine({ type }),
+    caffeinated: milkAmountMl === undefined ? hasCaffeine({ type }) : (caffeineMgPer100ml ?? 0) > 0,
     fromCatalog: true,
     nutrition: {
       glycemicIndex,
@@ -213,7 +251,7 @@ export const getDrinkProduct = (type: DrinkType, name: string): BarcodeProduct =
   };
 };
 
-export const getDrinkNutritionData = (type: DrinkType, name: string, amountMl?: number): NutritionData => {
+export const getDrinkNutritionData = (type: DrinkType, name: string, amountMl?: number, milkAmountMl?: number): NutritionData => {
   const {
     amountMl: defaultAmountMl,
     per100ml,
@@ -226,7 +264,7 @@ export const getDrinkNutritionData = (type: DrinkType, name: string, amountMl?: 
     alcoholPercent,
     glycemicIndex,
     glycemicIndexIsEstimate,
-  } = DRINK_DEFAULTS[type];
+  } = getDrinkDefaults(type, amountMl, milkAmountMl);
   const factor = (amountMl ?? defaultAmountMl) / 100;
   const round1 = (value: number) => Math.round(value * 10) / 10;
 

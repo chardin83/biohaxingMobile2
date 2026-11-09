@@ -6,11 +6,12 @@ import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 
 
 import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
 import { PREMIUM } from '@/constants/Premium';
-import { getDrinkImage } from '@/locales/drinkCatalog';
+import { getDrinkImage, getDrinkProduct } from '@/locales/drinkCatalog';
 import { getFreePhotoAnalysesRemaining } from '@/services/nutrition/photoAnalysisQuota';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
 import { getDefaultProductAmount, getProductQuantityLabel } from '@/utils/barcodeQuantity';
 import { getAlcoholPercent, withAlcoholPercent } from '@/utils/drinkAlcohol';
+import { getBarcodeFoodImage } from '@/utils/foodProduct';
 import { scaleBarcodeSugars, scaleNutritionComposition } from '@/utils/nutritionComposition';
 import { hasEnergyConflict } from '@/utils/openFoodFactsEnergy';
 import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients';
@@ -38,10 +39,10 @@ interface ProductAmountBottomSheetProps {
 }
 
 const getProductImage = (product: BarcodeProduct | null, productType?: BarcodeProductType) => {
+  if (product?.imageUrl) return { uri: product.imageUrl };
   if (productType === 'drink' && product?.drinkType) return getDrinkImage(product.drinkType);
   if (product?.image) return product.image;
-  if (product?.imageUrl) return { uri: product.imageUrl };
-  return undefined;
+  return product?.barcode && productType !== 'drink' ? getBarcodeFoodImage(product) : undefined;
 };
 
 const getCalculationNoteKey = (product: BarcodeProduct | null, productType?: BarcodeProductType): string => {
@@ -108,6 +109,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
     const [carbohydratesOverride, setCarbohydratesOverride] = useState<number>();
     const [productType, setProductType] = useState<'food' | 'drink'>();
     const [alcoholPercent, setAlcoholPercent] = useState<number>();
+    const [milkAmountMl, setMilkAmountMl] = useState<number>();
     const [time, setTime] = useState(() => new Date());
 
     const snapPoints = useMemo(() => ['75%'], []);
@@ -125,6 +127,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
           setSugarsOverride(undefined);
           setCarbohydratesOverride(undefined);
           setAlcoholPercent(getAlcoholPercent(nextProduct));
+          setMilkAmountMl(nextProduct.milkAmountMl);
           setGramsText(String(getDefaultProductAmount(nextProduct)));
           setProductType(nextProduct.productType);
           setTime(new Date());
@@ -177,21 +180,31 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
     };
 
     const factor = grams / 100;
-    const alcoholAdjustedProduct = useMemo(
-      () => (product && alcoholPercent !== undefined && productType === 'drink' ? withAlcoholPercent(product, alcoholPercent) : product),
-      [product, alcoholPercent, productType]
-    );
+    const showMilkAmount = productType === 'drink' && milkAmountMl !== undefined;
+    const showAlcohol = productType === 'drink' && alcoholPercent !== undefined;
+    const amountLabel = t(showMilkAmount || showAlcohol ? 'journal:nutritionLogger.totalDrinkAmount' : 'journal:nutritionLogger.barcodeProduct.amount');
+    const barcodeMilkAmountMl = showMilkAmount && product && !product.fromCatalog
+      ? milkAmountMl * grams / getDefaultProductAmount(product)
+      : undefined;
+    const quantityAdjustedProduct = useMemo(() => {
+      if (productType !== 'drink' || !product) return product;
+      if (product.fromCatalog && product.drinkType && milkAmountMl !== undefined && grams > 0) {
+        return getDrinkProduct(product.drinkType, product.name, grams, milkAmountMl);
+      }
+      const adjusted = alcoholPercent === undefined ? product : withAlcoholPercent(product, alcoholPercent);
+      return barcodeMilkAmountMl === undefined ? adjusted : { ...adjusted, milkAmountMl: barcodeMilkAmountMl };
+    }, [product, alcoholPercent, productType, grams, milkAmountMl, barcodeMilkAmountMl]);
     const showCarbohydrateEditor = productType !== undefined && !product?.sourceMealId;
     const carbohydratesLabel = t(productType === 'drink' ? 'journal:nutritionLogger.carbohydratesPer100ml' : 'journal:nutritionLogger.carbohydratesPer100g');
     const sugarsLabel = t(productType === 'drink' ? 'journal:nutritionLogger.sugarsPer100ml' : 'journal:nutritionLogger.sugarsPer100g');
-    const sugarsPer100 = sugarsOverride ?? product?.composition?.sugarsGrams ?? product?.nutrition.sugarsPer100g;
-    const sourceCarbohydrates = product?.composition?.carbohydrates ?? product?.nutrition.carbohydratesPer100g;
+    const sugarsPer100 = sugarsOverride ?? quantityAdjustedProduct?.composition?.sugarsGrams ?? quantityAdjustedProduct?.nutrition.sugarsPer100g;
+    const sourceCarbohydrates = quantityAdjustedProduct?.composition?.carbohydrates ?? quantityAdjustedProduct?.nutrition.carbohydratesPer100g;
     const requestedCarbohydrates = carbohydratesOverride ?? sourceCarbohydrates;
     const carbohydratesPer100 = sugarsPer100 === undefined
       ? requestedCarbohydrates
       : Math.max(requestedCarbohydrates ?? 0, sugarsPer100);
     const adjustedProduct = useMemo(() => {
-      if (!alcoholAdjustedProduct) return null;
+      if (!quantityAdjustedProduct) return null;
 
       const calorieValues = calorieOverride === undefined ? {} : { caloriesPer100g: calorieOverride, energyKjPer100g: calorieOverride * 4.184 };
       const sugarValues = showCarbohydrateEditor && sugarsOverride !== undefined ? { sugarsPer100g: sugarsOverride } : {};
@@ -199,13 +212,13 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
         ? { carbohydratesPer100g: carbohydratesPer100 }
         : {};
       if (calorieOverride === undefined && sugarValues.sugarsPer100g === undefined && carbohydrateValues.carbohydratesPer100g === undefined) {
-        return alcoholAdjustedProduct;
+        return quantityAdjustedProduct;
       }
 
-      const { composition } = alcoholAdjustedProduct;
+      const { composition } = quantityAdjustedProduct;
       return {
-        ...alcoholAdjustedProduct,
-        nutrition: { ...alcoholAdjustedProduct.nutrition, ...calorieValues, ...carbohydrateValues, ...sugarValues },
+        ...quantityAdjustedProduct,
+        nutrition: { ...quantityAdjustedProduct.nutrition, ...calorieValues, ...carbohydrateValues, ...sugarValues },
         ...(composition && {
           composition: {
             ...composition,
@@ -215,7 +228,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
           },
         }),
       };
-    }, [alcoholAdjustedProduct, calorieOverride, carbohydratesPer100, showCarbohydrateEditor, sourceCarbohydrates, sugarsOverride]);
+    }, [quantityAdjustedProduct, calorieOverride, carbohydratesPer100, showCarbohydrateEditor, sourceCarbohydrates, sugarsOverride]);
 
     const scaledNutrition = useMemo<NutritionData | null>(() => {
       const nutritionProduct = adjustedProduct;
@@ -367,7 +380,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                 }}
               >
                 <View style={[styles.quantityCard, styles.quantityFields, { borderColor: amountError ? colors.error : colors.border }]}>
-                  {productType === 'drink' && alcoholPercent !== undefined && (
+                  {showAlcohol && (
                     <View style={styles.quantityField}>
                       <ThemedText type="caption">{t('journal:nutritionLogger.alcoholStrength')} (%)</ThemedText>
                       <NumberStepper
@@ -382,12 +395,12 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                       />
                     </View>
                   )}
-                  {productType === 'drink' && alcoholPercent !== undefined && (
+                  {showAlcohol && (
                     <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
                   )}
                   <View style={styles.quantityField}>
                     <ThemedText type="caption">
-                      {t('journal:nutritionLogger.barcodeProduct.amount')} ({amountUnit})
+                      {amountLabel} ({amountUnit})
                     </ThemedText>
                     <NumberStepper
                       value={grams}
@@ -396,9 +409,32 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                       step={10}
                       compact
                       inBottomSheet
-                      accessibilityLabel={t('journal:nutritionLogger.barcodeProduct.amount')}
+                      accessibilityLabel={amountLabel}
                     />
                   </View>
+                  {showMilkAmount && (
+                    <>
+                      <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
+                      <View style={styles.quantityField}>
+                        <ThemedText type="caption">{t('journal:nutritionLogger.drinkMilkAmount')} (ml)</ThemedText>
+                        {barcodeMilkAmountMl === undefined ? (
+                          <NumberStepper
+                            value={Math.min(grams, milkAmountMl)}
+                            onChange={setMilkAmountMl}
+                            min={0}
+                            max={grams}
+                            disabled={grams === 0}
+                            step={5}
+                            compact
+                            inBottomSheet
+                            accessibilityLabel={t('journal:nutritionLogger.drinkMilkAmount')}
+                          />
+                        ) : (
+                          <ThemedText>≈ {Math.round(barcodeMilkAmountMl * 10) / 10}</ThemedText>
+                        )}
+                      </View>
+                    </>
+                  )}
                 </View>
                 {showCarbohydrateEditor && (
                   <View style={[styles.quantityCard, { borderColor: colors.border }]}>
@@ -448,7 +484,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                   </ThemedText>
                 )}
 
-                {productType === 'drink' && alcoholPercent !== undefined && scaledNutrition && (
+                {showAlcohol && scaledNutrition && (
                   <Notice
                     variant="info"
                     iconName="alcohol"

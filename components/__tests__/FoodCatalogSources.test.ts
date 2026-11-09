@@ -1,10 +1,23 @@
 import { USDA_FOOD_NUTRIENT_PROFILES, USDA_FOOD_SOURCES } from '@/types/nutrition/foodCatalog';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
-import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
-import { getFoodProduct } from '@/utils/foodProduct';
+import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
+import { getBarcodeFoodImage, getFoodProduct } from '@/utils/foodProduct';
 
 it('keeps complementary estimates and app metadata outside USDA records', () => {
-  const allowed = new Set(['calories', 'protein', 'carbohydrates', 'sugarsGrams', 'fat', 'fiber', 'vitaminsByType', 'mineralsByType', 'aminoAcidsByType', 'fiberByType', 'caffeineMg', 'alcoholGrams']);
+  const allowed = new Set([
+    'calories',
+    'protein',
+    'carbohydrates',
+    'sugarsGrams',
+    'fat',
+    'fiber',
+    'vitaminsByType',
+    'mineralsByType',
+    'aminoAcidsByType',
+    'fiberByType',
+    'caffeineMg',
+    'alcoholGrams',
+  ]);
   for (const record of Object.values(USDA_FOOD_NUTRIENT_PROFILES)) {
     expect(Object.keys(record).every(key => allowed.has(key))).toBe(true);
   }
@@ -95,7 +108,13 @@ it('keeps jasmine and basmati as separate cooked baselines with a shared image',
   }
 });
 
- it.each([['greenBanana', 2.8], ['cookedCooledPasta', 1], ['cookedCooledPotato', 1.3], ['cookedCooledJasmineRice', 0.74], ['cookedCooledBasmatiRice', 0.9]] as const)('preserves resistant starch for %s through catalog product creation', (key, amount) => {
+it.each([
+  ['greenBanana', 2.8],
+  ['cookedCooledPasta', 1],
+  ['cookedCooledPotato', 1.3],
+  ['cookedCooledJasmineRice', 0.74],
+  ['cookedCooledBasmatiRice', 0.9],
+] as const)('preserves resistant starch for %s through catalog product creation', (key, amount) => {
   const product = getFoodProduct(key, key);
   expect(product.composition?.fiberSubtypeTotals?.resistant_starch).toBe(amount);
   expect(product.composition?.fiberByType?.fiber_fermentable).toBeGreaterThanOrEqual(amount);
@@ -117,12 +136,21 @@ it('includes independent GI references without adding them to USDA data', () => 
 it('preserves GI and preparation-proxy flags in catalog products and portions', () => {
   const { scaleNutritionComposition } = require('@/utils/nutritionComposition');
   for (const [key, gi] of [
-    ['cookedCooledJasmineRice', 89], ['cookedCooledBasmatiRice', 67],
-    ['cookedCooledPasta', 49], ['cookedCooledPotato', 78],
+    ['cookedCooledJasmineRice', 89],
+    ['cookedCooledBasmatiRice', 67],
+    ['cookedCooledPasta', 49],
+    ['cookedCooledPotato', 78],
   ] as const) {
     const product = getFoodProduct(key, key);
     expect(product.composition?.glycemicIndex).toBe(gi);
     expect(product.composition?.glycemicIndexIsEstimate).toBe(true);
     expect(scaleNutritionComposition(product.composition!, 2)).toMatchObject({ glycemicIndex: gi, glycemicIndexIsEstimate: true });
   }
+});
+
+it('matches branded barcode foods to catalog illustrations', () => {
+  const product = { barcode: '1234567890123', nutrition: {} };
+  expect(getBarcodeFoodImage({ ...product, name: 'Lazzat Basmati ris', brand: 'Lazzat' })).toBe(FOOD_IMAGES.cookedCooledBasmatiRice);
+  expect(getBarcodeFoodImage({ ...product, name: 'Brand Extra virgin olive oil', brand: 'Brand' })).toBe(FOOD_IMAGES.extraVirginOliveOil);
+  expect(getBarcodeFoodImage({ ...product, name: 'Okänd produkt' })).toBeUndefined();
 });
