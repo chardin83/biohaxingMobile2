@@ -636,7 +636,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
   const [premiumVisible, setPremiumVisible] = useState(false);
   const [alcoholInfoVisible, setAlcoholInfoVisible] = useState(false);
 
-  const { calories, carbohydrates, fat, caffeineMg, glycemicIndex, glycemicIndexIsEstimate } = nutrition;
+  const { calories, carbohydrates, fat, caffeineMg, glycemicIndex, glycemicIndexIsEstimate, sugarsGrams, addedSugarGrams } = nutrition;
   const glycemicIndexPrefix = glycemicIndexIsEstimate ? '≈' : '';
   const glycemicIndexValue = glycemicIndex === undefined ? '—' : `${glycemicIndexPrefix}${Math.round(glycemicIndex)}`;
 
@@ -664,6 +664,17 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
           aiEstimated={nutrition.aiEstimatedNutrients?.includes('carbohydrates')}
           text={t('journal:nutritionLogger.carbohydrates', { value: carbohydrates })}
         />
+      </View>
+
+      <View style={styles.sugarDetails}>
+        <ThemedText type="caption" style={{ color: colors.textMuted }}>
+          {t('journal:nutritionLogger.sugarsAmount', { value: sugarsGrams === undefined ? '—' : `${Math.round(sugarsGrams * 100) / 100} g` })}
+        </ThemedText>
+        {addedSugarGrams !== undefined && (
+          <ThemedText type="caption" style={{ color: colors.textMuted }}>
+            {t('journal:nutritionLogger.addedSugarAmount', { value: Math.round(addedSugarGrams * 100) / 100 })}
+          </ThemedText>
+        )}
       </View>
 
       <View style={[styles.nutrientRowWithIcon, { borderBottomColor: colors.textMuted }, focusedNutrient === 'fat' && focusedRowStyle(colors)]}>
@@ -812,6 +823,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
+  sugarDetails: { paddingLeft: 46, marginBottom: 8, gap: 4 },
   nutrientLabel: {
     flex: 1,
   },

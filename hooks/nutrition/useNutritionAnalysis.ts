@@ -12,6 +12,7 @@ import type { IdentifiedFood, PendingAnalysisReview, SelectedImageFile } from '@
 import { extractAndValidateNutritionAnalysis, type WeeklyTrackingSignals } from '@/utils/analyzeNutrition';
 import { buildBarcodeEnrichmentInput, getAiEstimatedBarcodeMicronutrients, getAiEstimatedBarcodeNutrients } from '@/utils/barcodeAnalysis';
 import { toDateKey } from '@/utils/dateUtils';
+import { scaleBarcodeSugars } from '@/utils/nutritionComposition';
 
 interface NutritionAnalysisTrackingTarget {
   key: string;
@@ -197,6 +198,7 @@ export const useNutritionAnalysis = ({
           aiEstimatedNutrients: result.analysis.glycemicIndex === undefined ? undefined : ['glycemicIndex'],
           analysisTier: data.analysisTier ?? (PREMIUM ? 'premium' : 'trial'),
           ...(barcodeContext && {
+            ...scaleBarcodeSugars(barcodeContext.product.nutrition, barcodeContext.amount / 100),
             aiEstimatedNutrients: getAiEstimatedBarcodeNutrients(barcodeContext, result.analysis),
             ...getAiEstimatedBarcodeMicronutrients(barcodeContext, data.nutritionDetails),
           }),

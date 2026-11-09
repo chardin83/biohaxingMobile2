@@ -4,7 +4,7 @@ import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import { getFoodProduct } from '@/utils/foodProduct';
 
 it('keeps complementary estimates and app metadata outside USDA records', () => {
-  const allowed = new Set(['calories', 'protein', 'carbohydrates', 'fat', 'fiber', 'vitaminsByType', 'mineralsByType', 'aminoAcidsByType', 'fiberByType', 'caffeineMg', 'alcoholGrams']);
+  const allowed = new Set(['calories', 'protein', 'carbohydrates', 'sugarsGrams', 'fat', 'fiber', 'vitaminsByType', 'mineralsByType', 'aminoAcidsByType', 'fiberByType', 'caffeineMg', 'alcoholGrams']);
   for (const record of Object.values(USDA_FOOD_NUTRIENT_PROFILES)) {
     expect(Object.keys(record).every(key => allowed.has(key))).toBe(true);
   }

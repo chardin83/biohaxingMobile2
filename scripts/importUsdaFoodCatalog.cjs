@@ -12,7 +12,7 @@ const foods = Array.isArray(document) ? document : document.SRLegacyFoods;
 if (!Array.isArray(foods)) throw new Error('Expected an official SR Legacy dataset.');
 const byNdb = new Map(foods.map(food => [Number(food.ndbNumber), food]));
 const fields = {
-  calories: '208', protein: '203', fat: '204', carbohydrates: '205', fiber: '291', caffeineMg: '262', alcoholGrams: '221',
+  calories: '208', protein: '203', fat: '204', carbohydrates: '205', sugarsGrams: '269', fiber: '291', caffeineMg: '262', alcoholGrams: '221',
 };
 const groups = {
   mineralsByType: { calcium: '301', iron: '303', magnesium: '304', phosphorus: '305', potassium: '306', sodium: '307', zinc: '309', copper: '312', manganese: '315', selenium: '317' },

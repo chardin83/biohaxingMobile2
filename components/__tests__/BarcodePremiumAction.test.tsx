@@ -53,11 +53,11 @@ jest.mock('../ui/Notice', () => ({ message }: any) => {
 jest.mock('../ui/inputs/DateTimeInput', () => ({ DateTimeInput: () => null }));
 jest.mock('../NumberStepper', () => ({
   __esModule: true,
-  default: ({ onChange, accessibilityLabel }: any) => {
+  default: ({ value, onChange, accessibilityLabel }: any) => {
     const { Text } = require('react-native');
     return (
       <Text accessibilityLabel={accessibilityLabel} onPress={() => onChange(mockAmount)}>
-        amount
+        {value ?? 'amount'}
       </Text>
     );
   },
@@ -241,4 +241,81 @@ test('blocks rapid repeated saves until a new product is presented', () => {
   fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
   act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenCalledTimes(2);
+});
+
+test('raises drink carbohydrates to the sugar amount and blocks a lower total', () => {
+  const ref = React.createRef<ProductAmountBottomSheetRef>();
+  const onSave = jest.fn();
+  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  act(() => ref.current?.present({
+    ...product,
+    productType: 'drink',
+    nutrition: { carbohydratesPer100g: 10, sugarsPer100g: 8 },
+  }));
+
+  expect(screen.queryByLabelText('journal:nutritionLogger.sugarsPer100ml')).toBeNull();
+  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
+  mockAmount = 12;
+  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.sugarsPer100ml'));
+  mockAmount = 9;
+  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.carbohydratesPer100ml'));
+  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  act(() => jest.advanceTimersByTime(50));
+
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ nutrition: expect.objectContaining({ carbohydratesPer100g: 12, sugarsPer100g: 12 }) }),
+    100,
+    'drink',
+    expect.any(Date)
+  );
+});
+
+test('edits sugars and carbohydrates per 100 g in catalog food composition', () => {
+  const ref = React.createRef<ProductAmountBottomSheetRef>();
+  const onSave = jest.fn();
+  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  act(() => ref.current?.present({
+    ...product,
+    fromCatalog: true,
+    composition: { calories: 60, protein: 4, carbohydrates: 10, fat: 0, fiber: 0, sugarsGrams: 8 },
+  }));
+
+  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
+  mockAmount = 12;
+  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.sugarsPer100g'));
+  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  act(() => jest.advanceTimersByTime(50));
+
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ composition: expect.objectContaining({ carbohydrates: 12, sugarsGrams: 12 }) }),
+    100,
+    'food',
+    undefined
+  );
+});
+
+
+test('prefills scanned food sugars from its label and saves a correction', () => {
+  const ref = React.createRef<ProductAmountBottomSheetRef>();
+  const onSave = jest.fn();
+  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  act(() => ref.current?.present({
+    ...product,
+    nutrition: { carbohydratesPer100g: 18, sugarsPer100g: 14.2 },
+  }));
+
+  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
+  const sugars = screen.getByLabelText('journal:nutritionLogger.sugarsPer100g');
+  expect(sugars).toHaveTextContent('14.2');
+  mockAmount = 9.5;
+  fireEvent.press(sugars);
+  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  act(() => jest.advanceTimersByTime(50));
+
+  expect(onSave).toHaveBeenCalledWith(
+    expect.objectContaining({ nutrition: expect.objectContaining({ carbohydratesPer100g: 18, sugarsPer100g: 9.5 }) }),
+    100,
+    'food',
+    undefined
+  );
 });

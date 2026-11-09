@@ -123,6 +123,10 @@ export const useNutritionLoggerData = (selectedDate: string) => {
   const dailyNutrition = useMemo<NutritionData>(() => {
     const entries = summary?.entries ?? [];
     const gi = getGlycemicIndexSummary(entries);
+    const sumKnownSugars = (key: 'sugarsGrams' | 'addedSugarGrams') =>
+      entries.length > 0 && entries.every(entry => entry[key] !== undefined)
+        ? entries.reduce((sum, entry) => sum + (entry[key] ?? 0), 0)
+        : undefined;
     return {
       name: t('journal:nutritionLogger.dailySummary'),
       glycemicIndex: gi.glycemicIndex,
@@ -131,6 +135,8 @@ export const useNutritionLoggerData = (selectedDate: string) => {
       calories: summary?.totals.calories,
       protein: summary?.totals.protein,
       carbohydrates: summary?.totals.carbohydrates,
+      sugarsGrams: sumKnownSugars('sugarsGrams'),
+      addedSugarGrams: sumKnownSugars('addedSugarGrams'),
       fat: summary?.totals.fat,
       fiber: summary?.totals.fiber,
       alcoholGrams: entries.some(entry => entry.alcoholGrams !== undefined) ? entries.reduce((sum, entry) => sum + (entry.alcoholGrams ?? 0), 0) : undefined,

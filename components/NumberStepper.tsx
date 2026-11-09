@@ -127,8 +127,8 @@ export default function NumberStepper({
 
 const styles = StyleSheet.create({
   adjustButton: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  compactContainer: { gap: 8 },
-  compactInput: { minWidth: 36, maxWidth: 64 },
+  compactContainer: { gap: 4, justifyContent: 'center' },
+  compactInput: { flex: 1, minWidth: 0, maxWidth: 64 },
   input: { minWidth: 48, maxWidth: 90, paddingVertical: 0, fontSize: 16, fontWeight: '700', textAlign: 'center' },
   container: {
     flexDirection: 'row',

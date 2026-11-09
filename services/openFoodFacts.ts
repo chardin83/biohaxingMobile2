@@ -25,6 +25,7 @@ export interface BarcodeNutrition {
   saturatedFatPer100g?: number;
   fiberPer100g?: number;
   sugarsPer100g?: number;
+  addedSugarsPer100g?: number;
   saltPer100g?: number;
   sodiumPer100g?: number;
   polyphenolsMgPer100g?: Partial<Record<PolyphenolType, number>>;
@@ -74,6 +75,7 @@ interface OpenFoodFactsNutriments {
   'saturated-fat_100g'?: number;
   'fiber_100g'?: number;
   'sugars_100g'?: number;
+  'added-sugars_100g'?: number;
   'salt_100g'?: number;
   'sodium_100g'?: number;
   'glycemic-index_100g'?: number;
@@ -234,6 +236,7 @@ const fetchProductByBarcode = async (normalizedBarcode: string): Promise<Barcode
       saturatedFatPer100g: nutriments['saturated-fat_100g'],
       fiberPer100g: nutriments.fiber_100g,
       sugarsPer100g: nutriments.sugars_100g,
+      addedSugarsPer100g: nutriments['added-sugars_100g'],
       saltPer100g: nutriments.salt_100g,
       sodiumPer100g: nutriments.sodium_100g,
       // Open Food Facts standardizes mass nutrients to grams.

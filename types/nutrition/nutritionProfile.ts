@@ -17,6 +17,8 @@ export type NutritionComposition = {
   protein: number;
   calories: number;
   carbohydrates: number;
+  sugarsGrams?: number;
+  addedSugarGrams?: number;
   fat: number;
   fiber: number;
   // Dimensionless index (glucose = 100); never scale by portion size.

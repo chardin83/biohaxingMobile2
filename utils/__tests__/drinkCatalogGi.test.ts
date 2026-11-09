@@ -29,3 +29,14 @@ it('preserves caffeine and low energy in sugar-free energy drinks', () => {
   expect(hasCaffeine({ type: 'sugar_free_energy_drink' })).toBe(true);
   expect(getDrinkProduct('sugar_free_energy_drink', 'Sugar-free').caffeinated).toBe(true);
 });
+
+it.each([
+  ['red_wine', 0.62],
+  ['white_wine', 0.96],
+  ['energy_drink', 10.8],
+  ['sugar_free_energy_drink', 0],
+  ['juice', 8.4],
+] as const)('prefills and scales total sugars for %s', (type, per100ml) => {
+  expect(getDrinkProduct(type, type).nutrition.sugarsPer100g).toBe(per100ml);
+  expect(getDrinkNutritionData(type, type, 250).sugarsGrams).toBeCloseTo(per100ml * 2.5);
+});

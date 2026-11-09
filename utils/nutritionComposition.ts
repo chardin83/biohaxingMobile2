@@ -1,3 +1,4 @@
+import type { BarcodeNutrition } from '@/services/openFoodFacts';
 import type { NutritionComposition } from '@/types/nutrition/nutritionProfile';
 
 const scaleRecord = <T extends string>(record: Partial<Record<T, number>> | undefined, factor: number) =>
@@ -12,6 +13,8 @@ export const scaleNutritionComposition = (composition: NutritionComposition, fac
     calories: Math.round(composition.calories * factor),
     protein: round1(composition.protein * factor),
     carbohydrates: round1(composition.carbohydrates * factor),
+    sugarsGrams: composition.sugarsGrams === undefined ? undefined : composition.sugarsGrams * factor,
+    addedSugarGrams: composition.addedSugarGrams === undefined ? undefined : composition.addedSugarGrams * factor,
     fat: round1(composition.fat * factor),
     fiber: round1(composition.fiber * factor),
     alcoholGrams: composition.alcoholGrams === undefined ? undefined : composition.alcoholGrams * factor,
@@ -26,3 +29,8 @@ export const scaleNutritionComposition = (composition: NutritionComposition, fac
     mineralsByType: scaleRecord(composition.mineralsByType, factor),
   };
 };
+
+export const scaleBarcodeSugars = ({ sugarsPer100g, addedSugarsPer100g }: BarcodeNutrition, factor: number) => ({
+  sugarsGrams: sugarsPer100g === undefined ? undefined : sugarsPer100g * factor,
+  addedSugarGrams: addedSugarsPer100g === undefined ? undefined : addedSugarsPer100g * factor,
+});

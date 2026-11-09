@@ -11,10 +11,11 @@ import { getFreePhotoAnalysesRemaining } from '@/services/nutrition/photoAnalysi
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
 import { getDefaultProductAmount, getProductQuantityLabel } from '@/utils/barcodeQuantity';
 import { getAlcoholPercent, withAlcoholPercent } from '@/utils/drinkAlcohol';
-import { scaleNutritionComposition } from '@/utils/nutritionComposition';
+import { scaleBarcodeSugars, scaleNutritionComposition } from '@/utils/nutritionComposition';
 import { hasEnergyConflict } from '@/utils/openFoodFactsEnergy';
 import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients';
 
+import { Collapsible } from '../Collapsible';
 import NumberStepper from '../NumberStepper';
 import NutritionBreakdown from '../NutritionBreakdown';
 import { ThemedText } from '../ThemedText';
@@ -103,6 +104,8 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
     const [productDetails, setProductDetails] = useState<string>();
     const [gramsText, setGramsText] = useState('100');
     const [calorieOverride, setCalorieOverride] = useState<number>();
+    const [sugarsOverride, setSugarsOverride] = useState<number>();
+    const [carbohydratesOverride, setCarbohydratesOverride] = useState<number>();
     const [productType, setProductType] = useState<'food' | 'drink'>();
     const [alcoholPercent, setAlcoholPercent] = useState<number>();
     const [time, setTime] = useState(() => new Date());
@@ -119,6 +122,8 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
           setProduct(nextProduct);
           setProductDetails(details?.trim());
           setCalorieOverride(undefined);
+          setSugarsOverride(undefined);
+          setCarbohydratesOverride(undefined);
           setAlcoholPercent(getAlcoholPercent(nextProduct));
           setGramsText(String(getDefaultProductAmount(nextProduct)));
           setProductType(nextProduct.productType);
@@ -176,14 +181,41 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
       () => (product && alcoholPercent !== undefined && productType === 'drink' ? withAlcoholPercent(product, alcoholPercent) : product),
       [product, alcoholPercent, productType]
     );
+    const showCarbohydrateEditor = productType !== undefined && !product?.sourceMealId;
+    const carbohydratesLabel = t(productType === 'drink' ? 'journal:nutritionLogger.carbohydratesPer100ml' : 'journal:nutritionLogger.carbohydratesPer100g');
+    const sugarsLabel = t(productType === 'drink' ? 'journal:nutritionLogger.sugarsPer100ml' : 'journal:nutritionLogger.sugarsPer100g');
+    const sugarsPer100 = sugarsOverride ?? product?.composition?.sugarsGrams ?? product?.nutrition.sugarsPer100g;
+    const sourceCarbohydrates = product?.composition?.carbohydrates ?? product?.nutrition.carbohydratesPer100g;
+    const requestedCarbohydrates = carbohydratesOverride ?? sourceCarbohydrates;
+    const carbohydratesPer100 = sugarsPer100 === undefined
+      ? requestedCarbohydrates
+      : Math.max(requestedCarbohydrates ?? 0, sugarsPer100);
     const adjustedProduct = useMemo(() => {
-      if (!alcoholAdjustedProduct || calorieOverride === undefined) return alcoholAdjustedProduct;
+      if (!alcoholAdjustedProduct) return null;
+
+      const calorieValues = calorieOverride === undefined ? {} : { caloriesPer100g: calorieOverride, energyKjPer100g: calorieOverride * 4.184 };
+      const sugarValues = showCarbohydrateEditor && sugarsOverride !== undefined ? { sugarsPer100g: sugarsOverride } : {};
+      const carbohydrateValues = showCarbohydrateEditor && carbohydratesPer100 !== sourceCarbohydrates
+        ? { carbohydratesPer100g: carbohydratesPer100 }
+        : {};
+      if (calorieOverride === undefined && sugarValues.sugarsPer100g === undefined && carbohydrateValues.carbohydratesPer100g === undefined) {
+        return alcoholAdjustedProduct;
+      }
+
+      const { composition } = alcoholAdjustedProduct;
       return {
         ...alcoholAdjustedProduct,
-        nutrition: { ...alcoholAdjustedProduct.nutrition, caloriesPer100g: calorieOverride, energyKjPer100g: calorieOverride * 4.184 },
-        ...(alcoholAdjustedProduct.composition && { composition: { ...alcoholAdjustedProduct.composition, calories: calorieOverride } }),
+        nutrition: { ...alcoholAdjustedProduct.nutrition, ...calorieValues, ...carbohydrateValues, ...sugarValues },
+        ...(composition && {
+          composition: {
+            ...composition,
+            calories: calorieOverride ?? composition.calories,
+            sugarsGrams: sugarValues.sugarsPer100g ?? composition.sugarsGrams,
+            carbohydrates: carbohydrateValues.carbohydratesPer100g ?? composition.carbohydrates,
+          },
+        }),
       };
-    }, [alcoholAdjustedProduct, calorieOverride]);
+    }, [alcoholAdjustedProduct, calorieOverride, carbohydratesPer100, showCarbohydrateEditor, sourceCarbohydrates, sugarsOverride]);
 
     const scaledNutrition = useMemo<NutritionData | null>(() => {
       const nutritionProduct = adjustedProduct;
@@ -204,6 +236,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
         calories: Math.round((per100.caloriesPer100g ?? 0) * factor),
         protein: round1((per100.proteinPer100g ?? 0) * factor),
         carbohydrates: round1((per100.carbohydratesPer100g ?? 0) * factor),
+        ...scaleBarcodeSugars(per100, factor),
         fat: round1((per100.fatPer100g ?? 0) * factor),
         fiber: round1((per100.fiberPer100g ?? 0) * factor),
         alcoholGrams: per100.alcoholGramsPer100g === undefined ? undefined : per100.alcoholGramsPer100g * factor,
@@ -333,9 +366,9 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                   amountPosition.current = event.nativeEvent.layout.y;
                 }}
               >
-                <View style={styles.quantityFields}>
+                <View style={[styles.quantityCard, styles.quantityFields, { borderColor: amountError ? colors.error : colors.border }]}>
                   {productType === 'drink' && alcoholPercent !== undefined && (
-                    <View style={[styles.quantityField, { borderColor: colors.border }]}>
+                    <View style={styles.quantityField}>
                       <ThemedText type="caption">{t('journal:nutritionLogger.alcoholStrength')} (%)</ThemedText>
                       <NumberStepper
                         value={alcoholPercent}
@@ -349,7 +382,10 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                       />
                     </View>
                   )}
-                  <View style={[styles.quantityField, { borderColor: amountError ? colors.error : colors.border }]}>
+                  {productType === 'drink' && alcoholPercent !== undefined && (
+                    <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
+                  )}
+                  <View style={styles.quantityField}>
                     <ThemedText type="caption">
                       {t('journal:nutritionLogger.barcodeProduct.amount')} ({amountUnit})
                     </ThemedText>
@@ -364,6 +400,47 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                     />
                   </View>
                 </View>
+                {showCarbohydrateEditor && (
+                  <View style={[styles.quantityCard, { borderColor: colors.border }]}>
+                    <Collapsible
+                      title={t('journal:nutritionLogger.carbohydratesAndSugars')}
+                      titleType="defaultSemiBold"
+                      chevronPosition="right"
+                      initialCollapsed
+                      contentStyle={styles.carbohydratesAndSugarsContent}
+                    >
+                      <View style={styles.quantityFields}>
+                        <View style={styles.quantityField}>
+                          <ThemedText type="caption">{carbohydratesLabel}</ThemedText>
+                          <NumberStepper
+                            value={carbohydratesPer100}
+                            onChange={value => setCarbohydratesOverride(Math.max(sugarsPer100 ?? 0, Math.round(value * 100) / 100))}
+                            min={sugarsPer100 ?? 0}
+                            max={100}
+                            step={0.1}
+                            compact
+                            inBottomSheet
+                            accessibilityLabel={carbohydratesLabel}
+                          />
+                        </View>
+                        <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
+                        <View style={styles.quantityField}>
+                          <ThemedText type="caption">{sugarsLabel}</ThemedText>
+                          <NumberStepper
+                            value={sugarsPer100}
+                            onChange={value => setSugarsOverride(Math.round(value * 100) / 100)}
+                            min={0}
+                            max={100}
+                            step={0.1}
+                            compact
+                            inBottomSheet
+                            accessibilityLabel={sugarsLabel}
+                          />
+                        </View>
+                      </View>
+                    </Collapsible>
+                  </View>
+                )}
 
                 {amountError && (
                   <ThemedText type="caption" accessibilityLiveRegion="polite" style={{ color: colors.error }}>
@@ -546,8 +623,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
+  carbohydratesAndSugarsContent: { marginLeft: 0, marginTop: 12 },
+  quantityCard: { borderWidth: 1, borderRadius: 8, padding: 12 },
   quantityFields: { flexDirection: 'row', gap: 10 },
-  quantityField: { flex: 1, minWidth: 0, borderWidth: 1, borderRadius: 8, padding: 12, gap: 8 },
+  quantityField: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, gap: 8 },
+  quantityDivider: { width: StyleSheet.hairlineWidth, marginVertical: 4 },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 
   servings: {

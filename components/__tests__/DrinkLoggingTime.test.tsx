@@ -69,9 +69,9 @@ it('logs catalog milk as a drink with vitamin D and minerals scaled to the servi
 });
 
 it.each([
-  ['oat_drink', 0.0033, 312.5],
-  ['almond_drink', 0.001625, 375],
-] as const)('logs %s using Livsmedelsverket vitamin D and calcium values', (type, vitaminD, calcium) => {
+  ['oat_drink', 0.0033, 312.5, 8.5],
+  ['almond_drink', 0.001625, 375, 0.25],
+] as const)('logs %s using Livsmedelsverket vitamin D and calcium values', (type, vitaminD, calcium, sugarsGrams) => {
   const selectedDate = '2026-10-16';
   const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
   act(() => result.current(getDrinkProduct(type, type), 250, 'drink'));
@@ -80,6 +80,8 @@ it.each([
     type: 'drink',
     vitaminsByType: expect.objectContaining({ vitamin_d: expect.closeTo(vitaminD, 8) }),
     mineralsByType: expect.objectContaining({ calcium }),
+    sugarsGrams,
+    addedSugarGrams: 0,
   }));
   expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type, amountMl: 250 }));
 });
