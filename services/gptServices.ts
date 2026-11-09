@@ -54,6 +54,7 @@ export type DetectedDrink = {
   type: DrinkType;
   name: string;
   amountMl?: number;
+  milkAmountMl?: number;
   sugarFree?: boolean;
   caffeinated?: boolean;
   confidence: DrinkConfidence;
@@ -78,6 +79,9 @@ export interface NutritionAnalysisResponse {
     protein?: number;
     calories?: number;
     carbohydrates?: number;
+    sugarsGrams?: number;
+    addedSugarGrams?: number;
+    saltGrams?: number;
     fat?: number;
     fiber?: number;
     glycemicIndex?: number;

@@ -5,6 +5,8 @@ import { type PolyphenolType } from '@/constants/polyphenols';
 import { type VitaminType } from '@/constants/vitamins';
 import { type MicrobiomeSupportEntry } from '@/types/microbiome';
 
+export type SaltIngredient = 'mineral_salt' | 'potassium_chloride' | 'iodized_salt';
+
 export type NutritionComposition = {
   // Stored per 100g edible portion.
   // Unit conventions:
@@ -19,6 +21,8 @@ export type NutritionComposition = {
   carbohydrates: number;
   sugarsGrams?: number;
   addedSugarGrams?: number;
+  saltGrams?: number;
+  saltIngredients?: SaltIngredient[];
   fat: number;
   fiber: number;
   // Dimensionless index (glucose = 100); never scale by portion size.

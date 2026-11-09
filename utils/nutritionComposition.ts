@@ -15,6 +15,7 @@ export const scaleNutritionComposition = (composition: NutritionComposition, fac
     carbohydrates: round1(composition.carbohydrates * factor),
     sugarsGrams: composition.sugarsGrams === undefined ? undefined : composition.sugarsGrams * factor,
     addedSugarGrams: composition.addedSugarGrams === undefined ? undefined : composition.addedSugarGrams * factor,
+    saltGrams: composition.saltGrams === undefined ? undefined : composition.saltGrams * factor,
     fat: round1(composition.fat * factor),
     fiber: round1(composition.fiber * factor),
     alcoholGrams: composition.alcoholGrams === undefined ? undefined : composition.alcoholGrams * factor,
@@ -30,7 +31,9 @@ export const scaleNutritionComposition = (composition: NutritionComposition, fac
   };
 };
 
-export const scaleBarcodeSugars = ({ sugarsPer100g, addedSugarsPer100g }: BarcodeNutrition, factor: number) => ({
-  sugarsGrams: sugarsPer100g === undefined ? undefined : sugarsPer100g * factor,
-  addedSugarGrams: addedSugarsPer100g === undefined ? undefined : addedSugarsPer100g * factor,
+export const scaleBarcodeLabelNutrition = ({ sugarsPer100g, addedSugarsPer100g, saltPer100g, saltIngredients }: BarcodeNutrition, factor: number) => ({
+  ...(sugarsPer100g !== undefined && { sugarsGrams: sugarsPer100g * factor }),
+  ...(addedSugarsPer100g !== undefined && { addedSugarGrams: addedSugarsPer100g * factor }),
+  ...(saltPer100g !== undefined && { saltGrams: saltPer100g * factor }),
+  ...(saltIngredients && { saltIngredients }),
 });

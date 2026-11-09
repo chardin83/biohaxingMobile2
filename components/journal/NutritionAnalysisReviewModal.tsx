@@ -168,7 +168,7 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
                   </View>
                   {expandedDrinks[index] ? (
                     <View style={styles.drinkNutrition}>
-                      <NutritionBreakdown nutrition={getDrinkNutritionData(drink.type, drink.name, drink.amountMl)} keyPrefix={`drink-${index}`} />
+                      <NutritionBreakdown nutrition={getDrinkNutritionData(drink.type, drink.name, drink.amountMl, drink.milkAmountMl)} keyPrefix={`drink-${index}`} />
                     </View>
                   ) : null}
                 </Card>

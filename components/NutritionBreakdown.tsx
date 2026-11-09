@@ -636,7 +636,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
   const [premiumVisible, setPremiumVisible] = useState(false);
   const [alcoholInfoVisible, setAlcoholInfoVisible] = useState(false);
 
-  const { calories, carbohydrates, fat, caffeineMg, glycemicIndex, glycemicIndexIsEstimate, sugarsGrams, addedSugarGrams } = nutrition;
+  const { calories, carbohydrates, fat, caffeineMg, glycemicIndex, glycemicIndexIsEstimate, sugarsGrams, addedSugarGrams, saltGrams, saltIngredients } = nutrition;
   const glycemicIndexPrefix = glycemicIndexIsEstimate ? '≈' : '';
   const glycemicIndexValue = glycemicIndex === undefined ? '—' : `${glycemicIndexPrefix}${Math.round(glycemicIndex)}`;
 
@@ -692,6 +692,24 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
         analysisPanelColor={analysisPanelColor}
         onPremium={() => setPremiumVisible(true)}
       />
+
+      <View style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }]}>
+        <Collapsible
+          {...collapsibleHeader(t('journal:nutritionLogger.saltAmount', {
+            value: saltGrams === undefined ? '-' : `${Math.round(saltGrams * 100) / 100} g`,
+          }))}
+          titleType="default"
+          initialCollapsed
+        >
+          {saltIngredients?.length ? saltIngredients.map(ingredient => (
+            <ThemedText key={ingredient} type="caption" style={{ color: colors.textMuted }}>
+              {t(`journal:nutritionLogger.saltIngredients.${ingredient}`)}
+            </ThemedText>
+          )) : (
+            <ThemedText type="caption" style={{ color: colors.textMuted }}>-</ThemedText>
+          )}
+        </Collapsible>
+      </View>
 
       <MineralsSection
         focusedNutrient={focusedNutrient}

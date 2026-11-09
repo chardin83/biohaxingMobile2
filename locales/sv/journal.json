@@ -120,6 +120,12 @@
     "sugarsPer100g": "Sockerarter (g/100 g)",
     "carbohydratesPer100ml": "Kolhydrater (g/100 ml)",
     "sugarsPer100ml": "Sockerarter (g/100 ml)",
+    "saltIngredients": {
+      "mineral_salt": "Mineralsalt",
+      "potassium_chloride": "Kaliumklorid",
+      "iodized_salt": "Joderat salt"
+    },
+    "saltAmount": "Salt: {{value}}",
     "addedSugarAmount": "Tillsatt socker: {{value}} g",
     "caffeineAmount": "Koffein: {{value}} mg",
     "sugarFree": "Sockerfri",

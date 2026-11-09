@@ -7,7 +7,7 @@ test('sends declared zero values, leaves missing nutrients absent, and uses ml f
       name: 'Dryck',
       brand: 'Test',
       ingredientsText: 'Vatten, te',
-      nutrition: { caloriesPer100g: 0, proteinPer100g: 0, caffeineMgPer100g: 20 },
+      nutrition: { caloriesPer100g: 0, proteinPer100g: 0, caffeineMgPer100g: 20, sugarsPer100g: 2, addedSugarsPer100g: 0, saltPer100g: 0.1 },
     },
     amount: 250,
     productType: 'drink',
@@ -20,7 +20,7 @@ test('sends declared zero values, leaves missing nutrients absent, and uses ml f
     amount: 250,
     unit: 'ml',
     productType: 'drink',
-    knownNutritionPer100: { calories: 0, protein: 0, caffeineMg: 20 },
+    knownNutritionPer100: { calories: 0, protein: 0, caffeineMg: 20, sugarsGrams: 2, addedSugarGrams: 0, saltGrams: 0.1 },
   });
   expect(result.knownNutritionPer100.fiber).toBeUndefined();
 });

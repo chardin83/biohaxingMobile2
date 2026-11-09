@@ -203,7 +203,7 @@ test('enriches a barcode serving directly, preserving label values and the chose
     name: 'Testdryck',
     ingredientsText: 'Vatten, te',
     drinkType: 'tea' as const,
-    nutrition: { caloriesPer100g: 0, proteinPer100g: 0, caffeineMgPer100g: 20 },
+    nutrition: { caloriesPer100g: 0, proteinPer100g: 0, caffeineMgPer100g: 20, saltPer100g: 0.2 },
   };
   jest.mocked(NutritionAnalyze).mockResolvedValueOnce({
     type: 'nutrition',
@@ -221,6 +221,8 @@ test('enriches a barcode serving directly, preserving label values and the chose
       fat: 0,
       fiber: 0,
       caffeineMg: 50,
+      sugarsGrams: 1,
+      saltGrams: 0.6,
       vitaminsByType: { vitamin_c: 80 },
       mineralsByType: { calcium: 120 },
     },
@@ -239,10 +241,11 @@ test('enriches a barcode serving directly, preserving label values and the chose
       stage: 'enrich',
       uri: undefined,
       analysisTier: 'trial',
-      barcodeProduct: expect.objectContaining({ amount: 250, unit: 'ml', knownNutritionPer100: { calories: 0, protein: 0, caffeineMg: 20 } }),
+      barcodeProduct: expect.objectContaining({ amount: 250, unit: 'ml', knownNutritionPer100: { calories: 0, protein: 0, caffeineMg: 20, saltGrams: 0.2 } }),
     })
   );
   expect(result.current.pendingAnalysisReview?.barcodeContext).toEqual({ product, amount: 250, productType: 'drink' });
+  expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ sugarsGrams: 1, saltGrams: 0.5 });
   expect(result.current.pendingAnalysisReview?.detectedDrinks).toEqual([]);
   expect(result.current.pendingAnalysisReview?.analysis?.aiEstimatedVitamins).toEqual(['vitamin_c']);
   expect(result.current.pendingAnalysisReview?.analysis?.aiEstimatedMinerals).toEqual(['calcium']);

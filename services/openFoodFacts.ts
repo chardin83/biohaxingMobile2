@@ -6,7 +6,7 @@ import type { PolyphenolType } from '@/constants/polyphenols';
 import type { VitaminType } from '@/constants/vitamins';
 import type { FoodServing } from '@/types/nutrition/foodCatalogTypes';
 import type { FoodColor } from '@/types/nutrition/foodColor';
-import type { NutritionComposition } from '@/types/nutrition/nutritionProfile';
+import type { NutritionComposition, SaltIngredient } from '@/types/nutrition/nutritionProfile';
 import { getDefaultProductAmount } from '@/utils/barcodeQuantity';
 import { normalizeGlycemicIndex } from '@/utils/glycemicIndex';
 import { getOpenFoodFactsCalories } from '@/utils/openFoodFactsEnergy';
@@ -28,6 +28,7 @@ export interface BarcodeNutrition {
   sugarsPer100g?: number;
   addedSugarsPer100g?: number;
   saltPer100g?: number;
+  saltIngredients?: SaltIngredient[];
   sodiumPer100g?: number;
   polyphenolsMgPer100g?: Partial<Record<PolyphenolType, number>>;
   glycemicIndex?: number;
@@ -160,6 +161,20 @@ const getProductClassification = (product: OpenFoodFactsProduct): ProductClassif
   };
 };
 
+const SALT_INGREDIENT_PATTERNS: Record<SaltIngredient, RegExp> = {
+  mineral_salt: /\b(?:mineralsalt|mineral salt)\b/i,
+  potassium_chloride: /\b(?:kaliumklorid|potassium chloride)\b/i,
+  iodized_salt: /\b(?:joderat salt|salt med jod|iodi[sz]ed salt)\b/i,
+};
+
+function getSaltIngredients(ingredientsText: string): SaltIngredient[] | undefined {
+  const text = ingredientsText.replace(/\b(?:non[- ]iodi[sz]ed|unjoderat|ojoderat|icke[- ]joderat) salt\b/gi, '');
+  const matches = (Object.keys(SALT_INGREDIENT_PATTERNS) as SaltIngredient[]).filter(key =>
+    SALT_INGREDIENT_PATTERNS[key].test(text)
+  );
+  return matches.length ? matches : undefined;
+}
+
 const productCache = new Map<string, BarcodeProduct>();
 
 const pendingRequests = new Map<string, Promise<BarcodeProduct | null>>();
@@ -242,6 +257,7 @@ const fetchProductByBarcode = async (normalizedBarcode: string): Promise<Barcode
       sugarsPer100g: nutriments.sugars_100g,
       addedSugarsPer100g: nutriments['added-sugars_100g'],
       saltPer100g: nutriments.salt_100g,
+      saltIngredients: getSaltIngredients(product.ingredients_text ?? ''),
       sodiumPer100g: nutriments.sodium_100g,
       // Open Food Facts standardizes mass nutrients to grams.
       alcoholGramsPer100g: nutriments.alcohol_100g === undefined ? undefined : nutriments.alcohol_100g * 0.789,

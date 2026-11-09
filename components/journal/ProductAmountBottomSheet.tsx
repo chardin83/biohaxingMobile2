@@ -12,7 +12,7 @@ import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFact
 import { getDefaultProductAmount, getProductQuantityLabel } from '@/utils/barcodeQuantity';
 import { getAlcoholPercent, withAlcoholPercent } from '@/utils/drinkAlcohol';
 import { getBarcodeFoodImage } from '@/utils/foodProduct';
-import { scaleBarcodeSugars, scaleNutritionComposition } from '@/utils/nutritionComposition';
+import { scaleBarcodeLabelNutrition, scaleNutritionComposition } from '@/utils/nutritionComposition';
 import { hasEnergyConflict } from '@/utils/openFoodFactsEnergy';
 import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients';
 
@@ -249,7 +249,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
         calories: Math.round((per100.caloriesPer100g ?? 0) * factor),
         protein: round1((per100.proteinPer100g ?? 0) * factor),
         carbohydrates: round1((per100.carbohydratesPer100g ?? 0) * factor),
-        ...scaleBarcodeSugars(per100, factor),
+        ...scaleBarcodeLabelNutrition(per100, factor),
         fat: round1((per100.fatPer100g ?? 0) * factor),
         fiber: round1((per100.fiberPer100g ?? 0) * factor),
         alcoholGrams: per100.alcoholGramsPer100g === undefined ? undefined : per100.alcoholGramsPer100g * factor,

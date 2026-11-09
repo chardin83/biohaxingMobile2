@@ -6,7 +6,7 @@ import { useStorage } from '@/app/context/StorageContext';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
 import { toRecordedAt } from '@/utils/dateUtils';
 import { hasCaffeine } from '@/utils/drinkCaffeine';
-import { scaleBarcodeSugars, scaleNutritionComposition } from '@/utils/nutritionComposition';
+import { scaleBarcodeLabelNutrition, scaleNutritionComposition } from '@/utils/nutritionComposition';
 import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients';
 
 import { useCatalogTracking } from './useCatalogTracking';
@@ -32,7 +32,7 @@ export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved }: UseSaveNu
         calories: (product.nutrition.caloriesPer100g ?? 0) * factor,
         protein: (product.nutrition.proteinPer100g ?? 0) * factor,
         carbohydrates: (product.nutrition.carbohydratesPer100g ?? 0) * factor,
-        ...scaleBarcodeSugars(product.nutrition, factor),
+        ...scaleBarcodeLabelNutrition(product.nutrition, factor),
         fat: (product.nutrition.fatPer100g ?? 0) * factor,
         fiber: (product.nutrition.fiberPer100g ?? 0) * factor,
         alcoholGrams: product.nutrition.alcoholGramsPer100g === undefined ? undefined : product.nutrition.alcoholGramsPer100g * factor,

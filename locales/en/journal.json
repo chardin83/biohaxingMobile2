@@ -120,6 +120,12 @@
     "sugarsPer100g": "Sugars (g/100 g)",
     "carbohydratesPer100ml": "Carbohydrates (g/100 ml)",
     "sugarsPer100ml": "Sugars (g/100 ml)",
+    "saltIngredients": {
+      "mineral_salt": "Mineral salt",
+      "potassium_chloride": "Potassium chloride",
+      "iodized_salt": "Iodized salt"
+    },
+    "saltAmount": "Salt: {{value}}",
     "addedSugarAmount": "Added sugars: {{value}} g",
     "caffeineAmount": "Caffeine: {{value}} mg",
     "sugarFree": "Sugar-free",

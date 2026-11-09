@@ -21,6 +21,8 @@ it('saves known micronutrients at the selected portion including zero and trace 
         name: 'Milk',
         nutrition: {
           caloriesPer100g: 60,
+          saltPer100g: 0.12,
+          saltIngredients: ['iodized_salt'],
           vitaminsMgPer100g: { vitamin_c: 80, vitamin_b12: 0.0025 },
           mineralsMgPer100g: { calcium: 120, iron: 0 },
         },
@@ -34,6 +36,8 @@ it('saves known micronutrients at the selected portion including zero and trace 
     expect.objectContaining({
       type: 'drink',
       calories: 150,
+      saltGrams: 0.3,
+      saltIngredients: ['iodized_salt'],
       vitaminsByType: { vitamin_c: 200, vitamin_b12: 0.00625 },
       mineralsByType: { calcium: 300, iron: 0 },
     })
