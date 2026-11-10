@@ -261,6 +261,8 @@
       "pectic_oligosaccharides": "Pectic oligosaccharides"
     },
     "seeProgress": "See progress",
+    "catalogAnalysisTitle": "From the food catalog ({{count}})",
+    "catalogAnalysisDescription": "Nutrition values come directly from the catalog and are included in the total.",
     "ingredientsAnalysisInProgress": "Calculating nutrition from ingredients",
     "foodIdentificationInProgress": "Identifying food in the image",
     "analysisInProgress": "Analysis in progress",

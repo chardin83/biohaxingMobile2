@@ -81,6 +81,7 @@ export const useNutritionAnalysis = ({
   const [foodReviewMealName, setFoodReviewMealName] = useState('');
   const [foodReviewDrinks, setFoodReviewDrinks] = useState<ReviewDrink[]>([]);
   const [foodReviewFoods, setFoodReviewFoods] = useState<IdentifiedFood[] | null>(null);
+  const [analyzingCatalogFoods, setAnalyzingCatalogFoods] = useState<IdentifiedFood[]>([]);
   const [analyzingFoods, setAnalyzingFoods] = useState<IdentifiedFood[] | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
@@ -367,6 +368,9 @@ export const useNutritionAnalysis = ({
       }
       const activeLanguage = (i18n.resolvedLanguage ?? i18n.language ?? 'en').toLowerCase();
       const locale: 'sv' | 'en' = activeLanguage.startsWith('sv') ? 'sv' : 'en';
+      setAnalyzingCatalogFoods(confirmedFoods && !barcodeContext
+        ? (lastAnalyzedFilesRef.current?.confirmedFoods ?? []).filter(getMatchedFood)
+        : []);
       setAnalyzingFoods(confirmedFoods ? confirmedFoods.map(food => ({ ...food })) : null);
       setIsAnalyzing(true);
       setAnalysisResult(null);
@@ -619,6 +623,7 @@ export const useNutritionAnalysis = ({
     foodReviewMealName,
     setFoodReviewMealName,
     analyzingFoods,
+    analyzingCatalogFoods,
     foodReviewFoods,
     foodReviewDrinks,
     toggleFoodReviewDrink,

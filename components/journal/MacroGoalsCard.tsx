@@ -8,6 +8,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useStorage } from '@/app/context/StorageContext';
 import { MACROS } from '@/utils/nutritionGoals';
 
+import { Collapsible } from '../Collapsible';
 import { ThemedText } from '../ThemedText';
 import AppButton from '../ui/AppButton';
 import { Card } from '../ui/Card';
@@ -133,20 +134,18 @@ export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: Dail
   return (
     <JournalGoalAnchor tipId="macro-goals-settings">
       <Card style={styles.card}>
-        <Pressable
-          style={styles.header}
-          accessibilityRole="button"
+        <Collapsible
+          title={t('nutritionGoals.logger.title')}
+          titleType="title3"
           accessibilityLabel={t('nutritionGoals.logger.options')}
-          accessibilityState={{ expanded }}
-          onPress={() => setExpanded(current => !current)}
+          rightContent={<Pill label={t(tracking ? 'nutritionGoals.logger.on' : 'nutritionGoals.logger.off')} active={tracking} />}
+          chevronPosition="right"
+          chevronColor={colors.text}
+          isOpen={expanded}
+          onOpenChange={setExpanded}
+          headingStyle={styles.header}
+          contentStyle={styles.optionsContent}
         >
-          <ThemedText type="title3" style={styles.label}>
-            {t('nutritionGoals.logger.title')}
-          </ThemedText>
-          <Pill label={t(tracking ? 'nutritionGoals.logger.on' : 'nutritionGoals.logger.off')} active={tracking} />
-          <IconSymbol name={expanded ? 'expandMore' : 'chevron.right'} size={18} color={colors.text} />
-        </Pressable>
-        {expanded && (
           <View style={[styles.options, { borderColor: colors.borderLight }]}>
             <Pressable
               accessibilityRole="button"
@@ -168,7 +167,7 @@ export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: Dail
               />
             </View>
           </View>
-        )}
+        </Collapsible>
         {goalsContent}
         {error && <ThemedText type="error">{t('nutritionGoals.logger.saveError')}</ThemedText>}
         {expanded && <AppButton title={t('general.close')} variant="secondary" style={styles.closeButton} onPress={() => setExpanded(false)} />}
@@ -179,7 +178,8 @@ export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: Dail
 
 const styles = StyleSheet.create({
   card: { padding: 16, marginBottom: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, marginBottom: 12 },
+  header: { gap: 8, minHeight: 44, marginBottom: 12 },
+  optionsContent: { marginTop: 0, marginLeft: 0 },
   label: { flex: 1 },
   options: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 12, marginBottom: 16, gap: 8 },
   editRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },

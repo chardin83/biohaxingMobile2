@@ -187,6 +187,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     foodReviewMealName,
     setFoodReviewMealName,
     analyzingFoods,
+    analyzingCatalogFoods,
     foodReviewFoods,
     foodReviewDrinks,
     toggleFoodReviewDrink,
@@ -608,7 +609,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           handleCopyMeal={handleCopyMeal}
           roundToOneDecimal={roundToOneDecimal}
         />
-        <NutritionAnalysisBottomSheet ref={nutritionAnalysisBottomSheetRef} image={packagingMealImage} ingredients={analyzingFoods} isAnalyzing={isAnalyzing} />
+        <NutritionAnalysisBottomSheet ref={nutritionAnalysisBottomSheetRef} image={packagingMealImage} ingredients={analyzingFoods} catalogIngredients={analyzingCatalogFoods} isAnalyzing={isAnalyzing} />
         <PremiumBottomSheet ref={premiumBottomSheetRef} />
         <MealLoggerBottomSheet
           ref={mealLoggerBottomSheetRef}

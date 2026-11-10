@@ -261,6 +261,8 @@
       "pectic_oligosaccharides": "Pektiska oligosackarider"
     },
     "seeProgress": "Se utveckling",
+    "catalogAnalysisTitle": "Från matkatalogen ({{count}})",
+    "catalogAnalysisDescription": "Näringsvärden hämtas direkt och ingår i totalsumman.",
     "ingredientsAnalysisInProgress": "Beräknar näring från ingredienserna",
     "foodIdentificationInProgress": "Identifierar mat i bilden",
     "analysisInProgress": "Analys pågår",

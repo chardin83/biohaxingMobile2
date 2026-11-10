@@ -8,9 +8,12 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 export function Collapsible({
   children,
   title,
+  subtitle,
+  headingStyle,
   leftContent,
   rightContent,
   chevronPosition = 'left',
+  chevronColor,
   contentStyle,
   accessibilityLabel,
   accessibilityHint,
@@ -20,9 +23,12 @@ export function Collapsible({
   titleType = 'defaultSemiBold', // ny prop
 }: PropsWithChildren & {
   title: string;
+  subtitle?: string;
+  headingStyle?: StyleProp<ViewStyle>;
   leftContent?: React.ReactNode;
   rightContent?: React.ReactNode;
   chevronPosition?: 'left' | 'right';
+  chevronColor?: string;
   contentStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -34,27 +40,32 @@ export function Collapsible({
   const [internalIsOpen, setInternalIsOpen] = useState(!initialCollapsed);
   const isOpen = controlledIsOpen ?? internalIsOpen;
   const { colors } = useTheme();
-  const chevron = <IconSymbol name="chevron.right" size={18} color={colors.icon} style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }} />;
+  const chevron = <IconSymbol name="chevron.right" size={18} color={chevronColor ?? colors.icon} style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }} />;
 
   return (
     <>
       <TouchableOpacity
-        style={styles.heading}
+        style={[styles.heading, headingStyle]}
         onPress={() => {
           setInternalIsOpen(!isOpen);
           onOpenChange?.(!isOpen);
         }}
         activeOpacity={0.8}
         accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityLabel={accessibilityLabel ?? (subtitle ? `${title}, ${subtitle}` : title)}
         accessibilityHint={accessibilityHint}
         accessibilityState={{ expanded: isOpen }}
       >
         {chevronPosition === 'left' && chevron}
         {leftContent}
-        <ThemedText type={titleType} style={styles.title}>
-          {title}
-        </ThemedText>
+        {subtitle ? (
+          <View style={styles.title}>
+            <ThemedText type={titleType}>{title}</ThemedText>
+            <ThemedText type="caption">{subtitle}</ThemedText>
+          </View>
+        ) : (
+          <ThemedText type={titleType} style={styles.title}>{title}</ThemedText>
+        )}
         {rightContent}
         {chevronPosition === 'right' && chevron}
       </TouchableOpacity>

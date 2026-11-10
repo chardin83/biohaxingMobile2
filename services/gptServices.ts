@@ -317,7 +317,8 @@ function appendIngredientFile(form: FormData, params: AnalyseParams): void {
 }
 
 function appendNutritionOptions(form: FormData, params: AnalyseParams, locale: 'sv' | 'en'): NutritionAnalysisTier {
-  const analysisTier: NutritionAnalysisTier = PREMIUM ? (params.analysisTier ?? 'premium') : params.analysisTier === 'trial' ? 'trial' : 'free';
+  const nonPremiumTier = params.analysisTier === 'trial' ? 'trial' : 'free';
+  const analysisTier: NutritionAnalysisTier = PREMIUM ? (params.analysisTier ?? 'premium') : nonPremiumTier;
   const languageInstruction = locale === 'sv' ? 'Write all free-text outputs in Swedish.' : 'Write all free-text outputs in English.';
 
   form.append(
