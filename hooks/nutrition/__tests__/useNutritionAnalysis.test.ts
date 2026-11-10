@@ -346,5 +346,5 @@ test('matches an exact catalog name and preparation even at medium identificatio
   });
   const { result } = renderHook(() => useNutritionAnalysis(params));
   act(() => result.current.handleAnalyzePackaging(file, '', null));
-  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([{ ...food, catalogFoodKey: 'redBellPepper' }]));
+  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([{ ...food, catalogFoodKey: 'redBellPepper', preparation: 'journal:nutritionLogger.foodIdentification.cookingMethods.raw' }]));
 });

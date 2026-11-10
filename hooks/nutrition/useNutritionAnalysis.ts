@@ -218,7 +218,17 @@ export const useNutritionAnalysis = ({
           food.unit === 'g' && food.cookingMethod && food.identificationConfidence !== 'low'
             ? (food.catalogFoodKey ?? findCatalogFoodKey(food.name, food.cookingMethod, food.cooledAfterCooking === true))
             : food.catalogFoodKey;
-        foods.push(catalogFoodKey ? { ...food, catalogFoodKey } : food);
+        const preparation = food.cookingMethod
+          ? [
+              t(`journal:nutritionLogger.foodIdentification.cookingMethods.${food.cookingMethod}`),
+              food.cooledAfterCooking ? t('journal:nutritionLogger.foodIdentification.cooledAfterCooking') : null,
+            ].filter(Boolean).join(', ')
+          : food.preparation;
+        foods.push({
+          ...food,
+          ...(catalogFoodKey && { catalogFoodKey }),
+          ...(preparation !== undefined && { preparation }),
+        });
       }
       for (const drink of catalogDrinks) {
         if (drink.amountMl && Number.isFinite(drink.amountMl) && drink.amountMl > 0 && !drinks.some(item => normalize(item.name) === normalize(drink.name))) {

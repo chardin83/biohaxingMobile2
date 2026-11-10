@@ -2,15 +2,14 @@ import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useTheme } from '@react-navigation/native';
 import React, { forwardRef, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IdentifiedFood, SelectedImageFile } from '@/types/nutrition/nutritionAnalysis';
 
-import { Collapsible } from '../Collapsible';
 import { useBottomSheetDesign } from '../ui/BottomSheetDesign';
-import { IconSymbol } from '../ui/IconSymbol';
 import Notice from '../ui/Notice';
+import { CatalogIngredientsCard } from './CatalogIngredientsCard';
 import { ImageAnalysisScanner } from './ImageAnalysisScanner';
 import { IngredientAnalysisScanner } from './IngredientAnalysisScanner';
 import { IngredientList } from './IngredientList';
@@ -57,22 +56,9 @@ const NutritionAnalysisBottomSheet = forwardRef<BottomSheetModal, NutritionAnaly
           {scanner}
 
           {ingredients && catalogIngredients.length > 0 ? (
-            <View style={[styles.catalog, { backgroundColor: colors.infoWeak, borderColor: colors.infoColor }]}>
-              <Collapsible
-                title={t('journal:nutritionLogger.catalogAnalysisTitle', { count: catalogIngredients.length })}
-                subtitle={t('journal:nutritionLogger.catalogAnalysisDescription')}
-                leftContent={<IconSymbol name="book" size={20} color={colors.infoColor} />}
-                chevronPosition="right"
-                initialCollapsed
-                isOpen={catalogExpanded}
-                onOpenChange={setCatalogExpanded}
-                headingStyle={styles.catalogHeading}
-                contentStyle={styles.catalogContent}
-              >
-                <View style={[styles.divider, { backgroundColor: colors.border }]} />
-                <IngredientList ingredients={catalogIngredients} style={styles.catalogList} />
-              </Collapsible>
-            </View>
+            <CatalogIngredientsCard count={catalogIngredients.length} isOpen={catalogExpanded} onOpenChange={setCatalogExpanded}>
+              <IngredientList ingredients={catalogIngredients} style={styles.catalogList} />
+            </CatalogIngredientsCard>
           ) : null}
 
           <Notice
@@ -89,22 +75,6 @@ const NutritionAnalysisBottomSheet = forwardRef<BottomSheetModal, NutritionAnaly
 NutritionAnalysisBottomSheet.displayName = 'NutritionAnalysisBottomSheet';
 
 const styles = StyleSheet.create({
-  catalog: {
-    borderWidth: 1,
-    borderRadius: 16,
-  },
-  catalogHeading: {
-    padding: 16,
-    alignItems: 'flex-start',
-    gap: 8,
-  },
-  catalogContent: {
-    marginTop: 0,
-    marginLeft: 0,
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-  },
   catalogList: {
     borderWidth: 0,
     paddingVertical: 0,

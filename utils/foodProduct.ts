@@ -17,14 +17,18 @@ const preparationPrefix = /^(?:(?:kokt|cooked|boiled) (?:och kyl[dt]|and cooled)
 const coolingSuffix = / (?:kokt och kyl[dt]|cooked and cooled)$/;
 const catalogIdentity = (name: string) => normalizeFoodName(name).replace(preparationPrefix, '').replace(coolingSuffix, '');
 
-export function findCatalogFoodKey(name: string, method: CookingMethod, cooled: boolean): FoodKey | undefined {
+export function findCatalogFoodCandidates(name: string): FoodKey[] {
   const identity = catalogIdentity(name);
-  if (!identity) return undefined;
+  if (!identity) return [];
 
-  const matches = FOOD_KEYS.filter(key => [englishFood.foods, swedishFood.foods].some(foods => {
+  return FOOD_KEYS.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation && [englishFood.foods, swedishFood.foods].some(foods => {
     const label = (foods as Partial<Record<FoodKey, { name: string }>>)[key]?.name;
     return label && catalogIdentity(label) === identity;
   }));
+}
+
+export function findCatalogFoodKey(name: string, method: CookingMethod, cooled: boolean): FoodKey | undefined {
+  const matches = findCatalogFoodCandidates(name);
   const cooledMatches = cooled ? matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation === 'cooked_cooled') : [];
   const candidates = cooledMatches.length ? cooledMatches : matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation === method);
   return candidates.length === 1 ? candidates[0] : undefined;

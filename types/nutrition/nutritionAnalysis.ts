@@ -42,5 +42,6 @@ export type IdentifiedFood = {
   amount: number;
   unit: 'g' | 'ml';
   identificationConfidence?: 'high' | 'medium' | 'low';
+  identificationReviewed?: boolean;
   source?: 'image' | 'user';
 };
