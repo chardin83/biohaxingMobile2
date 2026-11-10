@@ -5,7 +5,7 @@ import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 
 const additiveFields = [
   'calories', 'protein', 'carbohydrates', 'fat', 'fiber',
-  'sugarsGrams', 'addedSugarGrams', 'caffeineMg', 'alcoholGrams',
+  'sugarsGrams', 'addedSugarGrams', 'saltGrams', 'caffeineMg', 'alcoholGrams', 'spermidineMg', 'ergothioneineMg',
 ] as const;
 
 function addAmounts<K extends string>(left?: Partial<Record<K, number>>, right?: Partial<Record<K, number>>) {
@@ -18,8 +18,11 @@ function addAmounts<K extends string>(left?: Partial<Record<K, number>>, right?:
 }
 
 export function addCatalogDrinkNutrition(analysis: NutritionData, drinks: readonly DetectedDrink[]): NutritionData {
-  if (!drinks.length) return analysis;
-  const servings = drinks.map(drink => getDrinkNutritionData(drink.type, drink.name, drink.amountMl, drink.milkAmountMl));
+  return addNutritionServings(analysis, drinks.map(drink => getDrinkNutritionData(drink.type, drink.name, drink.amountMl, drink.milkAmountMl)));
+}
+
+export function addNutritionServings(analysis: NutritionData, servings: readonly NutritionData[]): NutritionData {
+  if (!servings.length) return analysis;
   const totals = { ...analysis };
 
   for (const serving of servings) {
@@ -27,6 +30,9 @@ export function addCatalogDrinkNutrition(analysis: NutritionData, drinks: readon
       const amount = serving[field];
       if (amount !== undefined) totals[field] = (totals[field] ?? 0) + amount;
     }
+    totals.fiberByType = addAmounts(totals.fiberByType, serving.fiberByType);
+    totals.fiberSubtypeTotals = addAmounts(totals.fiberSubtypeTotals, serving.fiberSubtypeTotals);
+    totals.aminoAcidsByType = addAmounts(totals.aminoAcidsByType, serving.aminoAcidsByType);
     totals.vitaminsByType = addAmounts(totals.vitaminsByType, serving.vitaminsByType);
     totals.mineralsByType = addAmounts(totals.mineralsByType, serving.mineralsByType);
     totals.polyphenolByType = addAmounts(totals.polyphenolByType, serving.polyphenolByType);

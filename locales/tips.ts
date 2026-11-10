@@ -732,7 +732,7 @@ const rawTips: Tip[] = [
     targetIconName: 'vitamin',
     vitaminTargets: [{ tag: 'vitamin_c', amount: 110, unit: 'mg', sourceBackedWeight: 1, inferredWeight: 0.7 }],
     timeRule: 'anytime',
-    nutritionFoods: [{ key: 'orange' }, { key: 'bellPeppers' }, { key: 'kiwi' }, { key: 'blackCurrants' }],
+    nutritionFoods: [{ key: 'orange' }, { key: 'redBellPepper' }, { key: 'kiwi' }, { key: 'blackCurrants' }],
     planCategory: ['nutrition', 'supplement'],
     bodyParts: ['immuneSystem', 'skin'],
   },

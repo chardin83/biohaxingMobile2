@@ -477,6 +477,12 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     ],
     defaultServings: [{"grams":78,"labelKey":"halfCup"},{"grams":156,"labelKey":"oneCup"},{"grams":312,"labelKey":"twoCups"}]
   },
+  boiledBroccoli: {
+    plantName: 'broccoli',
+    vegetableColor: 'green',
+    sulfurRichVegetable: true,
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
+  },
   salmon: {
     catalogTrackingCounts: { fish_meals: 1, fatty_fish_meals: 1 },
     aminoAcidsByType: { glutamine: 2800 },
@@ -506,8 +512,9 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       { grams: 300, labelKey: 'twoAvocados' },
     ]
   },
-  bellPeppers: {
+  redBellPepper: {
     plantName: 'bell pepper',
+    vegetableColor: 'red',
     fiberByType: { fiber_non_gel_forming: 1.3, fiber_fermentable: 0.6 },
     fiberSubtypeTotals: {
       cellulose: 0.7,
@@ -539,16 +546,26 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         microbe: 'Bifidobacterium',
         supportLevel: 'medium',
         linkedNutrients: ['fiber_fermentable', 'pectin', 'polyphenols_total'],
-        likelyFoods: ['bellPeppers'],
+        likelyFoods: ['redBellPepper'],
       },
       {
         microbe: 'Akkermansia muciniphila',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'quercetin'],
-        likelyFoods: ['bellPeppers'],
+        likelyFoods: ['redBellPepper'],
       },
     ],
     defaultServings: [{"grams":60,"labelKey":"halfBellPepper"},{"grams":120,"labelKey":"oneBellPepper"},{"grams":240,"labelKey":"twoBellPeppers"}]
+  },
+  greenBellPepper: {
+    plantName: 'bell pepper',
+    vegetableColor: 'green',
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
+  },
+  yellowBellPepper: {
+    plantName: 'bell pepper',
+    vegetableColor: 'yellow',
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
   },
   blackCurrants: {
     plantName: 'black currant',

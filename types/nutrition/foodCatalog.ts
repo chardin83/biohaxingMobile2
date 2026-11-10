@@ -1440,6 +1440,64 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "tmg": 0.1
     }
   },
+  // USDA NDB 11091: Broccoli, cooked, boiled, drained, without salt
+  boiledBroccoli: {
+    "preparation": "boiled",
+    "calories": 35,
+    "protein": 2.38,
+    "fat": 0.41,
+    "carbohydrates": 7.18,
+    "sugarsGrams": 1.39,
+    "fiber": 3.3,
+    "caffeineMg": 0,
+    "alcoholGrams": 0,
+    "fiberByType": {
+      "fiber_total": 3.3
+    },
+    "mineralsByType": {
+      "calcium": 40,
+      "iron": 0.67,
+      "magnesium": 21,
+      "phosphorus": 67,
+      "potassium": 293,
+      "sodium": 41,
+      "zinc": 0.45,
+      "copper": 0.061,
+      "manganese": 0.194,
+      "selenium": 0.0016
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.077,
+      "vitamin_c": 64.9,
+      "vitamin_d": 0,
+      "vitamin_e": 1.45,
+      "vitamin_k": 0.141,
+      "vitamin_b1": 0.063,
+      "vitamin_b2": 0.123,
+      "vitamin_b3": 0.553,
+      "vitamin_b5": 0.616,
+      "vitamin_b6": 0.2,
+      "vitamin_b9": 0.108,
+      "vitamin_b12": 0
+    },
+    "aminoAcidsByType": {
+      "tryptophan": 34,
+      "threonine": 96,
+      "isoleucine": 92,
+      "leucine": 147,
+      "lysine": 155,
+      "methionine": 43,
+      "cysteine": 31,
+      "phenylalanine": 116,
+      "tyrosine": 60,
+      "valine": 138,
+      "arginine": 200,
+      "histidine": 63,
+      "glycine": 101,
+      "proline": 111,
+      "tmg": 0.1
+    }
+  },
   // USDA NDB 15236: Fish, salmon, Atlantic, farmed, raw
   salmon: {
     "preparation": "raw",
@@ -1557,7 +1615,7 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
     }
   },
   // USDA NDB 11821: Peppers, sweet, red, raw
-  bellPeppers: {
+  redBellPepper: {
     "preparation": "raw",
     "calories": 26,
     "protein": 0.99,
@@ -1612,6 +1670,116 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "glycine": 28,
       "proline": 24,
       "tmg": 0.1
+    }
+  },
+  // USDA NDB 11333: Peppers, sweet, green, raw
+  greenBellPepper: {
+    "preparation": "raw",
+    "calories": 20,
+    "protein": 0.86,
+    "fat": 0.17,
+    "carbohydrates": 4.64,
+    "sugarsGrams": 2.4,
+    "fiber": 1.7,
+    "caffeineMg": 0,
+    "alcoholGrams": 0,
+    "fiberByType": {
+      "fiber_total": 1.7
+    },
+    "mineralsByType": {
+      "calcium": 10,
+      "iron": 0.34,
+      "magnesium": 10,
+      "phosphorus": 20,
+      "potassium": 175,
+      "sodium": 3,
+      "zinc": 0.13,
+      "copper": 0.066,
+      "manganese": 0.122,
+      "selenium": 0
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.018,
+      "vitamin_c": 80.4,
+      "vitamin_d": 0,
+      "vitamin_e": 0.37,
+      "vitamin_k": 0.0074,
+      "vitamin_b1": 0.057,
+      "vitamin_b2": 0.028,
+      "vitamin_b3": 0.48,
+      "vitamin_b5": 0.099,
+      "vitamin_b6": 0.224,
+      "vitamin_b9": 0.01,
+      "vitamin_b12": 0
+    },
+    "aminoAcidsByType": {
+      "tryptophan": 12,
+      "threonine": 36,
+      "isoleucine": 24,
+      "leucine": 36,
+      "lysine": 39,
+      "methionine": 7,
+      "cysteine": 12,
+      "phenylalanine": 92,
+      "tyrosine": 12,
+      "valine": 36,
+      "arginine": 27,
+      "histidine": 10,
+      "glycine": 30,
+      "proline": 24,
+      "tmg": 0.1
+    }
+  },
+  // USDA NDB 11951: Peppers, sweet, yellow, raw
+  yellowBellPepper: {
+    "preparation": "raw",
+    "calories": 27,
+    "protein": 1,
+    "fat": 0.21,
+    "carbohydrates": 6.32,
+    "fiber": 0.9,
+    "fiberByType": {
+      "fiber_total": 0.9
+    },
+    "mineralsByType": {
+      "calcium": 11,
+      "iron": 0.46,
+      "magnesium": 12,
+      "phosphorus": 24,
+      "potassium": 212,
+      "sodium": 2,
+      "zinc": 0.17,
+      "copper": 0.107,
+      "manganese": 0.117,
+      "selenium": 0.0003
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.01,
+      "vitamin_c": 184,
+      "vitamin_d": 0,
+      "vitamin_b1": 0.028,
+      "vitamin_b2": 0.025,
+      "vitamin_b3": 0.89,
+      "vitamin_b5": 0.168,
+      "vitamin_b6": 0.168,
+      "vitamin_b9": 0.026,
+      "vitamin_b12": 0
+    },
+    "aminoAcidsByType": {
+      "tryptophan": 13,
+      "threonine": 37,
+      "isoleucine": 32,
+      "leucine": 52,
+      "lysine": 44,
+      "methionine": 12,
+      "cysteine": 19,
+      "phenylalanine": 31,
+      "tyrosine": 21,
+      "valine": 42,
+      "arginine": 48,
+      "histidine": 20,
+      "glycine": 37,
+      "proline": 44
     }
   },
   // USDA NDB 9083: Currants, european black, raw
@@ -3234,6 +3402,11 @@ export const USDA_FOOD_SOURCES = {
     "fdcId": 170379,
     "description": "Broccoli, raw"
   },
+  "boiledBroccoli": {
+    "ndbNumber": 11091,
+    "fdcId": 169967,
+    "description": "Broccoli, cooked, boiled, drained, without salt"
+  },
   "salmon": {
     "ndbNumber": 15236,
     "fdcId": 175167,
@@ -3244,10 +3417,20 @@ export const USDA_FOOD_SOURCES = {
     "fdcId": 171705,
     "description": "Avocados, raw, all commercial varieties"
   },
-  "bellPeppers": {
+  "redBellPepper": {
     "ndbNumber": 11821,
     "fdcId": 170108,
     "description": "Peppers, sweet, red, raw"
+  },
+  "greenBellPepper": {
+    "ndbNumber": 11333,
+    "fdcId": 170427,
+    "description": "Peppers, sweet, green, raw"
+  },
+  "yellowBellPepper": {
+    "ndbNumber": 11951,
+    "fdcId": 169383,
+    "description": "Peppers, sweet, yellow, raw"
   },
   "blackCurrants": {
     "ndbNumber": 9083,

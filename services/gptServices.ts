@@ -10,9 +10,12 @@ import { Message } from '@/app/domain/Message';
 import i18n from '@/app/i18n';
 import { ENDPOINTS } from '@/config';
 import { PREMIUM } from '@/constants/Premium';
+import englishFood from '@/locales/en/food.json';
+import swedishFood from '@/locales/sv/food.json';
 import { tips } from '@/locales/tips';
 import type { ProfileSharing } from '@/types/aiSharing';
 import type { BarcodeEnrichmentInput } from '@/types/nutrition/barcodeAnalysis';
+import { FOOD_NUTRIENT_PROFILES, type FoodKey } from '@/types/nutrition/foodProfiles';
 import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import { getArchivedPlanContext } from '@/utils/archivedPlanContext';
 import { getSharedPlanProfile, isTipAgeEligible } from '@/utils/planProfile';
@@ -322,6 +325,14 @@ function appendNutritionOptions(form: FormData, params: AnalyseParams, locale: '
     `${params.prompt ?? ''}\n${languageInstruction}\nReturn nutrition.glycemicIndex as a dimensionless glycemic index (glucose = 100), never scaled by portion size. Preserve barcodeProduct.knownNutritionPer100.glycemicIndex when provided; otherwise estimate only when supported by the identified food and preparation, and omit when unknown or not applicable. Include glycemicIndex in aiEstimatedNutrients when estimated.`.trim()
   );
   if (params.stage) form.append('stage', params.stage);
+  if (params.stage === 'identify') {
+    const labels: Partial<Record<FoodKey, { name: string }>> = (locale === 'sv' ? swedishFood : englishFood).foods;
+    const catalog = (Object.keys(FOOD_NUTRIENT_PROFILES) as FoodKey[]).flatMap(key => {
+      const { preparation } = FOOD_NUTRIENT_PROFILES[key];
+      return preparation ? [{ key, name: labels[key]?.name ?? key, preparation }] : [];
+    });
+    form.append('foodCatalog', JSON.stringify(catalog));
+  }
   if (params.barcodeProduct) form.append('barcodeProduct', JSON.stringify(params.barcodeProduct));
   if (params.mealName) form.append('mealName', params.mealName);
   if (params.confirmedFoods) form.append('confirmedFoods', JSON.stringify(params.confirmedFoods));

@@ -56,9 +56,9 @@
     "beets": {
       "name": "Rödbetor"
     },
-    "bellPeppers": {
-      "name": "Paprika"
-    },
+    "redBellPepper": { "name": "Röd paprika" },
+    "greenBellPepper": { "name": "Grön paprika" },
+    "yellowBellPepper": { "name": "Gul paprika" },
     "blackBeans": {
       "name": "Svarta bönor"
     },
@@ -67,6 +67,9 @@
     },
     "broccoli": {
       "name": "Broccoli"
+    },
+    "boiledBroccoli": {
+      "name": "Kokt broccoli"
     },
     "canTuna": {
       "name": "Konserverad tonfisk"

@@ -1,7 +1,7 @@
 import { USDA_FOOD_NUTRIENT_PROFILES, USDA_FOOD_SOURCES } from '@/types/nutrition/foodCatalog';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
-import { getBarcodeFoodImage, getFoodProduct } from '@/utils/foodProduct';
+import { findCatalogFoodKey, getBarcodeFoodImage, getFoodProduct } from '@/utils/foodProduct';
 
 it('keeps complementary estimates outside USDA records', () => {
   const allowed = new Set([
@@ -165,4 +165,29 @@ it('exposes preparation on catalog profiles without assuming it for unspecified 
   expect(FOOD_NUTRIENT_PROFILES.chickenBreast.preparation).toBe('roasted');
   expect(FOOD_NUTRIENT_PROFILES.cookedCooledPotato.preparation).toBe('cooked_cooled');
   expect(FOOD_NUTRIENT_PROFILES.almonds.preparation).toBeUndefined();
+});
+
+it('rematches broccoli using the corrected preparation', () => {
+  expect(findCatalogFoodKey('Broccoli', 'boiled', false)).toBe('boiledBroccoli');
+  expect(findCatalogFoodKey('Broccoli', 'boiled', true)).toBe('boiledBroccoli');
+  expect(findCatalogFoodKey('Kokt broccoli', 'raw', false)).toBe('broccoli');
+  expect(findCatalogFoodKey('Broccoli', 'steamed', false)).toBeUndefined();
+  expect(findCatalogFoodKey('Broccolisoppa', 'boiled', false)).toBeUndefined();
+  expect(findCatalogFoodKey('Jasminris', 'boiled', true)).toBe('cookedCooledJasmineRice');
+});
+
+it('tracks paprika colors separately while preserving one plant identity', () => {
+  const profiles = FOOD_NUTRIENT_PROFILES;
+  for (const [key, color, vitaminC] of [
+    ['redBellPepper', 'red', 128],
+    ['greenBellPepper', 'green', 80.4],
+    ['yellowBellPepper', 'yellow', 184],
+  ] as const) {
+    expect(profiles[key]).toMatchObject({
+      preparation: 'raw', plantName: 'bell pepper', vegetableColor: color,
+      vitaminsByType: { vitamin_c: vitaminC },
+    });
+  }
+  expect(findCatalogFoodKey('Gul paprika', 'raw', false)).toBe('yellowBellPepper');
+  expect(findCatalogFoodKey('Paprika', 'raw', false)).toBeUndefined();
 });

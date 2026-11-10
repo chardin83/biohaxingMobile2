@@ -56,9 +56,9 @@
     "beets": {
       "name": "Beets"
     },
-    "bellPeppers": {
-      "name": "Bell peppers"
-    },
+    "redBellPepper": { "name": "Red bell pepper" },
+    "greenBellPepper": { "name": "Green bell pepper" },
+    "yellowBellPepper": { "name": "Yellow bell pepper" },
     "blackBeans": {
       "name": "Black beans"
     },
@@ -67,6 +67,9 @@
     },
     "broccoli": {
       "name": "Broccoli"
+    },
+    "boiledBroccoli": {
+      "name": "Boiled broccoli"
     },
     "canTuna": {
       "name": "Canned tuna"

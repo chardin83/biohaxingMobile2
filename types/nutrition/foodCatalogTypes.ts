@@ -3,7 +3,9 @@ import type { NutritionComposition } from './nutritionProfile';
 
 export type FoodServing = { grams: number; labelKey?: string };
 
-export type FoodPreparation = 'raw' | 'boiled' | 'simmered' | 'roasted' | 'broiled' | 'fried' | 'cooked' | 'cooked_cooled' | 'dried' | 'canned' | 'fermented';
+export const COOKING_METHODS = ['raw', 'cooked', 'boiled', 'steamed', 'simmered', 'fried', 'roasted', 'broiled', 'dried', 'canned', 'fermented'] as const;
+export type CookingMethod = (typeof COOKING_METHODS)[number];
+export type FoodPreparation = CookingMethod | 'cooked_cooled';
 
 export type FoodNutrientProfile = NutritionComposition & {
   preparation?: FoodPreparation;

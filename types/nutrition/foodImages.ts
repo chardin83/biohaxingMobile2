@@ -1,7 +1,9 @@
 import type { FoodImageSourceMap } from './foodProfiles';
 
 export const FOOD_IMAGES: FoodImageSourceMap = {
-  bellPeppers: require('@/assets/images/food/bellPepper.png'),
+  redBellPepper: require('@/assets/images/food/bellPepper.png'),
+  greenBellPepper: require('@/assets/images/food/greenBellPepper.png'),
+  yellowBellPepper: require('@/assets/images/food/yellowBellPepper.png'),
   orange: require('@/assets/images/food/orange.png'),
   blackCurrants: require('@/assets/images/food/blackCurrant.png'),
   kiwi: require('@/assets/images/food/kiwi.png'),
@@ -42,6 +44,7 @@ export const FOOD_IMAGES: FoodImageSourceMap = {
   cookedCooledBasmatiRice: require('@/assets/images/food/cookedCooledRice.png'),
   eggs: require('@/assets/images/food/eggs.png'),
   broccoli: require('@/assets/images/food/broccoli.png'),
+  boiledBroccoli: require('@/assets/images/food/broccoli.png'),
   beefShank: require('@/assets/images/food/beefShank.png'),
   beef: require('@/assets/images/food/beef.png'),
   oysters: require('@/assets/images/food/oysters.png'),

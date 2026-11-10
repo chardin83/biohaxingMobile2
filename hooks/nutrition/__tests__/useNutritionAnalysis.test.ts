@@ -302,3 +302,49 @@ test('reviews a catalog drink alongside food and adds its nutrition after analyz
   expect(result.current.pendingAnalysisReview?.detectedDrinks).toEqual([{ ...drink, catalogMatched: true, confirmed: true }]);
   expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ calories: 390, carbohydrates: 61 });
 });
+
+test('uses the catalog for matched broccoli and skips the second AI request', async () => {
+  const broccoli = { name: 'Broccoli', amount: 100, unit: 'g' as const, catalogFoodKey: 'boiledBroccoli' as const };
+  jest.mocked(NutritionAnalyze).mockResolvedValueOnce({
+    type: 'identification', mealName: 'Broccoli', detectedFoods: [broccoli],
+  });
+  const { result } = renderHook(() => useNutritionAnalysis(params));
+  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([broccoli]));
+
+  act(() => result.current.confirmFoods());
+  expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ calories: 35, protein: 2.4 });
+  expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
+  expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
+});
+
+test('sends only unmatched ingredients and adds matched broccoli once', async () => {
+  const broccoli = { name: 'Broccoli', amount: 100, unit: 'g' as const, catalogFoodKey: 'boiledBroccoli' as const };
+  const sauce = { name: 'Sås', amount: 50, unit: 'g' as const };
+  jest.mocked(NutritionAnalyze)
+    .mockResolvedValueOnce({ type: 'identification', mealName: 'Broccoli med sås', detectedFoods: [broccoli, sauce] })
+    .mockResolvedValueOnce({ type: 'nutrition', analyzedFoods: [sauce] });
+  jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
+    analysis: { name: 'Broccoli med sås', calories: 100, protein: 2, carbohydrates: 10, fat: 6, fiber: 0 },
+    mealWeeklyTrackingSignals: {}, evidence: null, aiResponseDescription: '', evidenceMessage: '',
+  });
+  const { result } = renderHook(() => useNutritionAnalysis(params));
+  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([broccoli, sauce]));
+
+  act(() => result.current.confirmFoods());
+  await waitFor(() => expect(result.current.pendingAnalysisReview?.analysis?.calories).toBe(135));
+  expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'analyze', confirmedFoods: [sauce] }));
+  expect(result.current.pendingAnalysisReview?.analyzedFoods).toEqual([broccoli, sauce]);
+});
+
+
+test('matches an exact catalog name and preparation even at medium identification confidence', async () => {
+  const food = { name: 'Röd paprika', amount: 100, unit: 'g' as const, cookingMethod: 'raw' as const, identificationConfidence: 'medium' as const };
+  jest.mocked(NutritionAnalyze).mockResolvedValueOnce({
+    type: 'identification', mealName: 'Paprika', detectedFoods: [food],
+  });
+  const { result } = renderHook(() => useNutritionAnalysis(params));
+  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([{ ...food, catalogFoodKey: 'redBellPepper' }]));
+});

@@ -3,6 +3,7 @@ import type { ImageSourcePropType } from 'react-native';
 import type { MealEntry } from '@/app/context/storage/nutrition/nutritionTypes';
 import englishFood from '@/locales/en/food.json';
 import swedishFood from '@/locales/sv/food.json';
+import type { CookingMethod } from '@/types/nutrition/foodCatalogTypes';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES, type FoodNutrientProfile } from '@/types/nutrition/foodProfiles';
 
@@ -11,6 +12,23 @@ export type FoodKey = keyof typeof FOOD_NUTRIENT_PROFILES;
 export const FOOD_KEYS = Object.keys(FOOD_NUTRIENT_PROFILES) as FoodKey[];
 
 const normalizeFoodName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+const preparationPrefix = /^(?:(?:kokt|cooked|boiled) (?:och kyl[dt]|and cooled)|rå[at]?|raw|kokt|boiled|ångad|steamed|sjuden|simmered|stekt|fried|ugnsstekt|roasted|broiled|torkad|dried|konserverad|canned|fermenterad|fermented) /;
+const coolingSuffix = / (?:kokt och kyl[dt]|cooked and cooled)$/;
+const catalogIdentity = (name: string) => normalizeFoodName(name).replace(preparationPrefix, '').replace(coolingSuffix, '');
+
+export function findCatalogFoodKey(name: string, method: CookingMethod, cooled: boolean): FoodKey | undefined {
+  const identity = catalogIdentity(name);
+  if (!identity) return undefined;
+
+  const matches = FOOD_KEYS.filter(key => [englishFood.foods, swedishFood.foods].some(foods => {
+    const label = (foods as Partial<Record<FoodKey, { name: string }>>)[key]?.name;
+    return label && catalogIdentity(label) === identity;
+  }));
+  const cooledMatches = cooled ? matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation === 'cooked_cooled') : [];
+  const candidates = cooledMatches.length ? cooledMatches : matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation === method);
+  return candidates.length === 1 ? candidates[0] : undefined;
+}
 
 export function getBarcodeFoodImage(product: BarcodeProduct): ImageSourcePropType | undefined {
   const name = normalizeFoodName(product.name);

@@ -1,3 +1,5 @@
+import type { CookingMethod } from './foodCatalogTypes';
+import type { FoodKey } from './foodProfiles';
 import type { BarcodeAnalysisContext } from './barcodeAnalysis';
 import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
 import type { DetectedDrink } from '@/services/gptServices';
@@ -34,6 +36,9 @@ export type PendingAnalysisReview = {
 export type IdentifiedFood = {
   name: string;
   preparation?: string | null;
+  catalogFoodKey?: FoodKey;
+  cookingMethod?: CookingMethod | null;
+  cooledAfterCooking?: boolean | null;
   amount: number;
   unit: 'g' | 'ml';
   identificationConfidence?: 'high' | 'medium' | 'low';

@@ -90,7 +90,7 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
             </ThemedText>
           </Pressable>
         ) : null}
-        {pendingReview?.analysis && !catalogDrinkOnly ? (
+        {pendingReview?.analysis && !catalogDrinkOnly && !pendingReview.analyzedFoods?.every(food => food.catalogFoodKey) ? (
           <View style={styles.aiLegend}>
             <IconSymbol name="sparkles" size={16} color={colors.primary} />
             <ThemedText type="caption" style={[styles.aiLegendText, { color: colors.textMuted }]}>
