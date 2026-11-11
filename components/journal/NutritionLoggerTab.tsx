@@ -140,20 +140,28 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     setSelectedNutritionName(entry.name);
     setSelectedNutrition(entry);
   }, []);
-  const copySourceMealIdRef = useRef<string | null>(null);
+  const mealCopyRef = useRef<{ sourceId: string; portionFactor: number } | null>(null);
   const handleNutritionEntrySaved = (entry: NutritionEntry) => {
     handleSelectNutritionEntry(entry);
 
-    const sourceId = copySourceMealIdRef.current;
-    copySourceMealIdRef.current = null;
-    if (!sourceId) return;
+    const mealCopy = mealCopyRef.current;
+    mealCopyRef.current = null;
+    if (!mealCopy) return;
+    const { sourceId, portionFactor } = mealCopy;
 
     const sourceMeal = recentMeals.find(meal => meal.id === sourceId);
     if (!sourceMeal) return;
 
     const sourceContribution = findWeeklyTrackingContribution(sourceId, toDateKey(new Date(sourceMeal.recordedAt)));
     if (sourceContribution) {
-      addWeeklyTrackingContribution(entry.id, selectedDate, sourceContribution.signals);
+      const gramTrackingKeys = new Set(tips.flatMap(tip =>
+        (tip.trackingTargets ?? []).filter(target => target.unit === 'g').map(target => target.trackingKey)
+      ));
+      const signals = Object.fromEntries(Object.entries(sourceContribution.signals).map(([key, value]) => [
+        key,
+        typeof value === 'number' && gramTrackingKeys.has(key) ? value * portionFactor : value,
+      ]));
+      addWeeklyTrackingContribution(entry.id, selectedDate, signals);
     }
   };
   const handleSaveBarcodeProduct = useSaveNutritionProduct({ selectedDate, onFoodSaved: handleNutritionEntrySaved });
@@ -651,7 +659,9 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           ref={productAmountBottomSheetRef}
           onSave={(barcodeProduct, amount, productType, time) => {
             productAmountBottomSheetRef.current?.dismiss();
-            copySourceMealIdRef.current = barcodeProduct.sourceMealId ?? null;
+            mealCopyRef.current = barcodeProduct.sourceMealId
+              ? { sourceId: barcodeProduct.sourceMealId, portionFactor: amount / 100 }
+              : null;
             handleSaveBarcodeProduct(barcodeProduct, amount, productType, time);
             if (productType === 'drink' && hasAlcohol({ type: barcodeProduct.drinkType, alcoholPercent: barcodeProduct.alcoholPercent }))
               setAlcoholInfoRequest(current => current + 1);

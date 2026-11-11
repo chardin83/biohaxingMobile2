@@ -28,6 +28,9 @@ export const useCatalogTracking = (selectedDate: string) => {
     for (const [key, count] of Object.entries(product.catalogTrackingCounts ?? {})) {
       if (keys.has(key) && Number.isFinite(count) && count > 0) signals[key] = count;
     }
+    for (const key of product.catalogTrackingGrams ?? []) {
+      if (keys.has(key) && Number.isFinite(amount)) signals[key] = amount;
+    }
     if (!Object.keys(signals).length) return;
     const weekKey = getTargetDates(selectedDate, 'weekly')[0];
     const contribution = {

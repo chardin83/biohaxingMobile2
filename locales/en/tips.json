@@ -744,6 +744,29 @@
       }
     }
   },
+  "pectin_fruit_berries": {
+    "targetDescription": "Eat 150 g of pectin-rich fruit and berries per day. Apples, blackcurrants and gooseberries are examples. Other pectin-rich fruit identified in a meal also counts. The goal refers to the weight of the fruit and berries.",
+    "title": "Eat pectin-rich fruit and berries",
+    "description": "Apples, blackcurrants and gooseberries contain pectin, a soluble fibre in plant cell walls. Try chopped apple and unsweetened blackcurrants in porridge or plain yoghurt. Frozen berries work well too.\n\nGut health. When pectin reaches the colon, gut bacteria can break it down and produce acetate, a short-chain fatty acid. Some other bacteria can then use acetate to make butyrate, which provides energy for cells lining the colon. This cooperation is called cross-feeding. The amounts of acetate and butyrate produced vary with the structure of the pectin and the bacteria present in the gut (PMIDs 29909506 and 15182395).\n\nLDL cholesterol. In a randomised crossover trial in adults with mildly elevated cholesterol, eating two whole apples a day for eight weeks lowered LDL compared with a sugar- and energy-matched control drink. The trial studied whole apples, so the effect cannot be attributed to pectin alone (PMID 31840162).\n\nBlood glucose. Pectin can form a gel that slows carbohydrate absorption. EFSA's assessment of a smaller rise in blood glucose after a meal applies to 10 g of pectin consumed with the meal. A typical serving of apple or blackcurrants cannot be assumed to provide that amount (EFSA 2010, doi:10.2903/j.efsa.2010.1747).",
+    "areas": {
+      "digestiveHealth": "Gut bacteria can use pectin and produce short-chain fatty acids.",
+      "longevity": "Pectin has been studied for cholesterol and post-meal glucose responses. Effects depend on the dose and food."
+    },
+    "nutritionFoods": {
+      "title": "Sources of pectin",
+      "items": {
+        "apples": {
+          "details": "Whole apples provide pectin and other fibres."
+        },
+        "gooseberries": {
+          "details": "Gooseberries contain pectin. Try them in porridge or with apple."
+        },
+        "blackCurrants": {
+          "details": "Blackcurrants provide pectin. Try fresh or frozen unsweetened berries."
+        }
+      }
+    }
+  },
   "mushroom_beta_glucans": {
     "title": "Mushroom beta-glucans",
     "description": "Mushroom beta-glucans are fibers found in fungal cell walls, including those of shiitake, king oyster and oyster mushrooms. Their branching structure differs from the beta-glucans in oats and barley.\n\nGut bacteria can use some of these fibers as a food source. When researchers fermented king oyster and oyster mushrooms with human gut bacteria in the lab, the bacteria produced short-chain fatty acids including acetate, propionate and butyrate. Butyrate provides energy to the cells lining the colon. The experiments show what can happen when mushrooms are broken down. The effects of typical servings in people are less well studied.\n\nMushroom beta-glucans are also studied for their effects on the immune system. In a randomized trial in children with recurrent respiratory infections, 36 percent had no infections during treatment with pleuran, an oyster mushroom extract, plus vitamin C. The corresponding figure was 21 percent with vitamin C alone. The result applies to the tested supplement and study population.",

@@ -267,6 +267,9 @@ export const useNutritionAnalysis = ({
         for (const [key, count] of Object.entries(product.catalogTrackingCounts ?? {})) {
           if (activeTrackingKeys.has(key)) mergeWeeklyTrackingSignal(signals, key, count);
         }
+        for (const key of product.catalogTrackingGrams ?? []) {
+          if (activeTrackingKeys.has(key)) mergeWeeklyTrackingSignal(signals, key, food.amount);
+        }
         return [{ ...scaleNutritionComposition(product.composition, food.amount / 100), name: product.name }];
       });
     },

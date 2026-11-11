@@ -236,6 +236,7 @@
     },
     "plantColorLabels": {"red": "red", "orange": "orange", "yellow": "yellow", "green": "green", "purple": "purple", "white": "white"},
     "weeklyTrackingLabels": {
+      "pectin_rich_fruit_grams": "Pectin-rich fruit and berries",
       "glycemic_index_meals": "Log a meal with GI",
       "glycemic_index_review": "Review GI using the link",
       "resistant_starch_meals": "Meals with resistant starch",

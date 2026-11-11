@@ -5,6 +5,8 @@ export const FOOD_IMAGES: FoodImageSourceMap = {
   greenBellPepper: require('@/assets/images/food/greenBellPepper.png'),
   yellowBellPepper: require('@/assets/images/food/yellowBellPepper.png'),
   orange: require('@/assets/images/food/orange.png'),
+  apples: require('@/assets/images/food/apple.png'),
+  gooseberries: require('@/assets/images/food/gooseberries.png'),
   blackCurrants: require('@/assets/images/food/blackCurrant.png'),
   kiwi: require('@/assets/images/food/kiwi.png'),
   pomegranate: require('@/assets/images/food/pomegranate.png'),

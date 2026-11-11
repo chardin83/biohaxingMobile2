@@ -1,4 +1,5 @@
 import type { WeeklyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
+import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
 import { aggregateWeeklyNutritionTracking, getWeeklyNutritionValueCount } from '@/services/targetProgress/nutritionTracking';
 
@@ -30,4 +31,33 @@ it('handles missing values, empty identities, and translated fallback identities
   expect(getWeeklyNutritionValueCount(undefined)).toBe(0);
   expect(getWeeklyNutritionValueCount(Number.NaN)).toBe(0);
   expect(getWeeklyNutritionValueCount([{ en: '', local: '' }, { en: '', local: ' Havre ' }, { en: '', local: 'havre' }])).toBe(1);
+});
+
+it('counts only the selected day for the pectin-rich fruit gram target', () => {
+  const trackingKey = 'pectin_rich_fruit_grams';
+  const weeklyNutritionTracking: WeeklyNutritionTracking = {
+    '2026-10-19': [
+      { nutritionEntryId: 'apple', date: '2026-10-20', signals: { [trackingKey]: 100 } },
+      { nutritionEntryId: 'berries', date: '2026-10-20', signals: { [trackingKey]: 50 } },
+      { nutritionEntryId: 'previous', date: '2026-10-19', signals: { [trackingKey]: 80 } },
+    ],
+  };
+
+  expect(resolveNutritionTarget({
+    target: { source: 'nutrition', trackingKey, period: 'daily', unit: 'g', amount: 150, labelGroup: 'weeklyTrackingLabels' },
+    selectedDate: '2026-10-20',
+    dailyNutritionTracking: {},
+    weeklyNutritionTracking,
+  })).toBe(150);
+});
+
+it('asks AI for fruit grams while keeping catalog tracking available independently', () => {
+  const plan = [{ tipId: 'pectin_fruit_berries' }];
+  const key = 'pectin_rich_fruit_grams';
+  expect(getNutritionTrackingAnalysis(plan, true).targets).toEqual([
+    expect.objectContaining({ key, unit: 'count', amount: 150, aiInstruction: expect.stringContaining('confirmed edible grams') }),
+  ]);
+  const local = getNutritionTrackingAnalysis(plan, false);
+  expect(local.keys.has(key)).toBe(true);
+  expect(local.targets).toEqual([]);
 });

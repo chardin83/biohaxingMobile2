@@ -260,7 +260,7 @@ export const resolveDailyNutritionTargetDetails = ({
     foodActual = dailyHabitTracking[dateKey]?.glycemic_index_review?.isFulfilled ? 1 : 0;
   } else {
     foodActual =
-      target.unit === 'items' || target.unit === 'count'
+      target.unit === 'items' || target.unit === 'count' || (target.unit === 'g' && target.labelGroup === 'weeklyTrackingLabels')
         ? resolveWeeklyNutritionTarget({ target, selectedDate: dateKey, weeklyNutritionTracking, onlyDate: dateKey })
         : resolveFoodActual({ target, summary });
   }

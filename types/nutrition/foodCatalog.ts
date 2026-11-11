@@ -1782,6 +1782,43 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "proline": 44
     }
   },
+  // USDA NDB 9107: Gooseberries, raw
+  gooseberries: {
+    "preparation": "raw",
+    "calories": 44,
+    "protein": 0.88,
+    "fat": 0.58,
+    "carbohydrates": 10.2,
+    "fiber": 4.3,
+    "alcoholGrams": 0,
+    "fiberByType": {
+      "fiber_total": 4.3
+    },
+    "mineralsByType": {
+      "calcium": 25,
+      "iron": 0.31,
+      "magnesium": 10,
+      "phosphorus": 27,
+      "potassium": 198,
+      "sodium": 1,
+      "zinc": 0.12,
+      "copper": 0.07,
+      "manganese": 0.144,
+      "selenium": 0.0006
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.015,
+      "vitamin_c": 27.7,
+      "vitamin_e": 0.37,
+      "vitamin_b1": 0.04,
+      "vitamin_b2": 0.03,
+      "vitamin_b3": 0.3,
+      "vitamin_b5": 0.286,
+      "vitamin_b6": 0.08,
+      "vitamin_b9": 0.006,
+      "vitamin_b12": 0
+    }
+  },
   // USDA NDB 9083: Currants, european black, raw
   blackCurrants: {
     "preparation": "raw",
@@ -3431,6 +3468,11 @@ export const USDA_FOOD_SOURCES = {
     "ndbNumber": 11951,
     "fdcId": 169383,
     "description": "Peppers, sweet, yellow, raw"
+  },
+  "gooseberries": {
+    "ndbNumber": 9107,
+    "fdcId": 173030,
+    "description": "Gooseberries, raw"
   },
   "blackCurrants": {
     "ndbNumber": 9083,

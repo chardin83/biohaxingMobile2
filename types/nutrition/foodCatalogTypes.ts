@@ -14,5 +14,6 @@ export type FoodNutrientProfile = NutritionComposition & {
   /** Canonical plant identity, shared by preparations of the same plant. */
   plantName?: string;
   catalogTrackingCounts?: Record<string, number>;
+  catalogTrackingGrams?: readonly string[];
   defaultServings: FoodServing[];
 };

@@ -364,6 +364,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 2.5 }, { grams: 5 }, { grams: 10 }],
   },
   apples: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'apple',
     // GI (glucose = 100): Raw apple; pooled mean, Table 1.
     // https://doi.org/10.2337/dc08-1239
@@ -567,7 +568,13 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     vegetableColor: 'yellow',
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
   },
+  gooseberries: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
+    plantName: 'gooseberry',
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
+  },
   blackCurrants: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'black currant',
     vegetableColor: 'purple',
     fiber: 4.3,
@@ -685,6 +692,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   orange: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'orange',
     vegetableColor: 'orange',
     // GI (glucose = 100): Raw orange; pooled mean, Table 1.
@@ -991,6 +999,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   kiwi: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'kiwi',
     vegetableColor: 'green',
     // GI (glucose = 100): Green kiwifruit reference (Zespri Green); other varieties may differ.
@@ -1125,6 +1134,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":150},{"grams":300},{"grams":450}]
   },
   raspberries: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'raspberry',
     vegetableColor: 'red',
     fiberByType: { fiber_fermentable: 2.3, fiber_gel_forming: 1.7 },
@@ -1351,6 +1361,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   strawberries: {
+    catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'strawberry',
     vegetableColor: 'red',
     fiberByType: { fiber_fermentable: 0.9, fiber_gel_forming: 0.6 },

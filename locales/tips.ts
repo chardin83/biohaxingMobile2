@@ -119,7 +119,7 @@ export type TrackingTarget = {
   trackingKey: string; // Dynamic counts or lists.
   // Optional dynamic guidance sent to AI for this key
   aiInstruction?: string; // Optional dynamic guidance sent to AI for this key
-} & BaseTarget<'items' | 'count'>;
+} & BaseTarget<'items' | 'count' | 'g'>;
 
 export type HydrationTarget = {
   trackingKey: 'water_intake';
@@ -331,7 +331,14 @@ const rawTips: Tip[] = [
     targetIconName: 'target',
     nutrientTargets: [{ tag: 'spermidine', amount: 5, unit: 'mg' }],
     bodyParts: ['brain'],
-    nutritionFoods: [{ key: 'soybeans' }, { key: 'shiitakeMushrooms' }, { key: 'parmesan' }, { key: 'kingOysterMushrooms' }, { key: 'oysterMushrooms' }, { key: 'chanterelles' }],
+    nutritionFoods: [
+      { key: 'soybeans' },
+      { key: 'shiitakeMushrooms' },
+      { key: 'parmesan' },
+      { key: 'kingOysterMushrooms' },
+      { key: 'oysterMushrooms' },
+      { key: 'chanterelles' },
+    ],
   },
   {
     id: 'ergothioneine',
@@ -1574,6 +1581,37 @@ const rawTips: Tip[] = [
     ],
     bodyParts: ['digestiveSystem'],
     microbiomeIds: ['Roseburia', 'Faecalibacterium', 'Ruminococcus'],
+  },
+  {
+    id: 'pectin_fruit_berries',
+    level: 1,
+    xp: 300,
+    groupIds: ['fiber_microbiome'],
+    areas: [
+      { id: 'digestiveHealth', descriptionKey: 'pectin_fruit_berries.areas.digestiveHealth' },
+      { id: 'longevity', descriptionKey: 'pectin_fruit_berries.areas.longevity' },
+    ],
+    title: 'pectin_fruit_berries.title',
+    descriptionKey: 'pectin_fruit_berries.description',
+    planCategory: ['nutrition'],
+    targetPeriod: 'daily',
+    targetIconName: 'fiber',
+    targetDescriptionKey: 'pectin_fruit_berries.targetDescription',
+    trackingTargets: [
+      {
+        trackingKey: 'pectin_rich_fruit_grams',
+        amount: 150,
+        unit: 'g',
+        aiInstruction:
+          'Return countIncrement equal to the sum of confirmed edible grams of pectin-rich whole fruit and berries in the confirmed ingredient list, including apples, pears, quinces, citrus flesh, plums, blackcurrants, gooseberries, raspberries and other confidently identified pectin-rich fruit. Use the recorded gram amounts and include fruit pieces served as part of a dish when their weight is listed separately. Exclude juice, jam, extracts and added pectin. Never infer the amount of a fruit inside a mixed item from its total weight. Report fruit weight in grams, never pectin weight, a serving count, or the target amount. Only count foods in the confirmed list. The app adds catalog-matched ingredients separately.',
+      },
+    ],
+    bodyParts: ['digestiveSystem'],
+    nutritionFoods: [
+      { key: 'apples', fiberSubtypes: ['pectin'] },
+      { key: 'blackCurrants', fiberSubtypes: ['pectin'] },
+      { key: 'gooseberries', fiberSubtypes: ['pectin'], sourceRefs: ['https://pubmed.ncbi.nlm.nih.gov/37107409/'] },
+    ],
   },
   {
     id: 'mushroom_beta_glucans',

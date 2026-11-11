@@ -641,6 +641,29 @@
       }
     }
   },
+  "pectin_fruit_berries": {
+    "targetDescription": "Ät 150 g pektinrik frukt och bär per dag. Äpple, svarta vinbär och krusbär är exempel. Annan pektinrik frukt som identifieras i en måltid räknas också. Målet gäller vikten på frukten och bären.",
+    "title": "Ät pektinrika frukter och bär",
+    "description": "Äpplen, svarta vinbär och krusbär innehåller pektin, en löslig fiber som finns i växternas cellväggar. Prova äppelbitar och osötade svarta vinbär i gröt eller naturell yoghurt. Frysta bär fungerar också.\n\nTarmhälsa. När pektin når tjocktarmen kan tarmbakterier bryta ner det och bilda acetat, en kortkedjig fettsyra. Vissa andra bakterier kan sedan använda acetatet för att bilda butyrat, som är en energikälla för cellerna i tjocktarmens slemhinna. Det här samarbetet kallas korsmatning. Hur mycket acetat och butyrat som bildas varierar med pektinets struktur och vilka bakterier som finns i tarmen (PMID 29909506 och 15182395).\n\nLDL-kolesterol. I en randomiserad överkorsningsstudie på vuxna med lätt förhöjt kolesterol gav två hela äpplen om dagen under åtta veckor lägre LDL än en kontrolldryck med motsvarande socker- och energiinnehåll. Studien undersökte hela äpplen, så effekten kan inte tillskrivas pektin ensamt (PMID 31840162).\n\nBlodsocker. När pektin bildar en gel kan det bromsa upptaget av kolhydrater. EFSA:s bedömning av en mindre blodsockerhöjning efter en måltid gäller 10 g pektin tillsammans med måltiden. Det är mer än vad man kan räkna med från en vanlig portion äpple eller vinbär (EFSA 2010, doi:10.2903/j.efsa.2010.1747).",
+    "areas": {
+      "digestiveHealth": "Tarmbakterier kan använda pektin och bilda kortkedjiga fettsyror.",
+      "longevity": "Pektin har studerats för kolesterol och blodsockersvaret efter måltider. Effekterna beror på dos och livsmedel."
+    },
+    "nutritionFoods": {
+      "title": "Pektinkällor",
+      "items": {
+        "apples": {
+          "details": "Hela äpplen bidrar med pektin och andra fibrer."
+        },
+        "gooseberries": {
+          "details": "Krusbär innehåller pektin. Prova dem i gröt eller tillsammans med äpple."
+        },
+        "blackCurrants": {
+          "details": "Svarta vinbär bidrar med pektin. Använd gärna färska eller frysta osötade bär."
+        }
+      }
+    }
+  },
   "mushroom_beta_glucans": {
     "title": "Betaglukaner från svamp",
     "description": "Betaglukaner från svamp är fibrer i svampens cellväggar. De finns bland annat i shiitake, kungsmussling och ostronskivling. Deras förgrenade struktur skiljer sig från betaglukanerna i havre och korn.\n\nTarmbakterier kan använda vissa av de här fibrerna som näring. När forskare lät mänskliga tarmbakterier fermentera kungsmussling och ostronskivling i laboratoriet bildades kortkedjiga fettsyror, bland annat acetat, propionat och butyrat. Butyrat är en energikälla för cellerna i tjocktarmens slemhinna. Försöken visar vad som kan hända när svampen bryts ned. Effekten av vanliga portioner hos människor är mindre väl undersökt.\n\nSvampens betaglukaner studeras också för sin påverkan på immunförsvaret. I en randomiserad studie på barn med återkommande luftvägsinfektioner var 36 procent infektionsfria under behandlingen med pleuran, ett extrakt från ostronskivling, och C-vitamin. Motsvarande andel var 21 procent med enbart C-vitamin. Resultatet gäller det testade tillskottet och den studerade gruppen.",

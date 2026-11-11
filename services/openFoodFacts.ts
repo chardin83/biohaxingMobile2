@@ -43,6 +43,7 @@ export interface BarcodeProduct {
   vegetableColor?: FoodColor;
   plantName?: string;
   catalogTrackingCounts?: Record<string, number>;
+  catalogTrackingGrams?: readonly string[];
   barcode: string;
   name: string;
   brand?: string;

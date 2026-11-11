@@ -236,6 +236,7 @@
     },
     "plantColorLabels": {"red": "röd", "orange": "orange", "yellow": "gul", "green": "grön", "purple": "lila", "white": "vit"},
     "weeklyTrackingLabels": {
+      "pectin_rich_fruit_grams": "Pektinrik frukt och bär",
       "glycemic_index_meals": "Logga en måltid med GI",
       "glycemic_index_review": "Följ upp GI via länken",
       "resistant_starch_meals": "Måltider med resistent stärkelse",

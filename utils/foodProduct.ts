@@ -56,7 +56,7 @@ export function getBarcodeFoodImage(product: BarcodeProduct): ImageSourcePropTyp
 }
 
 export const getFoodProduct = (key: FoodKey, name: string): BarcodeProduct => {
-  const { defaultServings, vegetableColor, plantName, catalogTrackingCounts, preparation: _preparation, ...composition } = FOOD_NUTRIENT_PROFILES[key] as FoodNutrientProfile;
+  const { defaultServings, vegetableColor, plantName, catalogTrackingCounts, catalogTrackingGrams, preparation: _preparation, ...composition } = FOOD_NUTRIENT_PROFILES[key] as FoodNutrientProfile;
   delete composition.sulfurRichVegetable;
 
   return {
@@ -64,6 +64,7 @@ export const getFoodProduct = (key: FoodKey, name: string): BarcodeProduct => {
     vegetableColor,
     plantName,
     catalogTrackingCounts,
+    catalogTrackingGrams,
     name,
     quantityValue: defaultServings[1]?.grams ?? defaultServings[0]?.grams ?? 100,
     quantityUnit: 'g',
