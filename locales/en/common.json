@@ -210,6 +210,10 @@
     "choosenFor": "Supplements taken"
   },
   "plan": {
+    "lateStartQuestion": "It’s late in the day. Would you like to start tracking the goal tomorrow?",
+    "sundayStartQuestion": "It’s Sunday. Would you like to start tracking the goal tomorrow?",
+    "startToday": "Start today",
+    "startTomorrow": "Start tomorrow (recommended)",
     "tipAddedTitle": "Added to your plan!",
     "tipAddedMessage": "\"{{tipName}}\" can now be tracked in your journal.",
     "mealsToReanalyze_one": "1 meal needs to be updated",

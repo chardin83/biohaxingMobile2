@@ -24,7 +24,7 @@ export const resolveTrainingTarget = ({
     getTargetDates(
       selectedDate,
       target.period
-    );
+    ).filter(date => !target.startDate || date >= target.startDate);
 
   const entries =
     dates.flatMap(

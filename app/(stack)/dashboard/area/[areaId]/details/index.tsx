@@ -19,6 +19,7 @@ import { CloseButton } from '@/components/ui/CloseButton';
 import Container, { ContainerScrollRef } from '@/components/ui/Container';
 import DiscreetButton from '@/components/ui/DiscreetButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import RadioButton from '@/components/ui/inputs/RadioButton';
 import { NotFound } from '@/components/ui/NotFound';
 import Notice from '@/components/ui/Notice';
 import PremiumBottomSheet, { type PremiumBottomSheetRef } from '@/components/ui/PremiumBottomSheet';
@@ -38,6 +39,13 @@ import NutritionFoodsSection from './sections/NutritionFoodsSection';
 import RelatedMetricsSection from './sections/RelatedMetricsSection';
 import TargetsSection from './sections/TargetsSection';
 import TimingInfoSection from './sections/TimingInfoSection';
+
+function getAddPlanButtonTitleKey(isTrainingTip: boolean, isNutritionTip: boolean, isOtherTip: boolean) {
+  if (isTrainingTip) return 'tipDetails.addTrainingGoal';
+  if (isNutritionTip) return 'tipDetails.addNutritionGoal';
+  if (isOtherTip) return 'tipDetails.addOtherGoal';
+  return null;
+}
 
 export default function AreaDetailScreen() {
   const { t } = useTranslation();
@@ -116,50 +124,66 @@ export default function AreaDetailScreen() {
   const isNutritionTip = availablePlanCategories.includes('nutrition');
   const isOtherTip = availablePlanCategories.includes('other');
   const effectiveTipId = tipId ?? tip?.id ?? null;
-  const [justAddedPlanCategory, setJustAddedPlanCategory] = React.useState<'training' | 'nutrition' | 'other' | null>(null);
+  type GoalPlanCategory = 'training' | 'nutrition' | 'other';
+  const [justAddedPlanCategory, setJustAddedPlanCategory] = React.useState<GoalPlanCategory | null>(null);
+  const [lateAddedAt, setLateAddedAt] = React.useState<Date | null>(null);
 
   React.useEffect(() => {
     setJustAddedPlanCategory(null);
+    setLateAddedAt(null);
   }, [effectiveTipId]);
+
+  const startOfTomorrow = (date: Date) => {
+    const tomorrow = new Date(date);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    return tomorrow;
+  };
 
   const handleAddTipPlanEntry = () => {
     if (!effectiveTipId) return;
-    const targetCategory = getDefaultPlanCategory();
-    if (!targetCategory) return;
-    if (plans[targetCategory].some(entry => entry.tipId === effectiveTipId && entry.planCategory === targetCategory)) return;
-    setJustAddedPlanCategory(targetCategory);
-    let listKey: keyof typeof plans;
-    if (targetCategory === 'training') listKey = 'training';
-    else if (targetCategory === 'nutrition') listKey = 'nutrition';
-    else if (targetCategory === 'other') listKey = 'other';
-    else return;
-    setPlans(prev => {
-      const existingList = prev[listKey] as any[];
-      const exists = existingList.some(entry => entry.tipId === effectiveTipId && entry.planCategory === targetCategory);
-      if (exists) return prev;
-      const nextEntry = {
-        tipId: effectiveTipId,
-        startedAt: new Date().toISOString(),
-        createdBy: 'you',
-        editedAt: new Date().toISOString(),
-        editedBy: 'you',
-        planCategory: targetCategory,
-      };
+    const category = getDefaultPlanCategory();
+    if (!category || plans[category].some(entry => entry.tipId === effectiveTipId)) return;
+
+    const now = new Date();
+    const timestamp = now.toISOString();
+    const offerTomorrow = (tip?.targetPeriod === 'daily' && now.getHours() >= 15) || (tip?.targetPeriod === 'weekly' && now.getDay() === 0);
+    const startedAt = offerTomorrow ? startOfTomorrow(now).toISOString() : timestamp;
+    setPlans(previous => {
+      const entries = previous[category];
+      if (entries.some(entry => entry.tipId === effectiveTipId)) return previous;
       return {
-        ...prev,
-        [listKey]: [...existingList, nextEntry],
+        ...previous,
+        [category]: [
+          ...entries,
+          {
+            tipId: effectiveTipId,
+            startedAt,
+            createdBy: 'you',
+            editedAt: timestamp,
+            editedBy: 'you',
+            planCategory: category,
+          },
+        ],
       };
     });
+    setJustAddedPlanCategory(category);
+    setLateAddedAt(offerTomorrow ? now : null);
   };
 
-  let addPlanButtonTitle = '';
-  if (isTrainingTip) {
-    addPlanButtonTitle = t('tipDetails.addTrainingGoal');
-  } else if (isNutritionTip) {
-    addPlanButtonTitle = t('tipDetails.addNutritionGoal');
-  } else if (isOtherTip) {
-    addPlanButtonTitle = t('tipDetails.addOtherGoal'); // Lägg till denna översättning!
-  }
+  const changeGoalStartDay = (tomorrow: boolean) => {
+    if (!lateAddedAt || !justAddedPlanCategory || !effectiveTipId) return;
+    const category = justAddedPlanCategory;
+    const startedAt = (tomorrow ? startOfTomorrow(lateAddedAt) : lateAddedAt).toISOString();
+    const editedAt = new Date().toISOString();
+    setPlans(previous => ({
+      ...previous,
+      [category]: previous[category].map(entry => (entry.tipId === effectiveTipId ? { ...entry, startedAt, editedAt } : entry)),
+    }));
+  };
+
+  const addPlanButtonTitleKey = getAddPlanButtonTitleKey(isTrainingTip, isNutritionTip, isOtherTip);
+  const addPlanButtonTitle = addPlanButtonTitleKey ? t(addPlanButtonTitleKey) : '';
 
   const getDefaultPlanCategory = React.useCallback(() => {
     if (typeof planCategory === 'string' && (planCategory === 'training' || planCategory === 'nutrition' || planCategory === 'other')) {
@@ -190,16 +214,19 @@ export default function AreaDetailScreen() {
   const isTipInOtherPlan = React.useMemo(() => isTipInPlanCategory('other'), [isTipInPlanCategory]);
   const showAddedNotice = justAddedPlanCategory !== null && isTipInPlanCategory(justAddedPlanCategory);
   const todayKey = toDateKey(new Date());
+  const addedPlan = justAddedPlanCategory ? plans[justAddedPlanCategory].find(entry => entry.tipId === effectiveTipId) : undefined;
+  const addedStartDate = addedPlan ? toDateKey(new Date(addedPlan.startedAt)) : todayKey;
+  const startsLater = addedStartDate > todayKey;
   const todayEntries = dailyNutritionTracking?.[todayKey]?.entries;
   const [weekStartISO] = getTargetDates(todayKey, 'weekly');
   const mealGoalUpdates = React.useMemo(() => {
-    if (!showAddedNotice || justAddedPlanCategory !== 'nutrition' || !effectiveTipId) return [];
+    if (!showAddedNotice || startsLater || justAddedPlanCategory !== 'nutrition' || !effectiveTipId) return [];
     return getMealGoalUpdates(
       effectiveTipId,
       (todayEntries ?? []).filter(entry => entry.type === 'meal'),
       weeklyNutritionTracking?.[weekStartISO] ?? []
     );
-  }, [showAddedNotice, justAddedPlanCategory, effectiveTipId, todayEntries, weeklyNutritionTracking, weekStartISO]);
+  }, [showAddedNotice, startsLater, justAddedPlanCategory, effectiveTipId, todayEntries, weeklyNutritionTracking, weekStartISO]);
   const mealsToUpdate = mealGoalUpdates.filter(update => update.missingKeys.length > 0);
 
   React.useEffect(() => {
@@ -416,6 +443,17 @@ export default function AreaDetailScreen() {
             </View>
           </View>
           <ThemedText type="caption">{t('common:plan.tipAddedMessage', { tipName: t(`tips:${titleKey}`) })}</ThemedText>
+          {lateAddedAt && (
+            <View style={styles.startDayActions}>
+              <ThemedText type="caption">{t(tip?.targetPeriod === 'weekly' ? 'common:plan.sundayStartQuestion' : 'common:plan.lateStartQuestion')}</ThemedText>
+              <RadioButton indicatorPosition="left" selected={!startsLater} onPress={() => changeGoalStartDay(false)}>
+                <ThemedText>{t('common:plan.startToday')}</ThemedText>
+              </RadioButton>
+              <RadioButton indicatorPosition="left" selected={startsLater} onPress={() => changeGoalStartDay(true)}>
+                <ThemedText>{t('common:plan.startTomorrow')}</ThemedText>
+              </RadioButton>
+            </View>
+          )}
           {mealsToUpdate.length > 0 && (
             <View style={styles.noticeWarning}>
               <IconSymbol name="warningOutline" size={20} color={colors.warning} />
@@ -440,7 +478,7 @@ export default function AreaDetailScreen() {
                 params: {
                   selectedDate: toDateKey(new Date()),
                   openTab: justAddedPlanCategory === 'nutrition' ? 'meal' : (justAddedPlanCategory ?? 'other'),
-                  focusTipId: mealsToUpdate.length ? undefined : effectiveTipId,
+                  focusTipId: mealsToUpdate.length || startsLater ? undefined : effectiveTipId,
                   reanalyzeTipId: mealsToUpdate.length ? effectiveTipId : undefined,
                   focusRequestId: String(Date.now()),
                 },
@@ -541,6 +579,7 @@ const styles = StyleSheet.create({
   noticeHeadingTitle: { flex: 1 },
   noticeWarning: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 },
   noticeWarningText: { flex: 1, gap: 2 },
+  startDayActions: { marginTop: 10, gap: 8 },
   noticeButton: { marginTop: 10 },
   noticePlanLink: { alignItems: 'center', marginTop: 16 },
   favoriteChip: {

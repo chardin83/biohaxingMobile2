@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/Card';
 import DiscreetButton from '@/components/ui/DiscreetButton';
 import { useTargetProgressList } from '@/hooks/useTargetProgressList';
 import { tips } from '@/locales/tips';
+import { toDateKey } from '@/utils/dateUtils';
 import type { TargetPeriod, TrainingTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
 
 import JournalGoalAnchor from './JournalGoalAnchor';
@@ -56,6 +57,8 @@ export const TrainingPlanTargetsSection: React.FC<TrainingPlanTargetsSectionProp
 
   const targetDefinitions = useMemo<TrainingTargetProgressItem[]>(() => {
     return (plans.training ?? []).flatMap(plan => {
+      const startDate = plan.startedAt ? toDateKey(new Date(plan.startedAt)) : undefined;
+      if (startDate && selectedDate < startDate) return [];
       const tip = tips.find(candidate => candidate.id === plan.tipId);
 
       if (!tip?.targetPeriod || !tip.activityTargets?.length) {
@@ -64,6 +67,7 @@ export const TrainingPlanTargetsSection: React.FC<TrainingPlanTargetsSectionProp
 
       return tip.activityTargets.map(target => ({
         source: 'training' as const,
+        startDate,
         tipId: tip.id,
         title: t(`tips:${tip.id}.title`),
         trackingKey: target.trackingKey,
@@ -73,7 +77,7 @@ export const TrainingPlanTargetsSection: React.FC<TrainingPlanTargetsSectionProp
         period: tip.targetPeriod,
       }));
     });
-  }, [plans.training, t]);
+  }, [plans.training, selectedDate, t]);
 
   const calculatedTargets = useTargetProgressList(targetDefinitions, selectedDate);
 

@@ -109,6 +109,7 @@ export default function TrainingProgressScreen() {
           startedAt: plan.startedAt,
           targets: tip.activityTargets.map(target => ({
             source: 'training' as const,
+            startDate: plan.startedAt ? toDateKey(new Date(plan.startedAt)) : undefined,
             trackingKey: target.trackingKey,
             amount: target.amount,
             unit: target.unit,

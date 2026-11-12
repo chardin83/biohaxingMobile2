@@ -210,6 +210,10 @@
     "choosenFor": "Tagna kosttillskott"
   },
   "plan": {
+    "lateStartQuestion": "Det är sent på dagen. Vill du börja följa målet imorgon?",
+    "sundayStartQuestion": "Det är söndag. Vill du börja följa målet imorgon?",
+    "startToday": "Starta idag",
+    "startTomorrow": "Starta imorgon (rekommenderas)",
     "tipAddedTitle": "Tillagd i planen!",
     "tipAddedMessage": "\"{{tipName}}\" kan nu följas i din dagbok.",
     "mealsToReanalyze_one": "1 måltid behöver uppdateras",

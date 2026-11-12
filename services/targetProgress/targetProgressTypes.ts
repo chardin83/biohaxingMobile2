@@ -20,6 +20,7 @@ export type HabitTargetDefinition = BaseTargetDefinition & {
 
 export type TrainingTargetDefinition = BaseTargetDefinition & {
   source: 'training';
+  startDate?: string;
   activityTypes: readonly TrainingActivityType[];
 };
 
