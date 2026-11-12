@@ -376,11 +376,13 @@ export const buildSystemPrompt = (plans: PlansByCategory, shareHealthPlan: boole
 
   if (shareHealthPlan && supplementPlans.length > 0) {
     const planSummary = supplementPlans
-      .map(plan =>
-        plan.supplements?.length
-          ? `🕒 ${plan.prefferedTime}: ${plan.supplements.map((s: any) => `${s.supplement.name} (${s.supplement.quantity}${s.supplement.unit})`).join(', ')}`
-          : null
-      )
+      .map(plan => {
+        if (!plan.supplements?.length) return null;
+        const supplements = plan.supplements
+          .map(({ supplement }) => `${supplement.name} (${supplement.quantity}${supplement.unit})`)
+          .join(', ');
+        return `🕒 ${plan.prefferedTime}: ${supplements}`;
+      })
       .filter(Boolean)
       .join('\n');
 
@@ -426,8 +428,10 @@ async function runNutritionAnalysis(params: AnalyseParams): Promise<NutritionAna
   const form = new FormData();
   const locale = getNutritionLocale(params);
 
-  appendNutritionFile(form, params);
-  appendIngredientFile(form, params);
+  if (params.stage !== 'analyze' || !params.confirmedFoods?.length) {
+    appendNutritionFile(form, params);
+    appendIngredientFile(form, params);
+  }
   const analysisTier = appendNutritionOptions(form, params, locale);
   logNutritionRequest(params, analysisTier, locale);
 

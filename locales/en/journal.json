@@ -56,6 +56,13 @@
     },
     "untrackedTargets": "Goals without tracking ({{count}})",
     "untrackedTargetsExplainer": "Premium is required to track these goals.",
+    "copyAnalysis": {
+      "title": "Analyze the meal again?",
+      "message": "The meal is missing information for your new goals. Would you like to update the analysis?",
+      "analyze": "Copy and analyze",
+      "copyOnly": "Copy anyway",
+      "noIngredients": "The ingredient list is unavailable. Log the meal with a new photo to analyze it again."
+    },
     "addNutrition": "Log food and drink",
     "analyzing": "Analyzing with AI",
     "mealTitle": "Logged meal",

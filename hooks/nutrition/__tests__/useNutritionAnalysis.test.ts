@@ -51,7 +51,8 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
       ],
     });
   const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const label = { ...file, uri: 'file:///label.jpg' };
+  act(() => result.current.handleAnalyzePackaging(file, '', label));
   await waitFor(() =>
     expect(result.current.foodReviewFoods).toEqual([
       { name: 'Lax', amount: 125, unit: 'g' as const },
@@ -59,7 +60,7 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
     ])
   );
   expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
-  expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'identify', confirmedFoods: undefined }));
+  expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'identify', confirmedFoods: undefined, uri: file.uri, ingredientListUri: label.uri }));
   expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
   expect(extractAndValidateNutritionAnalysis).not.toHaveBeenCalled();
   act(() =>
@@ -70,6 +71,8 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
   );
   act(() => result.current.confirmFoods());
   await waitFor(() => expect(NutritionAnalyze).toHaveBeenCalledTimes(2));
+  expect(jest.mocked(NutritionAnalyze).mock.lastCall?.[0]).not.toHaveProperty('uri');
+  expect(jest.mocked(NutritionAnalyze).mock.lastCall?.[0]).not.toHaveProperty('ingredientListUri');
   expect(NutritionAnalyze).toHaveBeenLastCalledWith(
     expect.objectContaining({
       stage: 'analyze',
@@ -239,7 +242,6 @@ test('enriches a barcode serving directly, preserving label values and the chose
   expect(NutritionAnalyze).toHaveBeenCalledWith(
     expect.objectContaining({
       stage: 'enrich',
-      uri: undefined,
       analysisTier: 'trial',
       barcodeProduct: expect.objectContaining({ amount: 250, unit: 'ml', knownNutritionPer100: { calories: 0, protein: 0, caffeineMg: 20, saltGrams: 0.2 } }),
     })
@@ -347,4 +349,28 @@ test('matches an exact catalog name and preparation even at medium identificatio
   const { result } = renderHook(() => useNutritionAnalysis(params));
   act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).toEqual([{ ...food, catalogFoodKey: 'redBellPepper', preparation: 'journal:nutritionLogger.foodIdentification.cookingMethods.raw' }]));
+});
+
+test('rechecks only missing copy targets using saved ingredients without a photo', async () => {
+  const foods = [{ name: 'Päron', amount: 75, unit: 'g' as const }];
+  const analysis = { name: 'Päron', calories: 43, protein: 0.3, carbohydrates: 11, fat: 0.1, fiber: 2 };
+  const target = { key: 'pectin_rich_fruit_grams', unit: 'count' as const, aiInstruction: 'Count fruit grams' };
+  const otherTarget = { key: 'other', unit: 'count' as const };
+  jest.mocked(NutritionAnalyze).mockResolvedValueOnce({ type: 'nutrition', analyzedFoods: foods });
+  jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
+    analysis: { ...analysis, calories: 99 },
+    mealWeeklyTrackingSignals: { pectin_rich_fruit_grams: 75, other: 99 },
+    evidence: null, aiResponseDescription: '', evidenceMessage: '',
+  });
+
+  const { result } = renderHook(() => useNutritionAnalysis({
+    ...params, trackingTargets: [target, otherTarget],
+  }));
+  act(() => result.current.handleAnalyzeCopiedMeal(foods, analysis, { other: 1 }, new Set([target.key])));
+  await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
+  expect(NutritionAnalyze).toHaveBeenCalledWith(expect.objectContaining({
+    stage: 'analyze', confirmedFoods: foods, trackingTargets: [target],
+  }));
+  expect(result.current.pendingAnalysisReview?.analysis).toEqual(analysis);
+  expect(result.current.pendingAnalysisReview?.weeklyTrackingSignals).toEqual({ other: 1, pectin_rich_fruit_grams: 75 });
 });

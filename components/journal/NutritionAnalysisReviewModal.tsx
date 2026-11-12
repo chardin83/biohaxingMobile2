@@ -5,15 +5,13 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { PendingAnalysisReview } from '@/types/nutrition/nutritionAnalysis';
 
-import { Collapsible } from '../Collapsible';
-import NutritionBreakdown from '../NutritionBreakdown';
 import { ThemedModal } from '../ThemedModal';
 import { ThemedText } from '../ThemedText';
-import { Card } from '../ui/Card';
 import { IconSymbol } from '../ui/IconSymbol';
 import { DateTimeInput } from '../ui/inputs/DateTimeInput';
 import { DetectedDrinks } from './DetectedDrinks';
 import { IngredientList } from './IngredientList';
+import { MealNutritionCard } from './MealNutritionCard';
 
 interface NutritionAnalysisReviewModalProps {
   visible: boolean;
@@ -103,22 +101,7 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
             <ThemedText type="title3">
               {t(isDrink ? 'journal:nutritionLogger.detectedDrinksTitle' : 'journal:nutritionLogger.detectedfFoodTitle', { st: '1' })}
             </ThemedText>
-            <Card style={[styles.detectedDrinkCard]}>
-              <Collapsible
-                title={pendingReview.analysis.name?.trim() || t('journal:nutritionLogger.unnamedMeal')}
-                titleType="defaultSemiBold"
-                chevronPosition="right"
-                initialCollapsed
-                leftContent={<IconSymbol name={isDrink ? 'drink' : 'meal'} size={28} color={colors.textMuted} />}
-                rightContent={
-                  <ThemedText type="caption" style={{ color: colors.textMuted }}>
-                    {`${Math.round(pendingReview.analysis.calories)} kcal`}
-                  </ThemedText>
-                }
-              >
-                <NutritionBreakdown nutrition={pendingReview.analysis} keyPrefix="review" />
-              </Collapsible>
-            </Card>
+            <MealNutritionCard nutrition={pendingReview.analysis} isDrink={isDrink} />
           </View>
         ) : null}
         <DetectedDrinks drinks={pendingReview?.detectedDrinks ?? []} onToggleDrink={onToggleDrink} />
@@ -151,10 +134,6 @@ const styles = StyleSheet.create({
   section: {
     gap: 6,
   },
-  detectedDrinkCard: {
-    padding: 12,
-  },
-
 });
 
 export default NutritionAnalysisReviewModal;

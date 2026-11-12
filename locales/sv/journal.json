@@ -56,6 +56,13 @@
     },
     "untrackedTargets": "Mål utan uppföljning ({{count}})",
     "untrackedTargetsExplainer": "Premium krävs för att spåra dessa.",
+    "copyAnalysis": {
+      "title": "Analysera måltiden igen?",
+      "message": "Måltiden saknar uppgifter för dina nya mål. Vill du uppdatera analysen?",
+      "analyze": "Kopiera och analysera",
+      "copyOnly": "Kopiera ändå",
+      "noIngredients": "Ingredienslistan finns inte sparad. Logga måltiden med ett nytt foto om du vill analysera den igen."
+    },
     "addNutrition": "Logga mat och dryck",
     "analyzing": "Analyserar med AI",
     "mealTitle": "Loggad måltid",

@@ -3,9 +3,9 @@ import { useTheme } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
-import type { MealEntry, NutritionEntry, NutritionTrackingContribution } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/app/context/storage/nutrition/nutritionTypes';
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
 import { PREMIUM } from '@/constants/Premium';
@@ -16,11 +16,14 @@ import { useSaveNutritionProduct } from '@/hooks/nutrition/useSaveNutritionProdu
 import { getDrinkProduct } from '@/locales/drinkCatalog';
 import { tips } from '@/locales/tips';
 import type { DrinkType } from '@/services/gptServices';
+import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
+import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import { roundToOneDecimal, type WeeklyTrackingSignals } from '@/utils/analyzeNutrition';
 import { toDateKey, toRecordedAt } from '@/utils/dateUtils';
 import { hasAlcohol } from '@/utils/drinkAlcohol';
 import { hasCaffeine } from '@/utils/drinkCaffeine';
 import { type FoodKey, getFoodProduct, getMealProduct } from '@/utils/foodProduct';
+import { scaleNutritionComposition } from '@/utils/nutritionComposition';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 import { getTipProteinGoal } from '@/utils/resolveNutritionTip';
@@ -29,8 +32,11 @@ import { isNutritionTipUntracked } from '@/utils/untrackedNutritionTips';
 import { Collapsible } from '../Collapsible';
 import CopyMealBottomSheet from '../CopyMealBottomSheet';
 import NutritionBreakdown from '../NutritionBreakdown';
+import { ThemedModal } from '../ThemedModal';
 import { ThemedText } from '../ThemedText';
+import Notice from '../ui/Notice';
 import AppButton from '../ui/AppButton';
+import { CancelButton } from '../ui/CancelButton';
 import { Card } from '../ui/Card';
 import { IconSymbol } from '../ui/IconSymbol';
 import PremiumBottomSheet, { type PremiumBottomSheetRef } from '../ui/PremiumBottomSheet';
@@ -49,6 +55,7 @@ import { LoggedMealsSection } from './LoggedMealsSection';
 import MacroGoalsCard from './MacroGoalsCard';
 import MealLoggerBottomSheet from './MealLoggerBottomSheet';
 import NutritionAnalysisBottomSheet from './NutritionAnalysisBottomSheet';
+import { MealNutritionCard } from './MealNutritionCard';
 import NutritionAnalysisReviewModal from './NutritionAnalysisReviewModal';
 import NutritionPlanTargetsSection from './NutritionPlanTargetsSection';
 import PackagingAnalysisModal from './PackagingAnalysisModal';
@@ -115,6 +122,12 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
   } = useStorage();
   const { weekStartISO: weekStartKey } = getWeekBoundsFromDateKey(selectedDate);
   const { summary, drinks, recentMeals, dailyNutrition } = useNutritionLoggerData(selectedDate);
+  const [copyAnalysisDialog, setCopyAnalysisDialog] = useState<{
+    goalNames: string[];
+    meal: NutritionData;
+    onCopy: () => void;
+    onAnalyze?: () => void;
+  } | null>(null);
   const [alcoholInfoRequest, setAlcoholInfoRequest] = useState(0);
   const [caffeineInfoRequest, setCaffeineInfoRequest] = useState(0);
   const loggedMeals = summary?.entries.filter(entry => entry.type !== 'drink') ?? [];
@@ -144,31 +157,12 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     setSelectedNutritionName(entry.name);
     setSelectedNutrition(entry);
   }, []);
-  const mealCopyRef = useRef<{ sourceId: string; portionFactor: number } | null>(null);
+  const copiedSignalsRef = useRef<WeeklyTrackingSignals | null>(null);
   const handleNutritionEntrySaved = (entry: NutritionEntry) => {
     handleSelectNutritionEntry(entry);
-
-    const mealCopy = mealCopyRef.current;
-    mealCopyRef.current = null;
-    if (!mealCopy) return;
-    const { sourceId, portionFactor } = mealCopy;
-
-    const sourceMeal = recentMeals.find(meal => meal.id === sourceId);
-    if (!sourceMeal) return;
-
-    const sourceContribution = findWeeklyTrackingContribution(sourceId, toDateKey(new Date(sourceMeal.recordedAt)));
-    if (sourceContribution) {
-      const gramTrackingKeys = new Set(
-        tips.flatMap(tip => (tip.trackingTargets ?? []).filter(target => target.unit === 'g').map(target => target.trackingKey))
-      );
-      const signals = Object.fromEntries(
-        Object.entries(sourceContribution.signals).map(([key, value]) => [
-          key,
-          typeof value === 'number' && gramTrackingKeys.has(key) ? value * portionFactor : value,
-        ])
-      );
-      addWeeklyTrackingContribution(entry.id, selectedDate, signals);
-    }
+    const signals = copiedSignalsRef.current;
+    copiedSignalsRef.current = null;
+    if (signals) addWeeklyTrackingContribution(entry.id, selectedDate, signals);
   };
   const handleSaveBarcodeProduct = useSaveNutritionProduct({ selectedDate, onFoodSaved: handleNutritionEntrySaved });
   const clearSelectedNutrition = useCallback(() => {
@@ -225,6 +219,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     closeAnalysisReviewModal,
     handleToggleDrinkConfirmation,
     handleReAnalyze,
+    handleAnalyzeCopiedMeal,
     handleAnalyzePackaging,
     handleClosePackagingModal,
     handleAnalyzePhoto,
@@ -401,8 +396,8 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
         ? { type: 'drink' as const }
         : {
             type: 'meal' as const,
-            ingredients: pendingAnalysisReview.analyzedFoods?.map(({ name, amount, unit, preparation, cookingMethod, cooledAfterCooking, catalogFoodKey }) => ({
-              name,
+            ingredients: pendingAnalysisReview.analyzedFoods?.map(({ name: ingredientName, amount, unit, preparation, cookingMethod, cooledAfterCooking, catalogFoodKey }) => ({
+              name: ingredientName,
               amount,
               unit,
               preparation,
@@ -464,6 +459,62 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     drinkPickerBottomSheetRef.current?.dismiss();
     const product = getDrinkProduct(type, t(`journal:nutritionLogger.drinkTypes.${type}`));
     requestAnimationFrame(() => productAmountBottomSheetRef.current?.present(product));
+  };
+
+  const handleSaveProductAmount = (product: BarcodeProduct, amount: number, productType: BarcodeProductType, time?: Date) => {
+    productAmountBottomSheetRef.current?.dismiss();
+    const save = (signals: WeeklyTrackingSignals | null = null) => {
+      copiedSignalsRef.current = signals;
+      handleSaveBarcodeProduct(product, amount, productType, time);
+      if (productType !== 'drink') return;
+      if (hasAlcohol({ type: product.drinkType, alcoholPercent: product.alcoholPercent })) setAlcoholInfoRequest(current => current + 1);
+      if (hasCaffeine({ type: product.drinkType, caffeinated: product.caffeinated })) setCaffeineInfoRequest(current => current + 1);
+    };
+
+    const source = recentMeals.find(meal => meal.id === product.sourceMealId);
+    if (!source) {
+      save();
+      return;
+    }
+
+    const factor = amount / 100;
+    const foods = (source.ingredients ?? []).map(food => ({ ...food, amount: food.amount * factor }));
+    const sourceSignals = findWeeklyTrackingContribution(source.id, toDateKey(new Date(source.recordedAt)))?.signals ?? {};
+    const gramKeys = new Set(tips.flatMap(tip => (tip.trackingTargets ?? []).filter(target => target.unit === 'g').map(target => target.trackingKey)));
+    const signals: WeeklyTrackingSignals = Object.fromEntries(
+      Object.entries(sourceSignals).map(([key, value]) => [key, typeof value === 'number' && gramKeys.has(key) ? value * factor : value])
+    );
+
+    const catalogProfiles = foods.map(food => (food.unit === 'g' && food.catalogFoodKey ? FOOD_NUTRIENT_PROFILES[food.catalogFoodKey] : undefined));
+    const allCatalogFoods = foods.length > 0 && catalogProfiles.every(Boolean);
+    for (const key of gramKeys) {
+      if (Object.hasOwn(signals, key) || !activeTrackingKeys.has(key)) continue;
+      const grams = foods.reduce((sum, food, index) => (catalogProfiles[index]?.catalogTrackingGrams?.includes(key) ? sum + food.amount : sum), 0);
+      if (allCatalogFoods || grams > 0) signals[key] = grams;
+    }
+
+    const missingKeys = new Set(
+      activeTrackingTargetsForAI
+        .filter(target => target.aiInstruction?.trim() && !Object.hasOwn(sourceSignals, target.key) && !(allCatalogFoods && gramKeys.has(target.key)))
+        .map(target => target.key)
+    );
+    if (!missingKeys.size) {
+      save(signals);
+      return;
+    }
+
+    const goalNames = tips.filter(tip => (tip.trackingTargets ?? []).some(target => missingKeys.has(target.trackingKey))).map(tip => t(`tips:${tip.id}.title`));
+    const composition = product.composition;
+    const meal = { ...scaleNutritionComposition(composition ?? source, factor), name: product.name };
+    const onAnalyze = foods.length && composition
+      ? () => handleAnalyzeCopiedMeal(foods, meal, signals, missingKeys)
+      : undefined;
+    setCopyAnalysisDialog({
+      goalNames,
+      meal,
+      onCopy: () => save(signals),
+      onAnalyze,
+    });
   };
 
   const handleChooseFood = (key: FoodKey) => {
@@ -616,6 +667,52 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           onClose={() => setFoodReviewFoods(null)}
           onConfirm={confirmFoods}
         />
+        {copyAnalysisDialog && (
+          <ThemedModal
+            visible
+            title={t('journal:nutritionLogger.copyAnalysis.title')}
+            onClose={() => setCopyAnalysisDialog(null)}
+            showCancelButton={false}
+          >
+            <ScrollView style={styles.copyAnalysisScroll}>
+              <View style={styles.copyAnalysisMeal}>
+                <MealNutritionCard nutrition={copyAnalysisDialog.meal} />
+              </View>
+              <ThemedText>{t('journal:nutritionLogger.copyAnalysis.message')}</ThemedText>
+              <View style={styles.copyAnalysisGoals}>
+                {copyAnalysisDialog.goalNames.map(name => (
+                  <View key={name} style={styles.copyAnalysisGoalRow}>
+                    {copyAnalysisDialog.goalNames.length > 1 && <ThemedText>•</ThemedText>}
+                    <ThemedText type="defaultSemiBold" style={styles.copyAnalysisGoalName}>{name}</ThemedText>
+                  </View>
+                ))}
+              </View>
+              {!copyAnalysisDialog.onAnalyze && (
+                <Notice variant="warning" message={t('journal:nutritionLogger.copyAnalysis.noIngredients')} />
+              )}
+              <View style={styles.copyAnalysisActions}>
+                <AppButton
+                  title={t('journal:nutritionLogger.copyAnalysis.analyze')}
+                  variant="primary"
+                  disabled={!copyAnalysisDialog.onAnalyze}
+                  onPress={() => {
+                    setCopyAnalysisDialog(null);
+                    copyAnalysisDialog.onAnalyze?.();
+                  }}
+                />
+                <AppButton
+                  title={t('journal:nutritionLogger.copyAnalysis.copyOnly')}
+                  variant="secondary"
+                  onPress={() => {
+                    setCopyAnalysisDialog(null);
+                    copyAnalysisDialog.onCopy();
+                  }}
+                />
+                <CancelButton onPress={() => setCopyAnalysisDialog(null)} />
+              </View>
+            </ScrollView>
+          </ThemedModal>
+        )}
         <NutritionAnalysisReviewModal
           visible={isAnalysisReviewModalVisible}
           pendingReview={pendingAnalysisReview}
@@ -697,16 +794,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           onAnalyzePremium={handleAnalyzeBarcodeProduct}
           onDiscoverPremium={() => premiumBottomSheetRef.current?.present()}
           ref={productAmountBottomSheetRef}
-          onSave={(barcodeProduct, amount, productType, time) => {
-            productAmountBottomSheetRef.current?.dismiss();
-            mealCopyRef.current = barcodeProduct.sourceMealId ? { sourceId: barcodeProduct.sourceMealId, portionFactor: amount / 100 } : null;
-            handleSaveBarcodeProduct(barcodeProduct, amount, productType, time);
-            if (productType === 'drink' && hasAlcohol({ type: barcodeProduct.drinkType, alcoholPercent: barcodeProduct.alcoholPercent }))
-              setAlcoholInfoRequest(current => current + 1);
-            if (productType === 'drink' && hasCaffeine({ type: barcodeProduct.drinkType, caffeinated: barcodeProduct.caffeinated })) {
-              setCaffeineInfoRequest(current => current + 1);
-            }
-          }}
+          onSave={handleSaveProductAmount}
         />
         <CaffeineLoggingInfoModal requestKey={caffeineInfoRequest} />
         <DrinkLoggingInfoModal requestKey={alcoholInfoRequest} kind="alcohol" />
@@ -736,6 +824,12 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
 };
 
 const styles = StyleSheet.create({
+  copyAnalysisScroll: { width: '100%', flexGrow: 0 },
+  copyAnalysisMeal: { marginBottom: 16 },
+  copyAnalysisGoals: { marginTop: 12 },
+  copyAnalysisGoalRow: { flexDirection: 'row', gap: 8 },
+  copyAnalysisGoalName: { flexShrink: 1, fontWeight: '700' },
+  copyAnalysisActions: { gap: 8, marginTop: 24, width: '100%' },
   container: {
     flex: 1,
   },
