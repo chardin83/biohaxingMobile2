@@ -13,9 +13,12 @@ import CriticalThinkingSection from '@/components/sections/details/CriticalThink
 import DetailsTopSection from '@/components/sections/details/DetailsTopSection';
 import InformationSection, { type InformationSectionRef } from '@/components/sections/details/InformationSection';
 import TipGroupSection from '@/components/sections/details/TipGroupSection';
+import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
+import { CloseButton } from '@/components/ui/CloseButton';
 import Container, { ContainerScrollRef } from '@/components/ui/Container';
 import DiscreetButton from '@/components/ui/DiscreetButton';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 import { NotFound } from '@/components/ui/NotFound';
 import Notice from '@/components/ui/Notice';
 import PremiumBottomSheet, { type PremiumBottomSheetRef } from '@/components/ui/PremiumBottomSheet';
@@ -25,9 +28,11 @@ import { MAX_TIP_EDUCATION_XP } from '@/constants/tipXP';
 import { areas } from '@/locales/areas';
 import { useSupplements } from '@/locales/supplements';
 import { tips } from '@/locales/tips';
+import { getTargetDates } from '@/services/targetProgress/dateRange';
 import { PlanCategory } from '@/types/planCategory';
 import { POSITIVE_VERDICTS } from '@/types/verdict';
 import { toDateKey } from '@/utils/dateUtils';
+import { getMealGoalUpdates } from '@/utils/mealsMissingGoalData';
 
 import NutritionFoodsSection from './sections/NutritionFoodsSection';
 import RelatedMetricsSection from './sections/RelatedMetricsSection';
@@ -47,7 +52,19 @@ export default function AreaDetailScreen() {
     fromPlan?: string;
   }>();
   const supplements = useSupplements();
-  const { recordTipView, incrementTipChat, viewedTips, setTipVerdict, plans, setPlans, myLevel, nutritionXpClaims } = useStorage();
+  const {
+    recordTipView,
+    incrementTipChat,
+    viewedTips,
+    setTipVerdict,
+    plans,
+    setPlans,
+    myLevel,
+    nutritionXpClaims,
+    dailyNutritionTracking,
+    weeklyNutritionTracking,
+    setWeeklyNutritionTracking,
+  } = useStorage();
 
   const hasMainArea = areas.some(g => g.id === areaId);
   const findTip = (localTipId: string | undefined, searchAreaId: string) => {
@@ -172,6 +189,36 @@ export default function AreaDetailScreen() {
   const isTipInNutritionPlan = React.useMemo(() => isTipInPlanCategory('nutrition'), [isTipInPlanCategory]);
   const isTipInOtherPlan = React.useMemo(() => isTipInPlanCategory('other'), [isTipInPlanCategory]);
   const showAddedNotice = justAddedPlanCategory !== null && isTipInPlanCategory(justAddedPlanCategory);
+  const todayKey = toDateKey(new Date());
+  const todayEntries = dailyNutritionTracking?.[todayKey]?.entries;
+  const [weekStartISO] = getTargetDates(todayKey, 'weekly');
+  const mealGoalUpdates = React.useMemo(() => {
+    if (!showAddedNotice || justAddedPlanCategory !== 'nutrition' || !effectiveTipId) return [];
+    return getMealGoalUpdates(
+      effectiveTipId,
+      (todayEntries ?? []).filter(entry => entry.type === 'meal'),
+      weeklyNutritionTracking?.[weekStartISO] ?? []
+    );
+  }, [showAddedNotice, justAddedPlanCategory, effectiveTipId, todayEntries, weeklyNutritionTracking, weekStartISO]);
+  const mealsToUpdate = mealGoalUpdates.filter(update => update.missingKeys.length > 0);
+
+  React.useEffect(() => {
+    const catalogUpdates = mealGoalUpdates.filter(update => Object.keys(update.catalogSignals).length > 0);
+    if (!catalogUpdates.length) return;
+    setWeeklyNutritionTracking(previous => {
+      const contributions = [...(previous[weekStartISO] ?? [])];
+      for (const { meal, catalogSignals } of catalogUpdates) {
+        const index = contributions.findIndex(contribution => contribution.nutritionEntryId === meal.id);
+        if (index < 0) {
+          contributions.push({ nutritionEntryId: meal.id, date: todayKey, signals: catalogSignals });
+        } else {
+          const existing = contributions[index];
+          contributions[index] = { ...existing, signals: { ...catalogSignals, ...existing.signals } };
+        }
+      }
+      return { ...previous, [weekStartISO]: contributions };
+    });
+  }, [mealGoalUpdates, setWeeklyNutritionTracking, todayKey, weekStartISO]);
 
   React.useEffect(() => {
     if (showAddedNotice) containerRef.current?.scrollTo({ y: 0, animated: true });
@@ -358,18 +405,34 @@ export default function AreaDetailScreen() {
       }}
     >
       {showAddedNotice && (
-        <Notice
-          variant="success"
-          showIcon={false}
-          onDismiss={() => setJustAddedPlanCategory(null)}
-          dismissAccessibilityLabel={t('common:general.close')}
-          title={t('common:plan.tipAddedTitle')}
-          message={t('common:plan.tipAddedMessage', { tipName: t(`tips:${titleKey}`) })}
-        >
+        <Notice variant="success" showIcon={false}>
+          <View style={styles.noticeHeading}>
+            <IconSymbol name="checkCircleOutline" size={24} color={colors.surfaceGreenIcon} />
+            <ThemedText type="defaultSemiBold" style={styles.noticeHeadingTitle}>
+              {t('common:plan.tipAddedTitle')}
+            </ThemedText>
+            <View style={styles.noticeClose}>
+              <CloseButton onPress={() => setJustAddedPlanCategory(null)} accessibilityLabel={t('common:general.close')} />
+            </View>
+          </View>
+          <ThemedText type="caption">{t('common:plan.tipAddedMessage', { tipName: t(`tips:${titleKey}`) })}</ThemedText>
+          {mealsToUpdate.length > 0 && (
+            <View style={styles.noticeWarning}>
+              <IconSymbol name="warningOutline" size={20} color={colors.warning} />
+              <View style={styles.noticeWarningText}>
+                <ThemedText type="defaultSemiBold" style={{ color: colors.text }}>
+                  {t('common:plan.mealsToReanalyze', { count: mealsToUpdate.length })}
+                </ThemedText>
+                <ThemedText type="caption" style={{ color: colors.text }}>
+                  {t('journal:nutritionLogger.copyAnalysis.journalWarning', { count: 1 })}
+                </ThemedText>
+              </View>
+            </View>
+          )}
           <AppButton
             variant="primary"
-            icon="calendar"
-            title={t('common:plan.showJournal')}
+            icon={mealsToUpdate.length ? 'sync' : 'calendar'}
+            title={t(mealsToUpdate.length ? 'common:plan.updateLoggedMeals' : 'common:plan.showJournal', { count: mealsToUpdate.length })}
             style={styles.noticeButton}
             onPress={() =>
               router.push({
@@ -377,7 +440,8 @@ export default function AreaDetailScreen() {
                 params: {
                   selectedDate: toDateKey(new Date()),
                   openTab: justAddedPlanCategory === 'nutrition' ? 'meal' : (justAddedPlanCategory ?? 'other'),
-                  focusTipId: effectiveTipId,
+                  focusTipId: mealsToUpdate.length ? undefined : effectiveTipId,
+                  reanalyzeTipId: mealsToUpdate.length ? effectiveTipId : undefined,
                   focusRequestId: String(Date.now()),
                 },
               })
@@ -413,12 +477,7 @@ export default function AreaDetailScreen() {
       />
 
       {tip?.veganInfo && (
-        <Notice
-          variant="success"
-          iconName="vegan"
-          title={t(`tips:${tip.veganInfo}.title`)}
-          message={t(`tips:${tip.veganInfo}.description`)}
-        />
+        <Notice variant="success" iconName="vegan" title={t(`tips:${tip.veganInfo}.title`)} message={t(`tips:${tip.veganInfo}.description`)} />
       )}
 
       <TargetsSection
@@ -477,6 +536,11 @@ export default function AreaDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  noticeHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36, paddingRight: 36 },
+  noticeClose: { position: 'absolute', top: -12, right: -12 },
+  noticeHeadingTitle: { flex: 1 },
+  noticeWarning: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 },
+  noticeWarningText: { flex: 1, gap: 2 },
   noticeButton: { marginTop: 10 },
   noticePlanLink: { alignItems: 'center', marginTop: 16 },
   favoriteChip: {

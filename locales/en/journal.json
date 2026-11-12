@@ -60,7 +60,12 @@
       "title": "Analyze the meal again?",
       "message": "The meal is missing information for your new goals. Would you like to update the analysis?",
       "analyze": "Copy and analyze",
+      "update": "Analyze again",
+      "progress": "Meal {{current}} of {{total}}",
+      "skipMeal": "Skip",
       "copyOnly": "Copy anyway",
+      "journalWarning_one": "Today's meals are missing information for the new goal.",
+      "journalWarning_other": "Today's meals are missing information for the new goals.",
       "noIngredients": "The ingredient list is unavailable. Log the meal with a new photo to analyze it again."
     },
     "addNutrition": "Log food and drink",

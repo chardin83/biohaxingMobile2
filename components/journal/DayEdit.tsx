@@ -8,8 +8,8 @@ import { useHabitTracking } from '@/hooks/useHabitTracking';
 import { tips } from '@/locales/tips';
 
 import { ThemedText } from '../ThemedText';
-import { JournalHeaderActionContext } from './JournalHeaderAction';
 import JournalGoalAnchor, { JournalGoalFocusContext } from './JournalGoalAnchor';
+import { JournalHeaderActionContext } from './JournalHeaderAction';
 import NutritionLoggerTab from './NutritionLoggerTab';
 import OtherLoggerTab from './OtherLoggerTab';
 import { SupplementsLoggerTab } from './SupplementsLoggerTab';
@@ -19,6 +19,9 @@ export type DayEditTab = 'supplements' | 'meal' | 'training' | 'other';
 
 interface DayEditProps {
   preview?: boolean;
+  reanalyzeTipId?: string;
+  reanalyzeRequestId?: string;
+  onReanalyzeRequestHandled?: () => void;
   selectedDate: string;
 
   onTipCompleted?: (targetY?: number) => void;
@@ -47,6 +50,9 @@ const toLocalDateKey = (value: Date): string => {
 const DayEdit: React.FC<DayEditProps> = ({
   selectedDate,
   preview = false,
+  reanalyzeTipId,
+  reanalyzeRequestId,
+  onReanalyzeRequestHandled,
   onTipCompleted,
   initialTab,
   activeTab: controlledActiveTab,
@@ -295,7 +301,6 @@ const DayEdit: React.FC<DayEditProps> = ({
   const content = (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.container}>
-
         {activeTab === 'supplements' && (
           <JournalGoalAnchor tipId={goalFocus?.tipId ?? ''}>
             <SupplementsLoggerTab selectedDate={selectedDate} preselectedSupplementId={preselectedSupplementId} />
@@ -308,7 +313,14 @@ const DayEdit: React.FC<DayEditProps> = ({
               mealLoggerOffsetYRef.current = event.nativeEvent.layout.y;
             }}
           >
-            <NutritionLoggerTab selectedDate={selectedDate} onTipCompleted={handleNutritionTipCompleted} preview={preview} />
+            <NutritionLoggerTab
+              selectedDate={selectedDate}
+              onTipCompleted={handleNutritionTipCompleted}
+              preview={preview}
+              reanalyzeTipId={reanalyzeTipId}
+              reanalyzeRequestId={reanalyzeRequestId}
+              onReanalyzeRequestHandled={onReanalyzeRequestHandled}
+            />
           </View>
         )}
 
@@ -320,11 +332,23 @@ const DayEdit: React.FC<DayEditProps> = ({
   );
 
   if (preview) return content;
-  if (!renderLayout) return <>{tabs}{content}</>;
+  if (!renderLayout)
+    return (
+      <>
+        {tabs}
+        {content}
+      </>
+    );
 
   return (
     <JournalHeaderActionContext.Provider value={headerActions}>
-      {renderLayout(<>{tabs}{headerAction}</>, content)}
+      {renderLayout(
+        <>
+          {tabs}
+          {headerAction}
+        </>,
+        content
+      )}
     </JournalHeaderActionContext.Provider>
   );
 };

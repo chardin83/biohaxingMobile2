@@ -212,6 +212,10 @@
   "plan": {
     "tipAddedTitle": "Tillagd i planen!",
     "tipAddedMessage": "\"{{tipName}}\" kan nu följas i din dagbok.",
+    "mealsToReanalyze_one": "1 måltid behöver uppdateras",
+    "mealsToReanalyze_other": "{{count}} måltider behöver uppdateras",
+    "updateLoggedMeals_one": "Uppdatera måltiden",
+    "updateLoggedMeals_other": "Uppdatera måltider",
     "showJournal": "Visa dagbok",
     "backToMyPlan": "Tillbaka till min plan",
     "chosePlanToEdit": "Välj plan att redigera",

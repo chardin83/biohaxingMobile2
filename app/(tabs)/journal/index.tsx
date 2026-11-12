@@ -1,5 +1,5 @@
 import { useIsFocused, useTheme } from '@react-navigation/native';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
@@ -22,11 +22,14 @@ const toLocalDateKey = (date: Date): string => {
 };
 
 export default function Journal() {
+  const router = useRouter();
+  const clearReanalysisRequest = useCallback(() => router.setParams({ reanalyzeTipId: undefined }), [router]);
   const params = useLocalSearchParams<{
     selectedDate?: string;
     openTab?: DayEditTab;
     supplementId?: string;
     focusTipId?: string;
+    reanalyzeTipId?: string;
     focusRequestId?: string;
   }>();
   const isFocused = useIsFocused();
@@ -178,6 +181,9 @@ export default function Journal() {
           onActiveTabChange={setActiveDayEditTab}
           preselectedSupplementId={params.supplementId}
           revealContent={revealContent}
+          reanalyzeTipId={isFocused && selectedDate === initialDate ? params.reanalyzeTipId : undefined}
+          reanalyzeRequestId={params.focusRequestId}
+          onReanalyzeRequestHandled={clearReanalysisRequest}
           renderLayout={(tabs, content) => (
             <Container
               ref={containerRef}

@@ -212,6 +212,10 @@
   "plan": {
     "tipAddedTitle": "Added to your plan!",
     "tipAddedMessage": "\"{{tipName}}\" can now be tracked in your journal.",
+    "mealsToReanalyze_one": "1 meal needs to be updated",
+    "mealsToReanalyze_other": "{{count}} meals need to be updated",
+    "updateLoggedMeals_one": "Update the meal",
+    "updateLoggedMeals_other": "Update meals",
     "showJournal": "View journal",
     "backToMyPlan": "Back to my plan",
     "chosePlanToEdit": "Choose plan to edit",

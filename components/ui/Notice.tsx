@@ -13,7 +13,7 @@ type NoticeVariant = 'info' | 'success' | 'warning' | 'tutorial' | 'subtle' | 'e
 
 type NoticeProps = Readonly<{
   title?: string;
-  message: string;
+  message?: string;
   variant?: NoticeVariant;
   iconName?: IconSymbolName;
   showIcon?: boolean;
@@ -103,9 +103,11 @@ export default function Notice({
             {title}
           </ThemedText>
         ) : null}
-        <ThemedText type={variant === 'subtle' ? 'explainer' : 'caption'} style={textStyle}>
-          {message}
-        </ThemedText>
+        {message ? (
+          <ThemedText type={variant === 'subtle' ? 'explainer' : 'caption'} style={textStyle}>
+            {message}
+          </ThemedText>
+        ) : null}
         {children}
         {(isTutorial || (onDismiss && actionLabel)) && (
           <Pressable onPress={dismiss} accessibilityRole="button" accessibilityLabel={actionLabel} style={styles.dismissAction}>

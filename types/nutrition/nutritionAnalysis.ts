@@ -17,6 +17,7 @@ export type ReviewDrink = DetectedDrink & {
 };
 
 export type PendingAnalysisReview = {
+  updateMealId?: string;
   barcodeContext?: BarcodeAnalysisContext;
   catalogDrinkOnly?: boolean;
   analyzedFoods?: IdentifiedFood[];

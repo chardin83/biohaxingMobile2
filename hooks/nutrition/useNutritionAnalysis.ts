@@ -176,7 +176,7 @@ export const useNutritionAnalysis = ({
     mealDescription: string;
     ingredientFile: SelectedImageFile | null;
     reviewDrinks?: ReviewDrink[];
-    copiedMeal?: { analysis: NutritionData; signals: WeeklyTrackingSignals; targetKeys: ReadonlySet<string> };
+    copiedMeal?: { analysis: NutritionData; signals: WeeklyTrackingSignals; targetKeys: ReadonlySet<string>; updateMealId?: string };
     confirmedFoods?: IdentifiedFood[];
     confirmedMealName?: string;
   } | null>(null);
@@ -334,6 +334,7 @@ export const useNutritionAnalysis = ({
         setPendingAnalysisReview(
           emptyReview({
             analysis: copiedMeal.analysis,
+            updateMealId: copiedMeal.updateMealId,
             analyzedFoods: confirmedFoods,
             weeklyTrackingSignals: signals,
             statusMessage,
@@ -601,14 +602,14 @@ export const useNutritionAnalysis = ({
   }, [handlePickNutritionImage, t]);
 
   const handleAnalyzeCopiedMeal = useCallback(
-    (foods: IdentifiedFood[], analysis: NutritionData, signals: WeeklyTrackingSignals, targetKeys: ReadonlySet<string>) => {
+    (foods: IdentifiedFood[], analysis: NutritionData, signals: WeeklyTrackingSignals, targetKeys: ReadonlySet<string>, updateMealId?: string) => {
       lastAnalyzedFilesRef.current = {
         mealFile: null,
         mealDescription: '',
         ingredientFile: null,
         confirmedFoods: foods,
         confirmedMealName: analysis.name,
-        copiedMeal: { analysis, signals, targetKeys },
+        copiedMeal: { analysis, signals, targetKeys, updateMealId },
       };
       setMealTime(new Date());
       setPackagingMealImage(null);
@@ -628,7 +629,7 @@ export const useNutritionAnalysis = ({
       return;
     }
     if (last.copiedMeal && last.confirmedFoods) {
-      handleAnalyzeCopiedMeal(last.confirmedFoods, last.copiedMeal.analysis, last.copiedMeal.signals, last.copiedMeal.targetKeys);
+      handleAnalyzeCopiedMeal(last.confirmedFoods, last.copiedMeal.analysis, last.copiedMeal.signals, last.copiedMeal.targetKeys, last.copiedMeal.updateMealId);
       return;
     }
     if (last.confirmedFoods) {

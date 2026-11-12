@@ -60,7 +60,12 @@
       "title": "Analysera måltiden igen?",
       "message": "Måltiden saknar uppgifter för dina nya mål. Vill du uppdatera analysen?",
       "analyze": "Kopiera och analysera",
+      "update": "Analysera igen",
+      "progress": "Måltid {{current}} av {{total}}",
+      "skipMeal": "Hoppa över",
       "copyOnly": "Kopiera ändå",
+      "journalWarning_one": "Dagens måltider saknar uppgifter för det nya målet.",
+      "journalWarning_other": "Dagens måltider saknar uppgifter för de nya målen.",
       "noIngredients": "Ingredienslistan finns inte sparad. Logga måltiden med ett nytt foto om du vill analysera den igen."
     },
     "addNutrition": "Logga mat och dryck",

@@ -268,6 +268,10 @@ export const ICON_SYMBOLS = {
     sf: 'checkmark',
     material: 'check',
   },
+  'checkCircleOutline': {
+    sf: 'checkmark.circle',
+    materialCommunity: 'check-circle-outline',
+  },
   'checkCircle': {
     sf: 'checkmark.circle.fill',
     material: 'check-circle',
@@ -275,6 +279,10 @@ export const ICON_SYMBOLS = {
   'checkboxBlankOutline': {
     sf: 'square',
     material: 'check-box-outline-blank',
+  },
+  'sync': {
+    sf: 'arrow.triangle.2.circlepath',
+    material: 'sync',
   },
   'settings': {
     sf: 'gearshape',
@@ -320,6 +328,10 @@ export const ICON_SYMBOLS = {
   'info': {
     sf: 'info.circle',
     material: 'info-outline',
+  },
+  'warningOutline': {
+    sf: 'exclamationmark.triangle',
+    materialCommunity: 'alert-outline',
   },
   'warning': {
     sf: 'exclamationmark.triangle.fill',
