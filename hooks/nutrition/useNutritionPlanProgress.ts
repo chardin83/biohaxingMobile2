@@ -8,6 +8,7 @@ import { tips } from '@/locales/tips';
 import { getNutritionCompletion, restoreCompletedNutritionTargets } from '@/services/targetProgress/completedNutritionProgress';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import type { NutritionTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
+import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getTipMacroGoals, getTipProteinGoal } from '@/utils/resolveNutritionTip';
 
 type NutritionPlanTarget = NutritionTargetDefinition & {
@@ -16,12 +17,12 @@ type NutritionPlanTarget = NutritionTargetDefinition & {
 };
 
 export const useNutritionPlanProgress = (selectedDate: string): TipProgressItem[] => {
-  const { plans, userProfile, nutritionCompletions: nutritionXpClaims } = useStorage();
+  const { plans, archivedPlans, userProfile, nutritionCompletions: nutritionXpClaims } = useStorage();
 
   const { t } = useTranslation();
 
   const targets = useMemo<NutritionPlanTarget[]>(() => {
-    return (plans?.nutrition ?? []).flatMap(planTip => {
+    return getNutritionPlansForDate(selectedDate, plans?.nutrition, archivedPlans?.nutrition).flatMap(planTip => {
       const tip = tips.find(candidate => candidate.id === planTip.tipId);
 
       if (!tip) {
@@ -38,7 +39,7 @@ export const useNutritionPlanProgress = (selectedDate: string): TipProgressItem[
         title,
       }));
     });
-  }, [plans?.nutrition, userProfile, t]);
+  }, [selectedDate, plans?.nutrition, archivedPlans?.nutrition, userProfile, t]);
 
   const targetProgress = useTargetProgressList(targets, selectedDate);
 

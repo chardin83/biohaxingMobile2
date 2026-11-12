@@ -1,3 +1,4 @@
+import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import { MineralType } from '@/constants/minerals';
 import type { VitaminType } from '@/constants/vitamins';
 import type { AiEstimatedNutrient } from '@/types/nutrition/nutrientProvenance';
@@ -85,6 +86,7 @@ export type NutritionEntryBase = NutritionData & {
 };
 
 export type MealEntry = NutritionEntryBase & {
+  ingredients?: IdentifiedFood[];
   type: Extract<NutritionEntryType, 'meal'>;
 };
 

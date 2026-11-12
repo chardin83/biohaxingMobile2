@@ -8,6 +8,7 @@ import { useHabitTracking } from '@/hooks/useHabitTracking';
 import { tips } from '@/locales/tips';
 
 import { ThemedText } from '../ThemedText';
+import { JournalHeaderActionContext } from './JournalHeaderAction';
 import JournalGoalAnchor, { JournalGoalFocusContext } from './JournalGoalAnchor';
 import NutritionLoggerTab from './NutritionLoggerTab';
 import OtherLoggerTab from './OtherLoggerTab';
@@ -17,6 +18,7 @@ import { TrainingLoggerTab } from './TrainingLoggerTab';
 export type DayEditTab = 'supplements' | 'meal' | 'training' | 'other';
 
 interface DayEditProps {
+  preview?: boolean;
   selectedDate: string;
 
   onTipCompleted?: (targetY?: number) => void;
@@ -28,6 +30,8 @@ interface DayEditProps {
   onActiveTabChange?: (tab: DayEditTab) => void;
 
   preselectedSupplementId?: string;
+  revealContent?: () => void;
+  renderLayout?: (tabs: React.ReactNode, content: React.ReactNode) => React.ReactNode;
 }
 
 const toLocalDateKey = (value: Date): string => {
@@ -42,12 +46,17 @@ const toLocalDateKey = (value: Date): string => {
 
 const DayEdit: React.FC<DayEditProps> = ({
   selectedDate,
+  preview = false,
   onTipCompleted,
   initialTab,
   activeTab: controlledActiveTab,
   onActiveTabChange,
   preselectedSupplementId,
+  renderLayout,
+  revealContent,
 }) => {
+  const [headerAction, setHeaderAction] = useState<React.ReactNode>(null);
+  const headerActions = useMemo(() => ({ setAction: setHeaderAction, revealContent }), [revealContent]);
   const [uncontrolledActiveTab, setUncontrolledActiveTab] = useState<DayEditTab>(initialTab ?? 'meal');
 
   const activeTab = controlledActiveTab ?? uncontrolledActiveTab;
@@ -147,142 +156,145 @@ const DayEdit: React.FC<DayEditProps> = ({
     }
   }, [controlledActiveTab, initialTab]);
 
-  return (
+  const tabs = (
+    <View style={styles.tabContainer}>
+      <TouchableOpacity
+        style={[
+          styles.tabWrapper,
+          activeTab === 'meal' && {
+            borderBottomColor: colors.primary,
+          },
+        ]}
+        onPress={() => selectTab('meal')}
+      >
+        <View style={styles.tabContent}>
+          <ThemedText
+            type="title3"
+            uppercase
+            style={{
+              color: activeTab === 'meal' ? colors.text : colors.textTertiary,
+            }}
+          >
+            {t('journal:dayEdit.tabMeal')}
+          </ThemedText>
+
+          {hasMealsToday && (
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: colors.checkmarkMeal,
+                },
+              ]}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.tabWrapper,
+          activeTab === 'other' && {
+            borderBottomColor: colors.primary,
+          },
+        ]}
+        onPress={() => selectTab('other')}
+      >
+        <View style={styles.tabContent}>
+          <ThemedText
+            type="title3"
+            uppercase
+            style={{
+              color: activeTab === 'other' ? colors.text : colors.textTertiary,
+            }}
+          >
+            {t('journal:dayEdit.tabOther')}
+          </ThemedText>
+
+          {hasOtherToday && (
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: colors.checkmarkOther,
+                },
+              ]}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.tabWrapper,
+          activeTab === 'supplements' && {
+            borderBottomColor: colors.primary,
+          },
+        ]}
+        onPress={() => selectTab('supplements')}
+      >
+        <View style={styles.tabContent}>
+          <ThemedText
+            type="title3"
+            uppercase
+            style={{
+              color: activeTab === 'supplements' ? colors.text : colors.textTertiary,
+            }}
+          >
+            {t('journal:dayEdit.tabSupplements')}
+          </ThemedText>
+
+          {hasSupplementsToday && (
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: colors.checkmarkSupplement,
+                },
+              ]}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[
+          styles.tabWrapper,
+          activeTab === 'training' && {
+            borderBottomColor: colors.primary,
+          },
+        ]}
+        onPress={() => selectTab('training')}
+      >
+        <View style={styles.tabContent}>
+          <ThemedText
+            type="title3"
+            uppercase
+            style={{
+              color: activeTab === 'training' ? colors.text : colors.textTertiary,
+            }}
+          >
+            {t('journal:dayEdit.tabTraining')}
+          </ThemedText>
+
+          {hasTrainingToday && (
+            <View
+              style={[
+                styles.badge,
+                {
+                  backgroundColor: colors.checkmarkTraining,
+                },
+              ]}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const content = (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.container}>
-        <View style={styles.tabContainer}>
-          <TouchableOpacity
-            style={[
-              styles.tabWrapper,
-              activeTab === 'meal' && {
-                borderBottomColor: colors.primary,
-              },
-            ]}
-            onPress={() => selectTab('meal')}
-          >
-            <View style={styles.tabContent}>
-              <ThemedText
-                type="title3"
-                uppercase
-                style={{
-                  color: activeTab === 'meal' ? colors.text : colors.textTertiary,
-                }}
-              >
-                {t('journal:dayEdit.tabMeal')}
-              </ThemedText>
-
-              {hasMealsToday && (
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      backgroundColor: colors.checkmarkMeal,
-                    },
-                  ]}
-                />
-              )}
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.tabWrapper,
-              activeTab === 'other' && {
-                borderBottomColor: colors.primary,
-              },
-            ]}
-            onPress={() => selectTab('other')}
-          >
-            <View style={styles.tabContent}>
-              <ThemedText
-                type="title3"
-                uppercase
-                style={{
-                  color: activeTab === 'other' ? colors.text : colors.textTertiary,
-                }}
-              >
-                {t('journal:dayEdit.tabOther')}
-              </ThemedText>
-
-              {hasOtherToday && (
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      backgroundColor: colors.checkmarkOther,
-                    },
-                  ]}
-                />
-              )}
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.tabWrapper,
-              activeTab === 'supplements' && {
-                borderBottomColor: colors.primary,
-              },
-            ]}
-            onPress={() => selectTab('supplements')}
-          >
-            <View style={styles.tabContent}>
-              <ThemedText
-                type="title3"
-                uppercase
-                style={{
-                  color: activeTab === 'supplements' ? colors.text : colors.textTertiary,
-                }}
-              >
-                {t('journal:dayEdit.tabSupplements')}
-              </ThemedText>
-
-              {hasSupplementsToday && (
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      backgroundColor: colors.checkmarkSupplement,
-                    },
-                  ]}
-                />
-              )}
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.tabWrapper,
-              activeTab === 'training' && {
-                borderBottomColor: colors.primary,
-              },
-            ]}
-            onPress={() => selectTab('training')}
-          >
-            <View style={styles.tabContent}>
-              <ThemedText
-                type="title3"
-                uppercase
-                style={{
-                  color: activeTab === 'training' ? colors.text : colors.textTertiary,
-                }}
-              >
-                {t('journal:dayEdit.tabTraining')}
-              </ThemedText>
-
-              {hasTrainingToday && (
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      backgroundColor: colors.checkmarkTraining,
-                    },
-                  ]}
-                />
-              )}
-            </View>
-          </TouchableOpacity>
-        </View>
 
         {activeTab === 'supplements' && (
           <JournalGoalAnchor tipId={goalFocus?.tipId ?? ''}>
@@ -296,7 +308,7 @@ const DayEdit: React.FC<DayEditProps> = ({
               mealLoggerOffsetYRef.current = event.nativeEvent.layout.y;
             }}
           >
-            <NutritionLoggerTab selectedDate={selectedDate} onTipCompleted={handleNutritionTipCompleted} />
+            <NutritionLoggerTab selectedDate={selectedDate} onTipCompleted={handleNutritionTipCompleted} preview={preview} />
           </View>
         )}
 
@@ -305,6 +317,15 @@ const DayEdit: React.FC<DayEditProps> = ({
         {activeTab === 'other' && <OtherLoggerTab selectedDate={selectedDate} />}
       </View>
     </KeyboardAvoidingView>
+  );
+
+  if (preview) return content;
+  if (!renderLayout) return <>{tabs}{content}</>;
+
+  return (
+    <JournalHeaderActionContext.Provider value={headerActions}>
+      {renderLayout(<>{tabs}{headerAction}</>, content)}
+    </JournalHeaderActionContext.Provider>
   );
 };
 

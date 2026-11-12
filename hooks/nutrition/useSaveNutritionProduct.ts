@@ -66,6 +66,12 @@ export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved }: UseSaveNu
       } else {
         const nutritionEntry = addNutritionEntry(selectedDate, {
           type: 'meal',
+          ...(product.sourceMealIngredients && {
+            ingredients: product.sourceMealIngredients.map(food => ({ ...food, amount: food.amount * factor })),
+          }),
+          ...(product.catalogFoodKey && {
+            ingredients: [{ name: product.name, amount, unit: 'g', catalogFoodKey: product.catalogFoodKey }],
+          }),
           recordedAt,
           ...nutrition,
         });

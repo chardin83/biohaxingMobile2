@@ -86,6 +86,7 @@ export const Colors = {
 
     // Neutral overlays
     overlayLight: 'rgba(0,0,0,0.04)',
+    overlayDark: 'rgba(0,0,0,0.12)',
 
     // Warm/Red variants
     warmDefault: 'rgba(255,100,100,0.15)',
@@ -279,6 +280,7 @@ export const Colors = {
 
     // Neutral overlays
     overlayLight: 'rgba(255,255,255,0.1)',
+    overlayDark: 'rgba(0,0,0,0.24)',
 
     // Warm/Red variants
     warmDefault: 'rgba(255,100,100,0.5)',

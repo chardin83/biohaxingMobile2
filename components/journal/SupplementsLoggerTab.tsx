@@ -1,5 +1,5 @@
 import { useTheme } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import PlanSupplementsPicker from '../PlanSupplementsPicker';
 import SelectedSupplementsList from '../SelectedSupplementsList';
 import SupplementForm from '../SupplementForm';
 import { ThemedText } from '../ThemedText';
+import { useJournalHeaderAction, useRevealJournalContent } from './JournalHeaderAction';
 import AppButton from '../ui/AppButton';
 import { CancelButton } from '../ui/CancelButton';
 import DiscreetButton from '../ui/DiscreetButton';
@@ -98,17 +99,22 @@ export const SupplementsLoggerTab = ({ selectedDate, preselectedSupplementId }: 
     setIsSupplementFormVisible(false);
   };
 
+  const revealContent = useRevealJournalContent();
+  const addAction = useMemo(() => isAddButtonVisible ? (
+    <AppButton
+      title={' + ' + t('general.add')}
+      onPress={() => {
+        setIsPlanPickerVisible(true);
+        setIsAddButtonVisible(false);
+        revealContent?.();
+      }}
+    />
+  ) : null, [isAddButtonVisible, revealContent, t]);
+  const inlineAddAction = useJournalHeaderAction(addAction);
+
   return (
     <>
-      {isAddButtonVisible && (
-        <AppButton
-          title={' + ' + t('general.add')}
-          onPress={() => {
-            setIsPlanPickerVisible(true);
-            setIsAddButtonVisible(false);
-          }}
-        />
-      )}
+      {inlineAddAction}
       {isPlanPickerVisible && (
         <View style={styles.planPickerContainer}>
           <Text style={[styles.modalTitle, { color: colors.text }]}>{t('journal:dayEdit.choosePlan')}</Text>

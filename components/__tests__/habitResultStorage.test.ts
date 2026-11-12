@@ -59,3 +59,21 @@ it('progress uses the saved result even when current settings or target amount d
   });
   expect(result.isFulfilled).toBe(true);
 });
+
+it('stores sleep duration from the latest metric in hours for the active goal', () => {
+  const sleep = (date: string, time: string, value: number, unit: 'min' | 'hours'): MetricEntry => ({
+    metricId: 'sleep_duration', recordedAt: `${date}T${time}:00`, value, unit,
+  });
+  const plans = [plan('sleep_duration_consistency')];
+  const entries = [
+    sleep('2020-01-01', '12:00', 480, 'min'),
+    sleep('2020-01-02', '12:00', 390, 'min'),
+    sleep('2020-01-02', '13:00', 450, 'min'),
+    sleep('2020-01-03', '12:00', 6.5, 'hours'),
+  ];
+  const results = storeAutomaticSleepResults({}, entries, plans, {});
+  expect(results['2020-01-01']).toBeUndefined();
+  expect(results['2020-01-02'].sleep_duration).toMatchObject({ value: 7.5, targetAmount: 7, isFulfilled: true });
+  expect(results['2020-01-03'].sleep_duration).toMatchObject({ value: 6.5, targetAmount: 7, isFulfilled: false });
+  expect(storeAutomaticSleepResults(results, entries, plans, {})).toBe(results);
+});

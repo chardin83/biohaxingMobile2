@@ -450,6 +450,7 @@
     "noTargets": "No targets set yet.",
     "notActiveStarts": "Not active - starts {{date}}",
     "startsOn": "Starts {{date}}",
+    "endsOn": "Ends {{date}}",
     "days": "days",
     "currentStreak": "Current streak: ",
     "currentStreakDays": "{{count}} days",

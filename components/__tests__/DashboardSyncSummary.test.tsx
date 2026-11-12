@@ -106,13 +106,13 @@ it('replaces suggestions with clickable progress information after sync', () => 
   screen.rerender(<DashboardSyncSummary />);
   expect(screen.queryByTestId('dashboard-sync-spinner')).toBeNull();
   expect(screen.getByText('Nya framsteg!')).toBeTruthy();
-  expect(screen.getByText('Sedan ditt senaste besök har appen automatiskt registrerat: 1 nytt habit-mål.')).toBeTruthy();
+  expect(screen.getByText('Sedan ditt senaste besök har appen automatiskt registrerat: 1 nytt mål.')).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
   fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
   expect(mockPush).toHaveBeenCalledWith('/(stack)/journal/habits/progress');
   setSummary(true, 2);
   screen.rerender(<DashboardSyncSummary />);
-  expect(screen.getByText('Sedan ditt senaste besök har appen automatiskt registrerat: 2 nya habit-mål.')).toBeTruthy();
+  expect(screen.getByText('Sedan ditt senaste besök har appen automatiskt registrerat: 2 nya mål.')).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
 });
 

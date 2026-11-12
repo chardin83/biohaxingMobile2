@@ -2,14 +2,14 @@ import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { MealEntry, NutritionData, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import { getRecentMeals } from '@/app/context/storage/nutrition/nutritionStorage';
 import { useStorage } from '@/app/context/StorageContext';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import type { MicrobiomeSupportEntry } from '@/types/microbiome';
 import type { ConfidenceLevel } from '@/utils/analyzeNutrition';
 import { parseNumberValue } from '@/utils/analyzeNutrition';
 
-const RECENT_MEAL_LIMIT = 20;
 
 const sumTypedTotals = (
   entries: NutritionEntry[],
@@ -100,25 +100,7 @@ export const useNutritionLoggerData = (selectedDate: string) => {
   const summary = dailyNutritionTracking[selectedDate];
   const drinks = dailyDrinkTracking[selectedDate] ?? [];
 
-  const recentMeals = useMemo<MealEntry[]>(() => {
-    const meals: MealEntry[] = [];
-    const dateKeys = Object.keys(dailyNutritionTracking).sort((a, b) => b.localeCompare(a));
-
-    for (const dateKey of dateKeys) {
-      const entries = dailyNutritionTracking[dateKey]?.entries ?? [];
-      const dayMeals = entries
-        .filter((entry): entry is MealEntry => entry.type === 'meal')
-        .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime());
-
-      meals.push(...dayMeals);
-
-      if (meals.length >= RECENT_MEAL_LIMIT) {
-        return meals.slice(0, RECENT_MEAL_LIMIT);
-      }
-    }
-
-    return meals;
-  }, [dailyNutritionTracking]);
+  const recentMeals = useMemo(() => getRecentMeals(dailyNutritionTracking), [dailyNutritionTracking]);
 
   const dailyNutrition = useMemo<NutritionData>(() => {
     const entries = summary?.entries ?? [];

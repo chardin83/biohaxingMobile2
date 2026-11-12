@@ -19,6 +19,8 @@ export interface ViewedTip {
 export type XpBreakdown = {
   education: number;
   nutrition: number;
+  habits?: number;
+  training?: number;
 };
 
 export type NutritionXpClaim = {

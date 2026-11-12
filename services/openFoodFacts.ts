@@ -4,6 +4,8 @@ import type { ImageSourcePropType } from 'react-native';
 import type { MineralType } from '@/constants/minerals';
 import type { PolyphenolType } from '@/constants/polyphenols';
 import type { VitaminType } from '@/constants/vitamins';
+import type { FoodKey } from '@/types/nutrition/foodProfiles';
+import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import type { FoodServing } from '@/types/nutrition/foodCatalogTypes';
 import type { FoodColor } from '@/types/nutrition/foodColor';
 import type { NutritionComposition, SaltIngredient } from '@/types/nutrition/nutritionProfile';
@@ -44,6 +46,8 @@ export interface BarcodeProduct {
   plantName?: string;
   catalogTrackingCounts?: Record<string, number>;
   catalogTrackingGrams?: readonly string[];
+  catalogFoodKey?: FoodKey;
+  sourceMealIngredients?: IdentifiedFood[];
   barcode: string;
   name: string;
   brand?: string;

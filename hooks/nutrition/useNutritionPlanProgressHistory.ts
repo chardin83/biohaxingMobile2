@@ -4,6 +4,7 @@ import { useStorage } from '@/app/context/StorageContext';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
+import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getTipMacroGoals, getTipProteinGoal } from '@/utils/resolveNutritionTip';
 
 export type NutritionTargetHistoryItem = {
@@ -21,7 +22,8 @@ export type NutritionTipHistoryItem = {
 export type NutritionProgressHistory = Record<string, NutritionTipHistoryItem[]>;
 
 export const useNutritionPlanProgressHistory = (dateKeys: string[]): NutritionProgressHistory => {
-  const { plans, userProfile, dailyNutritionTracking, weeklyNutritionTracking, dailyHabitTracking, dailyTrainingTracking, takenDates } = useStorage();
+  const { plans, archivedPlans, userProfile, dailyNutritionTracking, weeklyNutritionTracking, dailyHabitTracking, dailyTrainingTracking, takenDates } =
+    useStorage();
 
   return React.useMemo(() => {
     const result: NutritionProgressHistory = {};
@@ -29,7 +31,7 @@ export const useNutritionPlanProgressHistory = (dateKeys: string[]): NutritionPr
     dateKeys.forEach(dateKey => {
       result[dateKey] = [];
 
-      (plans?.nutrition ?? []).forEach(planTip => {
+      getNutritionPlansForDate(dateKey, plans?.nutrition, archivedPlans?.nutrition).forEach(planTip => {
         const tip = tips.find(candidate => candidate.id === planTip.tipId);
 
         if (!tip) {
@@ -79,6 +81,7 @@ export const useNutritionPlanProgressHistory = (dateKeys: string[]): NutritionPr
   }, [
     dateKeys,
     plans?.nutrition,
+    archivedPlans?.nutrition,
     userProfile,
     dailyNutritionTracking,
     weeklyNutritionTracking,

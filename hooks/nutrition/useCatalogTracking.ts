@@ -5,12 +5,16 @@ import type { WeeklyNutritionValue } from '@/app/context/storage/nutrition/nutri
 import { useStorage } from '@/app/context/StorageContext';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 import { getTargetDates } from '@/services/targetProgress/dateRange';
+import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 
 export const useCatalogTracking = (selectedDate: string) => {
-  const { plans, setWeeklyNutritionTracking } = useStorage();
+  const { plans, archivedPlans, setWeeklyNutritionTracking } = useStorage();
   const { t } = useTranslation();
-  const { keys } = useMemo(() => getNutritionTrackingAnalysis(plans?.nutrition ?? [], true), [plans?.nutrition]);
+  const { keys } = useMemo(
+    () => getNutritionTrackingAnalysis(getNutritionPlansForDate(selectedDate, plans?.nutrition, archivedPlans?.nutrition), true),
+    [selectedDate, plans?.nutrition, archivedPlans?.nutrition]
+  );
   const tracksColors = keys.has('vegetable_colors');
   const tracksPlants = keys.has('unique_plants');
 

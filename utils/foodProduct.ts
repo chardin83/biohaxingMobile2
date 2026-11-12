@@ -65,6 +65,7 @@ export const getFoodProduct = (key: FoodKey, name: string): BarcodeProduct => {
     plantName,
     catalogTrackingCounts,
     catalogTrackingGrams,
+    catalogFoodKey: key,
     name,
     quantityValue: defaultServings[1]?.grams ?? defaultServings[0]?.grams ?? 100,
     quantityUnit: 'g',
@@ -84,6 +85,7 @@ export const getMealProduct = (meal: MealEntry): BarcodeProduct => {
   delete composition.recordedAt;
   delete composition.type;
   delete composition.name;
+  delete composition.ingredients;
 
   return {
     barcode: '',
@@ -93,6 +95,7 @@ export const getMealProduct = (meal: MealEntry): BarcodeProduct => {
     productType: 'food',
     fromCatalog: true,
     sourceMealId: meal.id,
+    sourceMealIngredients: meal.ingredients,
     composition: composition as NonNullable<BarcodeProduct['composition']>,
     nutrition: {},
   };

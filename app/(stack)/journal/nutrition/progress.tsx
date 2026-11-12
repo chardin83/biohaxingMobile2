@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import type { TipTargetItem, WeeklyNutritionTracking, WeeklyTrackingItem } from '@/app/context/storage/nutrition/nutritionTypes';
 import { useStorage } from '@/app/context/StorageContext';
@@ -23,6 +24,7 @@ import { getNutritionCompletion, restoreCompletedNutritionTargets } from '@/serv
 import { aggregateWeeklyNutritionTracking, getWeeklyNutritionValueCount } from '@/services/targetProgress/nutritionTracking';
 import { NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { formatMonthDay, fromDateKey, toDateKey } from '@/utils/dateUtils';
+import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 
 const getWeeklyProgressText = (tipId: string, weekStartISO: string, weeklyNutritionTracking: WeeklyNutritionTracking): string | null => {
   const tip = tips.find(candidate => candidate.id === tipId);
@@ -54,6 +56,7 @@ type TipHistoryItem = {
   title: string;
   period: NutritionTargetPeriod;
   startedAt: string;
+  endedAt?: string;
 };
 
 // ── Component ──────────────────────────────────────────────────────────────────
@@ -89,7 +92,7 @@ export default function NutritionProgressScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
-  const { plans, nutritionCompletions: nutritionXpClaims, weeklyNutritionTracking } = useStorage();
+  const { plans, archivedPlans, nutritionCompletions: nutritionXpClaims, weeklyNutritionTracking } = useStorage();
   const language = i18n.resolvedLanguage ?? i18n.language;
 
   const {
@@ -104,14 +107,58 @@ export default function NutritionProgressScreen() {
     canGoForward,
   } = useProgressWeeks(language);
 
+  const [selectedTipDay, setSelectedTipDay] = useState<string>('');
+
+  const goToOlderWeeks = () => {
+    goBackWeeks();
+    setSelectedTipDay('');
+  };
+
+  const goToNewerWeeks = () => {
+    if (!canGoForward) return;
+    goForwardWeeks();
+    setSelectedTipDay('');
+  };
+
+  const weekSwipe = Gesture.Pan()
+    .maxPointers(1)
+    .activeOffsetX([-20, 20])
+    .failOffsetY([-16, 16])
+    .runOnJS(true)
+    .onEnd(({ translationX, translationY }) => {
+      if (Math.abs(translationX) < 55 || Math.abs(translationX) <= Math.abs(translationY)) return;
+      if (translationX > 0) goToOlderWeeks();
+      else goToNewerWeeks();
+    });
+  const pageGesture = Gesture.Simultaneous(Gesture.Native(), weekSwipe);
+
   const progressDateKeys = useMemo(() => Array.from(new Set(pastWeeks.flatMap(week => week.days))), [pastWeeks]);
 
   const nutritionTargetsByDate = useNutritionTipTargets(progressDateKeys);
 
   const todayKey = useMemo(() => toDateKey(new Date()), []);
 
+  const plansByDate = useMemo(
+    () =>
+      new Map(
+        progressDateKeys
+          .filter(dateKey => dateKey <= todayKey)
+          .map(dateKey => [dateKey, getNutritionPlansForDate(dateKey, plans?.nutrition, archivedPlans?.nutrition)])
+      ),
+    [progressDateKeys, todayKey, plans?.nutrition, archivedPlans?.nutrition]
+  );
+
+  const isTipActiveOn = (tipId: string, dateKey: string) => plansByDate.get(dateKey)?.some(plan => plan.tipId === tipId) ?? false;
+
   const trackedTips = useMemo<TipHistoryItem[]>(() => {
-    return (plans?.nutrition ?? []).flatMap(entry => {
+    const selectedPlans = new Map<string, ReturnType<typeof getNutritionPlansForDate>[number]>();
+    for (const dateKey of new Set([...selectedWeek.days, ...progressDateKeys])) {
+      for (const entry of plansByDate.get(dateKey) ?? []) {
+        if (!selectedPlans.has(entry.tipId)) selectedPlans.set(entry.tipId, entry);
+      }
+    }
+    const activeTipIds = new Set((plans?.nutrition ?? []).map(entry => entry.tipId));
+    const visibleTips = [...selectedPlans.values()].flatMap(entry => {
       const tip = tips.find(candidate => candidate.id === entry.tipId);
       if (!tip?.targetPeriod) return [];
       return [
@@ -120,10 +167,15 @@ export default function NutritionProgressScreen() {
           title: t(`tips:${entry.tipId}.title`),
           period: tip.targetPeriod as NutritionTargetPeriod,
           startedAt: entry.startedAt,
+          endedAt: 'endedAt' in entry ? entry.endedAt : undefined,
         },
       ];
     });
-  }, [plans, t]);
+    return visibleTips.sort((left, right) => {
+      const activeOrder = Number(activeTipIds.has(right.tipId)) - Number(activeTipIds.has(left.tipId));
+      return activeOrder || left.title.localeCompare(right.title, language);
+    });
+  }, [language, plans?.nutrition, plansByDate, progressDateKeys, selectedWeek.days, t]);
 
   const dailyTips = useMemo(() => trackedTips.filter(tip => tip.period === 'daily'), [trackedTips]);
   const weeklyTips = useMemo(() => trackedTips.filter(tip => tip.period === 'weekly'), [trackedTips]);
@@ -137,8 +189,6 @@ export default function NutritionProgressScreen() {
     if (actual < total) return colors.goldSoft;
     return colors.accentColor;
   };
-
-  const [selectedTipDay, setSelectedTipDay] = useState<string>('');
 
   React.useEffect(() => {
     setSelectedTipDay(todayKey);
@@ -182,15 +232,17 @@ export default function NutritionProgressScreen() {
     const weekBeforeStart = isDateKeyBefore(selectedWeek.end, startDateKey);
     const startLabel = formatMonthDay(fromDateKey(startDateKey), language);
     const isStartWeek = selectedWeek.start <= startDateKey && startDateKey <= selectedWeek.end;
+    const endDateKey = tip.endedAt ? toDateKey(new Date(tip.endedAt)) : undefined;
+    const endLabel = endDateKey && endDateKey <= selectedWeek.end ? formatMonthDay(fromDateKey(endDateKey), language) : undefined;
     const { streak, isYesterdayStreak } = getStreakStatus(tip.tipId);
-    const visibleDays = selectedWeek.days.filter((d: string) => d <= todayKey && !isDateKeyBefore(d, startDateKey));
+    const visibleDays = selectedWeek.days.filter((d: string) => isTipActiveOn(tip.tipId, d));
     const claimedDays = visibleDays.filter((d: string) => isClaimed(tip.tipId, 'daily', d));
     const claimedCount = claimedDays.length;
     const isSelectedDayBeforeStart = !!selectedTipDay && isDateKeyBefore(selectedTipDay, startDateKey);
     const selectedDayTargets = selectedTipDay ? (nutritionTargetsByDate[selectedTipDay]?.[tip.tipId] ?? []) : [];
 
     const pastWeekProgress: PastWeekProgress[] = pastWeeks.map(week => {
-      const pastDays = week.days.filter(dateKey => dateKey <= todayKey && !isDateKeyBefore(dateKey, startDateKey));
+      const pastDays = week.days.filter(dateKey => isTipActiveOn(tip.tipId, dateKey));
 
       return {
         start: week.start,
@@ -198,8 +250,8 @@ export default function NutritionProgressScreen() {
         completed: pastDays.filter(dateKey => isClaimed(tip.tipId, 'daily', dateKey)).length,
         total: pastDays.length,
         days: week.days.map(dateKey => {
-          const disabled = dateKey > todayKey || isDateKeyBefore(dateKey, startDateKey);
-          const fulfilled = isClaimed(tip.tipId, 'daily', dateKey);
+          const disabled = !isTipActiveOn(tip.tipId, dateKey);
+          const fulfilled = !disabled && isClaimed(tip.tipId, 'daily', dateKey);
           const ratio = getTargetRatio(nutritionTargetsByDate[dateKey]?.[tip.tipId]);
 
           return {
@@ -213,57 +265,57 @@ export default function NutritionProgressScreen() {
     });
 
     return (
-      <View key={tip.tipId} style={styles.tipBlock}>
+      <Card key={tip.tipId} style={styles.tipCard} transparent={false}>
         <ProgressTipHeader
           tipId={tip.tipId}
           title={tip.title}
-          progress={`${claimedCount}/${visibleDays.length}`}
+          progress={visibleDays.length ? `${claimedCount}/${visibleDays.length}` : '–'}
           progressColor={getProgressColor(claimedCount, visibleDays.length)}
         />
         <ThemedText type="caption" style={[styles.selectedWeekRange, { color: colors.textMuted }]}>
           {selectedWeek.label}
-          {isStartWeek && (
+          {(isStartWeek || weekBeforeStart) && (
             <ThemedText type="pill" style={{ color: colors.goldSuperSoft }}>
               {` • ${t('journal:progress.startsOn', { date: startLabel })}`}
             </ThemedText>
           )}
+          {endLabel && (
+            <ThemedText type="pill" style={{ color: colors.goldSuperSoft }}>
+              {` • ${t('journal:progress.endsOn', { date: endLabel })}`}
+            </ThemedText>
+          )}
         </ThemedText>
-        {weekBeforeStart ? (
-          <ThemedText type="default" style={[styles.notActiveText, { color: colors.textMuted }]}>
-            {t('journal:progress.notActiveStarts', { date: startLabel })}
-          </ThemedText>
-        ) : (
-          <DailyProgressWeek
-            days={selectedWeek.days}
-            dayLabels={dayLabels}
-            todayKey={todayKey}
-            selectedDate={selectedTipDay}
-            startDate={startDateKey}
-            getStatus={dateKey => {
-              const fulfilled = isClaimed(tip.tipId, 'daily', dateKey);
-              const ratio = getTargetRatio(nutritionTargetsByDate[dateKey]?.[tip.tipId]);
+        <DailyProgressWeek
+          days={selectedWeek.days}
+          dayLabels={dayLabels}
+          todayKey={todayKey}
+          selectedDate={selectedTipDay}
+          startDate={startDateKey}
+          getStatus={dateKey => {
+            if (!isTipActiveOn(tip.tipId, dateKey)) return { state: 'disabled', ratio: 0 };
+            const fulfilled = isClaimed(tip.tipId, 'daily', dateKey);
+            const ratio = getTargetRatio(nutritionTargetsByDate[dateKey]?.[tip.tipId]);
 
-              if (fulfilled) {
-                return {
-                  state: 'fulfilled',
-                  ratio: 1,
-                };
-              }
-              if (ratio > 0) {
-                return {
-                  state: 'partial',
-                  ratio,
-                };
-              }
-
+            if (fulfilled) {
               return {
-                state: 'none',
-                ratio: 0,
+                state: 'fulfilled',
+                ratio: 1,
               };
-            }}
-            onSelectDate={dateKey => toggleSelectedTipDay(dateKey, dateKey > todayKey)}
-          />
-        )}
+            }
+            if (ratio > 0) {
+              return {
+                state: 'partial',
+                ratio,
+              };
+            }
+
+            return {
+              state: 'none',
+              ratio: 0,
+            };
+          }}
+          onSelectDate={dateKey => toggleSelectedTipDay(dateKey, dateKey > todayKey)}
+        />
         {isSelectedDayBeforeStart && !weekBeforeStart && (
           <ThemedText type="default" style={[styles.notActiveText, styles.selectedDayInfoText, { color: colors.textMuted }]}>
             {t('journal:progress.notActiveStarts', { date: startLabel })}
@@ -281,7 +333,7 @@ export default function NutritionProgressScreen() {
             ))}
           </View>
         )}
-        {!weekBeforeStart && streak > 0 && (
+        {visibleDays.length > 0 && streak > 0 && (
           <Badge style={[styles.streakBadge, { backgroundColor: colors.accentWeak }]}>
             <View style={styles.streakMainRow}>
               <ThemedText type="explainer" style={styles.streakBadgeText}>
@@ -311,11 +363,15 @@ export default function NutritionProgressScreen() {
             setSelectedTipDay('');
           }}
         />
-      </View>
+        {visibleDays.length === 0 && <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.overlayDark }]} />}
+      </Card>
     );
   };
 
   const renderWeeklyTip = (tip: TipHistoryItem) => {
+    const activeInSelectedWeek = selectedWeek.days.some(dateKey => isTipActiveOn(tip.tipId, dateKey));
+    const startDateKey = toDateKey(new Date(tip.startedAt));
+    const endDateKey = tip.endedAt ? toDateKey(new Date(tip.endedAt)) : undefined;
     const weekData = aggregateWeeklyNutritionTracking(weeklyNutritionTracking, selectedWeek.start);
     const tipObj = tips.find(candidate => candidate.id === tip.tipId);
     const summaryTargets: TipTargetItem[] = [];
@@ -344,12 +400,28 @@ export default function NutritionProgressScreen() {
     }
 
     return (
-      <View key={tip.tipId} style={[styles.tipBlock, { borderBottomColor: colors.borderLight }]}>
+      <Card key={tip.tipId} style={styles.tipCard} transparent={false}>
         <ProgressTipHeader tipId={tip.tipId} title={tip.title} />
+        {!activeInSelectedWeek && (
+          <ThemedText type="caption" style={[styles.selectedWeekRange, { color: colors.textMuted }]}>
+            {selectedWeek.label}
+            {selectedWeek.end < startDateKey && (
+              <ThemedText type="pill" style={{ color: colors.goldSuperSoft }}>
+                {` • ${t('journal:progress.startsOn', { date: formatMonthDay(fromDateKey(startDateKey), language) })}`}
+              </ThemedText>
+            )}
+            {endDateKey && endDateKey < selectedWeek.start && (
+              <ThemedText type="pill" style={{ color: colors.goldSuperSoft }}>
+                {` • ${t('journal:progress.endsOn', { date: formatMonthDay(fromDateKey(endDateKey), language) })}`}
+              </ThemedText>
+            )}
+          </ThemedText>
+        )}
         <View style={styles.weekStatusRow}>
           {pastWeeks.map(week => {
-            const fulfilled = Boolean(isClaimed(tip.tipId, 'weekly', week.start));
-            const weekProgressText = getWeeklyProgressText(tip.tipId, week.start, weeklyNutritionTracking);
+            const activeInWeek = week.days.some(dateKey => isTipActiveOn(tip.tipId, dateKey));
+            const fulfilled = activeInWeek && isClaimed(tip.tipId, 'weekly', week.start);
+            const weekProgressText = activeInWeek ? getWeeklyProgressText(tip.tipId, week.start, weeklyNutritionTracking) : null;
             let weekProgressColor = colors.textMuted;
             let weekActual = 0;
             if (weekProgressText) {
@@ -367,7 +439,7 @@ export default function NutritionProgressScreen() {
             } else if (hasPartialProgress) {
               weekStatusIconColor = colors.goldSoft;
             }
-            let weekStatusIcon = '✗';
+            let weekStatusIcon = activeInWeek ? '✗' : '–';
             if (fulfilled) {
               weekStatusIcon = '✓';
             } else if (hasPartialProgress) {
@@ -405,68 +477,64 @@ export default function NutritionProgressScreen() {
           })}
         </View>
 
-        <View style={styles.weekSummaryBlock}>
-          {restoreCompletedNutritionTargets(summaryTargets, getNutritionCompletion(nutritionXpClaims, tip.tipId, 'weekly', selectedWeek.start)).map(target => (
-            <TipTarget key={`${tip.tipId}-${target.tag}-${target.period}`} tip={tip} target={target} colors={colors} />
-          ))}
-        </View>
-      </View>
+        {activeInSelectedWeek && (
+          <View style={styles.weekSummaryBlock}>
+            {restoreCompletedNutritionTargets(summaryTargets, getNutritionCompletion(nutritionXpClaims, tip.tipId, 'weekly', selectedWeek.start)).map(
+              target => (
+                <TipTarget key={`${tip.tipId}-${target.tag}-${target.period}`} tip={tip} target={target} colors={colors} />
+              )
+            )}
+          </View>
+        )}
+        {!activeInSelectedWeek && <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.overlayDark }]} />}
+      </Card>
     );
   };
 
   return (
-    <Container background="default" showBackButton onBackPress={() => router.back()}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <ThemedText type="title2" style={styles.heading}>
-          {t('journal:progress.title')}
-        </ThemedText>
-        <ProgressDateNavigator
-          label={dateRangeLabel}
-          canGoForward={canGoForward}
-          onBack={() => {
-            goBackWeeks();
-            setSelectedTipDay('');
-          }}
-          onForward={() => {
-            goForwardWeeks();
-            setSelectedTipDay('');
-          }}
-        />
+    <Container
+      background="default"
+      showBackButton
+      headerTitle={t('journal:progress.title')}
+      onBackPress={() => router.back()}
+      scrollable={false}
+      contentContainerStyle={styles.containerContent}
+    >
+      <GestureDetector gesture={pageGesture}>
+        <ScrollView contentContainerStyle={styles.content} stickyHeaderIndices={[0]}>
+          <View style={[styles.stickyHeader, { backgroundColor: colors.background }]}>
+            <ProgressDateNavigator label={dateRangeLabel} canGoForward={canGoForward} onBack={goToOlderWeeks} onForward={goToNewerWeeks} />
+          </View>
 
-        {dailyTips.length > 0 && (
-          <Collapsible title={t('journal:nutritionLogger.periodDaily')} titleType="title3" contentStyle={styles.collapsibleContent}>
-            <Card style={styles.card} transparent={false}>
+          {dailyTips.length > 0 && (
+            <Collapsible title={t('journal:nutritionLogger.periodDaily')} titleType="title3" contentStyle={styles.collapsibleContent}>
               {dailyTips.map(renderDailyTip)}
-            </Card>
-          </Collapsible>
-        )}
+            </Collapsible>
+          )}
 
-        {weeklyTips.length > 0 && (
-          <Collapsible title={t('journal:nutritionLogger.periodWeekly')} titleType="title3" contentStyle={styles.collapsibleContent}>
-            <Card style={styles.card} transparent={false}>
+          {weeklyTips.length > 0 && (
+            <Collapsible title={t('journal:nutritionLogger.periodWeekly')} titleType="title3" contentStyle={styles.collapsibleContent}>
               {weeklyTips.map(renderWeeklyTip)}
-            </Card>
-          </Collapsible>
-        )}
+            </Collapsible>
+          )}
 
-        {trackedTips.length === 0 && (
-          <ThemedText type="caption" style={{ color: colors.textMuted }}>
-            {t('journal:progress.noTargets')}
-          </ThemedText>
-        )}
-      </ScrollView>
+          {trackedTips.length === 0 && (
+            <ThemedText type="caption" style={{ color: colors.textMuted }}>
+              {t('journal:progress.noTargets')}
+            </ThemedText>
+          )}
+        </ScrollView>
+      </GestureDetector>
     </Container>
   );
 }
 
 const styles = StyleSheet.create({
+  containerContent: { flex: 1, paddingTop: 94, paddingBottom: 0 },
+  stickyHeader: { paddingBottom: 1 },
   content: {
     paddingBottom: 40,
     gap: 8,
-  },
-  heading: {
-    marginBottom: -18,
-    textAlign: 'center',
   },
   dateRangeRow: {
     flexDirection: 'row',
@@ -489,13 +557,11 @@ const styles = StyleSheet.create({
   collapsibleContent: {
     marginLeft: 0,
     marginTop: 4,
+    gap: 12,
   },
-  card: {
-    gap: 0,
-  },
-  tipBlock: {
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  tipCard: {
+    marginBottom: 0,
+    overflow: 'hidden',
   },
   tipTitle: {
     flex: 1,

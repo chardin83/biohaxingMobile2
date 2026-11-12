@@ -21,6 +21,7 @@ import { toDateKey, toRecordedAt } from '@/utils/dateUtils';
 import { hasAlcohol } from '@/utils/drinkAlcohol';
 import { hasCaffeine } from '@/utils/drinkCaffeine';
 import { type FoodKey, getFoodProduct, getMealProduct } from '@/utils/foodProduct';
+import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 import { getTipProteinGoal } from '@/utils/resolveNutritionTip';
 import { isNutritionTipUntracked } from '@/utils/untrackedNutritionTips';
@@ -42,6 +43,7 @@ import DrinkPickerBottomSheet from './DrinkPickerBottomSheet';
 import EntryEditBottomSheet from './EntryEditBottomSheet';
 import FoodIdentificationModal from './FoodIdentificationModal';
 import FoodPickerBottomSheet from './FoodPickerBottomSheet';
+import { useJournalHeaderAction } from './JournalHeaderAction';
 import { LoggedDrinksSection } from './LoggedDrinksSection';
 import { LoggedMealsSection } from './LoggedMealsSection';
 import MacroGoalsCard from './MacroGoalsCard';
@@ -53,6 +55,7 @@ import PackagingAnalysisModal from './PackagingAnalysisModal';
 import ProductAmountBottomSheet from './ProductAmountBottomSheet';
 
 interface NutritionLoggerTabProps {
+  preview?: boolean;
   selectedDate: string;
   onTipCompleted?: (targetY?: number) => void;
 }
@@ -90,11 +93,12 @@ const getWeekBoundsFromDateKey = (
   };
 };
 
-const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, onTipCompleted }) => {
+const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, onTipCompleted, preview }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const {
     plans,
+    archivedPlans,
     dailyNutritionTracking,
     addNutritionEntry,
     updateNutritionEntry,
@@ -115,7 +119,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
   const [caffeineInfoRequest, setCaffeineInfoRequest] = useState(0);
   const loggedMeals = summary?.entries.filter(entry => entry.type !== 'drink') ?? [];
   const { fulfilledTipsSectionYRef, periodSectionYRef, nutritionPlanTipProgressByPeriod, getCompletionAnimValue, tipRowLocalYByKeyRef, tipRowPeriodByKeyRef } =
-    useNutritionTipCompletion({ selectedDate, weekStartKey, onTipCompleted });
+    useNutritionTipCompletion({ selectedDate, weekStartKey, onTipCompleted, preview });
 
   const [selectedNutrition, setSelectedNutrition] = useState<NutritionEntry | null>(null);
   const [selectedNutritionName, setSelectedNutritionName] = useState<string | null>(null);
@@ -154,13 +158,15 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
 
     const sourceContribution = findWeeklyTrackingContribution(sourceId, toDateKey(new Date(sourceMeal.recordedAt)));
     if (sourceContribution) {
-      const gramTrackingKeys = new Set(tips.flatMap(tip =>
-        (tip.trackingTargets ?? []).filter(target => target.unit === 'g').map(target => target.trackingKey)
-      ));
-      const signals = Object.fromEntries(Object.entries(sourceContribution.signals).map(([key, value]) => [
-        key,
-        typeof value === 'number' && gramTrackingKeys.has(key) ? value * portionFactor : value,
-      ]));
+      const gramTrackingKeys = new Set(
+        tips.flatMap(tip => (tip.trackingTargets ?? []).filter(target => target.unit === 'g').map(target => target.trackingKey))
+      );
+      const signals = Object.fromEntries(
+        Object.entries(sourceContribution.signals).map(([key, value]) => [
+          key,
+          typeof value === 'number' && gramTrackingKeys.has(key) ? value * portionFactor : value,
+        ])
+      );
       addWeeklyTrackingContribution(entry.id, selectedDate, signals);
     }
   };
@@ -180,16 +186,21 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
   }, []);
 
+  const nutritionPlansForDate = useMemo(
+    () => getNutritionPlansForDate(selectedDate, plans?.nutrition, archivedPlans?.nutrition),
+    [selectedDate, plans?.nutrition, archivedPlans?.nutrition]
+  );
+
   const untrackedNutritionTips = useMemo(() => {
-    const planTipIds = new Set((plans?.nutrition ?? []).map(planTip => planTip.tipId));
+    const planTipIds = new Set(nutritionPlansForDate.map(planTip => planTip.tipId));
     return tips.filter(tip => planTipIds.has(tip.id) && isNutritionTipUntracked(tip, userProfile?.weightKg, getTipProteinGoal(tip, userProfile), PREMIUM));
-  }, [plans, userProfile]);
+  }, [nutritionPlansForDate, userProfile]);
 
   const {
     targets: activeTrackingTargetsForAI,
     keys: activeTrackingKeys,
     prompt: trackingPromptForAI,
-  } = useMemo(() => getNutritionTrackingAnalysis(plans?.nutrition ?? [], true), [plans?.nutrition]);
+  } = useMemo(() => getNutritionTrackingAnalysis(nutritionPlansForDate, true), [nutritionPlansForDate]);
 
   const {
     foodReviewMealName,
@@ -376,7 +387,9 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
     const { name, ...nutrition } = analysis;
     const recordedAt = toRecordedAt(selectedDate, mealTime);
 
-    const confirmedDrinks = (pendingAnalysisReview.detectedDrinks ?? []).filter(drink => drink.confirmed).map(({ confirmed: _confirmed, catalogMatched: _catalogMatched, ...drink }) => drink);
+    const confirmedDrinks = (pendingAnalysisReview.detectedDrinks ?? [])
+      .filter(drink => drink.confirmed)
+      .map(({ confirmed: _confirmed, catalogMatched: _catalogMatched, ...drink }) => drink);
 
     const barcodeContext = pendingAnalysisReview.barcodeContext;
     const isDrink = pendingAnalysisReview.catalogDrinkOnly || barcodeContext?.productType === 'drink';
@@ -384,7 +397,20 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
       recordedAt,
       name: name?.trim() || t('journal:nutritionLogger.unnamedMeal'),
       ...nutrition,
-      type: isDrink ? 'drink' : 'meal',
+      ...(isDrink
+        ? { type: 'drink' as const }
+        : {
+            type: 'meal' as const,
+            ingredients: pendingAnalysisReview.analyzedFoods?.map(({ name, amount, unit, preparation, cookingMethod, cooledAfterCooking, catalogFoodKey }) => ({
+              name,
+              amount,
+              unit,
+              preparation,
+              cookingMethod,
+              cooledAfterCooking,
+              catalogFoodKey,
+            })),
+          }),
     });
 
     const nutritionEntryId = newEntry.id;
@@ -472,20 +498,28 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
 
   const copyMealSheetSnapPoints = useMemo(() => ['45%', '75%'], []);
 
+  const logAction = useMemo(
+    () => (
+      <AppButton
+        title={isAnalyzing ? t('journal:nutritionLogger.analyzing') : t('journal:nutritionLogger.addNutrition')}
+        onPress={() => mealLoggerBottomSheetRef.current?.present()}
+        disabled={isAnalyzing}
+        variant="primary"
+        glow={true}
+        icon="camera"
+        rightIcon="sparkles"
+        content={isAnalyzing ? <AnalysisStatus /> : null}
+        style={styles.imagePickerButton}
+      />
+    ),
+    [isAnalyzing, t]
+  );
+  const inlineLogAction = useJournalHeaderAction(logAction);
+
   return (
     <KeyboardAvoidingView style={globalStyles.flex1} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.container}>
-        <AppButton
-          title={isAnalyzing ? t('journal:nutritionLogger.analyzing') : t('journal:nutritionLogger.addNutrition')}
-          onPress={() => mealLoggerBottomSheetRef.current?.present()}
-          disabled={isAnalyzing}
-          variant="primary"
-          glow={true}
-          icon="camera"
-          rightIcon="sparkles"
-          content={isAnalyzing ? <AnalysisStatus /> : null}
-          style={styles.imagePickerButton}
-        />
+        {inlineLogAction}
         {userProfile.trackMacros !== false && <MacroGoalsCard totals={summary?.totals} />}
         {isFutureSelectedDate && (
           <ThemedText
@@ -617,7 +651,13 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           handleCopyMeal={handleCopyMeal}
           roundToOneDecimal={roundToOneDecimal}
         />
-        <NutritionAnalysisBottomSheet ref={nutritionAnalysisBottomSheetRef} image={packagingMealImage} ingredients={analyzingFoods} catalogIngredients={analyzingCatalogFoods} isAnalyzing={isAnalyzing} />
+        <NutritionAnalysisBottomSheet
+          ref={nutritionAnalysisBottomSheetRef}
+          image={packagingMealImage}
+          ingredients={analyzingFoods}
+          catalogIngredients={analyzingCatalogFoods}
+          isAnalyzing={isAnalyzing}
+        />
         <PremiumBottomSheet ref={premiumBottomSheetRef} />
         <MealLoggerBottomSheet
           ref={mealLoggerBottomSheetRef}
@@ -659,9 +699,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({ selectedDate, o
           ref={productAmountBottomSheetRef}
           onSave={(barcodeProduct, amount, productType, time) => {
             productAmountBottomSheetRef.current?.dismiss();
-            mealCopyRef.current = barcodeProduct.sourceMealId
-              ? { sourceId: barcodeProduct.sourceMealId, portionFactor: amount / 100 }
-              : null;
+            mealCopyRef.current = barcodeProduct.sourceMealId ? { sourceId: barcodeProduct.sourceMealId, portionFactor: amount / 100 } : null;
             handleSaveBarcodeProduct(barcodeProduct, amount, productType, time);
             if (productType === 'drink' && hasAlcohol({ type: barcodeProduct.drinkType, alcoholPercent: barcodeProduct.alcoholPercent }))
               setAlcoholInfoRequest(current => current + 1);

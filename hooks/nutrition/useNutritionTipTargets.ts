@@ -14,7 +14,16 @@ import { getNutritionCompletion, restoreCompletedNutritionTargets } from '@/serv
 import { resolveDailyNutritionTargetDetails } from '@/services/targetProgress/nutritionTargetProgress';
 import type { NutritionTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
 import type { NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
-import { getTipMacroGoals, getTipProteinGoal, hasProfileProteinTargets, hasValidProteinGoal, hasValidTargetWeight, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';
+import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
+import {
+  getTipMacroGoals,
+  getTipProteinGoal,
+  hasProfileProteinTargets,
+  hasValidProteinGoal,
+  hasValidTargetWeight,
+  hasWeightBasedTargets,
+  resolveNutritionTip,
+} from '@/utils/resolveNutritionTip';
 
 type NutritionLabelGroup = 'macroLabels' | 'aminoAcidLabels' | 'mineralLabels' | 'vitaminLabels' | 'fiberLabels' | 'polyphenolLabels' | 'nutrientLabels';
 
@@ -45,7 +54,16 @@ const getNutritionLabelGroup = (tag: string, unit: NutritionTargetUnit): Nutriti
 };
 
 export const useNutritionTipTargets = (dateKeys: string[]): Record<string, Record<string, TipTargetItem[]>> => {
-  const { plans, userProfile, dailyNutritionTracking, dailyHabitTracking, weeklyNutritionTracking, takenDates, nutritionCompletions: nutritionXpClaims } = useStorage();
+  const {
+    plans,
+    archivedPlans,
+    userProfile,
+    dailyNutritionTracking,
+    dailyHabitTracking,
+    weeklyNutritionTracking,
+    takenDates,
+    nutritionCompletions: nutritionXpClaims,
+  } = useStorage();
 
   const { t } = useTranslation();
 
@@ -58,30 +76,32 @@ export const useNutritionTipTargets = (dateKeys: string[]): Record<string, Recor
       result[dateKey] = {};
     });
 
-    (plans?.nutrition ?? []).forEach(planTip => {
-      const sourceTip = tips.find(candidate => candidate.id === planTip.tipId);
-      if (hasWeightBasedTargets(sourceTip) && !hasValidTargetWeight(userProfile?.weightKg)) return;
-      if (hasProfileProteinTargets(sourceTip) && !hasValidProteinGoal(getTipProteinGoal(sourceTip, userProfile))) return;
-      const tip = sourceTip ? resolveNutritionTip(sourceTip, userProfile?.weightKg, getTipProteinGoal(sourceTip, userProfile), getTipMacroGoals(sourceTip, userProfile)) : undefined;
+    dateKeys.forEach(dateKey => {
+      getNutritionPlansForDate(dateKey, plans?.nutrition, archivedPlans?.nutrition).forEach(planTip => {
+        const sourceTip = tips.find(candidate => candidate.id === planTip.tipId);
+        if (hasWeightBasedTargets(sourceTip) && !hasValidTargetWeight(userProfile?.weightKg)) return;
+        if (hasProfileProteinTargets(sourceTip) && !hasValidProteinGoal(getTipProteinGoal(sourceTip, userProfile))) return;
+        const tip = sourceTip
+          ? resolveNutritionTip(sourceTip, userProfile?.weightKg, getTipProteinGoal(sourceTip, userProfile), getTipMacroGoals(sourceTip, userProfile))
+          : undefined;
 
-      if (tip?.targetPeriod !== 'daily') {
-        return;
-      }
+        if (tip?.targetPeriod !== 'daily') {
+          return;
+        }
 
-      const rawTargets = [
-        ...(tip.proteinTargets ?? []),
-        ...(tip.macroTargets ?? []),
-        ...(tip.nutrientTargets ?? []),
-        ...(tip.mineralTargets ?? []),
-        ...(tip.vitaminTargets ?? []),
-        ...(tip.aminoAcidTargets ?? []),
-        ...(tip.polyphenolTargets ?? []),
-        ...(tip.fiberTargets ?? []),
-      ];
+        const rawTargets = [
+          ...(tip.proteinTargets ?? []),
+          ...(tip.macroTargets ?? []),
+          ...(tip.nutrientTargets ?? []),
+          ...(tip.mineralTargets ?? []),
+          ...(tip.vitaminTargets ?? []),
+          ...(tip.aminoAcidTargets ?? []),
+          ...(tip.polyphenolTargets ?? []),
+          ...(tip.fiberTargets ?? []),
+        ];
 
-      const tipSupplementIds = (tip.supplements ?? []).map(supplement => supplement.id).filter(Boolean);
+        const tipSupplementIds = (tip.supplements ?? []).map(supplement => supplement.id).filter(Boolean);
 
-      dateKeys.forEach(dateKey => {
         const targets: TipTargetItem[] = rawTargets.flatMap(rawTarget => {
           if (rawTarget.unit !== 'mg' && rawTarget.unit !== 'g' && rawTarget.unit !== 'μg') {
             return [];
@@ -147,11 +167,26 @@ export const useNutritionTipTargets = (dateKeys: string[]): Record<string, Recor
         });
 
         for (const raw of tip.trackingTargets ?? []) {
-          const details = resolveDailyNutritionTargetDetails({ target: { ...raw, source: 'nutrition', period: 'daily', supplementIds: tipSupplementIds }, dateKey, dailyNutritionTracking, dailyHabitTracking, weeklyNutritionTracking, takenDates });
-          targets.push({ tag: raw.trackingKey, unit: raw.unit, period: 'daily', amount: raw.amount,
-            actual: details.actual, foodActual: details.foodActual, supplementActual: details.supplementActual, supplementIds: tipSupplementIds,
+          const details = resolveDailyNutritionTargetDetails({
+            target: { ...raw, source: 'nutrition', period: 'daily', labelGroup: 'weeklyTrackingLabels', supplementIds: tipSupplementIds },
+            dateKey,
+            dailyNutritionTracking,
+            dailyHabitTracking,
+            weeklyNutritionTracking,
+            takenDates,
+          });
+          targets.push({
+            tag: raw.trackingKey,
+            unit: raw.unit,
+            period: 'daily',
+            amount: raw.amount,
+            actual: details.actual,
+            foodActual: details.foodActual,
+            supplementActual: details.supplementActual,
+            supplementIds: tipSupplementIds,
             isMet: details.actual >= raw.amount,
-            label: t(`journal:nutritionLogger.weeklyTrackingLabels.${raw.trackingKey}`) });
+            label: t(`journal:nutritionLogger.weeklyTrackingLabels.${raw.trackingKey}`),
+          });
         }
 
         result[dateKey][tip.id] = restoreCompletedNutritionTargets(targets, getNutritionCompletion(nutritionXpClaims, tip.id, 'daily', dateKey));
@@ -159,5 +194,5 @@ export const useNutritionTipTargets = (dateKeys: string[]): Record<string, Recor
     });
 
     return result;
-  }, [dateKeys, plans, userProfile, dailyNutritionTracking, dailyHabitTracking, weeklyNutritionTracking, takenDates, nutritionXpClaims, t]);
+  }, [dateKeys, plans, archivedPlans, userProfile, dailyNutritionTracking, dailyHabitTracking, weeklyNutritionTracking, takenDates, nutritionXpClaims, t]);
 };

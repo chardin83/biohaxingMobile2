@@ -61,7 +61,7 @@ const PastWeeksProgress = ({ weeks, selectedWeekStart, daysLabel, onSelectWeek }
               {week.label}
             </ThemedText>
             <ThemedText type="title3" style={{ color: getProgressColor(week.completed, week.total) }}>
-              {`${week.completed}/${week.total}`}
+              {week.total > 0 ? `${week.completed}/${week.total}` : '–'}
             </ThemedText>
             <ThemedText type="explainer">{daysLabel}</ThemedText>
             <View style={styles.barRow}>

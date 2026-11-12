@@ -11,6 +11,7 @@ import { TRAINING_INTENSITY_OPTIONS } from '@/types/trainingIntensityOptions';
 
 import { LoggedTrainingSection } from '../LoggedTrainingSection';
 import { ThemedText } from '../ThemedText';
+import { useJournalHeaderAction, useRevealJournalContent } from './JournalHeaderAction';
 import AppButton from '../ui/AppButton';
 import { IconSymbol } from '../ui/IconSymbol';
 import { ChoiceInput } from '../ui/inputs/ChoiceInput';
@@ -184,6 +185,12 @@ export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDa
     [editingEntryId, removeTrainingEntry, resetForm, selectedDate]
   );
 
+  const revealContent = useRevealJournalContent();
+  const openFormAction = useMemo(() => isFormOpen ? null : (
+    <AppButton title={t('training:trainingOpenFormButton')} onPress={() => { setIsFormOpen(true); revealContent?.(); }} icon="trainingRunning" style={styles.openFormButton} />
+  ), [isFormOpen, revealContent, t]);
+  const inlineOpenFormAction = useJournalHeaderAction(openFormAction);
+
   return (
     <View style={styles.trainingContainer}>
       {isFormOpen ? (
@@ -288,7 +295,7 @@ export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDa
           <SaveCancelButtons onSave={handleSaveTraining} onCancel={resetForm} saveTitle={t('training:trainingSaveButton')} layout="column" />
         </View>
       ) : (
-        <AppButton title={t('training:trainingOpenFormButton')} onPress={() => setIsFormOpen(true)} icon="trainingRunning" style={styles.openFormButton} />
+        inlineOpenFormAction
       )}
 
       <DailyTrainingSummary entries={dayTrainingEntries} />

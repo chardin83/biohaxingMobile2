@@ -379,6 +379,13 @@ export default function OtherLoggerTab({
     return null;
   };
 
+  const formatHours = (value: number) => {
+    const totalMinutes = Math.round(value * 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return minutes ? `${hours}h${minutes}min` : `${hours}h`;
+  };
+
   const renderProgressItem = (item: OtherTipProgress) => {
     const sleepAssessment =
       item.trackingKey === 'sleep_schedule_consistency'
@@ -386,6 +393,9 @@ export default function OtherLoggerTab({
         : undefined;
     let statusLabel = item.isFulfilled ? t('journal:otherTips.fulfilled') : t('journal:otherTips.notFulfilled');
     if (sleepAssessment) statusLabel = t(`journal:otherTips.sleepSchedule.${sleepAssessment.status}`);
+    const progressText = item.unit === 'hours'
+      ? `${formatHours(item.actual)} / ${formatHours(item.target)}`
+      : `${item.actual} / ${item.target} ${translateUnit(item.unit)}`;
     return (
       <JournalGoalAnchor tipId={item.tipId} key={`${item.tipId}-${item.trackingKey}`} style={styles.tip}>
         <View style={styles.header}>
@@ -409,7 +419,7 @@ export default function OtherLoggerTab({
           <ThemedText type="explainer">
             {item.inputMode === 'questionnaire'
               ? t(`tips:${item.tipId}.habitTargets.progress`, { count: item.actual, total: item.target })
-              : `${item.actual} / ${item.target} ${translateUnit(item.unit)}`}
+              : progressText}
           </ThemedText>
         </View>
         {sleepAssessment && sleepAssessment.status !== 'noData' && (

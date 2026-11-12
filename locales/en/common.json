@@ -830,9 +830,9 @@
       "habitGoalsLabel": "Habit goals",
       "trainingGoalsLabel": "Training goals",
       "progressDescription": "Since your last visit, the app has automatically recorded:",
-      "newHabitGoals_zero": "No new habit goals.",
-      "newHabitGoals_one": "{{count}} new habit goal.",
-      "newHabitGoals_other": "{{count}} new habit goals.",
+      "newHabitGoals_zero": "No new goals.",
+      "newHabitGoals_one": "{{count}} new goal.",
+      "newHabitGoals_other": "{{count}} new goals.",
       "endGuide": "End the guide",
       "manualTitle": "Remember to log manually.",
       "manualDescription": "Food, drinks, supplements and other habits that are not recorded automatically.",
@@ -858,7 +858,7 @@
     "checkCoverage": "Plan coverage",
     "myProgress": "My XP",
     "xpBreakdown": "Education XP: {{education}} • Nutrition XP: {{nutrition}}",
-    "xpInfo": "XP tracks your progress in the app. Education XP comes from exploring tips and questions. Nutrition XP comes from completing nutrition tips (daily/weekly targets).\n\nCurrent breakdown: \n Education XP: {{education}} • Nutrition XP: {{nutrition}}."
+    "xpInfo": "XP tracks your progress in the app. Education XP comes from exploring tips and questions. Nutrition XP comes from completing nutrition tips (daily/weekly targets).\n\nCurrent breakdown: \n Education XP: {{education}} • Nutrition XP: {{nutrition}} • Habit XP: {{habits}} • Training XP: {{training}}."
   },
   "search": {
     "noTipsFound": "No tips found",

@@ -10,6 +10,7 @@ import type { NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { getTipProgressKey } from '@/utils/nutritionTipProgress';
 
 interface UseNutritionTipCompletionParams {
+  preview?: boolean;
   selectedDate: string;
   weekStartKey: string;
   onTipCompleted?: (targetY?: number) => void;
@@ -69,16 +70,16 @@ const handleTipCompletionTransitions = ({
   const newlyFulfilledTipKeys: string[] = [];
   nutritionPlanTipProgress.forEach(tipProgress => {
     const tipKey = getTipProgressKey(tipProgress);
-    const wasFulfilled = previousFulfilledByKeyRef.current[tipKey] ?? false;
+    const wasFulfilled = previousFulfilledByKeyRef.current[tipKey];
     nextFulfilledByKey[tipKey] = tipProgress.isFulfilled;
-    if (tipProgress.isFulfilled && !wasFulfilled) {
+    if (tipProgress.isFulfilled && wasFulfilled === false) {
       newlyFulfilledTipKeys.push(tipKey);
     }
   });
   if (!hasInitializedFulfilledTrackingRef.current) {
     previousFulfilledByKeyRef.current = nextFulfilledByKey;
     hasInitializedFulfilledTrackingRef.current = true;
-    return;
+    return [];
   }
   if (newlyFulfilledTipKeys.length > 0) {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -110,9 +111,10 @@ const handleTipCompletionTransitions = ({
     }, COMPLETION_SCROLL_DELAY_MS + COMPLETION_ANIMATION_DELAY_AFTER_SCROLL_MS);
   }
   previousFulfilledByKeyRef.current = nextFulfilledByKey;
+  return newlyFulfilledTipKeys;
 };
 
-export const useNutritionTipCompletion = ({ selectedDate, weekStartKey, onTipCompleted }: UseNutritionTipCompletionParams) => {
+export const useNutritionTipCompletion = ({ selectedDate, weekStartKey, onTipCompleted, preview = false }: UseNutritionTipCompletionParams) => {
   const nutritionPlanTipProgress = useNutritionPlanProgress(selectedDate);
   const { claimNutritionTipCompletionXP } = useStorage();
 
@@ -213,7 +215,8 @@ export const useNutritionTipCompletion = ({ selectedDate, weekStartKey, onTipCom
   }, []);
 
   useEffect(() => {
-    handleTipCompletionTransitions({
+    if (preview) return;
+    const newlyFulfilledKeys = handleTipCompletionTransitions({
       nutritionPlanTipProgress,
       previousFulfilledByKeyRef,
       hasInitializedFulfilledTrackingRef,
@@ -226,11 +229,9 @@ export const useNutritionTipCompletion = ({ selectedDate, weekStartKey, onTipCom
       periodSectionYRef,
       animateTipCompletion,
     });
-  }, [animateTipCompletion, nutritionPlanTipProgress, onTipCompleted]);
-
-  useEffect(() => {
+    if (!newlyFulfilledKeys.length) return;
     nutritionPlanTipProgress.forEach(tipProgress => {
-      if (!tipProgress.isFulfilled) return;
+      if (!newlyFulfilledKeys.includes(getTipProgressKey(tipProgress))) return;
       if (tipProgress.period === 'daily') {
         claimNutritionTipCompletionXP?.({
           claimKey: `${tipProgress.tipId}|daily|${selectedDate}`,
@@ -252,7 +253,7 @@ export const useNutritionTipCompletion = ({ selectedDate, weekStartKey, onTipCom
         });
       }
     });
-  }, [claimNutritionTipCompletionXP, nutritionPlanTipProgress, selectedDate, weekStartKey]);
+  }, [animateTipCompletion, claimNutritionTipCompletionXP, nutritionPlanTipProgress, onTipCompleted, preview, selectedDate, weekStartKey]);
 
   return {
     fulfilledTipsSectionYRef,

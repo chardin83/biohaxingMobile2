@@ -830,9 +830,9 @@
       "habitGoalsLabel": "Goda vanor-mål",
       "trainingGoalsLabel": "Träningsmål",
       "progressDescription": "Sedan ditt senaste besök har appen automatiskt registrerat:",
-      "newHabitGoals_zero": "Inga nya habit-mål.",
-      "newHabitGoals_one": "{{count}} nytt habit-mål.",
-      "newHabitGoals_other": "{{count}} nya habit-mål.",
+      "newHabitGoals_zero": "Inga nya mål.",
+      "newHabitGoals_one": "{{count}} nytt mål.",
+      "newHabitGoals_other": "{{count}} nya mål.",
       "endGuide": "Avsluta guiden",
       "manualTitle": "Kom ihåg att logga manuellt.",
       "manualDescription": "Kost, dryck, tillskott och andra vanor som inte registreras automatiskt.",
@@ -858,7 +858,7 @@
     "checkCoverage": "Min plan-täckning",
     "myProgress": "Min XP",
     "xpBreakdown": "Kunskaps-XP: {{education}} • Nutrition-XP: {{nutrition}}",
-    "xpInfo": "XP mäter din utveckling i appen. Kunskaps-XP får du när du utforskar tips och frågor. Nutrition-XP får du när du uppfyller nutritionstips (dagliga/veckovisa mål).\n\nNuvarande uppdelning:\n Kunskaps-XP: {{education}} • Nutrition-XP: {{nutrition}}."
+    "xpInfo": "XP mäter din utveckling i appen. Kunskaps-XP får du när du utforskar tips och frågor. Nutrition-XP får du när du uppfyller nutritionstips (dagliga/veckovisa mål).\n\nNuvarande uppdelning:\n Kunskaps-XP: {{education}} • Nutrition-XP: {{nutrition}} • Vane-XP: {{habits}} • Tränings-XP: {{training}}."
   },
   "search": {
     "noTipsFound": "Inga tips hittades",

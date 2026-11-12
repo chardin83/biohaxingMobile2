@@ -33,6 +33,49 @@ export const prepareManualHabitResult = (plans: PlanTipEntry[], key: string, dat
   };
 };
 
+const getLatestSleepMetrics = (entries: MetricEntry[]) => {
+  const latestByMetric = {
+    sleep_bedtime: new Map<string, MetricEntry>(),
+    sleep_duration: new Map<string, MetricEntry>(),
+  };
+  for (const entry of entries) {
+    if (entry.metricId !== 'sleep_bedtime' && entry.metricId !== 'sleep_duration') continue;
+    if (!Number.isFinite(entry.value) || entry.value < 0) continue;
+    if (entry.metricId === 'sleep_bedtime' && entry.value >= 1440) continue;
+    const recorded = new Date(entry.recordedAt);
+    if (Number.isNaN(recorded.getTime())) continue;
+    const date = toDateKey(recorded);
+    const latest = latestByMetric[entry.metricId];
+    const previous = latest.get(date);
+    if (!previous || recorded.getTime() >= new Date(previous.recordedAt).getTime()) latest.set(date, entry);
+  }
+  return latestByMetric;
+};
+
+const buildBedtimeResult = (
+  date: string,
+  entry: MetricEntry,
+  profile: UserProfile,
+  existing: HabitEntry | undefined,
+  targetAmount: number,
+  sourceRevision: string
+): HabitEntry | undefined => {
+  // Corrections keep the original goal. A settings change alone never changes a saved result.
+  const bedtime = existing?.sleepSchedule?.targetBedtime ?? profile.bedtime ?? '23:00';
+  const assessment = getSleepScheduleAssessment(date, [entry], { ...profile, bedtime });
+  if (assessment.status === 'noData') return undefined;
+  const isFulfilled = assessment.status === 'fulfilled';
+  return {
+    value: isFulfilled ? 1 : 0,
+    isFulfilled,
+    targetAmount,
+    sourceRevision,
+    sleepSchedule: assessment,
+  };
+};
+
+const getSleepHours = (entry: MetricEntry): number => entry.unit === 'hours' ? entry.value : entry.value / 60;
+
 // Run on ingestion, not while rendering progress. Index each night's latest record once.
 export const storeAutomaticSleepResults = (
   tracking: DailyHabitTracking,
@@ -40,39 +83,43 @@ export const storeAutomaticSleepResults = (
   plans: PlanTipEntry[],
   profile: UserProfile
 ): DailyHabitTracking => {
-  const key = 'sleep_schedule_consistency';
-  if (!plans.some(plan => plan.tipId === 'sleep_timing_circadian')) return tracking;
-  const latest = new Map<string, MetricEntry>();
-  for (const entry of entries) {
-    if (entry.metricId !== 'sleep_bedtime' || !Number.isFinite(entry.value) || entry.value < 0 || entry.value >= 1440) continue;
-    const recorded = new Date(entry.recordedAt);
-    if (Number.isNaN(recorded.getTime())) continue;
-    const date = toDateKey(recorded);
-    const previous = latest.get(date);
-    if (!previous || recorded.getTime() >= new Date(previous.recordedAt).getTime()) latest.set(date, entry);
-  }
+  const tracksBedtime = plans.some(plan => plan.tipId === 'sleep_timing_circadian');
+  const tracksDuration = plans.some(plan => plan.tipId === 'sleep_duration_consistency');
+  if (!tracksBedtime && !tracksDuration) return tracking;
+
+  const latestByMetric = getLatestSleepMetrics(entries);
+
   let updated = tracking;
-  for (const [date, entry] of latest) {
-    const active = getActiveHabitTarget(plans, key, date);
+  const store = (date: string, key: string, result: HabitEntry) => {
+    if (updated === tracking) updated = { ...tracking };
+    updated[date] = { ...updated[date], [key]: result };
+  };
+
+  const bedtimeKey = 'sleep_schedule_consistency';
+  for (const [date, entry] of latestByMetric.sleep_bedtime) {
+    const active = getActiveHabitTarget(plans, bedtimeKey, date);
     if (!active) continue;
-    const existing = tracking[date]?.[key];
+    const existing = tracking[date]?.[bedtimeKey];
     const sourceRevision = `${entry.recordedAt}|${entry.value}|${entry.unit}`;
     if (existing?.sourceRevision === sourceRevision && existing.sleepSchedule) continue;
-    // Corrections keep the original goal. A settings change alone never changes a saved result.
-    const bedtime = existing?.sleepSchedule?.targetBedtime ?? profile.bedtime ?? '23:00';
-    const assessment = getSleepScheduleAssessment(date, [entry], { ...profile, bedtime });
-    if (assessment.status === 'noData') continue;
-    if (updated === tracking) updated = { ...tracking };
-    updated[date] = {
-      ...updated[date],
-      [key]: {
-        value: assessment.status === 'fulfilled' ? 1 : 0,
-        isFulfilled: assessment.status === 'fulfilled',
-        targetAmount: active.target.amount,
-        sourceRevision,
-        sleepSchedule: assessment,
-      },
-    };
+    const result = buildBedtimeResult(date, entry, profile, existing, active.target.amount, sourceRevision);
+    if (result) store(date, bedtimeKey, result);
   }
+
+  const durationKey = 'sleep_duration';
+  for (const [date, entry] of latestByMetric.sleep_duration) {
+    const active = getActiveHabitTarget(plans, durationKey, date);
+    if (!active) continue;
+    const sourceRevision = `${entry.recordedAt}|${entry.value}|${entry.unit}`;
+    if (tracking[date]?.[durationKey]?.sourceRevision === sourceRevision) continue;
+    const value = getSleepHours(entry);
+    store(date, durationKey, {
+      value,
+      isFulfilled: value >= active.target.amount,
+      targetAmount: active.target.amount,
+      sourceRevision,
+    });
+  }
+
   return updated;
 };

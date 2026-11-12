@@ -1,9 +1,16 @@
-import { getWeightedGlycemicIndex } from '@/utils/glycemicIndex';
 import { roundToOneDecimal } from '@/utils/analyzeNutrition';
+import { getWeightedGlycemicIndex } from '@/utils/glycemicIndex';
 
 import { getStorageSize } from '../shared/storageSize';
 import { getDailyRange, getTrackingKeys, removeDailyValue, saveDailyValue } from '../shared/trackingStorage';
-import type { DailyNutritionSummary, DailyNutritionTracking, NutritionEntry, NutritionTrackingContribution, WeeklyNutritionTracking } from './nutritionTypes';
+import type {
+  DailyNutritionSummary,
+  DailyNutritionTracking,
+  MealEntry,
+  NutritionEntry,
+  NutritionTrackingContribution,
+  WeeklyNutritionTracking,
+} from './nutritionTypes';
 
 const DAILY_NUTRITION_NAMESPACE = 'dailyNutritionTracking';
 const WEEKLY_NUTRITION_NAMESPACE = 'weeklyNutritionTracking';
@@ -16,9 +23,9 @@ export type NutritionStorage = {
 // Private
 
 const buildDailyNutritionSummary = (sourceEntries: NutritionEntry[], dateKey: string): DailyNutritionSummary => {
-  const entries = sourceEntries.map(entry => entry.caffeineMg === undefined || Number.isInteger(entry.caffeineMg)
-    ? entry
-    : { ...entry, caffeineMg: Math.round(entry.caffeineMg) });
+  const entries = sourceEntries.map(entry =>
+    entry.caffeineMg === undefined || Number.isInteger(entry.caffeineMg) ? entry : { ...entry, caffeineMg: Math.round(entry.caffeineMg) }
+  );
   const rawTotals = entries.reduce(
     (acc, entry) => ({
       protein: acc.protein + (entry.protein ?? 0),
@@ -102,10 +109,48 @@ export const syncDailyNutritionTracking = (previous: DailyNutritionTracking, upd
   });
 };
 
-export const addNutritionEntryToTracking = (tracking: DailyNutritionTracking, dateKey: string, entry: NutritionEntry): DailyNutritionTracking => ({
-  ...tracking,
-  [dateKey]: buildDailyNutritionSummary([...(tracking[dateKey]?.entries ?? []), entry], dateKey),
-});
+const RECENT_MEAL_LIMIT = 20;
+
+export const getRecentMeals = (tracking: DailyNutritionTracking): MealEntry[] => {
+  const meals: MealEntry[] = [];
+  const dateKeys = Object.keys(tracking).sort((a, b) => b.localeCompare(a));
+
+  for (const dateKey of dateKeys) {
+    const entries = tracking[dateKey]?.entries ?? [];
+    const dayMeals = entries
+      .filter((entry): entry is MealEntry => entry.type === 'meal')
+      .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime());
+
+    meals.push(...dayMeals);
+
+    if (meals.length >= RECENT_MEAL_LIMIT) {
+      return meals.slice(0, RECENT_MEAL_LIMIT);
+    }
+  }
+
+  return meals;
+};
+
+export const addNutritionEntryToTracking = (tracking: DailyNutritionTracking, dateKey: string, entry: NutritionEntry): DailyNutritionTracking => {
+  const updated = {
+    ...tracking,
+    [dateKey]: buildDailyNutritionSummary([...(tracking[dateKey]?.entries ?? []), entry], dateKey),
+  };
+  if (entry.type !== 'meal') return updated;
+
+  const recentIds = new Set(getRecentMeals(updated).map(meal => meal.id));
+  for (const [key, summary] of Object.entries(updated)) {
+    if (!summary.entries.some(item => item.type === 'meal' && item.ingredients && !recentIds.has(item.id))) continue;
+    const entries = summary.entries.map(item => {
+      if (item.type !== 'meal' || !item.ingredients || recentIds.has(item.id)) return item;
+      const meal = { ...item };
+      delete meal.ingredients;
+      return meal;
+    });
+    updated[key] = { ...summary, entries };
+  }
+  return updated;
+};
 
 export const updateNutritionEntryInTracking = (
   tracking: DailyNutritionTracking,

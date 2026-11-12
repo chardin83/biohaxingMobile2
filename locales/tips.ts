@@ -1098,7 +1098,7 @@ const rawTips: Tip[] = [
     timeRule: 'anytime',
     targetPeriod: 'daily',
     targetIconName: 'target',
-    habitTargets: [{ trackingKey: 'sleep_duration', amount: 7, unit: 'hours' }],
+    habitTargets: [{ trackingKey: 'sleep_duration', amount: 7, unit: 'hours', inputMode: 'automatic' }],
     bodyParts: ['nervousSystem'],
   },
   {

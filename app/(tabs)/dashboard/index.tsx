@@ -193,6 +193,8 @@ export default function DashboardScreen() {
             infoTextValues={{
               education: safeXpBreakdown.education,
               nutrition: safeXpBreakdown.nutrition,
+              habits: xpBreakdown?.habits ?? 0,
+              training: xpBreakdown?.training ?? 0,
             }}
           >
             <ProgressBarWithLabel progress={myXP / xpMax} label={progressText} height={12} />

@@ -14,7 +14,7 @@ export const XP_FOR_VERDICT = 5; // First time setting a verdict
 export const XP_FOR_NUTRITION_TIP_DAILY_COMPLETION = 10; // Per tip/day when all daily targets are met
 export const XP_FOR_NUTRITION_TIP_WEEKLY_COMPLETION = 25; // Per tip/week when all weekly targets are met
 
-export type XpSource = 'education' | 'nutrition';
+export type XpSource = 'education' | 'nutrition' | 'habits' | 'training';
 
 export type XpEventType = 'chat-question' | 'chat-message' | 'verdict';
 

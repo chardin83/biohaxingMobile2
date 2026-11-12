@@ -165,7 +165,9 @@ function SyncSummary({ state }: Readonly<{ state: SummaryState }>) {
 function SummaryInformation({ state }: Readonly<{ state: SummaryState }>) {
   const { t, title, descriptionKey, foreground, hasProgress, automaticHabitSummary } = state;
   const router = useRouter();
-  const countText = t('dashboard.sync.newHabitGoals', { count: automaticHabitSummary?.newGoalsCount ?? 0 });
+  const newGoals = automaticHabitSummary?.newGoalsCount ?? 0;
+  const trainingOnly = newGoals > 0 && automaticHabitSummary?.newTrainingGoalsCount === newGoals;
+  const countText = t('dashboard.sync.newHabitGoals', { count: newGoals });
   const description = hasProgress ? `${t(descriptionKey)} ${countText}` : t(descriptionKey);
   const content = (
     <>
@@ -183,7 +185,7 @@ function SummaryInformation({ state }: Readonly<{ state: SummaryState }>) {
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${description}`}
       accessibilityHint={t('dashboard.sync.openProgressHint')}
-      onPress={() => router.push('/(stack)/journal/habits/progress')}
+      onPress={() => router.push(trainingOnly ? '/(stack)/journal/training/progress' : '/(stack)/journal/habits/progress')}
       style={styles.progressInformation}
     >
       {content}

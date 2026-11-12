@@ -450,6 +450,7 @@
     "noTargets": "Inga mål inställda ännu.",
     "notActiveStarts": "Inte aktiv - startar {{date}}",
     "startsOn": "Startar {{date}}",
+    "endsOn": "Slutar {{date}}",
     "days": "dagar",
     "currentStreak": "Nuvarande streak: ",
     "currentStreakDays": "{{count}} dagar",

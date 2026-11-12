@@ -3,11 +3,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, useWindowDimensions, View, ViewProps } from 'react-native';
+import { type ComposedGesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors } from '@/app/theme/Colors';
 import { globalStyles } from '@/app/theme/globalStyles';
 import BackButton from '@/components/BackButton';
+import { ThemedText } from '@/components/ThemedText';
 import { useWearableStorageSync } from '@/hooks/useWearableStorageSync';
 
 type GradientKey = keyof typeof Colors.dark.gradients;
@@ -17,6 +19,7 @@ type ContainerProps = ViewProps & {
   gradientKey?: GradientKey;
   gradientLocations?: number[];
   showBackButton?: boolean;
+  headerTitle?: string;
   onBackPress?: () => void;
   centerContent?: boolean;
   contentContainerStyle?: any;
@@ -27,12 +30,20 @@ type ContainerProps = ViewProps & {
   syncWearableOnRefresh?: boolean;
   onScroll?: ScrollViewProps['onScroll'];
   scrollEventThrottle?: number;
+  stickyHeaderIndices?: ScrollViewProps['stickyHeaderIndices'];
+  removeClippedSubviews?: ScrollViewProps['removeClippedSubviews'];
+  scrollGesture?: ComposedGesture;
 };
 
 export type ContainerScrollRef = {
   scrollToEnd(options?: { animated?: boolean }): void;
   scrollTo(options: { x?: number; y?: number; animated?: boolean }): void;
   scrollToElement(target: View): void;
+};
+
+const getDefaultPaddingTop = (showBackButton: boolean, showStepIndicator: boolean) => {
+  if (showStepIndicator) return 130;
+  return showBackButton ? 100 : 40;
 };
 
 const Container = forwardRef<ContainerScrollRef, ContainerProps>(
@@ -44,10 +55,12 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
       gradientKey = 'sunrise',
       gradientLocations,
       showBackButton = false,
+      headerTitle,
       onBackPress,
       centerContent = false,
       contentContainerStyle,
       scrollable = true,
+      scrollGesture,
       currentStep,
       totalSteps,
       footer,
@@ -89,13 +102,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
       ? (['rgba(11,16,33,0)', 'rgba(11,16,33,0.68)', 'rgba(11,16,33,0.98)'] as const)
       : (['rgba(248,245,240,0)', 'rgba(248,245,240,0.68)', 'rgba(248,245,240,1)'] as const);
     const showStepIndicator = showBackButton && !!currentStep && !!totalSteps;
-    // Dynamic paddingTop based on backbutton
-    let defaultPaddingTop = 40;
-    if (showStepIndicator) {
-      defaultPaddingTop = 130;
-    } else if (showBackButton) {
-      defaultPaddingTop = 100;
-    }
+    const defaultPaddingTop = getDefaultPaddingTop(showBackButton, showStepIndicator);
     // Merge user contentContainerStyle with centerContent and default paddings
     const mergedContentContainerStyle = [
       { flexGrow: 1, paddingHorizontal: 18, paddingBottom: 200, paddingTop: defaultPaddingTop },
@@ -116,6 +123,35 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
         {footer}
       </View>
     );
+
+    const scrollContent = (
+      <ScrollView
+        ref={internalScrollRef}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        style={[styles.scrollView, style]}
+        contentContainerStyle={mergedContentContainerStyle}
+        refreshControl={
+          syncWearableOnRefresh ? (
+            <RefreshControl
+              refreshing={isSyncing}
+              onRefresh={() => {
+                sync().catch(error => {
+                  console.warn('Wearable refresh sync failed:', error);
+                });
+              }}
+              progressViewOffset={defaultPaddingTop}
+            />
+          ) : undefined
+        }
+        {...rest}
+      >
+        {children}
+        {inlineFooter && footerContent}
+      </ScrollView>
+    );
+
+    const scrollableContent = scrollGesture ? <GestureDetector gesture={scrollGesture}>{scrollContent}</GestureDetector> : scrollContent;
 
     const content = (
       <>
@@ -141,6 +177,11 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
 
             <View style={styles.backButtonRow}>
               <BackButton onPress={onBackPress} style={styles.backButtonInline} />
+              {headerTitle ? (
+                <ThemedText type="title2" style={styles.headerTitle}>
+                  {headerTitle}
+                </ThemedText>
+              ) : null}
 
               {showStepIndicator && (
                 <Text style={[styles.stepText, { color: colors.text }]}>
@@ -168,30 +209,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
           </View>
         )}
         {scrollable ? (
-          <ScrollView
-            ref={internalScrollRef}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            style={[styles.scrollView, style]}
-            contentContainerStyle={mergedContentContainerStyle}
-            refreshControl={
-              syncWearableOnRefresh ? (
-                <RefreshControl
-                  refreshing={isSyncing}
-                  onRefresh={() => {
-                    sync().catch(error => {
-                      console.warn('Wearable refresh sync failed:', error);
-                    });
-                  }}
-                  progressViewOffset={defaultPaddingTop}
-                />
-              ) : undefined
-            }
-            {...rest}
-          >
-            {children}
-            {inlineFooter && footerContent}
-          </ScrollView>
+          scrollableContent
         ) : (
           <View style={[style, ...mergedContentContainerStyle]} {...rest}>
             {children}
@@ -269,6 +287,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+
+  headerTitle: { flex: 1, marginLeft: 8, marginRight: 10 },
 
   backButtonInline: {
     position: 'relative',
