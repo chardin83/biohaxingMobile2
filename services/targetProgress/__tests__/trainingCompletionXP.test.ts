@@ -20,3 +20,19 @@ it('rewards two eligible runs in a week and includes imported training in the sy
   expect(getTrainingCompletionClaims(synced, [plan], '2020-01-09')[key]?.xp).toBe(25);
   expect(getImportedTrainingCompletionKeys(synced, [plan])).toEqual([key]);
 });
+
+it('counts high-intensity minutes for the lactate goal without counting the full workout', () => {
+  const date = '2020-01-09';
+  const plan: PlanTipEntry = {
+    tipId: 'vigorous_exercise_lactate', startedAt: date + 'T09:00:00', editedAt: date + 'T09:00:00',
+    createdBy: 'user', editedBy: 'user', planCategory: 'training',
+  };
+  const run: TrainingLogEntry = {
+    id: 'run', date, origin: 'healthkit', activityType: 'running', durationMinutes: 123.5666666666667,
+    moderateMinutes: 123.5666666666667, intensityMinutes: 0, createdAt: date + 'T12:00:00',
+  };
+  expect(getTrainingCompletionClaims({ [date]: [run] }, [plan], date)).toEqual({});
+  expect(getTrainingCompletionClaims({ [date]: [{ ...run, intensityMinutes: 20, highIntensityMinutes: 1.9 }] }, [plan], date)).toEqual({});
+  expect(getTrainingCompletionClaims({ [date]: [{ ...run, intensityMinutes: 20, highIntensityMinutes: 2 }] }, [plan], date))
+    .toHaveProperty(`training|vigorous_exercise_lactate|daily|${date}`);
+});

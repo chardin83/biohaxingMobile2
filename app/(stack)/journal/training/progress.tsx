@@ -205,7 +205,7 @@ export default function TrainingProgressScreen() {
   };
 
   const renderTargetSummary = (target: CalculatedTrainingTarget) => {
-    const current = Number.isInteger(target.current) ? target.current : Math.round(target.current * 10) / 10;
+    const current = target.unit === 'minutes' ? Math.round(target.current) : Math.round(target.current * 10) / 10;
 
     return (
       <View key={`${target.trackingKey}-${target.unit}`} style={styles.targetRow}>

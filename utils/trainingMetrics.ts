@@ -126,14 +126,19 @@ export const buildModerateMinutesMetrics = (tracking: DailyTrainingTracking) => 
 export const buildWeightedTrainingMinutesMetrics = (tracking: DailyTrainingTracking) => buildIntensityMetric(tracking, 'weighted_training_minutes');
 
 
+export function getHighIntensityMinutes(entries: TrainingLogEntry[]): number | undefined {
+  const measured = measuredTime(entries, 'highIntensityMinutes');
+  return measured.hasData ? intervalMinutes(measured.intervals) + measured.withoutIntervals : undefined;
+}
+
 /** A subset of vigorous minutes; it must never add a third weighting to WHO totals. */
 export function buildHighIntensityMinutesMetrics(tracking: DailyTrainingTracking): MetricEntry[] {
   return Object.entries(tracking).flatMap(([date, entries]) => {
-    const measured = measuredTime(entries, 'highIntensityMinutes');
-    if (!measured.hasData) return [];
+    const minutes = getHighIntensityMinutes(entries);
+    if (minutes === undefined) return [];
     return [{
       metricId: 'high_intensity_minutes' as const,
-      value: Math.round(intervalMinutes(measured.intervals) + measured.withoutIntervals),
+      value: Math.round(minutes),
       unit: 'min', recordedAt: `${date}T00:00:00`, origin: 'training' as const,
     }];
   }).sort((a, b) => a.recordedAt.localeCompare(b.recordedAt));

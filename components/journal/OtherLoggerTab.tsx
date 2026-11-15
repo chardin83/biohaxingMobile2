@@ -247,6 +247,40 @@ export default function OtherLoggerTab({
     });
   };
 
+  const renderQuestionnaire = (item: OtherTipProgress) => {
+    const answers = lifeStyleLog[selectedDate];
+    return (
+      <View style={styles.questions}>
+        {(item.lifeStyleKeys ?? []).map((question, index) => {
+          const answer = answers?.[question];
+          return (
+            <View key={question} style={styles.question}>
+              <ThemedText style={styles.questionText}>
+                {index + 1}. {t(`common:lifeStyle.items.${question}`)}
+              </ThemedText>
+              <OptionSelector
+                compact
+                value={answer ? String(answer.value) : undefined}
+                options={[
+                  { value: 'true', label: t('common:filter.yes') },
+                  { value: 'false', label: t('common:filter.no') },
+                ]}
+                accessibilityLabel={t(`common:lifeStyle.items.${question}`)}
+                disabled={lifeStyleLoading || Boolean(lifeStyleLoadError)}
+                onChange={value => {
+                  setLifeStyleSaveError(false);
+                  logLifeStyleEntry(selectedDate, question, value === 'true').catch(() => setLifeStyleSaveError(true));
+                }}
+              />
+            </View>
+          );
+        })}
+        {lifeStyleSaveError && <ThemedText type="error">{t('common:lifeStyle.saveError')}</ThemedText>}
+        {lifeStyleLoadError && <ThemedText type="error">{t('common:' + lifeStyleLoadError)}</ThemedText>}
+      </View>
+    );
+  };
+
   const renderManualButtons = (item: OtherTipProgress) => {
     const goalLinks = tips.find(tip => tip.id === item.tipId)?.goalLinks;
     if (goalLinks?.length) {
@@ -276,112 +310,81 @@ export default function OtherLoggerTab({
       return null;
     }
 
-    if (item.inputMode === 'questionnaire') {
-      const answers = lifeStyleLog[selectedDate];
-      return (
-        <View style={styles.questions}>
-          {(item.lifeStyleKeys ?? []).map((question, index) => {
-            const answer = answers?.[question];
-            return (
-              <View key={question} style={styles.question}>
-                <ThemedText style={styles.questionText}>
-                  {index + 1}. {t(`common:lifeStyle.items.${question}`)}
-                </ThemedText>
-                <OptionSelector
-                  compact
-                  value={answer ? String(answer.value) : undefined}
-                  options={[
-                    { value: 'true', label: t('common:filter.yes') },
-                    { value: 'false', label: t('common:filter.no') },
+    switch (item.inputMode) {
+      case 'questionnaire':
+        return renderQuestionnaire(item);
+      case 'daily-check': {
+        const completedToday = isCompletedToday(item);
+
+        return (
+          <AppButton
+            icon={completedToday ? 'checkCircle' : undefined}
+            onPress={() => handleDailyToggle(item)}
+            style={[
+              styles.completeButton,
+              {
+                backgroundColor: completedToday ? colors.accentWeak : colors.overlayLight,
+              },
+            ]}
+            title={completedToday ? t('journal:otherLoggerTab.registeredToday') : t('journal:otherLoggerTab.registerToday')}
+          />
+        );
+      }
+      case 'slots': {
+        return (
+          <View style={styles.actionsRow}>
+            {item.buttonLabels.map((buttonLabel, index) => {
+              const slot = getSlotId(item, index);
+
+              const isCompleted = isHabitSlotCompleted({
+                trackingKey: item.trackingKey,
+                selectedDate,
+                slot,
+              });
+
+              const displayLabel = t(`tips:${item.tipId}.habitTargets.buttonLabels.${buttonLabel}`, {
+                defaultValue: buttonLabel,
+              });
+
+              return (
+                <AppButton
+                  key={`${item.trackingKey}-${slot}`}
+                  icon={isCompleted ? 'checkCircle' : undefined}
+                  onPress={() => handleSlotToggle(item, index)}
+                  style={[
+                    styles.completeButton,
+                    {
+                      backgroundColor: isCompleted ? colors.accentWeak : colors.overlayLight,
+                    },
                   ]}
-                  accessibilityLabel={t(`common:lifeStyle.items.${question}`)}
-                  disabled={lifeStyleLoading || Boolean(lifeStyleLoadError)}
-                  onChange={value => {
-                    setLifeStyleSaveError(false);
-                    logLifeStyleEntry(selectedDate, question, value === 'true').catch(() => setLifeStyleSaveError(true));
-                  }}
+                  title={displayLabel}
                 />
-              </View>
-            );
-          })}
-          {lifeStyleSaveError && <ThemedText type="error">{t('common:lifeStyle.saveError')}</ThemedText>}
-          {lifeStyleLoadError && <ThemedText type="error">{t('common:' + lifeStyleLoadError)}</ThemedText>}
-        </View>
-      );
+              );
+            })}
+          </View>
+        );
+      }
+      case 'number': {
+        const todayValue = getDailyHabitValue(item.trackingKey);
+        const hasValueToday = todayValue !== undefined && todayValue > 0;
+        return (
+          <AppButton
+            onPress={() => {
+              handleOpenValueSheet(item);
+            }}
+            style={[
+              styles.completeButton,
+              {
+                backgroundColor: colors.overlayLight,
+              },
+            ]}
+            title={hasValueToday ? `✓ ${todayValue} ${translateUnit(item.unit)} ${t('today')}` : t('journal:otherLoggerTab.registerToday')}
+          />
+        );
+      }
+      default:
+        return null;
     }
-    if (item.inputMode === 'daily-check') {
-      const completedToday = isCompletedToday(item);
-
-      return (
-        <AppButton
-          icon={completedToday ? 'checkCircle' : undefined}
-          onPress={() => handleDailyToggle(item)}
-          style={[
-            styles.completeButton,
-            {
-              backgroundColor: completedToday ? colors.accentWeak : colors.overlayLight,
-            },
-          ]}
-          title={completedToday ? t('journal:otherLoggerTab.registeredToday') : t('journal:otherLoggerTab.registerToday')}
-        />
-      );
-    }
-
-    if (item.inputMode === 'slots') {
-      return (
-        <View style={styles.actionsRow}>
-          {item.buttonLabels.map((buttonLabel, index) => {
-            const slot = getSlotId(item, index);
-
-            const isCompleted = isHabitSlotCompleted({
-              trackingKey: item.trackingKey,
-              selectedDate,
-              slot,
-            });
-
-            const displayLabel = t(`tips:${item.tipId}.habitTargets.buttonLabels.${buttonLabel}`, {
-              defaultValue: buttonLabel,
-            });
-
-            return (
-              <AppButton
-                key={`${item.trackingKey}-${slot}`}
-                icon={isCompleted ? 'checkCircle' : undefined}
-                onPress={() => handleSlotToggle(item, index)}
-                style={[
-                  styles.completeButton,
-                  {
-                    backgroundColor: isCompleted ? colors.accentWeak : colors.overlayLight,
-                  },
-                ]}
-                title={displayLabel}
-              />
-            );
-          })}
-        </View>
-      );
-    }
-
-    if (item.inputMode === 'number') {
-      const todayValue = getDailyHabitValue(item.trackingKey);
-      const hasValueToday = todayValue !== undefined && todayValue > 0;
-      return (
-        <AppButton
-          onPress={() => {
-            handleOpenValueSheet(item);
-          }}
-          style={[
-            styles.completeButton,
-            {
-              backgroundColor: colors.overlayLight,
-            },
-          ]}
-          title={hasValueToday ? `✓ ${todayValue} ${translateUnit(item.unit)} ${t('today')}` : t('journal:otherLoggerTab.registerToday')}
-        />
-      );
-    }
-
-    return null;
   };
 
   const formatHours = (value: number) => {

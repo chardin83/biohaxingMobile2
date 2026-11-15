@@ -27,7 +27,7 @@ import { MetricId, metrics as metricDefinitions } from '@/locales/metrics';
 import { countNewAutomaticHabitGoals, getAutomaticHabitGoalKeys } from '@/services/targetProgress/automaticHabitSummary';
 import { getCurrentNutritionCompletions, getNutritionInputSignature } from '@/services/targetProgress/completedNutritionProgress';
 import { getHabitCompletionClaims } from '@/services/targetProgress/habitCompletionXP';
-import { prepareManualHabitResult, storeAutomaticSleepResults } from '@/services/targetProgress/habitResultStorage';
+import { prepareManualHabitResult, storeAutomaticSleepResults, withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
 import { storeLifeStyleHabitResults } from '@/services/targetProgress/lifeStyleHabitResults';
 import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims } from '@/services/targetProgress/trainingCompletionXP';
 import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing';
@@ -442,20 +442,6 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
          * XP
          */
 
-        // TEMPORARY: unlock level 10 for development. Remove this block after starting the app.
-        // Save the matching XP too, so normal XP updates keep level 10 afterwards.
-        // if (__DEV__) {
-        //   const level10XP = levels.find(level => level.level === 10)?.requiredXP;
-        //   if (level10XP !== undefined && xp.myXP < level10XP) {
-        //     const addedXP = level10XP - xp.myXP;
-        //     xp.myXP = level10XP;
-        //     xp.xpBreakdown = { ...xp.xpBreakdown, education: (xp.xpBreakdown.education ?? 0) + addedXP };
-        //     await Promise.all([saveXP(xp.myXP), saveXpBreakdown(xp.xpBreakdown)]);
-        //   }
-        //   xp.myLevel = levels.findLast(level => level.requiredXP <= xp.myXP)?.level ?? 10;
-        //   await saveLevel(xp.myLevel);
-        // }
-
         setMyXPState(xp.myXP);
 
         setXpBreakdownState(xp.xpBreakdown);
@@ -471,6 +457,12 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
          */
 
         setMetricEntriesState(metrics);
+
+        // Preview the level-up modal on startup in development.
+        if (__DEV__) {
+          setNewLevelReached(3);
+          setLevelUpModalVisible(true);
+        }
       } catch (err) {
         console.error('Kunde inte ladda storage:', err);
       } finally {
@@ -981,6 +973,11 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     [metricEntriesState, dailyNutritionTrackingState, dailyTrainingTrackingState]
   );
 
+  const dailyHabitTrackingWithMetrics = useMemo(
+    () => withHRVGoalResults(dailyHabitTrackingState, combinedMetricEntries, plansState.other),
+    [dailyHabitTrackingState, combinedMetricEntries, plansState.other]
+  );
+
   const getMetricHistory = useCallback(
     (metricId: MetricId): MetricEntry[] => combinedMetricEntries.filter(entry => entry.metricId === metricId),
     [combinedMetricEntries]
@@ -1482,7 +1479,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
       updateTrainingEntry,
       removeTrainingEntry,
       clearDailyTrainingTracking,
-      dailyHabitTracking: dailyHabitTrackingState,
+      dailyHabitTracking: dailyHabitTrackingWithMetrics,
       addHabitEntry,
       updateHabitEntry,
       removeHabitEntry,
@@ -1512,7 +1509,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     }),
     // prettier-ignore
     [lifeStyle, plansState, setPlans, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
-      dailyNutritionTrackingState, addNutritionEntry, updateNutritionEntry, removeNutritionEntry, clearDailyNutritionTracking, weeklyNutritionTrackingState, setWeeklyNutritionTracking, dailyDrinkTrackingState, addDrinkEntry, updateDrinkEntry, removeDrinkEntry, clearDailyDrinkTracking, trainingPlanSettingsState, setTrainingPlanSettings, dailyTrainingTrackingState, upsertTrainingEntries, addTrainingEntry, updateTrainingEntry, removeTrainingEntry, clearDailyTrainingTracking, dailyHabitTrackingState, addHabitEntry, updateHabitEntry, removeHabitEntry, clearDailyHabitTracking, showMusicState, setShowMusic, tempPlans, setTempPlans, combinedMetricEntries, addMetricEntry, upsertMetricEntries, setMetricEntries, getMetricHistory, clearMetricEntries, healthSyncEnabledState, setHealthSyncEnabled, hasConnectedAppleHealthState, markAppleHealthConnected, hideHealthSyncPromptState, setHideHealthSyncPrompt, hideBarcodeInfoState, setHideBarcodeInfo, userProfileState, saveUserProfile, updateUserProfile, clearUserProfile]
+      dailyNutritionTrackingState, addNutritionEntry, updateNutritionEntry, removeNutritionEntry, clearDailyNutritionTracking, weeklyNutritionTrackingState, setWeeklyNutritionTracking, dailyDrinkTrackingState, addDrinkEntry, updateDrinkEntry, removeDrinkEntry, clearDailyDrinkTracking, trainingPlanSettingsState, setTrainingPlanSettings, dailyTrainingTrackingState, upsertTrainingEntries, addTrainingEntry, updateTrainingEntry, removeTrainingEntry, clearDailyTrainingTracking, dailyHabitTrackingWithMetrics, addHabitEntry, updateHabitEntry, removeHabitEntry, clearDailyHabitTracking, showMusicState, setShowMusic, tempPlans, setTempPlans, combinedMetricEntries, addMetricEntry, upsertMetricEntries, setMetricEntries, getMetricHistory, clearMetricEntries, healthSyncEnabledState, setHealthSyncEnabled, hasConnectedAppleHealthState, markAppleHealthConnected, hideHealthSyncPromptState, setHideHealthSyncPrompt, hideBarcodeInfoState, setHideBarcodeInfo, userProfileState, saveUserProfile, updateUserProfile, clearUserProfile]
   );
 
   return <StorageContext.Provider value={value}>{children}</StorageContext.Provider>;

@@ -156,7 +156,7 @@ export const TrainingPlanTargetsSection: React.FC<TrainingPlanTargetsSectionProp
   }, [tipProgress]);
 
   const renderTarget = (target: TrainingTipProgress['targets'][number]) => {
-    const actual = target.progress.current;
+    const actual = target.unit === 'minutes' ? Math.round(target.progress.current) : target.progress.current;
 
     const targetValue = target.progress.target;
 
