@@ -32,8 +32,9 @@ export default function TipGoalConfirmation({ tip }: Readonly<{ tip: Tip }>) {
   return (
     <View style={[styles.card, { backgroundColor: colors.primaryVeryWeak, borderColor: colors.primary }]}>
       {completed ? <IconSymbol name="check" size={26} color={colors.primary} /> : (
-        focused && active && <CountdownCircle seconds={confirmation.seconds} color={colors.primary} onComplete={() => {
-          logHabit({ trackingKey: key, selectedDate: toDateKey(new Date()), value: 1, slot: 'daily' });
+        focused && active && <CountdownCircle key={today} seconds={confirmation.seconds} color={colors.primary} onComplete={() => {
+          if (toDateKey(new Date()) !== today) return;
+          logHabit({ trackingKey: key, selectedDate: today, value: 1, slot: 'daily' });
         }} />
       )}
       <View style={styles.text}>

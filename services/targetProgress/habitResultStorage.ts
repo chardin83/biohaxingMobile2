@@ -123,3 +123,30 @@ export const storeAutomaticSleepResults = (
 
   return updated;
 };
+
+export const withHRVGoalResults = (
+  tracking: DailyHabitTracking,
+  entries: MetricEntry[],
+  plans: PlanTipEntry[]
+): DailyHabitTracking => {
+  const hrvPlans = plans.filter(plan => plan.tipId === 'hrv_recovery_monitoring');
+  if (!hrvPlans.length) return tracking;
+
+  let updated = tracking;
+  const dates = new Set<string>();
+  for (const entry of entries) {
+    if (entry.metricId !== 'hrv_rmssd' && entry.metricId !== 'hrv_sdnn') continue;
+    if (!Number.isFinite(entry.value) || entry.value <= 0) continue;
+    const recordedAt = new Date(entry.recordedAt);
+    if (!Number.isFinite(recordedAt.getTime())) continue;
+    const date = toDateKey(recordedAt);
+    if (dates.has(date) || !getActiveHabitTarget(hrvPlans, 'hrv_recorded', date)) continue;
+    dates.add(date);
+    if (updated === tracking) updated = { ...tracking };
+    updated[date] = {
+      ...updated[date],
+      hrv_recorded: { value: 1, isFulfilled: true, targetAmount: 1 },
+    };
+  }
+  return updated;
+};

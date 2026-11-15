@@ -78,7 +78,7 @@ export default function HabitProgressScreen() {
         title: t(`tips:${tip.id}.title`, {
           defaultValue: tip.id,
         }),
-        description: t(`tips:${tip.id}.habitTargets.description`, {
+        description: t([`tips:${tip.id}.habitTargets.${target.trackingKey}`, `tips:${tip.id}.habitTargets.description`], {
           defaultValue: '',
         }),
         amount: target.amount,

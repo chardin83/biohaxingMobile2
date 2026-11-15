@@ -3,6 +3,7 @@ import React from 'react';
 import { AppState } from 'react-native';
 
 import { tips } from '@/locales/tips';
+import { withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
 
 import TipGoalConfirmation from '../metrics/TipGoalConfirmation';
 
@@ -83,4 +84,20 @@ it('records the GI review once after five seconds and keeps it separate from HRV
 it('links the GI goal directly to its metric page with the daily confirmation context', () => {
   const gi = tips.find(item => item.id === 'glycemic_index')!;
   expect(gi.goalLinks?.[0].href).toEqual({ pathname: '/(stack)/plan/[tipId]/metric/[metricId]', params: { tipId: 'glycemic_index', metricId: 'glycemic_index' } });
+});
+
+it('tracks the recovery visit separately from the dated HRV measurement', () => {
+  render(<TipGoalConfirmation tip={tip} />);
+  act(() => jest.advanceTimersByTime(5000));
+  expect(mockLog).toHaveBeenCalledTimes(1);
+  const tracking = {
+    '2026-10-11': { hrv_recovery_review: { value: 1, isFulfilled: true } },
+  };
+  const yesterday = { metricId: 'hrv_rmssd', value: 45, unit: 'ms', recordedAt: '2026-10-10T12:00:00Z' } as const;
+  const today = { ...yesterday, metricId: 'hrv_sdnn', recordedAt: '2026-10-11T12:00:00Z' } as const;
+  const plans = mockStorage.plans.other;
+  expect(withHRVGoalResults(tracking, [yesterday], plans)['2026-10-11']).not.toHaveProperty('hrv_recorded');
+  expect(withHRVGoalResults({}, [today], plans)['2026-10-11']).toEqual({
+    hrv_recorded: { value: 1, isFulfilled: true, targetAmount: 1 },
+  });
 });

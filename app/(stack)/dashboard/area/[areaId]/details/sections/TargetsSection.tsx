@@ -57,7 +57,7 @@ export default function TargetsSection({
     ...(tip.habitTargets ?? []).map(target => ({
       ...target,
       key: target.trackingKey,
-      label: t(`tips:${tip.id}.habitTargets.description`, { defaultValue: t(`tips:${tip.title}`) }),
+      label: t([`tips:${tip.id}.habitTargets.${target.trackingKey}`, `tips:${tip.id}.habitTargets.description`], { defaultValue: t(`tips:${tip.title}`) }),
     })),
   ];
 

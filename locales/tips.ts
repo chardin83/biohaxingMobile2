@@ -116,6 +116,7 @@ export type NutrientTarget = {
   WeightedTarget;
 
 export type TrackingTarget = {
+  missedDayInfoKey?: string;
   trackingKey: string; // Dynamic counts or lists.
   // Optional dynamic guidance sent to AI for this key
   aiInstruction?: string; // Optional dynamic guidance sent to AI for this key
@@ -162,9 +163,11 @@ export type HabitTarget = {
     | 'balance_training'
     | 'nasal_breathing'
     | 'calming_music'
+    | 'hrv_recorded'
     | 'hrv_recovery_review'
     | 'glycemic_index_review';
   buttonLabels?: string[];
+  missedDayInfoKey?: string;
   lifeStyleKeys?: LifeStyleId[];
   inputMode?: HabitInputMode;
 } & BaseTarget<'minutes' | 'hours' | 'count'>;
@@ -273,7 +276,7 @@ const rawTips: Tip[] = [
     targetIconName: 'target',
     trackingTargets: [
       { trackingKey: 'glycemic_index_meals', amount: 1, unit: 'count' },
-      { trackingKey: 'glycemic_index_review', amount: 1, unit: 'count' },
+      { trackingKey: 'glycemic_index_review', amount: 1, unit: 'count', missedDayInfoKey: 'tips:missedDayGoal' },
     ],
     goalLinks: [
       {
@@ -1268,7 +1271,16 @@ const rawTips: Tip[] = [
     timeRule: 'anytime',
     targetPeriod: 'daily',
     targetIconName: 'target',
-    habitTargets: [{ trackingKey: 'hrv_recovery_review', amount: 1, unit: 'count', inputMode: 'daily-check' }],
+    habitTargets: [
+      { trackingKey: 'hrv_recorded', amount: 1, unit: 'count', inputMode: 'automatic' },
+      {
+        trackingKey: 'hrv_recovery_review',
+        amount: 1,
+        unit: 'count',
+        inputMode: 'daily-check',
+        missedDayInfoKey: 'tips:missedDayGoal',
+      },
+    ],
     goalLinks: [
       {
         id: 'recovery-status',

@@ -22,6 +22,7 @@ import DiscreetButton from '../ui/DiscreetButton';
 import { IconSymbol } from '../ui/IconSymbol';
 import OptionSelector from '../ui/inputs/OptionSelector';
 import JournalGoalAnchor from './JournalGoalAnchor';
+import MissedDayGoalInfo from './MissedDayGoalInfo';
 import ProgressButton from './ProgressButton';
 import { RegisterHabitValueBottomSheet } from './RegisterHabitValueBottomSheet';
 import TipTitleLink from './TipTitleLink';
@@ -38,6 +39,7 @@ type OtherTipProgress = {
   isFulfilled: boolean;
   canMarkManually: boolean;
   buttonLabels: string[];
+  missedDayInfoKey?: string;
   lifeStyleKeys?: readonly LifeStyleId[];
   inputMode?: HabitInputMode;
   history: {
@@ -51,6 +53,7 @@ type OtherTargetDefinition = HabitTargetDefinition & {
   title: string;
   description: string;
   buttonLabels: string[];
+  missedDayInfoKey?: string;
   inputMode?: HabitInputMode;
 };
 
@@ -140,11 +143,12 @@ export default function OtherLoggerTab({
           defaultValue: tip.id,
         }),
 
-        description: t(`tips:${tip.id}.habitTargets.description`, {
+        description: t([`tips:${tip.id}.habitTargets.${target.trackingKey}`, `tips:${tip.id}.habitTargets.description`], {
           defaultValue: '',
         }),
 
         buttonLabels: target.buttonLabels ?? [],
+        missedDayInfoKey: target.missedDayInfoKey,
       }));
     });
   }, [plans.other, t, selectedDate]);
@@ -192,6 +196,7 @@ export default function OtherLoggerTab({
         isFulfilled: item.progress.isFulfilled,
         canMarkManually: item.trackingKey !== 'sleep_duration' && item.inputMode !== 'automatic',
         buttonLabels: item.buttonLabels,
+        missedDayInfoKey: item.missedDayInfoKey,
         inputMode: item.inputMode,
         lifeStyleKeys: item.lifeStyleKeys,
         history,
@@ -393,9 +398,8 @@ export default function OtherLoggerTab({
         : undefined;
     let statusLabel = item.isFulfilled ? t('journal:otherTips.fulfilled') : t('journal:otherTips.notFulfilled');
     if (sleepAssessment) statusLabel = t(`journal:otherTips.sleepSchedule.${sleepAssessment.status}`);
-    const progressText = item.unit === 'hours'
-      ? `${formatHours(item.actual)} / ${formatHours(item.target)}`
-      : `${item.actual} / ${item.target} ${translateUnit(item.unit)}`;
+    const progressText =
+      item.unit === 'hours' ? `${formatHours(item.actual)} / ${formatHours(item.target)}` : `${item.actual} / ${item.target} ${translateUnit(item.unit)}`;
     return (
       <JournalGoalAnchor tipId={item.tipId} key={`${item.tipId}-${item.trackingKey}`} style={styles.tip}>
         <View style={styles.header}>
@@ -417,9 +421,7 @@ export default function OtherLoggerTab({
         <View style={styles.statusRow}>
           <ThemedText type="caption">{statusLabel}</ThemedText>
           <ThemedText type="explainer">
-            {item.inputMode === 'questionnaire'
-              ? t(`tips:${item.tipId}.habitTargets.progress`, { count: item.actual, total: item.target })
-              : progressText}
+            {item.inputMode === 'questionnaire' ? t(`tips:${item.tipId}.habitTargets.progress`, { count: item.actual, total: item.target }) : progressText}
           </ThemedText>
         </View>
         {sleepAssessment && sleepAssessment.status !== 'noData' && (
@@ -446,6 +448,7 @@ export default function OtherLoggerTab({
             ))}
           </View>
         )}
+        <MissedDayGoalInfo infoKey={item.missedDayInfoKey} fulfilled={item.isFulfilled} dateKey={selectedDate} />
         {renderManualButtons(item)}
       </JournalGoalAnchor>
     );

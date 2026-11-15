@@ -21,6 +21,7 @@ import AppButton from '../ui/AppButton';
 import { Card } from '../ui/Card';
 import DiscreetButton from '../ui/DiscreetButton';
 import JournalGoalAnchor from './JournalGoalAnchor';
+import MissedDayGoalInfo from './MissedDayGoalInfo';
 import ProgressButton from './ProgressButton';
 import TipTitleLink from './TipTitleLink';
 
@@ -67,7 +68,8 @@ const TipProgressRow: React.FC<TipProgressRowProps> = ({
   language,
   router,
 }) => {
-  const goalLinks = tips.find(definition => definition.id === tip.tipId)?.goalLinks;
+  const definition = tips.find(item => item.id === tip.tipId);
+  const goalLinks = definition?.goalLinks;
   const tipKey = getTipProgressKey(tip);
   const completionAnim = getCompletionAnimValue(tipKey);
   const dateKey = tip.dateKey ?? toDateKey(new Date());
@@ -154,7 +156,14 @@ const TipProgressRow: React.FC<TipProgressRowProps> = ({
             </ThemedText>
           ) : (
             tip.targets.map(target => (
-              <TipTarget key={`${tip.tipId}-${target.tag}-${target.unit}-${target.period}`} tip={tip} target={target} colors={colors} />
+              <React.Fragment key={`${tip.tipId}-${target.tag}-${target.unit}-${target.period}`}>
+                <TipTarget tip={tip} target={target} colors={colors} />
+                <MissedDayGoalInfo
+                  infoKey={definition?.trackingTargets?.find(item => item.trackingKey === target.tag)?.missedDayInfoKey}
+                  fulfilled={target.isMet}
+                  dateKey={dateKey}
+                />
+              </React.Fragment>
             ))
           )}
           {!isNotActiveYet &&
