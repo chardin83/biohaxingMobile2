@@ -1,6 +1,24 @@
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#00FFFF'; // anpassad till din accentfärg
 
+export const levelUpShieldColors = {
+  halo: '#ffad32',
+  rimHighlight: '#fff8ca',
+  rimGold: '#ffcd55',
+  rimShadow: '#d97b06',
+  rimLight: '#ffe778',
+  faceHighlight: '#29c5bc',
+  faceMidtone: '#063841',
+  faceShadow: '#0a262d',
+  arrowHighlight: '#fff5aa',
+  arrowShadow: '#f39309',
+  haloRing: '#ffbd53',
+  rimOutline: '#fff4ae',
+  arrowOutline: '#ffeaa1',
+  text: '#fff8df',
+  stars: '#ffdf73',
+} as const;
+
 export const Colors = {
   light: {
     dashboardSync: {
@@ -144,6 +162,9 @@ export const Colors = {
     goldenGlowButtonGlow: 'rgba(255, 170, 60, 0.9)',
 
     gold: 'rgba(255,215,100,0.95)',
+    levelUpLineGold: '#ffad27',
+    goldSwitchTrack: '#dca536',
+    goldSwitchBorder: '#ffd36b',
     goldText: '#856000',
     premium: '#856000',
     goldSoft: 'rgba(255,215,100,0.75)',
@@ -337,6 +358,9 @@ export const Colors = {
     goldenGlowButtonGlow: 'rgba(255, 180, 80, 0.8)',
 
     gold: 'rgba(255,215,100,0.95)',
+    levelUpLineGold: '#ffad27',
+    goldSwitchTrack: '#dca536',
+    goldSwitchBorder: '#ffd36b',
     goldText: 'rgba(255,215,100,0.95)',
     premium: 'rgba(255,215,100,0.95)',
     goldSoft: 'rgba(255,215,100,0.75)',

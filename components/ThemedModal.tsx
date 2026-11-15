@@ -14,6 +14,8 @@ import { SaveCancelButtons } from './ui/SaveCancelButtons';
 interface ThemedModalProps {
   visible: boolean;
   title: React.ReactNode;
+  backdropDecoration?: React.ReactNode;
+  headerAccessory?: React.ReactNode;
   titleColor?: string;
   iconName?: IconSymbolName;
   iconColor?: string;
@@ -31,6 +33,8 @@ interface ThemedModalProps {
 export const ThemedModal = ({
   visible,
   title,
+  backdropDecoration,
+  headerAccessory,
   titleColor,
   iconName,
   iconColor,
@@ -48,6 +52,7 @@ export const ThemedModal = ({
   return (
     <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
       <BlurView intensity={25} tint={dark ? 'dark' : 'light'} style={styles.overlay}>
+        {backdropDecoration}
         <View
           accessibilityViewIsModal
           onAccessibilityEscape={onClose}
@@ -60,6 +65,7 @@ export const ThemedModal = ({
             style,
           ]}
         >
+          {headerAccessory}
           {iconName && <IconSymbol name={iconName} size={40} color={iconColor ?? colors.warning} />}
           <ThemedText accessibilityRole="header" type="title2" style={[styles.title, { color: titleColor ?? colors.primary }]}>
             {title}

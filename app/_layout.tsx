@@ -83,7 +83,6 @@ export default function RootLayout() {
     <GestureHandlerRootView style={globalStyles.flex1}>
       <ThemeProvider value={theme}>
         <SparksProvider>
-          <SparksOverlay />
           <MusicProvider>
             <WearableProvider>
               <SessionProvider>
@@ -159,6 +158,7 @@ export default function RootLayout() {
               </SessionProvider>
             </WearableProvider>
           </MusicProvider>
+          <SparksOverlay />
         </SparksProvider>
       </ThemeProvider>
     </GestureHandlerRootView>

@@ -1,3 +1,4 @@
+import { useTheme } from '@react-navigation/native';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -6,11 +7,15 @@ import { useStorage } from '@/app/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import ThemedSwitch from '@/components/ui/inputs/ThemedSwitch';
 
+import { LevelUpGoldLine } from './LevelUpGoldLine';
+import { LevelUpShield } from './LevelUpShield';
 import { useMusic } from './MusicContext';
+import Sparks from './Sparks';
 import { useSparks } from './SparksContext';
 import { ThemedModal } from './ThemedModal';
 
 export default function GlobalLevelUpModal() {
+  const { colors } = useTheme();
   const { t } = useTranslation(['levels']);
   const { levelUpModalVisible, setLevelUpModalVisible, newLevelReached, clearNewLevelReached } = useStorage();
   // Hämta och spara showMusic i StorageContext eller AsyncStorage för att minnas valet
@@ -19,17 +24,16 @@ export default function GlobalLevelUpModal() {
   const { play, stop } = useMusic();
   const { triggerSparks } = useSparks();
 
-  // Spela musik och visa sparks direkt när modalen öppnas
+  // Spela musik när modalen öppnas
   useEffect(() => {
     if (levelUpModalVisible && newLevelReached) {
-      triggerSparks();
       if (showMusic) {
         play().catch(error => {
           console.warn('Failed to play level-up music:', error);
         });
       }
     }
-  }, [levelUpModalVisible, newLevelReached, play, showMusic, triggerSparks]);
+  }, [levelUpModalVisible, newLevelReached, play, showMusic]);
 
   // Spara användarens val
   const handleToggleMusic = async (value: boolean) => {
@@ -42,29 +46,50 @@ export default function GlobalLevelUpModal() {
   const handleClose = () => {
     setLevelUpModalVisible(false);
     clearNewLevelReached();
+    triggerSparks();
   };
 
   return (
     <ThemedModal
       visible={levelUpModalVisible}
+      backdropDecoration={<Sparks behindContent />}
       title={t('levelUp.title')}
+      style={styles.modal}
+      headerAccessory={
+        <View style={styles.shield}>
+          <LevelUpShield level={newLevelReached} label={t('levelUp.level').toLocaleUpperCase()} />
+        </View>
+      }
       okLabel={t('common:ok')}
       onSave={handleClose}
+      onSaveGlow
       showCancelButton={false}
       onClose={() => {}}
     >
       <ThemedText type="title3" style={styles.levelText}>
-        {t(`${newLevelReached}`)} ({t('levelUp.level')} {newLevelReached})
+        {t(`${newLevelReached}`)}
       </ThemedText>
+      <LevelUpGoldLine />
       <View style={styles.musicRow}>
         <ThemedText style={styles.musicLabel}>Musik</ThemedText>
-        <ThemedSwitch value={showMusic} onValueChange={handleToggleMusic} />
+        <View style={[styles.musicSwitchBorder, { borderColor: colors.goldSwitchBorder }]}>
+          <ThemedSwitch value={showMusic} onValueChange={handleToggleMusic} activeTrackColor={colors.goldSwitchTrack} />
+        </View>
       </View>
     </ThemedModal>
   );
 }
 
 const styles = StyleSheet.create({
+  modal: {
+    marginTop: 108,
+  },
+  shield: {
+    width: '100%',
+    maxWidth: 238,
+    marginTop: -134,
+    marginBottom: 8,
+  },
   levelText: {
     textAlign: 'center',
   },
@@ -72,7 +97,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 16,
+    paddingBottom: 10,
     justifyContent: 'center',
+  },
+  musicSwitchBorder: {
+    borderWidth: 1,
+    borderRadius: 24,
   },
   musicLabel: {
     marginRight: 8,

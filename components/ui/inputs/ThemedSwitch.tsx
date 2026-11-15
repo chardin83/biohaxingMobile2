@@ -6,10 +6,11 @@ type Props = Readonly<{
   value: boolean;
   onValueChange: (v: boolean) => void;
   disabled?: boolean;
+  activeTrackColor?: string;
   style?: any;
 }>;
 
-export default function ThemedSwitch({ value, onValueChange, disabled = false, style }: Props) {
+export default function ThemedSwitch({ value, onValueChange, disabled = false, activeTrackColor, style }: Props) {
   const { colors } = useTheme();
 
   return (
@@ -17,10 +18,10 @@ export default function ThemedSwitch({ value, onValueChange, disabled = false, s
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
-     trackColor={{
-              false: colors.secondary,
-              true: colors.progressBar,
-            }}
+      trackColor={{
+        false: colors.secondary,
+        true: activeTrackColor ?? colors.progressBar,
+      }}
       thumbColor={colors.text}
       ios_backgroundColor={colors.cardBackground}
       style={style}
