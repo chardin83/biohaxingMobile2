@@ -4,6 +4,7 @@ import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims } from '
 
 it('rewards two eligible runs in a week and includes imported training in the sync summary', () => {
   const plan: PlanTipEntry = {
+    id: 'plan-zone2_slow_running',
     tipId: 'zone2_slow_running', startedAt: '2020-01-07T09:00:00', editedAt: '2020-01-07T09:00:00',
     createdBy: 'user', editedBy: 'user', planCategory: 'training',
   };
@@ -24,6 +25,7 @@ it('rewards two eligible runs in a week and includes imported training in the sy
 it('counts high-intensity minutes for the lactate goal without counting the full workout', () => {
   const date = '2020-01-09';
   const plan: PlanTipEntry = {
+    id: 'plan-vigorous_exercise_lactate',
     tipId: 'vigorous_exercise_lactate', startedAt: date + 'T09:00:00', editedAt: date + 'T09:00:00',
     createdBy: 'user', editedBy: 'user', planCategory: 'training',
   };

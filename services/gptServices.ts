@@ -2,7 +2,7 @@
 import debug from 'debug';
 import { t } from 'i18next';
 
-import { type ArchivedPlansByCategory, PlansByCategory } from '@/app/context/storage/plans/planTypes';
+import { type ArchivedPlansByCategory, type PlanDraft, PlansByCategory } from '@/app/context/storage/plans/planTypes';
 import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
 import { ReasonSummary } from '@/app/context/StorageContext';
 import { GPTResponse } from '@/app/domain/GPTResponse';
@@ -470,10 +470,10 @@ type PlanTipPayload = {
 };
 
 export interface CreatePlanResponse {
-  plans: PlansByCategory;
+  plans: PlanDraft;
 }
 
-function extractPlansFromResponse(raw: any): PlansByCategory | null {
+function extractPlansFromResponse(raw: any): PlanDraft | null {
   // Om server redan returnerar { plans }
   if (raw?.plans) return raw.plans;
 
@@ -525,15 +525,19 @@ function normalizeReasonSummary(value: any): ReasonSummary {
   return { text, createdAt };
 }
 
+type CreatePlanOptions = {
+  userProfile: UserProfile;
+  profileSharing: ProfileSharing;
+  archivedPlans?: ArchivedPlansByCategory;
+};
+
 export async function createPlan(
   plans: PlansByCategory,
   goals: string[],
   myLevel: number,
   locale: 'sv' | 'en',
   userAreas: string[],
-  userProfile: UserProfile,
-  profileSharing: ProfileSharing,
-  archivedPlans?: ArchivedPlansByCategory
+  { userProfile, profileSharing, archivedPlans }: CreatePlanOptions
 ): Promise<CreatePlanResponse> {
   const profile = getSharedPlanProfile(userProfile, profileSharing);
   if (profile.age === undefined) throw new Error('createPlan: age is required');

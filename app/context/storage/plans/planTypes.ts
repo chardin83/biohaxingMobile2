@@ -5,7 +5,7 @@ import type { TrainingActivityFilter, TrainingIntensityFilter } from '@/types/tr
 
 export type PlanTipEntry = {
   startedAt: string;
-  id?: string;
+  id: string;
   createdBy: string;
   editedAt: string;
   editedBy: string;
@@ -33,6 +33,14 @@ export type PlansByCategory = {
   nutrition: PlanTipEntry[];
   other: PlanTipEntry[];
   reasonSummary: ReasonSummary;
+};
+
+export type PlanDraftTip = Omit<PlanTipEntry, 'id'> & { id?: string };
+
+export type PlanDraft = Omit<PlansByCategory, 'training' | 'nutrition' | 'other'> & {
+  training: PlanDraftTip[];
+  nutrition: PlanDraftTip[];
+  other: PlanDraftTip[];
 };
 
 export type ArchivedPlansByCategory = {

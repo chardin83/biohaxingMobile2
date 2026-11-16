@@ -158,7 +158,7 @@ it('only completes onboarding after accepting the generated plan', async () => {
   const screen = render(<OnboardingPlan />);
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith(generated));
-  expect(mockGenerate.mock.calls[0][5]).toMatchObject({ birthDate: '1990-01-01', biologicalSex: 'female' });
+  expect(mockGenerate.mock.calls[0][5].userProfile).toMatchObject({ birthDate: '1990-01-01', biologicalSex: 'female' });
   expect(mockComplete).not.toHaveBeenCalled();
   mockTempPlans = generated;
   screen.rerender(<OnboardingPlan />);
@@ -211,7 +211,7 @@ it.each([true, false])('only provides archives when the optional permission is %
   const screen = render(<OnboardingPlan />);
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(mockGenerate).toHaveBeenCalled());
-  expect(mockGenerate.mock.calls[0][7]).toEqual(share ? mockArchives : undefined);
+  expect(mockGenerate.mock.calls[0][5].archivedPlans).toEqual(share ? mockArchives : undefined);
 });
 it('does not generate without interests consent', () => {
   mockShareInterests = false;
@@ -304,4 +304,17 @@ it('marks tip cards red after accepting without selections and clears errors whe
   expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === 'red')).toHaveLength(0);
   fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockComplete).toHaveBeenCalledWith(true);
+});
+
+it('skips a supplement already present in another plan when accepting a draft', () => {
+  const supplement = { id: 'magnesium', name: 'Magnesium', quantity: '1', unit: 'capsule' };
+  const evening = { name: 'Kväll', prefferedTime: '22:00', notify: false, supplements: [{ supplement }] };
+  const morning = { ...evening, name: 'Morgon', prefferedTime: '08:00' };
+  mockTempPlans = { ...mockPlans, supplements: [morning] };
+
+  const screen = render(<OnboardingPlan />);
+  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+
+  const updatePlans = mockSetPlans.mock.calls[0][0];
+  expect(updatePlans({ ...mockPlans, supplements: [evening] }).supplements).toEqual([evening]);
 });

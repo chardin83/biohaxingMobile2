@@ -2,13 +2,53 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { getStorageSize } from '../shared/storageSize';
 import { PlanStorage } from './planStore';
-import { type ArchivedPlansByCategory, EMPTY_ARCHIVED_PLANS, EMPTY_PLANS, type PlansByCategory, type ReasonSummary, TrainingPlanSettings } from './planTypes';
+import { type ArchivedPlansByCategory, EMPTY_ARCHIVED_PLANS, EMPTY_PLANS, type PlansByCategory, type PlanDraftTip, type ReasonSummary, TrainingPlanSettings } from './planTypes';
 
 const STORAGE_KEYS = {
   PLANS: 'plans',
   ARCHIVED_PLANS: 'archivedPlans',
   TRAINING_PLAN_SETTINGS: 'trainingPlanSettings',
 } as const;
+
+// Serialize storage operations so a migration cannot overwrite a newer save or clear.
+let planStorageOperation: Promise<unknown> = Promise.resolve();
+
+function runPlanStorageOperation<T>(operation: () => Promise<T>): Promise<T> {
+  const result = planStorageOperation.then(operation);
+  planStorageOperation = result.catch(() => undefined);
+  return result;
+}
+
+function migrateTipIds<T extends PlanDraftTip>(
+  items: T[],
+  group: string,
+  markChanged: () => void,
+): (T & { id: string })[] {
+  const usedIds = new Set(items.map(item => item.id));
+  return items.map(item => {
+    if (typeof item.id === 'string' && item.id.trim()) return { ...item, id: item.id };
+
+    const prefix = `legacy:${JSON.stringify([group, item.tipId, item.startedAt])}`;
+    let sequence = 1;
+    let id = `${prefix}:${sequence}`;
+    while (usedIds.has(id)) {
+      sequence += 1;
+      id = `${prefix}:${sequence}`;
+    }
+    usedIds.add(id);
+    markChanged();
+    return { ...item, id };
+  });
+}
+
+async function persistTipIdMigration(key: string, plans: PlansByCategory | ArchivedPlansByCategory) {
+  try {
+    await AsyncStorage.setItem(key, JSON.stringify(plans));
+  } catch (error) {
+    // Keep the data readable and retry the same IDs on the next read.
+    console.warn('planStorage: failed to persist migrated tip IDs', error);
+  }
+}
 
 const normalizeReasonSummary = (value: unknown): ReasonSummary => {
   if (!value) {
@@ -40,7 +80,7 @@ const normalizeReasonSummary = (value: unknown): ReasonSummary => {
   };
 };
 
-const normalizePlans = (raw: string | null): PlansByCategory => {
+const normalizePlans = (raw: string | null, markChanged: () => void): PlansByCategory => {
   if (!raw) {
     return EMPTY_PLANS;
   }
@@ -59,9 +99,9 @@ const normalizePlans = (raw: string | null): PlansByCategory => {
 
     return {
       supplements: Array.isArray(parsed?.supplements) ? parsed.supplements : [],
-      training: Array.isArray(parsed?.training) ? parsed.training : [],
-      nutrition: Array.isArray(parsed?.nutrition) ? parsed.nutrition : [],
-      other: Array.isArray(parsed?.other) ? parsed.other : [],
+      training: migrateTipIds<PlanDraftTip>(Array.isArray(parsed?.training) ? parsed.training : [], 'active:training', markChanged),
+      nutrition: migrateTipIds<PlanDraftTip>(Array.isArray(parsed?.nutrition) ? parsed.nutrition : [], 'active:nutrition', markChanged),
+      other: migrateTipIds<PlanDraftTip>(Array.isArray(parsed?.other) ? parsed.other : [], 'active:other', markChanged),
       reasonSummary: normalizeReasonSummary(parsed?.reasonSummary),
     };
   } catch (error) {
@@ -71,7 +111,7 @@ const normalizePlans = (raw: string | null): PlansByCategory => {
   }
 };
 
-const normalizeArchivedPlans = (raw: string | null): ArchivedPlansByCategory => {
+const normalizeArchivedPlans = (raw: string | null, markChanged: () => void): ArchivedPlansByCategory => {
   if (!raw) {
     return EMPTY_ARCHIVED_PLANS;
   }
@@ -109,9 +149,9 @@ const normalizeArchivedPlans = (raw: string | null): ArchivedPlansByCategory => 
     });
 
     return {
-      training: Array.isArray(parsed?.training) ? parsed.training : [],
-      nutrition: Array.isArray(parsed?.nutrition) ? parsed.nutrition : [],
-      other: Array.isArray(parsed?.other) ? parsed.other : [],
+      training: migrateTipIds<PlanDraftTip & { endedAt: string }>(Array.isArray(parsed?.training) ? parsed.training : [], 'archived:training', markChanged),
+      nutrition: migrateTipIds<PlanDraftTip & { endedAt: string }>(Array.isArray(parsed?.nutrition) ? parsed.nutrition : [], 'archived:nutrition', markChanged),
+      other: migrateTipIds<PlanDraftTip & { endedAt: string }>(Array.isArray(parsed?.other) ? parsed.other : [], 'archived:other', markChanged),
       supplements,
     };
   } catch (error) {
@@ -121,19 +161,22 @@ const normalizeArchivedPlans = (raw: string | null): ArchivedPlansByCategory => 
   }
 };
 
-export const getPlans = async (): Promise<PlansByCategory> => {
+export const getPlans = (): Promise<PlansByCategory> => runPlanStorageOperation(async () => {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEYS.PLANS);
 
-    return normalizePlans(raw);
+    let migrated = false;
+    const plans = normalizePlans(raw, () => { migrated = true; });
+    if (migrated) await persistTipIdMigration(STORAGE_KEYS.PLANS, plans);
+    return plans;
   } catch (error) {
     console.warn('planStorage: failed to load plans', error);
 
     return EMPTY_PLANS;
   }
-};
+});
 
-export const savePlans = async (plans: PlansByCategory): Promise<void> => {
+export const savePlans = (plans: PlansByCategory): Promise<void> => runPlanStorageOperation(async () => {
   try {
     const normalized: PlansByCategory = {
       ...EMPTY_PLANS,
@@ -151,21 +194,24 @@ export const savePlans = async (plans: PlansByCategory): Promise<void> => {
 
     throw error;
   }
-};
+});
 
-export const getArchivedPlans = async (): Promise<ArchivedPlansByCategory> => {
+export const getArchivedPlans = (): Promise<ArchivedPlansByCategory> => runPlanStorageOperation(async () => {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEYS.ARCHIVED_PLANS);
 
-    return normalizeArchivedPlans(raw);
+    let migrated = false;
+    const plans = normalizeArchivedPlans(raw, () => { migrated = true; });
+    if (migrated) await persistTipIdMigration(STORAGE_KEYS.ARCHIVED_PLANS, plans);
+    return plans;
   } catch (error) {
     console.warn('planStorage: failed to load archived plans', error);
 
     return EMPTY_ARCHIVED_PLANS;
   }
-};
+});
 
-export const saveArchivedPlans = async (plans: ArchivedPlansByCategory): Promise<void> => {
+export const saveArchivedPlans = (plans: ArchivedPlansByCategory): Promise<void> => runPlanStorageOperation(async () => {
   try {
     await AsyncStorage.setItem(STORAGE_KEYS.ARCHIVED_PLANS, JSON.stringify(plans));
   } catch (error) {
@@ -173,7 +219,7 @@ export const saveArchivedPlans = async (plans: ArchivedPlansByCategory): Promise
 
     throw error;
   }
-};
+});
 
 export const getTrainingPlanSettings = async (): Promise<Record<string, TrainingPlanSettings>> => {
   try {
@@ -197,7 +243,7 @@ export const saveTrainingPlanSettings = async (value: Record<string, TrainingPla
   }
 };
 
-export const clearPlansStorage = async (): Promise<void> => {
+export const clearPlansStorage = (): Promise<void> => runPlanStorageOperation(async () => {
   try {
     await AsyncStorage.removeItem(STORAGE_KEYS.PLANS);
   } catch (error) {
@@ -205,9 +251,9 @@ export const clearPlansStorage = async (): Promise<void> => {
 
     throw error;
   }
-};
+});
 
-export const clearArchivedPlansStorage = async (): Promise<void> => {
+export const clearArchivedPlansStorage = (): Promise<void> => runPlanStorageOperation(async () => {
   try {
     await AsyncStorage.removeItem(STORAGE_KEYS.ARCHIVED_PLANS);
   } catch (error) {
@@ -215,7 +261,7 @@ export const clearArchivedPlansStorage = async (): Promise<void> => {
 
     throw error;
   }
-};
+});
 
 export const clearTrainingPlanSettingsStorage = async (): Promise<void> => {
   try {

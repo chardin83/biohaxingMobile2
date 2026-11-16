@@ -52,6 +52,7 @@ function plansFor(categories: readonly GoalCategory[]): PlansByCategory {
   for (const category of categories) {
     const tip = tips.find(item => item.targetPeriod && item.planCategory?.includes(category));
     const entry: PlanTipEntry = {
+      id: `plan-${tip!.id}`,
       tipId: tip!.id,
       startedAt: '2026-01-01',
       planCategory: category,

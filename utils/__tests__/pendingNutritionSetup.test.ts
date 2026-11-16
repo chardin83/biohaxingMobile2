@@ -5,7 +5,7 @@ import { getPendingNutritionSetupTipId } from '@/utils/pendingNutritionSetup';
 import { isNutritionTipUntracked } from '@/utils/untrackedNutritionTips';
 
 const plan = (tipId: string): PlansByCategory['nutrition'] => [
-  { tipId, startedAt: '2026-10-25', createdBy: 'user', editedBy: 'user', editedAt: '2026-10-25', planCategory: 'nutrition' },
+  { id: `plan-${tipId}`, tipId, startedAt: '2026-10-25', createdBy: 'user', editedBy: 'user', editedAt: '2026-10-25', planCategory: 'nutrition' },
 ];
 const profile: UserProfile = {
   birthDate: '1990-01-01',

@@ -5,6 +5,7 @@ import { prepareManualHabitResult, storeAutomaticSleepResults } from '@/services
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 
 const plan = (tipId: string, start = '2020-01-02'): PlanTipEntry => ({
+  id: `plan-${tipId}`,
   tipId,
   startedAt: `${start}T12:00:00`,
   planCategory: 'other',

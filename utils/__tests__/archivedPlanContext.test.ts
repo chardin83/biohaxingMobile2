@@ -6,6 +6,7 @@ it('provides tried tip and supplement IDs and dates without private comments', (
   const entries: ArchivedPlansByCategory = {
     training: [
       {
+        id: 'plan-daily-walk',
         tipId: 'daily_walk',
         startedAt: '2026-09-01',
         endedAt: '2026-10-01',

@@ -2,6 +2,7 @@ import { act, render } from '@testing-library/react-native';
 import React from 'react';
 import { AppState } from 'react-native';
 
+import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
 
@@ -10,7 +11,22 @@ import TipGoalConfirmation from '../metrics/TipGoalConfirmation';
 const tip = tips.find(item => item.id === 'hrv_recovery_monitoring')!;
 
 const mockLog = jest.fn();
-const mockStorage = { plans: { other: [{ tipId: 'hrv_recovery_monitoring', startedAt: '2026-01-01' }], nutrition: [] as { tipId: string; startedAt: string }[] }, dailyHabitTracking: {} as Record<string, Record<string, { isFulfilled: boolean }>> };
+const makePlan = (tipId: string, startedAt: string, planCategory: PlanTipEntry['planCategory']): PlanTipEntry => ({
+  id: `plan-${tipId}`,
+  tipId,
+  startedAt,
+  planCategory,
+  createdBy: 'user',
+  editedAt: startedAt,
+  editedBy: 'user',
+});
+const mockStorage = {
+  plans: {
+    other: [makePlan('hrv_recovery_monitoring', '2026-01-01', 'other')],
+    nutrition: [] as PlanTipEntry[],
+  },
+  dailyHabitTracking: {} as Record<string, Record<string, { isFulfilled: boolean }>>,
+};
 jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => mockStorage }));
 jest.mock('@/hooks/useHabitTracking', () => ({ useHabitTracking: () => ({ logHabit: mockLog }) }));
 jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
@@ -24,7 +40,7 @@ beforeEach(() => {
   mockLog.mockClear();
   mockStorage.dailyHabitTracking = {};
   mockStorage.plans.nutrition = [];
-  mockStorage.plans.other = [{ tipId: 'hrv_recovery_monitoring', startedAt: '2026-01-01' }];
+  mockStorage.plans.other = [makePlan('hrv_recovery_monitoring', '2026-01-01', 'other')];
 });
 afterEach(() => jest.useRealTimers());
 
@@ -41,7 +57,7 @@ it('records today after five seconds and displays the persisted confirmation', (
 });
 
 it('does not start a countdown before the tip was added', () => {
-  mockStorage.plans.other = [{ tipId: 'hrv_recovery_monitoring', startedAt: '2026-10-12' }];
+  mockStorage.plans.other = [makePlan('hrv_recovery_monitoring', '2026-10-12', 'other')];
   const screen = render(<TipGoalConfirmation tip={tip} />);
   expect(screen.queryByTestId('countdown-circle')).toBeNull();
   act(() => jest.advanceTimersByTime(5000));
@@ -67,7 +83,7 @@ it('does not show a confirmation for a tip without that configuration', () => {
 it('records the GI review once after five seconds and keeps it separate from HRV', () => {
   const gi = tips.find(item => item.id === 'glycemic_index')!;
   mockStorage.plans.other = [];
-  mockStorage.plans.nutrition = [{ tipId: 'glycemic_index', startedAt: '2026-01-01' }];
+  mockStorage.plans.nutrition = [makePlan('glycemic_index', '2026-01-01', 'nutrition')];
   const screen = render(<TipGoalConfirmation tip={gi} />);
   act(() => jest.advanceTimersByTime(4900));
   expect(mockLog).not.toHaveBeenCalled();

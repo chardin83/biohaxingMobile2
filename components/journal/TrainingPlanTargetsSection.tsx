@@ -13,8 +13,8 @@ import { Card } from '@/components/ui/Card';
 import DiscreetButton from '@/components/ui/DiscreetButton';
 import { useTargetProgressList } from '@/hooks/useTargetProgressList';
 import { tips } from '@/locales/tips';
-import { toDateKey } from '@/utils/dateUtils';
 import type { TargetPeriod, TrainingTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
+import { toDateKey } from '@/utils/dateUtils';
 
 import JournalGoalAnchor from './JournalGoalAnchor';
 import ProgressButton from './ProgressButton';

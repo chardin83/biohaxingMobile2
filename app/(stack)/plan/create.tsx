@@ -65,10 +65,6 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
     setHasCompletedOnboarding(true);
     router.replace('/dashboard');
   };
-  const [showAllReason, setShowAllReason] = React.useState(false);
-  const reasonSummary = tempPlans?.reasonSummary?.text ?? '';
-  const reasonTooLong = reasonSummary.length > 300; // Justera om du vill, eller mät rader
-
   type ApprovalsState = {
     supplements: Record<string, boolean>;
     training: Record<string, boolean>;
@@ -170,22 +166,43 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
   }, [tempPlans, plans]);
 
   const existingSupplementItems = useMemo(
-    () => (plans ? (plans.supplements ?? []).flatMap(plan => (plan.supplements ?? []).map(sup => `${sup.supplement.name} • ${plan.prefferedTime})`)) : []),
+    () =>
+      (plans?.supplements ?? []).flatMap(plan =>
+        (plan.supplements ?? []).map(sup => ({
+          key: JSON.stringify([plan.name, plan.prefferedTime, sup.supplement.name, sup.startedAt]),
+          label: `${sup.supplement.name} • ${plan.prefferedTime})`,
+        }))
+      ),
     [plans]
   );
 
   const existingTrainingItems = useMemo(
-    () => (plans ? (plans.training ?? []).map(tip => ({ label: tipTitleById(tip.tipId), tipId: tip.tipId })) : []),
+    () =>
+      (plans?.training ?? []).map(tip => ({
+        key: tip.id,
+        label: tipTitleById(tip.tipId),
+        tipId: tip.tipId,
+      })),
     [plans, tipTitleById]
   );
 
   const existingNutritionItems = useMemo(
-    () => (plans ? (plans.nutrition ?? []).map(tip => ({ label: tipTitleById(tip.tipId), tipId: tip.tipId })) : []),
+    () =>
+      (plans?.nutrition ?? []).map(tip => ({
+        key: tip.id,
+        label: tipTitleById(tip.tipId),
+        tipId: tip.tipId,
+      })),
     [plans, tipTitleById]
   );
 
   const existingOtherItems = useMemo(
-    () => (plans ? (plans.other ?? []).map(tip => ({ label: tipTitleById(tip.tipId), tipId: tip.tipId })) : []),
+    () =>
+      (plans?.other ?? []).map(tip => ({
+        key: tip.id,
+        label: tipTitleById(tip.tipId),
+        tipId: tip.tipId,
+      })),
     [plans, tipTitleById]
   );
 
@@ -266,13 +283,13 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
       </ThemedText>
     );
 
-  const renderExistingList = (items: (string | { label: string; tipId: string })[]) =>
+  const renderExistingList = (items: { key: string; label: string; tipId?: string }[]) =>
     items.length ? (
-      items.map((item, idx) => (
-        <View key={idx} style={styles.tipRow}>
-          {typeof item === 'string' ? (
+      items.map(item => (
+        <View key={item.key} style={styles.tipRow}>
+          {item.tipId === undefined ? (
             <ThemedText type="explainer" style={styles.listItem}>
-              •{item}
+              •{item.label}
             </ThemedText>
           ) : (
             renderTipLink(item.label, item.tipId)
@@ -387,34 +404,27 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           planMap.set(key, { ...plan, supplements: [...(plan.supplements ?? [])] });
         });
 
+        const seenSupplementIds = new Set(
+          existing.flatMap(plan => (plan.supplements ?? []).map(entry => entry.supplement.id))
+        );
+
         incoming.forEach(plan => {
+          const supplements = plan.supplements.filter(entry => {
+            const id = entry.supplement.id;
+            if (seenSupplementIds.has(id)) return false;
+            seenSupplementIds.add(id);
+            return true;
+          });
+          if (supplements.length === 0) return;
+
           const key = `${plan.name}:${plan.prefferedTime}`;
           const current = planMap.get(key);
-
-          if (!current) {
-            planMap.set(key, plan);
-            return;
-          }
-
-          const existingKeys = new Set((current.supplements ?? []).map(sup => buildSupplementKey(plan.name, plan.prefferedTime, sup.supplement.name)));
-          const mergedSupplements = [...(current.supplements ?? [])];
-
-          (plan.supplements ?? []).forEach(sup => {
-            const supKey = buildSupplementKey(plan.name, plan.prefferedTime, sup.supplement.name);
-            if (!existingKeys.has(supKey)) {
-              mergedSupplements.push(sup);
-              existingKeys.add(supKey);
-            }
-          });
-
-          const mergedPlan = {
+          planMap.set(key, {
             ...current,
             ...plan,
-            notify: current.notify ?? plan.notify,
-            supplements: mergedSupplements,
-          };
-
-          planMap.set(key, mergedPlan);
+            notify: current?.notify ?? plan.notify,
+            supplements: [...(current?.supplements ?? []), ...supplements],
+          });
         });
 
         return Array.from(planMap.values());
@@ -442,11 +452,14 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
   };
 
   const profileMissingAge = getPlanProfile(userProfile).age === undefined;
+  const hasTempPlans = Boolean(tempPlans);
+  const inputsDisabled = hasTempPlans || loading || profileMissingAge;
+  const canSharePlanData = shareHealthPlan && shareInterests && Boolean(profileSharing?.age);
   const handleCreatePlan = () => {
     if (profileMissingAge) return;
     if (generationInFlight.current || tempPlans) return;
     setGenerationError(false);
-    if (shareHealthPlan && shareInterests && profileSharing?.age) {
+    if (canSharePlanData) {
       generationInFlight.current = true;
       setLoading(true);
       const activeLanguage = (i18n.resolvedLanguage ?? i18n.language ?? 'en').toLowerCase();
@@ -459,7 +472,11 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
 
       console.log('[createPlan] goals:', goals);
       // Skicka både goals och myAreas till backend
-      createPlan(plans, goals, myLevel, locale, myAreas, userProfile, profileSharing, shareArchivedPlans ? archivedPlans : undefined)
+      createPlan(plans, goals, myLevel, locale, myAreas, {
+        userProfile,
+        profileSharing,
+        archivedPlans: shareArchivedPlans ? archivedPlans : undefined,
+      })
         .then(res => setTempPlans(res.plans))
         .catch(() => setGenerationError(true))
         .finally(() => {
@@ -503,16 +520,16 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
   return (
     <Container
       background="gradient"
-      contentContainerStyle={onboarding ? styles.onboardingContent : undefined}
       showBackButton
-      currentStep={onboarding ? (userProfile.trackMacros ? 9 : 7) : undefined}
-      totalSteps={onboarding ? (userProfile.trackMacros ? 9 : 7) : undefined}
-      onBackPress={onboarding ? () => router.replace('/(onboarding)/onboardingsupplements') : () => router.replace('/(tabs)/plan')}
-      footer={
-        onboarding && !tempPlans ? (
-          <AppButton title={t('onboarding.skipAIPlan')} variant="secondary" disabled={loading} onPress={() => completeOnboarding(false)} />
-        ) : undefined
-      }
+      {...getPlanContainerProps({
+        onboarding,
+        trackMacros: userProfile.trackMacros,
+        hasTempPlans,
+        loading,
+        goBack: route => router.replace(route),
+        skipPlan: () => completeOnboarding(false),
+        skipLabel: t('onboarding.skipAIPlan'),
+      })}
     >
       <Card style={styles.card}>
         <View style={styles.title}>
@@ -533,7 +550,7 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
             }}
             label={goal}
             style={globalStyles.marginBottom8}
-            disabled={!!tempPlans || loading || profileMissingAge} // Disable checkbox when tempPlans or loading is true
+            disabled={inputsDisabled}
           />
         ))}
         <TextInput
@@ -551,7 +568,7 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           }}
           label=""
           returnKeyType="done"
-          disabled={!!tempPlans || loading || profileMissingAge} // Disable TextInput when tempPlans or loading is true
+          disabled={inputsDisabled}
         />
 
         {profileMissingAge && (
@@ -568,58 +585,16 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           accessibilityLabel={t('createPlan.createAIPlanLabel')}
           accessibilityRole="button"
           accessibilityHint={tempPlans ? t('createPlan.createAIPlanHint') : undefined}
-          disabled={!!tempPlans || loading || profileMissingAge}
+          disabled={inputsDisabled}
         />
-        <ThemedText type="error" style={styles.sectionSpacer}>
-          {(!shareHealthPlan || !shareInterests || !profileSharing?.age) && AIPopUpOpened ? t('aiSharing.requiredForPlan') : ''}
-        </ThemedText>
-        {generationError && (
-          <ThemedText type="error" accessibilityLiveRegion="polite">
-            {t('onboarding.aiPlanError')}
-          </ThemedText>
-        )}
-        {loading && (
-          <View style={styles.loadingWrapper}>
-            <View style={styles.loadingRow}>
-              <ActivityIndicator size="large" color={colors.gold} />
-              <ThemedText type="caption" style={styles.loadingText}>
-                {t('createPlan.creatingAIPlan')}
-              </ThemedText>
-            </View>
-          </View>
-        )}
-        {tempPlans && (
-          <ThemedText type="caption" style={styles.captionInfo}>
-            {t('createPlan.createAIPlanHint')}
-          </ThemedText>
-        )}
-        {!tempPlans && !loading && (
-          <ThemedText type="default" style={styles.introInfo}>
-            {t('createPlan.intro')}
-          </ThemedText>
-        )}
-        {tempPlans?.reasonSummary?.text && (
-          <>
-            <ThemedText type="label">{t('createPlan.aiCommentTitle')}</ThemedText>
-            <ThemedText type="default" style={styles.reasonText} numberOfLines={showAllReason ? undefined : 5}>
-              {tempPlans.reasonSummary.text}
-            </ThemedText>
-            {reasonTooLong && (
-              <ShowAllButton
-                showAll={showAllReason}
-                onPress={() => setShowAllReason(v => !v)}
-                accentColor={colors.showAllAccent}
-                style={styles.showAllButton}
-                showAllText={t('createPlan.showAll')}
-              />
-            )}
-          </>
-        )}
-        {tempPlans && duplicateSummary && (
-          <ThemedText type="caption" style={styles.duplicateWarning}>
-            {t('createPlan.duplicateWarning', { count: duplicateSummary.total })}
-          </ThemedText>
-        )}
+        <PlanGenerationStatus
+          sharingRequired={!canSharePlanData && AIPopUpOpened}
+          generationError={generationError}
+          loading={loading}
+          hasTempPlans={hasTempPlans}
+          reasonSummary={tempPlans?.reasonSummary?.text ?? ''}
+          duplicateCount={duplicateSummary?.total ?? 0}
+        />
 
         {tempPlans && (
           <>
@@ -698,6 +673,115 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
       <TipDetailsBottomSheet tipId={selectedTipId} onDismiss={() => setSelectedTipId(null)} />
       <AIInfoPopup autoOpen={false} requirePersonalDetails busy={loading} visible={showAIPopup} setVisible={setShowAIPopup} onConfirm={handleCreatePlan} />
     </Container>
+  );
+}
+
+function getPlanContainerProps({
+  onboarding,
+  trackMacros,
+  hasTempPlans,
+  loading,
+  goBack,
+  skipPlan,
+  skipLabel,
+}: {
+  onboarding: boolean;
+  trackMacros?: boolean;
+  hasTempPlans: boolean;
+  loading: boolean;
+  goBack: (route: '/(onboarding)/onboardingsupplements' | '/(tabs)/plan') => void;
+  skipPlan: () => void;
+  skipLabel: string;
+}) {
+  if (!onboarding) {
+    return { onBackPress: () => goBack('/(tabs)/plan') };
+  }
+
+  const steps = trackMacros ? 9 : 7;
+  return {
+    contentContainerStyle: styles.onboardingContent,
+    currentStep: steps,
+    totalSteps: steps,
+    onBackPress: () => goBack('/(onboarding)/onboardingsupplements'),
+    footer: hasTempPlans ? undefined : (
+      <AppButton title={skipLabel} variant="secondary" disabled={loading} onPress={skipPlan} />
+    ),
+  };
+}
+
+function PlanGenerationStatus({
+  sharingRequired,
+  generationError,
+  loading,
+  hasTempPlans,
+  reasonSummary,
+  duplicateCount,
+}: {
+  sharingRequired: boolean;
+  generationError: boolean;
+  loading: boolean;
+  hasTempPlans: boolean;
+  reasonSummary: string;
+  duplicateCount: number;
+}) {
+  const { colors } = useTheme();
+  const { t } = useTranslation(['common', 'plan']);
+  const [showAllReason, setShowAllReason] = React.useState(false);
+  const reasonTooLong = reasonSummary.length > 300;
+
+  return (
+    <>
+      <ThemedText type="error" style={styles.sectionSpacer}>
+        {sharingRequired ? t('aiSharing.requiredForPlan') : ''}
+      </ThemedText>
+      {generationError && (
+        <ThemedText type="error" accessibilityLiveRegion="polite">
+          {t('onboarding.aiPlanError')}
+        </ThemedText>
+      )}
+      {loading && (
+        <View style={styles.loadingWrapper}>
+          <View style={styles.loadingRow}>
+            <ActivityIndicator size="large" color={colors.gold} />
+            <ThemedText type="caption" style={styles.loadingText}>
+              {t('createPlan.creatingAIPlan')}
+            </ThemedText>
+          </View>
+        </View>
+      )}
+      {hasTempPlans && (
+        <ThemedText type="caption" style={styles.captionInfo}>
+          {t('createPlan.createAIPlanHint')}
+        </ThemedText>
+      )}
+      {!hasTempPlans && !loading && (
+        <ThemedText type="default" style={styles.introInfo}>
+          {t('createPlan.intro')}
+        </ThemedText>
+      )}
+      {reasonSummary && (
+        <>
+          <ThemedText type="label">{t('createPlan.aiCommentTitle')}</ThemedText>
+          <ThemedText type="default" style={styles.reasonText} numberOfLines={showAllReason ? undefined : 5}>
+            {reasonSummary}
+          </ThemedText>
+          {reasonTooLong && (
+            <ShowAllButton
+              showAll={showAllReason}
+              onPress={() => setShowAllReason(v => !v)}
+              accentColor={colors.showAllAccent}
+              style={styles.showAllButton}
+              showAllText={t('createPlan.showAll')}
+            />
+          )}
+        </>
+      )}
+      {hasTempPlans && duplicateCount > 0 && (
+        <ThemedText type="caption" style={styles.duplicateWarning}>
+          {t('createPlan.duplicateWarning', { count: duplicateCount })}
+        </ThemedText>
+      )}
+    </>
   );
 }
 

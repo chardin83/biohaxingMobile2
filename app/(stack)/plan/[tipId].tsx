@@ -73,7 +73,7 @@ export default function PlanDetailsScreen() {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation(['common', 'areas', 'tips']);
   const params = useLocalSearchParams<PlanDetailsParams>();
-  const { archivePlan, setPlans, setTrainingPlanSettings } = useStorage();
+  const { archivePlan, plans, setPlans, setTrainingPlanSettings } = useStorage();
   const metricsBottomSheetRef = React.useRef<BottomSheet>(null);
   const planActionsBottomSheetRef = React.useRef<BottomSheet>(null);
 
@@ -169,13 +169,15 @@ export default function PlanDetailsScreen() {
 
     const category = resolvedPlanCategory as DeletablePlanCategory;
     try {
-      await archivePlan(category, typeof params.planId === 'string' ? params.planId : undefined, tipId);
+      const planId = typeof params.planId === 'string' ? params.planId : plans[category].find(plan => plan.tipId === tipId)?.id;
+      if (!planId) return;
+      await archivePlan(category, planId);
       closePlanActionsSheet();
       router.back();
     } catch (error) {
       console.error('Failed to archive plan:', error);
     }
-  }, [archivePlan, canDeletePlan, closePlanActionsSheet, params.planId, planTipId, resolvedPlanCategory, router]);
+  }, [archivePlan, canDeletePlan, closePlanActionsSheet, params.planId, planTipId, plans, resolvedPlanCategory, router]);
 
   const handleDeletePlanPermanently = React.useCallback(() => {
     const tipId = planTipId;

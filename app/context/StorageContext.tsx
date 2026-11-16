@@ -19,6 +19,7 @@ import {
   EMPTY_ARCHIVED_PLANS,
   EMPTY_PLANS,
   type PlansByCategory,
+  type PlanDraft,
   type TrainingPlanSettings,
 } from '@/app/context/storage/plans/planTypes';
 import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
@@ -136,7 +137,7 @@ interface StorageContextType extends LifeStyleStorageValue {
   saveSupplementToPlan: (selectedPlan: Plan, supplement: SupplementPlanEntry, isEditingSupplement: boolean) => Promise<Plan | null>;
   archivedPlans: ArchivedPlansByCategory;
   clearArchivedPlans: () => Promise<void>;
-  archivePlan: (category: Exclude<keyof ArchivedPlansByCategory, 'supplements'>, planId: string | undefined, tipId: string) => Promise<unknown>;
+  archivePlan: (category: Exclude<keyof ArchivedPlansByCategory, 'supplements'>, planId: string) => Promise<unknown>;
   archiveSupplementPlan: (planName: string, preferredTime: string) => Promise<unknown>;
   archiveSupplement: (supplementName: string, planName: string, preferredTime: string) => Promise<unknown>;
   hasVisitedChat: boolean;
@@ -224,8 +225,8 @@ interface StorageContextType extends LifeStyleStorageValue {
   clearDailyHabitTracking: () => void;
   showMusic: boolean;
   setShowMusic: (val: boolean) => void;
-  tempPlans: PlansByCategory | null;
-  setTempPlans: React.Dispatch<React.SetStateAction<PlansByCategory | null>>;
+  tempPlans: PlanDraft | null;
+  setTempPlans: React.Dispatch<React.SetStateAction<PlanDraft | null>>;
   metricEntries: MetricEntry[];
   setMetricEntries: (updater: MetricEntry[] | ((prev: MetricEntry[]) => MetricEntry[])) => void;
   addMetricEntry: (entry: MetricEntry) => void;
@@ -284,7 +285,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
   const newAutomaticHabitGoals = useMemo(() => countNewAutomaticHabitGoals(dailyHabitTrackingState, previousAutomaticGoals.current), [dailyHabitTrackingState]);
   const [viewedTipsState, setViewedTipsState] = useState<ViewedTip[]>([]);
   const [showMusicState, setShowMusicState] = useState(true);
-  const [tempPlans, setTempPlans] = useState<PlansByCategory | null>(null);
+  const [tempPlans, setTempPlans] = useState<PlanDraft | null>(null);
   const [metricEntriesState, setMetricEntriesState] = useState<MetricEntry[]>([]);
   const [hideHealthSyncPromptState, setHideHealthSyncPromptState] = useState(false);
   const [hasConnectedAppleHealthState, setHasConnectedAppleHealthState] = useState(false);

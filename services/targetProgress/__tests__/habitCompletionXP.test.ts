@@ -2,6 +2,7 @@ import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
 import { getHabitCompletionClaims } from '@/services/targetProgress/habitCompletionXP';
 
 const plan = (tipId: string): PlanTipEntry => ({
+  id: `plan-${tipId}`,
   tipId, startedAt: '2026-11-10T09:00:00', editedAt: '2026-11-10T09:00:00',
   createdBy: 'user', editedBy: 'user', planCategory: 'other',
 });

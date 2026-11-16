@@ -9,7 +9,7 @@ import { getNutritionInputSignature } from '@/services/targetProgress/completedN
 
 const date = '2026-10-11';
 const mockStorage = {
-  plans: { nutrition: [{ tipId: 'glycemic_index', startedAt: '2026-01-01', planCategory: 'nutrition' as const, createdBy: 'user', editedAt: '', editedBy: 'user' }], other: [] },
+  plans: { nutrition: [{ id: 'plan-glycemic-index', tipId: 'glycemic_index', startedAt: '2026-01-01', planCategory: 'nutrition' as const, createdBy: 'user', editedAt: '', editedBy: 'user' }], other: [] },
   userProfile: {}, dailyNutritionTracking: {} as DailyNutritionTracking,
   dailyHabitTracking: {} as Record<string, Record<string, { value: number; isFulfilled?: boolean }>>,
   weeklyNutritionTracking: {}, dailyTrainingTracking: {}, takenDates: {},

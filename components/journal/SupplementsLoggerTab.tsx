@@ -12,10 +12,10 @@ import PlanSupplementsPicker from '../PlanSupplementsPicker';
 import SelectedSupplementsList from '../SelectedSupplementsList';
 import SupplementForm from '../SupplementForm';
 import { ThemedText } from '../ThemedText';
-import { useJournalHeaderAction, useRevealJournalContent } from './JournalHeaderAction';
 import AppButton from '../ui/AppButton';
 import { CancelButton } from '../ui/CancelButton';
 import DiscreetButton from '../ui/DiscreetButton';
+import { useJournalHeaderAction, useRevealJournalContent } from './JournalHeaderAction';
 
 interface Props {
   selectedDate: string;
@@ -78,7 +78,7 @@ export const SupplementsLoggerTab = ({ selectedDate, preselectedSupplementId }: 
     }
   };
 
-  const saveSelectedSupplement = async (supplement: SupplementTime) => {
+  const saveSelectedSupplement = (supplement: SupplementTime) => {
     const time = selectedTime.toTimeString().slice(0, 5);
     let updatedSupplements;
     const supplementExists = selectedSupplements.some(existingSupplement => existingSupplement.name === supplement.name && existingSupplement.time === time);
@@ -100,16 +100,20 @@ export const SupplementsLoggerTab = ({ selectedDate, preselectedSupplementId }: 
   };
 
   const revealContent = useRevealJournalContent();
-  const addAction = useMemo(() => isAddButtonVisible ? (
-    <AppButton
-      title={' + ' + t('general.add')}
-      onPress={() => {
-        setIsPlanPickerVisible(true);
-        setIsAddButtonVisible(false);
-        revealContent?.();
-      }}
-    />
-  ) : null, [isAddButtonVisible, revealContent, t]);
+  const addAction = useMemo(
+    () =>
+      isAddButtonVisible ? (
+        <AppButton
+          title={' + ' + t('general.add')}
+          onPress={() => {
+            setIsPlanPickerVisible(true);
+            setIsAddButtonVisible(false);
+            revealContent?.();
+          }}
+        />
+      ) : null,
+    [isAddButtonVisible, revealContent, t]
+  );
   const inlineAddAction = useJournalHeaderAction(addAction);
 
   return (

@@ -106,12 +106,12 @@ export const saveSupplementToPlan = async (selectedPlan: Plan, supplement: Suppl
   return updatedPlan;
 };
 
-export const archivePlan = async (category: Exclude<keyof ArchivedPlansByCategory, 'supplements'>, planId: string | undefined, tipId: string) => {
+export const archivePlan = async (category: Exclude<keyof ArchivedPlansByCategory, 'supplements'>, planId: string) => {
   const [plans, archivedPlans] = await Promise.all([getPlans(), getArchivedPlans()]);
 
   const activePlans = plans[category];
 
-  const index = activePlans.findIndex(plan => (planId ? plan.id === planId : plan.tipId === tipId));
+  const index = activePlans.findIndex(plan => plan.id === planId);
 
   if (index < 0) {
     return;

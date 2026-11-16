@@ -1,7 +1,7 @@
-import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import { MineralType } from '@/constants/minerals';
 import type { VitaminType } from '@/constants/vitamins';
 import type { AiEstimatedNutrient } from '@/types/nutrition/nutrientProvenance';
+import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import { NutritionComposition } from '@/types/nutrition/nutritionProfile';
 import { NutritionTargetPeriod, NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
 

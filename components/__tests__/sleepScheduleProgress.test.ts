@@ -41,6 +41,7 @@ it('rejects missing and invalid data and ignores the old manual checkbox', () =>
     storage.metricEntries,
     [
       {
+        id: 'plan-sleep-timing',
         tipId: 'sleep_timing_circadian',
         startedAt: '2026-10-01T12:00:00',
         createdBy: 'test',
