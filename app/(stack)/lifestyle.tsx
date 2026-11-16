@@ -33,8 +33,6 @@ export default function LifeStylePage() {
     setSaveError(false);
     try {
       await logLifeStyleEntry(selectedDay, id, value === 'true');
-    } catch {
-      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -65,7 +63,9 @@ export default function LifeStylePage() {
                   { value: 'false', label: t('common:filter.no') },
                 ]}
                 disabled={lifeStyleLoading || Boolean(lifeStyleError) || saving}
-                onChange={value => { saveAnswer(id, value); }}
+                onChange={value => {
+                  saveAnswer(id, value).catch(() => setSaveError(true));
+                }}
               />
             </View>
           );

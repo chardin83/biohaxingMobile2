@@ -85,7 +85,9 @@ const BarcodeScannerBottomSheet = forwardRef<BottomSheetModal, BarcodeScannerBot
   };
 
   const handleManualBarcode = () => {
-    submitBarcode(manualBarcode);
+    submitBarcode(manualBarcode).catch(error => {
+      console.error('Manual barcode submission failed:', error);
+    });
   };
 
   if (!permission) {

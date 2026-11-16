@@ -7,7 +7,7 @@ import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 
 import { ThemedText } from '../ThemedText';
 
-export function IngredientList({ ingredients, style }: { ingredients: IdentifiedFood[]; style?: StyleProp<ViewStyle> }) {
+export function IngredientList({ ingredients, style }: Readonly<{ ingredients: readonly IdentifiedFood[]; style?: StyleProp<ViewStyle> }>) {
   const { colors } = useTheme();
   return (
     <View style={[styles.list, { borderColor: colors.border }, style]}>

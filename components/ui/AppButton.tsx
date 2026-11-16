@@ -47,49 +47,14 @@ const AppButton: React.FC<AppButtonProps> = ({
   const resolvedRightIcon = rightIcon ?? (variant === 'premium' ? 'chevron.right' : undefined);
 
   const isPrimary = variant === 'primary';
-  const isDanger = variant === 'danger';
-
-  let buttonVariantStyle;
-
-  if (variant === 'premium') {
-    buttonVariantStyle = { borderColor: colors.premium };
-  } else if (variant === 'xp') {
-    buttonVariantStyle = { borderColor: colors.xp };
-  } else if (isPrimary) {
-    buttonVariantStyle = {
-      borderColor: colors.primary,
-    };
-  } else if (isDanger) {
-    buttonVariantStyle = {
-      backgroundColor: 'transparent',
-      borderColor: colors.error,
-    };
-  } else {
-    buttonVariantStyle = {
-      backgroundColor: 'transparent',
-      borderColor: colors.secondary,
-    };
-  }
-
-  let textColorStyle;
-
-  if (variant === 'premium') {
-    textColorStyle = { color: colors.premium };
-  } else if (variant === 'xp') {
-    textColorStyle = { color: colors.xp };
-  } else if (isPrimary) {
-    textColorStyle = {
-      color: colors.primaryText,
-    };
-  } else if (isDanger) {
-    textColorStyle = {
-      color: colors.error,
-    };
-  } else {
-    textColorStyle = {
-      color: colors.textLight,
-    };
-  }
+  const variantStyles = {
+    primary: { button: { borderColor: colors.primary }, text: { color: colors.primaryText } },
+    secondary: { button: { backgroundColor: 'transparent', borderColor: colors.secondary }, text: { color: colors.textLight } },
+    danger: { button: { backgroundColor: 'transparent', borderColor: colors.error }, text: { color: colors.error } },
+    xp: { button: { borderColor: colors.xp }, text: { color: colors.xp } },
+    premium: { button: { borderColor: colors.premium }, text: { color: colors.premium } },
+  } satisfies Record<Variant, { button: ViewStyle; text: { color: string } }>;
+  const { button: buttonVariantStyle, text: textColorStyle } = variantStyles[variant];
 
   const isDisabled = disabled || busy;
   const iconColor = isDisabled ? colors.textMuted : textColorStyle.color;

@@ -716,14 +716,14 @@ function PlanGenerationStatus({
   hasTempPlans,
   reasonSummary,
   duplicateCount,
-}: {
+}: Readonly<{
   sharingRequired: boolean;
   generationError: boolean;
   loading: boolean;
   hasTempPlans: boolean;
   reasonSummary: string;
   duplicateCount: number;
-}) {
+}>) {
   const { colors } = useTheme();
   const { t } = useTranslation(['common', 'plan']);
   const [showAllReason, setShowAllReason] = React.useState(false);
@@ -759,7 +759,7 @@ function PlanGenerationStatus({
           {t('createPlan.intro')}
         </ThemedText>
       )}
-      {reasonSummary && (
+      {reasonSummary.length > 0 && (
         <>
           <ThemedText type="label">{t('createPlan.aiCommentTitle')}</ThemedText>
           <ThemedText type="default" style={styles.reasonText} numberOfLines={showAllReason ? undefined : 5}>

@@ -65,15 +65,20 @@ export default function Notice({
   const { backgroundColor, accentColor, iconName: defaultIconName } = variantStyles[variant];
   const textColor = isWarning || isTutorial || variant === 'error' ? accentColor : undefined;
   const textStyle = textColor ? { color: textColor } : undefined;
+  const alertProps = variant === 'error'
+    ? {
+        accessible: true,
+        accessibilityLabel: [title, message].filter(Boolean).join('. '),
+        accessibilityRole: 'alert',
+        accessibilityLiveRegion: 'polite',
+      } as const
+    : undefined;
 
   if (dismissed) return null;
 
   return (
     <View
-      accessible={variant === 'error' ? true : undefined}
-      accessibilityLabel={variant === 'error' ? [title, message].filter(Boolean).join('. ') : undefined}
-      accessibilityRole={variant === 'error' ? 'alert' : undefined}
-      accessibilityLiveRegion={variant === 'error' ? 'polite' : undefined}
+      {...alertProps}
       style={[
         styles.container,
         {

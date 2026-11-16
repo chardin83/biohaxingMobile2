@@ -98,6 +98,9 @@ i18next
     interpolation: {
       escapeValue: false, // Not needed for React
     },
+  })
+  .catch(error => {
+    console.error('Failed to initialize i18n:', error);
   });
 
 export default i18next;

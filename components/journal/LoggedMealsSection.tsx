@@ -44,11 +44,11 @@ export const LoggedMealsSection: React.FC<LoggedMealsSectionProps> = ({ meals, o
                       <ThemedText type="default" style={styles.loggedMealName} numberOfLines={1}>
                         {mealName}
                       </ThemedText>
-                      {meal.recordedAt && (
+                      {meal.recordedAt ? (
                         <ThemedText type="caption" style={{ color: colors.textMuted }}>
                           {formatClockTime(new Date(meal.recordedAt), i18n.language)}
                         </ThemedText>
-                      )}
+                      ) : null}
                     </View>
                     <View style={styles.mealValues}>
                       {meal.calories != null && (

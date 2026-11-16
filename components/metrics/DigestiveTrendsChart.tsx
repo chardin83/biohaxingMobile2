@@ -50,6 +50,8 @@ export function DigestiveTrendsChart() {
     metricId: selectedMetric,
   });
 
+  const explainerMetric = isHRVSelected ? 'hrv' : selectedMetric;
+
   return (
     <Card title={t('digestiveTrendsChart.title')}>
       <View style={globalStyles.row}>
@@ -84,8 +86,8 @@ export function DigestiveTrendsChart() {
           },
         ]}
       >
-        {selectedMetric
-          ? t(`digestiveTrendsChart.explainers.${isHRVSelected ? 'hrv' : selectedMetric}`, {
+        {explainerMetric
+          ? t(`digestiveTrendsChart.explainers.${explainerMetric}`, {
               defaultValue: t('digestiveTrendsChart.explainer'),
             })
           : t('digestiveTrendsChart.explainer')}

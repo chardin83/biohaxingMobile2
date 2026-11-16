@@ -21,38 +21,30 @@ export default function SettingsPage() {
 
   React.useEffect(() => {
     const load = async () => {
-      try {
-        const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        if (!stored) {
-          setSelectedLabel(t('languageSelector.device'));
-          return;
-        }
-        if (stored === 'device') {
-          setSelectedLabel(t('languageSelector.device'));
-        } else if (stored === 'sv') {
-          setSelectedLabel(LANGUAGE_DISPLAY.sv);
-        } else {
-          setSelectedLabel(LANGUAGE_DISPLAY.en);
-        }
-      } catch {
-        // handle without using an identifier
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      if (!stored || stored === 'device') {
+        setSelectedLabel(t('languageSelector.device'));
+      } else if (stored === 'sv') {
+        setSelectedLabel(LANGUAGE_DISPLAY.sv);
+      } else {
+        setSelectedLabel(LANGUAGE_DISPLAY.en);
       }
     };
-    load();
+    load().catch(() => {
+      // Keep the current label if storage cannot be read.
+    });
   }, [t]);
 
   React.useEffect(() => {
     const loadTheme = async () => {
-      try {
-        const v = await AsyncStorage.getItem('preferredTheme');
-        if (v === 'light') setThemeLabel(t('themeSelector.light'));
-        else if (v === 'dark') setThemeLabel(t('themeSelector.dark'));
-        else setThemeLabel(t('themeSelector.device'));
-      } catch {
-        // ignore
-      }
+      const v = await AsyncStorage.getItem('preferredTheme');
+      if (v === 'light') setThemeLabel(t('themeSelector.light'));
+      else if (v === 'dark') setThemeLabel(t('themeSelector.dark'));
+      else setThemeLabel(t('themeSelector.device'));
     };
-    loadTheme();
+    loadTheme().catch(() => {
+      // Keep the current label if storage cannot be read.
+    });
   }, [t]);
 
   const onPressLanguage = () => {
