@@ -10,7 +10,7 @@ import AppButton from '@/components/ui/AppButton';
 import { useBottomSheetDesign } from '@/components/ui/BottomSheetDesign';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
-function AlcoholInfoBackdrop(props: React.ComponentProps<typeof BottomSheetBackdrop>) {
+function AlcoholInfoBackdrop(props: Readonly<React.ComponentProps<typeof BottomSheetBackdrop>>) {
   return <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />;
 }
 

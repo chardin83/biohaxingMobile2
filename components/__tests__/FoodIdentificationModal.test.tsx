@@ -4,9 +4,13 @@ import React from 'react';
 import FoodIdentificationModal from '../journal/FoodIdentificationModal';
 
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { text: '#000', border: '#ccc', primary: '#080' } }) }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key.split('.').pop() }) }));
+jest.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: jest.fn() },
+  useTranslation: () => ({ t: (key: string) => key.split('.').pop() }),
+}));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 jest.mock('../ThemedModal', () => ({ ThemedModal: ({ children }: any) => children }));
+jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/AppButton', () => ({
   __esModule: true,
   default: ({ title, onPress }: any) => {

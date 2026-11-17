@@ -97,6 +97,75 @@ export default function FoodIdentificationModal({
     groups[group].push({ item, index });
   });
 
+  const renderPreparationEditor = (item: Ingredient, index: number) => {
+    return item.unit === 'g' ? (
+      <>
+        <ThemedText type="caption">{t(key + 'preparation')}</ThemedText>
+        <View style={styles.unitRow}>
+          {[null, ...COOKING_METHODS].map(method => {
+            const selected = (item.cookingMethod ?? null) === method;
+            return (
+              <Pressable
+                key={method ?? 'unknown'}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                style={[styles.unitButton, { borderColor: selected ? colors.primary : colors.border }]}
+                onPress={() => updatePreparation(index, method, method === 'raw' ? null : (item.cooledAfterCooking ?? null))}
+              >
+                <ThemedText>{t(key + 'cookingMethods.' + (method ?? 'unknown'))}</ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
+        {item.cookingMethod !== 'raw' ? (
+          <>
+            <ThemedText type="caption">{t(key + 'cooledAfterCooking')}</ThemedText>
+            <View style={styles.unitRow}>
+              {([null, true, false] as const).map(cooled => {
+                const selected = (item.cooledAfterCooking ?? null) === cooled;
+                return (
+                  <Pressable
+                    key={String(cooled)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    style={[styles.unitButton, { borderColor: selected ? colors.primary : colors.border }]}
+                    onPress={() => updatePreparation(index, item.cookingMethod ?? null, cooled)}
+                  >
+                    <ThemedText>{t(key + 'cooling.' + String(cooled))}</ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
+      </>
+    ) : (
+      <>
+        <ThemedText type="caption">{t(key + 'preparation')}</ThemedText>
+        <TextInput
+          value={item.preparation ?? ''}
+          maxLength={200}
+          accessibilityLabel={t(key + 'preparation')}
+          placeholder={t(key + 'preparationPlaceholder')}
+          placeholderTextColor={colors.textMuted}
+          style={inputStyle}
+          onChangeText={preparation =>
+            update(
+              ingredients.map((row, i) =>
+                i === index ? { ...row, preparation: preparation.replace(/\r?\n/g, ' ') || null, catalogFoodKey: undefined } : row
+              )
+            )
+          }
+        />
+      </>
+    );
+  };
+
+  const ingredientAmountLabel = ({ amount, unit }: Ingredient) => {
+    if (amount) return `${amount} ${unit}`;
+    return t(key + (unit === 'ml' ? 'setMilliliters' : 'setGrams'));
+  };
+
   const renderIngredient = ({ item, index }: { item: Ingredient; index: number }, position: number, review = false) => {
     const image = item.catalogFoodKey ? FOOD_IMAGES[item.catalogFoodKey] : undefined;
     const catalogName = item.catalogFoodKey ? t(`food:foods.${item.catalogFoodKey}.name`) : undefined;
@@ -150,7 +219,7 @@ export default function FoodIdentificationModal({
             ) : null}
           </View>
           <ThemedText style={{ color: colors.primary }}>
-            {item.amount ? `${item.amount} ${item.unit}` : t(key + (item.unit === 'ml' ? 'setMilliliters' : 'setGrams'))}
+            {ingredientAmountLabel(item)}
           </ThemedText>
         </Pressable>
         {isOpen && (
@@ -170,67 +239,7 @@ export default function FoodIdentificationModal({
                 )
               }
             />
-            {item.unit === 'g' ? (
-              <>
-                <ThemedText type="caption">{t(key + 'preparation')}</ThemedText>
-                <View style={styles.unitRow}>
-                  {[null, ...COOKING_METHODS].map(method => {
-                    const selected = (item.cookingMethod ?? null) === method;
-                    return (
-                      <Pressable
-                        key={method ?? 'unknown'}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        style={[styles.unitButton, { borderColor: selected ? colors.primary : colors.border }]}
-                        onPress={() => updatePreparation(index, method, method === 'raw' ? null : (item.cooledAfterCooking ?? null))}
-                      >
-                        <ThemedText>{t(key + 'cookingMethods.' + (method ?? 'unknown'))}</ThemedText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                {item.cookingMethod !== 'raw' ? (
-                  <>
-                    <ThemedText type="caption">{t(key + 'cooledAfterCooking')}</ThemedText>
-                    <View style={styles.unitRow}>
-                      {([null, true, false] as const).map(cooled => {
-                        const selected = (item.cooledAfterCooking ?? null) === cooled;
-                        return (
-                          <Pressable
-                            key={String(cooled)}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            style={[styles.unitButton, { borderColor: selected ? colors.primary : colors.border }]}
-                            onPress={() => updatePreparation(index, item.cookingMethod ?? null, cooled)}
-                          >
-                            <ThemedText>{t(key + 'cooling.' + String(cooled))}</ThemedText>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  </>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <ThemedText type="caption">{t(key + 'preparation')}</ThemedText>
-                <TextInput
-                  value={item.preparation ?? ''}
-                  maxLength={200}
-                  accessibilityLabel={t(key + 'preparation')}
-                  placeholder={t(key + 'preparationPlaceholder')}
-                  placeholderTextColor={colors.textMuted}
-                  style={inputStyle}
-                  onChangeText={preparation =>
-                    update(
-                      ingredients.map((row, i) =>
-                        i === index ? { ...row, preparation: preparation.replace(/\r?\n/g, ' ') || null, catalogFoodKey: undefined } : row
-                      )
-                    )
-                  }
-                />
-              </>
-            )}
+            {renderPreparationEditor(item, index)}
             <View style={styles.unitRow}>
               {(['g', 'ml'] as const).map(unit => (
                 <Pressable

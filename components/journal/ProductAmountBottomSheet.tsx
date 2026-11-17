@@ -282,6 +282,164 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
       setIsSaving(true);
     };
 
+    const renderProductHeader = (currentProduct: BarcodeProduct) => {
+      const quantityLabel = getProductQuantityLabel(currentProduct);
+      return (
+        <View style={styles.productHeader}>
+          {productImage ? <Image source={productImage} style={styles.productImage} resizeMode="contain" /> : null}
+
+          <View style={styles.productInfo}>
+            <ThemedText type="title2">{currentProduct.name}</ThemedText>
+            {!!productDetails && (
+              <ThemedText type="caption" style={{ color: colors.textMuted }}>
+                {productDetails}
+              </ThemedText>
+            )}
+            {productType === 'drink' && (
+              <View style={styles.timeSection}>
+                <DateTimeInput value={time} onChange={setTime} showTime showDate={false} />
+              </View>
+            )}
+
+            {currentProduct.brand ? (
+              <ThemedText
+                type="caption"
+                style={{
+                  color: colors.textMuted,
+                }}
+              >
+                {currentProduct.brand}
+              </ThemedText>
+            ) : null}
+
+            {quantityLabel ? (
+              <ThemedText
+                type="caption"
+                style={{
+                  color: colors.textMuted,
+                }}
+              >
+                {quantityLabel}
+              </ThemedText>
+            ) : null}
+            {!quantityLabel && currentProduct.servingSize && (
+              <ThemedText type="caption" style={{ color: colors.textMuted }}>
+                {t('journal:nutritionLogger.barcodeProduct.servingSize', { value: currentProduct.servingSize })}
+              </ThemedText>
+            )}
+          </View>
+        </View>
+      );
+    };
+
+    const renderQuantityFields = () => (
+      <View style={[styles.quantityCard, styles.quantityFields, { borderColor: amountError ? colors.error : colors.border }]}>
+        {showAlcohol && (
+          <View style={styles.quantityField}>
+            <ThemedText type="caption">{t('journal:nutritionLogger.alcoholStrength')} (%)</ThemedText>
+            <NumberStepper
+              value={alcoholPercent}
+              onChange={setAlcoholPercent}
+              min={0}
+              max={100}
+              step={0.5}
+              compact
+              inBottomSheet
+              accessibilityLabel={t('journal:nutritionLogger.alcoholStrength')}
+            />
+          </View>
+        )}
+        {showAlcohol && (
+          <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
+        )}
+        <View style={styles.quantityField}>
+          <ThemedText type="caption">
+            {amountLabel} ({amountUnit})
+          </ThemedText>
+          <NumberStepper
+            value={grams}
+            onChange={value => setGramsText(String(value))}
+            min={0}
+            step={10}
+            compact
+            inBottomSheet
+            accessibilityLabel={amountLabel}
+          />
+        </View>
+        {showMilkAmount && (
+          <>
+            <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
+            <View style={styles.quantityField}>
+              <ThemedText type="caption">{t('journal:nutritionLogger.drinkMilkAmount')} (ml)</ThemedText>
+              {barcodeMilkAmountMl === undefined ? (
+                <NumberStepper
+                  value={Math.min(grams, milkAmountMl)}
+                  onChange={setMilkAmountMl}
+                  min={0}
+                  max={grams}
+                  disabled={grams === 0}
+                  step={5}
+                  compact
+                  inBottomSheet
+                  accessibilityLabel={t('journal:nutritionLogger.drinkMilkAmount')}
+                />
+              ) : (
+                <ThemedText>≈ {Math.round(barcodeMilkAmountMl * 10) / 10}</ThemedText>
+              )}
+            </View>
+          </>
+        )}
+      </View>
+    );
+
+    const renderProductActions = (currentProduct: BarcodeProduct) => (
+      <>
+        {!currentProduct.fromCatalog && currentProduct.barcode && onAnalyzePremium ? (
+          <View style={styles.premiumAnalysis}>
+            <ThemedText type="caption" style={{ color: colors.textMuted }}>
+              {t('journal:nutritionLogger.barcodeProduct.premiumAnalysisHint')}
+            </ThemedText>
+            <AppButton
+              title={t('journal:nutritionLogger.barcodeProduct.analyzePremium')}
+              variant="premium"
+              icon="crown"
+              rightIcon="chevron.right"
+              onPress={async () => {
+                if (!validateForm() || !productType) return;
+                Keyboard.dismiss();
+                if (!PREMIUM && (await getFreePhotoAnalysesRemaining()) === 0) {
+                  onDiscoverPremium?.();
+                  return;
+                }
+                onAnalyzePremium(adjustedProduct ?? currentProduct, grams, productType, time);
+                bottomSheetRef.current?.dismiss();
+              }}
+            />
+          </View>
+        ) : null}
+
+        {isSaving ? (
+          <View
+            testID="nutrition-product-save-locked"
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={t('journal:nutritionLogger.barcodeProduct.add')}
+            accessibilityState={{ disabled: true, busy: true }}
+            style={[styles.saveButton, styles.savingButton, { borderColor: colors.primary }]}
+          >
+            <ActivityIndicator testID="nutrition-product-saving" color={colors.primary} />
+          </View>
+        ) : (
+          <AppButton
+            title={t('journal:nutritionLogger.barcodeProduct.add')}
+            onPress={handleSave}
+            variant="primary"
+            style={styles.saveButton}
+          />
+        )}
+      </>
+    );
+
     return (
       <BottomSheetModal
         ref={bottomSheetRef}
@@ -296,52 +454,9 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
         }}
       >
         <BottomSheetScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {product ? (
+          {product && (
             <>
-              <View style={styles.productHeader}>
-                {productImage ? <Image source={productImage} style={styles.productImage} resizeMode="contain" /> : null}
-
-                <View style={styles.productInfo}>
-                  <ThemedText type="title2">{product.name}</ThemedText>
-                  {!!productDetails && (
-                    <ThemedText type="caption" style={{ color: colors.textMuted }}>
-                      {productDetails}
-                    </ThemedText>
-                  )}
-                  {productType === 'drink' && (
-                    <View style={styles.timeSection}>
-                      <DateTimeInput value={time} onChange={setTime} showTime showDate={false} />
-                    </View>
-                  )}
-
-                  {product.brand ? (
-                    <ThemedText
-                      type="caption"
-                      style={{
-                        color: colors.textMuted,
-                      }}
-                    >
-                      {product.brand}
-                    </ThemedText>
-                  ) : null}
-
-                  {getProductQuantityLabel(product) ? (
-                    <ThemedText
-                      type="caption"
-                      style={{
-                        color: colors.textMuted,
-                      }}
-                    >
-                      {getProductQuantityLabel(product)}
-                    </ThemedText>
-                  ) : null}
-                  {!getProductQuantityLabel(product) && product.servingSize && (
-                    <ThemedText type="caption" style={{ color: colors.textMuted }}>
-                      {t('journal:nutritionLogger.barcodeProduct.servingSize', { value: product.servingSize })}
-                    </ThemedText>
-                  )}
-                </View>
-              </View>
+              {renderProductHeader(product)}
 
               {!product.fromCatalog && (
                 <View
@@ -379,63 +494,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                   amountPosition.current = event.nativeEvent.layout.y;
                 }}
               >
-                <View style={[styles.quantityCard, styles.quantityFields, { borderColor: amountError ? colors.error : colors.border }]}>
-                  {showAlcohol && (
-                    <View style={styles.quantityField}>
-                      <ThemedText type="caption">{t('journal:nutritionLogger.alcoholStrength')} (%)</ThemedText>
-                      <NumberStepper
-                        value={alcoholPercent}
-                        onChange={setAlcoholPercent}
-                        min={0}
-                        max={100}
-                        step={0.5}
-                        compact
-                        inBottomSheet
-                        accessibilityLabel={t('journal:nutritionLogger.alcoholStrength')}
-                      />
-                    </View>
-                  )}
-                  {showAlcohol && (
-                    <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
-                  )}
-                  <View style={styles.quantityField}>
-                    <ThemedText type="caption">
-                      {amountLabel} ({amountUnit})
-                    </ThemedText>
-                    <NumberStepper
-                      value={grams}
-                      onChange={value => setGramsText(String(value))}
-                      min={0}
-                      step={10}
-                      compact
-                      inBottomSheet
-                      accessibilityLabel={amountLabel}
-                    />
-                  </View>
-                  {showMilkAmount && (
-                    <>
-                      <View style={[styles.quantityDivider, { backgroundColor: colors.border }]} />
-                      <View style={styles.quantityField}>
-                        <ThemedText type="caption">{t('journal:nutritionLogger.drinkMilkAmount')} (ml)</ThemedText>
-                        {barcodeMilkAmountMl === undefined ? (
-                          <NumberStepper
-                            value={Math.min(grams, milkAmountMl)}
-                            onChange={setMilkAmountMl}
-                            min={0}
-                            max={grams}
-                            disabled={grams === 0}
-                            step={5}
-                            compact
-                            inBottomSheet
-                            accessibilityLabel={t('journal:nutritionLogger.drinkMilkAmount')}
-                          />
-                        ) : (
-                          <ThemedText>≈ {Math.round(barcodeMilkAmountMl * 10) / 10}</ThemedText>
-                        )}
-                      </View>
-                    </>
-                  )}
-                </View>
+                {renderQuantityFields()}
                 {showCarbohydrateEditor && (
                   <View style={[styles.quantityCard, { borderColor: colors.border }]}>
                     <Collapsible
@@ -539,49 +598,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                 {t('journal:nutritionLogger.barcodeProduct.nutritionForAmount')}
               </ThemedText>
 
-              {!product.fromCatalog && product.barcode && onAnalyzePremium ? (
-                <View style={styles.premiumAnalysis}>
-                  <ThemedText type="caption" style={{ color: colors.textMuted }}>
-                    {t('journal:nutritionLogger.barcodeProduct.premiumAnalysisHint')}
-                  </ThemedText>
-                  <AppButton
-                    title={t('journal:nutritionLogger.barcodeProduct.analyzePremium')}
-                    variant="premium"
-                    icon="crown"
-                    rightIcon="chevron.right"
-                    onPress={async () => {
-                      if (!validateForm() || !productType) return;
-                      Keyboard.dismiss();
-                      if (!PREMIUM && (await getFreePhotoAnalysesRemaining()) === 0) {
-                        onDiscoverPremium?.();
-                        return;
-                      }
-                      onAnalyzePremium(adjustedProduct ?? product, grams, productType, time);
-                      bottomSheetRef.current?.dismiss();
-                    }}
-                  />
-                </View>
-              ) : null}
-
-              {isSaving ? (
-                <View
-                  testID="nutrition-product-save-locked"
-                  accessible
-                  accessibilityRole="button"
-                  accessibilityLabel={t('journal:nutritionLogger.barcodeProduct.add')}
-                  accessibilityState={{ disabled: true, busy: true }}
-                  style={[styles.saveButton, styles.savingButton, { borderColor: colors.primary }]}
-                >
-                  <ActivityIndicator testID="nutrition-product-saving" color={colors.primary} />
-                </View>
-              ) : (
-                <AppButton
-                  title={t('journal:nutritionLogger.barcodeProduct.add')}
-                  onPress={handleSave}
-                  variant="primary"
-                  style={styles.saveButton}
-                />
-              )}
+              {renderProductActions(product)}
 
               <ThemedText
                 type="caption"
@@ -595,7 +612,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
                 {t(`journal:nutritionLogger.barcodeProduct.${calculationNoteKey}`)}
               </ThemedText>
             </>
-          ) : null}
+          )}
         </BottomSheetScrollView>
       </BottomSheetModal>
     );

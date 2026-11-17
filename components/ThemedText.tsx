@@ -3,25 +3,27 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { AppTheme } from '@/app/theme/AppTheme';
 
+export type ThemedTextVariant =
+  | 'default'
+  | 'defaultLarge'
+  | 'title'
+  | 'title2'
+  | 'title3'
+  | 'defaultSemiBold'
+  | 'subtitle'
+  | 'link'
+  | 'caption'
+  | 'value'
+  | 'label'
+  | 'explainer'
+  | 'pill'
+  | 'buttonText'
+  | 'error';
+
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
-  type?:
-    | 'default'
-    | 'defaultLarge'
-    | 'title'
-    | 'title2'
-    | 'title3'
-    | 'defaultSemiBold'
-    | 'subtitle'
-    | 'link'
-    | 'caption'
-    | 'value'
-    | 'label'
-    | 'explainer'
-    | 'pill'
-    | 'buttonText'
-    | 'error';
+  type?: ThemedTextVariant;
   uppercase?: boolean;
   numberOfLines?: number;
 };

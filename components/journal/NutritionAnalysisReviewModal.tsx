@@ -83,26 +83,28 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
         ) : null}
         {canReAnalyze && !catalogDrinkOnly ? (
           <Pressable accessibilityRole="button" onPress={onReAnalyze} disabled={isAnalyzing}>
-            <ThemedText style={{ color: colors.showAllAccent, opacity: isAnalyzing ? 0.5 : 1 }}>
+            <ThemedText style={[{ color: colors.showAllAccent }, isAnalyzing && styles.reanalyzeBusy]}>
               {t(pendingReview?.barcodeContext ? 'journal:nutritionLogger.barcodeProduct.reanalyzePremium' : 'journal:nutritionLogger.editIngredients')}
             </ThemedText>
           </Pressable>
         ) : null}
-        {pendingReview?.analysis && !catalogDrinkOnly && !pendingReview.analyzedFoods?.every(food => food.catalogFoodKey) ? (
-          <View style={styles.aiLegend}>
-            <IconSymbol name="sparkles" size={16} color={colors.primary} />
-            <ThemedText type="caption" style={[styles.aiLegendText, { color: colors.textMuted }]}>
-              {t('journal:nutritionLogger.aiUpdatedLegend')}
-            </ThemedText>
-          </View>
-        ) : null}
         {pendingReview?.analysis && !catalogDrinkOnly ? (
-          <View style={styles.section}>
-            <ThemedText type="title3">
-              {t(isDrink ? 'journal:nutritionLogger.detectedDrinksTitle' : 'journal:nutritionLogger.detectedfFoodTitle', { st: '1' })}
-            </ThemedText>
-            <MealNutritionCard nutrition={pendingReview.analysis} isDrink={isDrink} />
-          </View>
+          <>
+            {!pendingReview.analyzedFoods?.every(food => food.catalogFoodKey) && (
+              <View style={styles.aiLegend}>
+                <IconSymbol name="sparkles" size={16} color={colors.primary} />
+                <ThemedText type="caption" style={[styles.aiLegendText, { color: colors.textMuted }]}>
+                  {t('journal:nutritionLogger.aiUpdatedLegend')}
+                </ThemedText>
+              </View>
+            )}
+            <View style={styles.section}>
+              <ThemedText type="title3">
+                {t(isDrink ? 'journal:nutritionLogger.detectedDrinksTitle' : 'journal:nutritionLogger.detectedfFoodTitle', { st: '1' })}
+              </ThemedText>
+              <MealNutritionCard nutrition={pendingReview.analysis} isDrink={isDrink} />
+            </View>
+          </>
         ) : null}
         <DetectedDrinks drinks={pendingReview?.detectedDrinks ?? []} onToggleDrink={onToggleDrink} />
       </ScrollView>
@@ -111,6 +113,7 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
 };
 
 const styles = StyleSheet.create({
+  reanalyzeBusy: { opacity: 0.5 },
   aiLegend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   aiLegendText: { flex: 1 },
   scroll: {

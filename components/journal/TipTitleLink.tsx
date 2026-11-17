@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { ThemedText, type ThemedTextProps } from '@/components/ThemedText';
+import { ThemedText, type ThemedTextVariant } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import TipDetailsBottomSheet from '@/components/ui/TipDetailsBottomSheet';
 
@@ -15,7 +15,7 @@ export default function TipTitleLink({
 }: Readonly<{
   tipId: string;
   title: string;
-  type?: ThemedTextProps['type'];
+  type?: ThemedTextVariant;
   style?: StyleProp<ViewStyle>;
 }>) {
   const { colors } = useTheme();
