@@ -78,14 +78,20 @@ export function useLifeStyleStorage() {
   const syncDrinkTags = useCallback((drinks: DailyDrinkTracking, bedtime?: ClockTime) => enqueue(async () => {
     const next = syncAlcoholLifeStyle(syncCaffeineLifeStyle(current.current, drinks, bedtime), drinks, bedtime);
     if (next === current.current) return;
-    for (const date of new Set([...Object.keys(current.current), ...Object.keys(next)])) {
-      if (next[date] === current.current[date]) continue;
-      await saveLifeStyleDay(date, next[date] ?? {});
-      const updated = { ...current.current };
+    const dates = [...new Set([...Object.keys(current.current), ...Object.keys(next)])]
+      .filter(date => next[date] !== current.current[date]);
+    const results = await Promise.allSettled(dates.map(date => saveLifeStyleDay(date, next[date] ?? {})));
+    const updated = { ...current.current };
+    results.forEach((result, index) => {
+      if (result.status !== 'fulfilled') return;
+      const date = dates[index];
       if (next[date]) updated[date] = next[date];
       else delete updated[date];
-      publish(updated);
-    }
+    });
+    if (results.some(result => result.status === 'fulfilled')) publish(updated);
+
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure?.status === 'rejected') throw failure.reason;
   }), [enqueue, publish]);
 
   return useMemo(

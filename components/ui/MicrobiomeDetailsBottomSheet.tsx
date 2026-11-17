@@ -19,7 +19,7 @@ interface MicrobiomeDetailsBottomSheetProps {
   onDismiss: () => void;
 }
 
-export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDismiss }: MicrobiomeDetailsBottomSheetProps) {
+export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDismiss }: Readonly<MicrobiomeDetailsBottomSheetProps>) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const { colors } = useTheme();
   const { t } = useTranslation();

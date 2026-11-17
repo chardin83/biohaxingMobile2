@@ -20,11 +20,15 @@ export default function StepHeading({ children, style }: Readonly<{ children: Re
   React.useEffect(() => {
     let active = true;
     const timer = setTimeout(() => {
-      Promise.resolve(AccessibilityInfo.isScreenReaderEnabled()).then(enabled => {
-        if (!active || !enabled || !ref.current) return;
-        const node = findNodeHandle(ref.current);
-        if (typeof node === 'number') AccessibilityInfo.setAccessibilityFocus(node);
-      });
+      Promise.resolve(AccessibilityInfo.isScreenReaderEnabled())
+        .then(enabled => {
+          if (!active || !enabled || !ref.current) return;
+          const node = findNodeHandle(ref.current);
+          if (typeof node === 'number') AccessibilityInfo.setAccessibilityFocus(node);
+        })
+        .catch(() => {
+          // Leave focus where it is if screen-reader detection fails.
+        });
     }, 350);
     return () => {
       active = false;

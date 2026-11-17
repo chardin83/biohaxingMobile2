@@ -16,7 +16,7 @@ interface GeneDetailsBottomSheetProps {
   onDismiss: () => void;
 }
 
-export default function GeneDetailsBottomSheet({ geneId, areaId, onDismiss }: GeneDetailsBottomSheetProps) {
+export default function GeneDetailsBottomSheet({ geneId, areaId, onDismiss }: Readonly<GeneDetailsBottomSheetProps>) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const { colors } = useTheme();
   const { t } = useTranslation();

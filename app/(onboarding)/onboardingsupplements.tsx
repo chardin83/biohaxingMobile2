@@ -84,13 +84,15 @@ export default function OnboardingSupplements() {
       setIndex(index - 1);
     } else setStage('times');
   };
+  const headingColor = dark ? colors.textWhite : colors.text;
+  const totalSteps = userProfile.trackMacros ? 9 : 7;
   const title =
     stage === 'times' ? (
-      <Text style={{ color: dark ? colors.textWhite : colors.text }}>
+      <Text style={{ color: headingColor }}>
         {t('onboarding.supplementTimesLead')} <Text style={{ color: colors.primaryText }}>{t('onboarding.supplementsAccent')}</Text>
       </Text>
     ) : (
-      <Text style={{ color: dark ? colors.textWhite : colors.text }}>
+      <Text style={{ color: headingColor }}>
         {t('onboarding.selectSupplementsLead')} <Text style={{ color: colors.primaryText }}>{t('onboarding.supplementsWord')}</Text>
         {'\n'}
         <Text>{t('onboarding.supplementsForTime', { time: t(`onboarding.${active?.key}`) })}</Text>
@@ -104,13 +106,13 @@ export default function OnboardingSupplements() {
         gradientKey="sunrise"
         gradientLocations={colors.gradients?.sunrise?.locations3}
         showBackButton
-        currentStep={userProfile.trackMacros ? 7 : 5}
-        totalSteps={userProfile.trackMacros ? 9 : 7}
+        currentStep={totalSteps - 2}
+        totalSteps={totalSteps}
         onBackPress={back}
         contentContainerStyle={styles.container}
       >
         <View style={styles.question}>
-          <Text accessibilityRole="header" style={[styles.title, { color: dark ? colors.textWhite : colors.text }]}>
+          <Text accessibilityRole="header" style={[styles.title, { color: headingColor }]}>
             {t('onboarding.supplementsLead')} <Text style={{ color: colors.primaryText }}>{t('onboarding.supplementsAccent')}</Text>
           </Text>
           <Text style={[styles.description, { color: colors.text }]}>{t('onboarding.supplementsDescription')}</Text>
@@ -145,21 +147,20 @@ export default function OnboardingSupplements() {
       </Container>
     );
 
+  const continueDisabled = stage === 'times' ? activeTimes.length === 0 : selectedIds.length === 0;
+  const footerHelpKey = stage === 'times' ? 'onboarding.selectSupplementTime' : 'onboarding.selectSupplement';
+
   return (
     <StepsContainer
       title={title}
-      currentStep={userProfile.trackMacros ? 8 : 6}
-      totalSteps={userProfile.trackMacros ? 9 : 7}
+      currentStep={totalSteps - 1}
+      totalSteps={totalSteps}
       onBackPress={back}
-      footerHelp={
-        (stage === 'times' ? activeTimes.length === 0 : !selected[active?.key]?.length)
-          ? t(stage === 'times' ? 'onboarding.selectSupplementTime' : 'onboarding.selectSupplement')
-          : undefined
-      }
+      footerHelp={continueDisabled ? t(footerHelpKey) : undefined}
       footer={
         <AppButton
           title={t('onboarding.continue')}
-          disabled={stage === 'times' ? activeTimes.length === 0 : !selected[active?.key]?.length}
+          disabled={continueDisabled}
           onPress={() => {
             if (stage === 'times') {
               setIndex(0);
