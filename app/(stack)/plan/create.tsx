@@ -257,7 +257,7 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
         accessibilityLabel={t('createPlan.tipDetails', { title: label })}
       >
         <ThemedText style={styles.tipLabel}>{label}</ThemedText>
-        <IconSymbol name="chevron.right" size={18} color={colors.primary} />
+        <IconSymbol name="chevron.right" size={32} color={colors.primary} />
       </TouchableOpacity>
     );
   };

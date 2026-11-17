@@ -124,7 +124,7 @@ function OnboardingSummary({ state }: Readonly<{ state: SummaryState }>) {
             {t(hasAIPlan ? 'dashboard.sync.aiPlanReady' : 'dashboard.sync.welcomeDescription')}
           </ThemedText>
         </View>
-        <CloseButton onPress={dismiss} color={accent} />
+        <CloseButton onPress={dismiss} color={accent} style={styles.closeButton} />
       </View>
       <SummaryCountdown state={state} />
       <SummaryActions actions={state.actions} pendingSetupTipId={state.pendingSetupTipId} />
@@ -153,7 +153,7 @@ function SyncSummary({ state }: Readonly<{ state: SummaryState }>) {
         <View style={styles.headingText}>
           <SummaryInformation state={state} />
         </View>
-        <CloseButton onPress={dismiss} color={accent} />
+        <CloseButton onPress={dismiss} color={accent} style={styles.closeButton} />
       </View>
 
       <SummaryCountdown state={state} />
@@ -329,6 +329,7 @@ function SummaryAction({
 const styles = StyleSheet.create({
   container: { width: '90%', marginTop: 30, marginBottom: 12, padding: 13, borderWidth: 1.5, borderRadius: 16, gap: 14 },
   heading: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  closeButton: { top: -16, right: -16 },
   countdown: { alignItems: 'center', paddingVertical: 4 },
   headingText: { flex: 1, gap: 4 },
   progressInformation: { gap: 4, minHeight: 44 },

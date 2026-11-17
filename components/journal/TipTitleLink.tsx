@@ -33,7 +33,7 @@ export default function TipTitleLink({
         <ThemedText type={type} selectable={false} style={styles.title}>
           {title}
         </ThemedText>
-        <IconSymbol name="chevron.right" size={18} color={colors.primary} />
+        <IconSymbol name="chevron.right" size={26} color={colors.primary} />
       </Pressable>
       {open && <TipDetailsBottomSheet tipId={tipId} onDismiss={() => setOpen(false)} />}
     </View>

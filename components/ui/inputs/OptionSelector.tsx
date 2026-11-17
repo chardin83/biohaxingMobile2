@@ -9,6 +9,7 @@ import { IconSymbol } from '../IconSymbol';
 export interface OptionSelectorOption<T extends string> {
   value: T;
   label: string;
+  accessibilityLabel?: string;
   icon?: IconSymbolName;
 }
 
@@ -45,7 +46,7 @@ const OptionSelector = <T extends string>({ options, value, onChange, disabled =
             disabled={disabled}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected, disabled }}
-            accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}: ${option.label}` : option.label}
+            accessibilityLabel={option.accessibilityLabel ?? (accessibilityLabel ? `${accessibilityLabel}: ${option.label}` : option.label)}
             onPress={() => onChange(option.value)}
             style={({ pressed }) => [
               styles.option,
@@ -82,7 +83,7 @@ const OptionSelector = <T extends string>({ options, value, onChange, disabled =
 };
 const styles = StyleSheet.create({
   compactContainer: { width: 'auto', flexShrink: 0, padding: 2, gap: 2, borderRadius: 9 },
-  compactOption: { flex: 0, height: 36, minWidth: 44, paddingHorizontal: 10, borderRadius: 6 },
+  compactOption: { flex: 0, height: 48, minWidth: 48, paddingHorizontal: 10, borderRadius: 6 },
   compactText: { fontSize: 14, lineHeight: 18 },
   container: {
     width: '100%',

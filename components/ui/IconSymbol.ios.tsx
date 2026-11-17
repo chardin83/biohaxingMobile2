@@ -21,10 +21,10 @@ export function IconSymbol({
   if (name === 'aiChat') return <AIChatIcon size={size} color={color} style={style} />;
 
   const definition = ICON_SYMBOLS[name];
-  if (definition && 'useMaterialCommunityOnIOS' in definition && definition.useMaterialCommunityOnIOS) {
+  if (definition && !('sf' in definition) && 'materialCommunity' in definition) {
     return <MaterialCommunityIcons name={definition.materialCommunity} size={size} color={color} style={style} />;
   }
-  const sfName = definition?.sf ?? 'questionmark.circle';
+  const sfName = definition && 'sf' in definition ? definition.sf : 'questionmark.circle';
 
   return (
     <SymbolView

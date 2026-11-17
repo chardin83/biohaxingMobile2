@@ -95,7 +95,12 @@ export function CardLinkList({ rows, showIcon = true, style, footer }: Props) {
                   </ThemedText>
                 ) : null)}
             </View>
-            <IconSymbol name={row.expanded ? 'expandMore' : 'chevron.right'} size={16} color={colors.text} />
+            <IconSymbol
+              name="chevron.right"
+              size={30}
+              color={colors.text}
+              style={[row.expanded === false && styles.collapsedChevron, row.expanded === true && styles.expandedChevron]}
+            />
           </Pressable>
           {row.expanded && row.content}
         </View>
@@ -106,6 +111,8 @@ export function CardLinkList({ rows, showIcon = true, style, footer }: Props) {
 }
 
 const styles = StyleSheet.create({
+  collapsedChevron: { transform: [{ rotate: '90deg' }] },
+  expandedChevron: { transform: [{ rotate: '-90deg' }] },
   errorRow: { borderWidth: 1, borderBottomWidth: 1, borderRadius: 8 },
   errorText: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   customIcon: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },

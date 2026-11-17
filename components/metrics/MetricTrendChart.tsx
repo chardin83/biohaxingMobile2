@@ -301,7 +301,7 @@ function MetricTrendChartContent({
               style={[styles.seriesButton, { borderColor: colors.borderLight }]}
             >
               <ThemedText type="caption">{selectedOption?.label}</ThemedText>
-              <IconSymbol name="expandMore" size={16} color={colors.text} />
+              <IconSymbol name="chevron.right" size={24} color={colors.text} style={{ transform: [{ rotate: '90deg' }] }} />
             </Pressable>
           }
         >
@@ -767,8 +767,7 @@ function MetricTrendChartContent({
                 <View style={styles.tooltipRow}>
                   <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
                   <ThemedText type="caption" style={[styles.tooltipText, styles.tooltipValue]}>
-                    {comparison.metricName}:{' '}
-                    {selectedComparisonLabel}
+                    {comparison.metricName}: {selectedComparisonLabel}
                   </ThemedText>
                 </View>
               )}
@@ -886,7 +885,6 @@ function MetricTrendChartContent({
               </View>
             ))}
           </View>
-
         </>
       )}
 

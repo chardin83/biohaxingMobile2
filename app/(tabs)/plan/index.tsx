@@ -1,5 +1,3 @@
-
-
 import BottomSheet from '@gorhom/bottom-sheet';
 import { useTheme } from '@react-navigation/native';
 import * as Device from 'expo-device';
@@ -7,7 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 
 import { useStorage } from '@/app/context/StorageContext';
@@ -59,7 +57,7 @@ async function cancelNotificationById(notificationId?: string) {
   if (notificationId) {
     try {
       await Notifications.cancelScheduledNotificationAsync(notificationId);
-    } catch { }
+    } catch {}
   }
 }
 
@@ -67,9 +65,7 @@ async function cancelNotificationById(notificationId?: string) {
 async function scheduleSupplementNotification(plan: Plan): Promise<string | undefined> {
   if (!plan.notify) return undefined;
   const [hours, minutes] = plan.prefferedTime.split(':').map(Number);
-  const supplementList = (plan.supplements && plan.supplements.length > 0)
-    ? plan.supplements.map(s => s.supplement.name).join(', ')
-    : 'Inga tillskott';
+  const supplementList = plan.supplements && plan.supplements.length > 0 ? plan.supplements.map(s => s.supplement.name).join(', ') : 'Inga tillskott';
   try {
     const id = await Notifications.scheduleNotificationAsync({
       content: {
@@ -167,7 +163,6 @@ export default function Plans() {
       justifyContent: 'center',
       alignItems: 'center',
       width: '100%',
-
     },
     planCreateMultiButtonWrapper: {
       marginTop: 10,
@@ -220,29 +215,23 @@ export default function Plans() {
       borderRadius: 16,
       paddingLeft: 12,
     },
-    supplementCardHeaderRow: {
-      flexDirection: 'row',
-      alignItems: 'flex-start',
-      justifyContent: 'space-between',
-      marginBottom: 6,
-    },
     supplementCardHeaderMain: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'flex-start',
+      alignItems: 'center',
       gap: 8,
       paddingVertical: 2,
+      paddingEnd: 68,
     },
     supplementCardTitle: {
       textTransform: 'uppercase',
+      flex: 0,
       flexShrink: 1,
     },
     supplementCardHeaderRight: {
-      marginLeft: 12,
+      position: 'absolute',
+      top: 0,
+      end: 0,
     },
-    supplementChevron: {
-      marginTop: 1,
-    },
+    supplementCardContent: { marginLeft: 0 },
   });
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -260,16 +249,8 @@ export default function Plans() {
 
   const [supplement, setSupplement] = useState<SupplementPlanEntry | null>(null);
 
-  const {
-    archiveSupplementPlan,
-    archiveSupplement,
-    saveSupplementToPlan,
-    customSupplements,
-    plans,
-    setCustomSupplements,
-    setPlans,
-    errorMessage,
-  } = useStorage();
+  const { archiveSupplementPlan, archiveSupplement, saveSupplementToPlan, customSupplements, plans, setCustomSupplements, setPlans, errorMessage } =
+    useStorage();
 
   const handleGoToCreatePlan = () => {
     router.push('/plan/create');
@@ -294,15 +275,13 @@ export default function Plans() {
 
   // Removed unused handleSavePlan; CreateTimeSlotBottomSheet handles creation flow
 
-
-
   const deleteSelectedSupplement = () => {
     const updatedPlans = supplementPlans.map(plan =>
       plan.name === supplementActionsTarget?.planName
         ? {
-          ...plan,
-          supplements: plan.supplements.filter(sup => sup.supplement.name !== supplementActionsTarget?.supplement.name),
-        }
+            ...plan,
+            supplements: plan.supplements.filter(sup => sup.supplement.name !== supplementActionsTarget?.supplement.name),
+          }
         : plan
     );
     setSupplementActionsTarget(null);
@@ -327,36 +306,36 @@ export default function Plans() {
       description: components.map(item => item.name).join(', '),
       components,
     };
-    setCustomSupplements(existingMultivitamin
-      ? customSupplements.map(item => item.id === multivitamin.id ? multivitamin : item)
-      : [...customSupplements, multivitamin]
+    setCustomSupplements(
+      existingMultivitamin ? customSupplements.map(item => (item.id === multivitamin.id ? multivitamin : item)) : [...customSupplements, multivitamin]
     );
-    savePlans(supplementPlans.map(candidate => (
-      candidate === plan
-        ? {
-          ...candidate,
-          supplements: [
-            ...candidate.supplements.filter(entry => (
-              entry.supplement.id !== existingMultivitamin?.id
-              && !components.some(component => component.id === entry.supplement.id)
-            )),
-            existingMultivitamin
-              ? {
-                ...candidate.supplements.find(entry => entry.supplement.id === existingMultivitamin.id)!,
-                supplement: multivitamin,
-              }
-              : {
-                supplement: multivitamin,
-                startedAt: new Date().toISOString(),
-                createdBy: 'you',
-                planName: candidate.name,
-                prefferedTime: candidate.prefferedTime,
-                notify: candidate.notify,
-              },
-          ],
-        }
-        : candidate
-    )));
+    savePlans(
+      supplementPlans.map(candidate =>
+        candidate === plan
+          ? {
+              ...candidate,
+              supplements: [
+                ...candidate.supplements.filter(
+                  entry => entry.supplement.id !== existingMultivitamin?.id && !components.some(component => component.id === entry.supplement.id)
+                ),
+                existingMultivitamin
+                  ? {
+                      ...candidate.supplements.find(entry => entry.supplement.id === existingMultivitamin.id)!,
+                      supplement: multivitamin,
+                    }
+                  : {
+                      supplement: multivitamin,
+                      startedAt: new Date().toISOString(),
+                      createdBy: 'you',
+                      planName: candidate.name,
+                      prefferedTime: candidate.prefferedTime,
+                      notify: candidate.notify,
+                    },
+              ],
+            }
+          : candidate
+      )
+    );
     setPlanForMultivitamin(null);
   };
 
@@ -393,10 +372,10 @@ export default function Plans() {
     savePlans(updatedPlans);
   };
 
-  const togglePlanExpanded = (planKey: string) => {
+  const setPlanExpanded = (planKey: string, isOpen: boolean) => {
     setExpandedPlans(prev => ({
       ...prev,
-      [planKey]: !prev[planKey],
+      [planKey]: isOpen,
     }));
   };
 
@@ -469,10 +448,7 @@ export default function Plans() {
     const supplements = plan.supplements ?? [];
     const supplementCount = supplements.length;
     const baseTitle = `${plan.name} ${plan.prefferedTime}`;
-    const displayTitle =
-      isExpanded
-        ? baseTitle
-        : `${baseTitle} (${supplementCount})`;
+    const displayTitle = isExpanded ? baseTitle : `${baseTitle} (${supplementCount})`;
     const supplementTimeIcon = getSupplementTimeIcon(plan.prefferedTime);
     const multivitamin = supplements.find(entry => entry.supplement.components)?.supplement;
 
@@ -489,37 +465,21 @@ export default function Plans() {
     );
 
     return (
-      <Card
-        style={[
-          styles.supplementGoalCard,
-          { borderLeftColor: colors.planSectionSupplementIcon },
-        ]}
-      >
-        <View style={styles.supplementCardHeaderRow}>
-          <TouchableOpacity
-            style={styles.supplementCardHeaderMain}
-            onPress={() => {
-              togglePlanExpanded(planKey);
-            }}
-            activeOpacity={0.85}
-            accessibilityLabel={t('plan.toggleSupplements')}
+      <Card style={[styles.supplementGoalCard, { borderLeftColor: colors.planSectionSupplementIcon }]}>
+        <View>
+          <Collapsible
+            title={displayTitle}
+            titleType="title3"
+            titleStyle={[styles.supplementCardTitle, { color: colors.planSectionSupplementIcon }]}
+            headingStyle={styles.supplementCardHeaderMain}
+            leftContent={<IconSymbol name={supplementTimeIcon} size={18} color={colors.planSectionSupplementIcon} />}
+            chevronStyle={{ transform: [{ rotate: isExpanded ? '90deg' : '0deg' }] }}
+            contentStyle={styles.supplementCardContent}
+            accessibilityLabel={`${t('plan.toggleSupplements')}, ${displayTitle}`}
+            isOpen={isExpanded}
+            onOpenChange={isOpen => setPlanExpanded(planKey, isOpen)}
           >
-            <IconSymbol
-              name="chevron.right"
-              size={16}
-              color={colors.icon}
-              style={[styles.supplementChevron, { transform: [{ rotate: isExpanded ? '90deg' : '0deg' }] }]}
-            />
-            <IconSymbol name={supplementTimeIcon} size={18} color={colors.planSectionSupplementIcon} />
-            <ThemedText type="title3" style={[styles.supplementCardTitle, { color: colors.planSectionSupplementIcon }]}>
-              {displayTitle}
-            </ThemedText>
-          </TouchableOpacity>
-          <View style={styles.supplementCardHeaderRight}>{headerActions}</View>
-        </View>
-        {isExpanded && (
-          <View>
-            {plan.supplements.length > 0 ?
+            {plan.supplements.length > 0 ? (
               plan.supplements.map(entry => (
                 <SupplementItem
                   key={`${plan.name}-${entry.supplement.id ?? entry.supplement.name}`}
@@ -528,13 +488,17 @@ export default function Plans() {
                   onRemoveSupplement={() => setSupplementActionsTarget(entry)}
                   onEditSupplement={handleEditSupplement}
                 />
-              )) : (
-                <ThemedText type="explainer" style={styles.noSupplementsText}>
-                  {t('plan.noSupplementsInPlan', { plan: plan.name.toLowerCase() })}
-                </ThemedText>
-              )
-            }
-            {errorMessage && <ThemedText type="caption" style={{ color: colors.error }}>{errorMessage}</ThemedText>}
+              ))
+            ) : (
+              <ThemedText type="explainer" style={styles.noSupplementsText}>
+                {t('plan.noSupplementsInPlan', { plan: plan.name.toLowerCase() })}
+              </ThemedText>
+            )}
+            {errorMessage && (
+              <ThemedText type="caption" style={{ color: colors.error }}>
+                {errorMessage}
+              </ThemedText>
+            )}
             <View style={styles.planAddButtonWrapper}>
               <DiscreetButton
                 title={`+ ${t('plan.addSupplement')}`}
@@ -543,7 +507,6 @@ export default function Plans() {
                   setPlanForSupplementEdit(plan);
                 }}
               />
-
             </View>
             <View style={styles.planCreateMultiButtonWrapper}>
               <DiscreetButton
@@ -552,19 +515,16 @@ export default function Plans() {
                 disabled={plan.supplements.length === 0}
               />
             </View>
-          </View>
-        )}
+          </Collapsible>
+          <View style={styles.supplementCardHeaderRight}>{headerActions}</View>
+        </View>
       </Card>
     );
   };
 
   const renderSupplementPlans = () => {
     if (!supplementPlans.length) {
-      return (
-        <ThemedText type="default">
-          {t('plan.noSupplementSlots')}
-        </ThemedText>
-      );
+      return <ThemedText type="default">{t('plan.noSupplementSlots')}</ThemedText>;
     }
 
     return supplementPlans.map(plan => <View key={`${plan.name}-${plan.prefferedTime}`}>{renderPlanRow(plan)}</View>);
@@ -574,10 +534,6 @@ export default function Plans() {
   const reasonTooLong = reasonSummary.length > 300;
 
   // PlanMeta moved outside of Plans component below
-
-
-
-
 
   return (
     <Container ref={containerRef} background="gradient">
@@ -590,16 +546,10 @@ export default function Plans() {
         </ThemedText>
       </PressableCard>
       {!!plans.reasonSummary?.text && (
-        <AppBox
-          title={`${t('plan.latestAiCommentTitle')}`}
-        >
+        <AppBox title={`${t('plan.latestAiCommentTitle')}`}>
           <>
             <ThemedText type="explainer">{formatDate(plans.reasonSummary.createdAt)}</ThemedText>
-            <ThemedText
-              type="caption"
-              style={styles.reasonSummaryText}
-              numberOfLines={showAllReason ? undefined : 5}
-            >
+            <ThemedText type="caption" style={styles.reasonSummaryText} numberOfLines={showAllReason ? undefined : 5}>
               {plans.reasonSummary.text}
             </ThemedText>
             {reasonTooLong && (
@@ -621,9 +571,7 @@ export default function Plans() {
             leftContent={<PlanCategoryIcon category="training" />}
             rightContent={
               <View style={styles.sectionCountBadge}>
-                <ThemedText type="caption">
-                  {plans.training?.length ?? 0}
-                </ThemedText>
+                <ThemedText type="caption">{plans.training?.length ?? 0}</ThemedText>
               </View>
             }
             chevronPosition="right"
@@ -640,9 +588,7 @@ export default function Plans() {
             leftContent={<PlanCategoryIcon category="nutrition" />}
             rightContent={
               <View style={styles.sectionCountBadge}>
-                <ThemedText type="caption">
-                  {plans.nutrition?.length ?? 0}
-                </ThemedText>
+                <ThemedText type="caption">{plans.nutrition?.length ?? 0}</ThemedText>
               </View>
             }
             chevronPosition="right"
@@ -650,9 +596,7 @@ export default function Plans() {
             titleType="title3"
             initialCollapsed={true}
           >
-            <NutritionPlanSection
-              colors={colors}
-            />
+            <NutritionPlanSection colors={colors} />
           </Collapsible>
         </View>
         <View ref={supplementSectionRef} collapsable={false} style={styles.sectionBlock}>
@@ -661,9 +605,7 @@ export default function Plans() {
             leftContent={<PlanCategoryIcon category="supplement" />}
             rightContent={
               <View style={styles.sectionCountBadge}>
-                <ThemedText type="caption">
-                  {plans.supplements?.length ?? 0}
-                </ThemedText>
+                <ThemedText type="caption">{plans.supplements?.length ?? 0}</ThemedText>
               </View>
             }
             chevronPosition="right"
@@ -694,9 +636,7 @@ export default function Plans() {
             leftContent={<PlanCategoryIcon category="other" />}
             rightContent={
               <View style={styles.sectionCountBadge}>
-                <ThemedText type="caption">
-                  {plans.other?.length ?? 0}
-                </ThemedText>
+                <ThemedText type="caption">{plans.other?.length ?? 0}</ThemedText>
               </View>
             }
             chevronPosition="right"
@@ -709,36 +649,28 @@ export default function Plans() {
         </View>
       </View>
       <View style={styles.archivedPlansButtonWrapper}>
-        <AppButton
-          title={t('plan.previousPlans')}
-          icon="archive"
-          variant="secondary"
-          onPress={() => router.push('/plan/archive')}
-        />
+        <AppButton title={t('plan.previousPlans')} icon="archive" variant="secondary" onPress={() => router.push('/plan/archive')} />
       </View>
 
       <Portal>
-        {
-          planActionsTarget && (
-            <PlanActionsBottomSheet
-              bottomSheetRef={planActionsBottomSheetRef}
-              snapPoints={['44%', '60%']}
-              onArchivePlan={archiveSelectedPlan}
-              onDeletePlan={deleteSelectedPlan}
-              onCancel={closePlanActions}
-            />
-          )}
-        {
-          supplementActionsTarget && (
-            <SupplementActionsBottomSheet
-              bottomSheetRef={supplementActionsBottomSheetRef}
-              snapPoints={['44%', '60%']}
-              onArchiveSupplement={archiveSelectedSupplement}
-              onDeleteSupplement={deleteSelectedSupplement}
-              onCancel={closeSupplementActions}
-            />
-          )}
-
+        {planActionsTarget && (
+          <PlanActionsBottomSheet
+            bottomSheetRef={planActionsBottomSheetRef}
+            snapPoints={['44%', '60%']}
+            onArchivePlan={archiveSelectedPlan}
+            onDeletePlan={deleteSelectedPlan}
+            onCancel={closePlanActions}
+          />
+        )}
+        {supplementActionsTarget && (
+          <SupplementActionsBottomSheet
+            bottomSheetRef={supplementActionsBottomSheetRef}
+            snapPoints={['44%', '60%']}
+            onArchiveSupplement={archiveSelectedSupplement}
+            onDeleteSupplement={deleteSelectedSupplement}
+            onCancel={closeSupplementActions}
+          />
+        )}
       </Portal>
 
       <CreateTimeSlotBottomSheet
@@ -790,13 +722,12 @@ export default function Plans() {
         onDelete={
           isEditingPlan && selectedPlan
             ? () => {
-              setModalVisible(false);
-              openPlanActions(selectedPlan);
-            }
+                setModalVisible(false);
+                openPlanActions(selectedPlan);
+              }
             : undefined
         }
       />
-
 
       {/* Lägg till eller redigera supplement */}
       {planForSupplementEdit && (
@@ -804,22 +735,13 @@ export default function Plans() {
           selectedTime={timeStringToDate(planForSupplementEdit.prefferedTime || '00:00')}
           isEditing={isEditingSupplement}
           preselectedSupplement={supplement?.supplement ?? null}
-          footer={
-            isEditingSupplement ? (
-              <PlanMeta
-                startedAt={supplement?.startedAt ?? ''}
-                createdBy={supplement?.createdBy}
-              />
-            ) : null
-          }
+          footer={isEditingSupplement ? <PlanMeta startedAt={supplement?.startedAt ?? ''} createdBy={supplement?.createdBy} /> : null}
           onSave={async savedSupplement => {
             // Skapa SupplementPlanEntry här
             const entry: SupplementPlanEntry = {
               supplement: savedSupplement,
-              startedAt: isEditingSupplement
-                ? supplement?.startedAt ?? new Date().toISOString()
-                : new Date().toISOString(),
-              createdBy: isEditingSupplement ? supplement?.createdBy ?? 'you' : 'you',
+              startedAt: isEditingSupplement ? (supplement?.startedAt ?? new Date().toISOString()) : new Date().toISOString(),
+              createdBy: isEditingSupplement ? (supplement?.createdBy ?? 'you') : 'you',
               editedAt: isEditingSupplement ? new Date().toISOString() : '',
               editedBy: isEditingSupplement ? 'you' : '',
               planName: planForSupplementEdit.name,
@@ -847,9 +769,7 @@ export default function Plans() {
             new Map(
               [
                 ...(planForMultivitamin.supplements.find(entry => entry.supplement.components)?.supplement.components ?? []),
-                ...planForMultivitamin.supplements
-                  .map(entry => entry.supplement)
-                  .filter(item => !item.components),
+                ...planForMultivitamin.supplements.map(entry => entry.supplement).filter(item => !item.components),
               ].map(item => [item.id, item])
             ).values()
           )}
@@ -861,4 +781,3 @@ export default function Plans() {
     </Container>
   );
 }
-

@@ -388,11 +388,11 @@ const PeriodNavigationSection = ({
     <ThemedText type="defaultSemiBold">{t('journal:tip-target-details.date.title')}</ThemedText>
     <View style={styles.dateNavRow}>
       <TouchableOpacity onPress={onPrevious} accessibilityRole="button" accessibilityLabel={previousAccessibilityLabel}>
-        <IconSymbol name="chevron.left" size={20} color={colors.primary} />
+        <IconSymbol name="chevron.left" size={32} color={colors.primary} />
       </TouchableOpacity>
       <ThemedText type="default">{periodLabel}</ThemedText>
       <TouchableOpacity onPress={onNext} disabled={!canGoForward} accessibilityRole="button" accessibilityLabel={nextAccessibilityLabel}>
-        <IconSymbol name="chevron.right" size={20} color={canGoForward ? colors.primary : colors.textMuted} />
+        <IconSymbol name="chevron.right" size={32} color={canGoForward ? colors.primary : colors.textMuted} />
       </TouchableOpacity>
     </View>
   </View>
@@ -500,8 +500,7 @@ const getPeriodPresentation = ({
   };
 };
 
-const getRouteString = (value: string | string[] | undefined, fallback = ''): string =>
-  (Array.isArray(value) ? value[0] : value) ?? fallback;
+const getRouteString = (value: string | string[] | undefined, fallback = ''): string => (Array.isArray(value) ? value[0] : value) ?? fallback;
 
 export default function TipTargetDetailsScreen() {
   const router = useRouter();
@@ -574,8 +573,9 @@ export default function TipTargetDetailsScreen() {
   const completion = getNutritionCompletion(nutritionXpClaims, tipId, isWeeklyTarget ? 'weekly' : 'daily', selectedDateKey);
   const completedTarget = completion?.targets?.find(target => target.tag === targetTagParam && target.unit === targetUnit);
   const currentTarget = tipMeta
-    ? normalizeNutritionTargets(tipMeta, userProfile?.weightKg, getTipProteinGoal(tipMeta, userProfile), getTipMacroGoals(tipMeta, userProfile))
-      .find(target => target.trackingKey === targetTagParam && target.unit === targetUnit)
+    ? normalizeNutritionTargets(tipMeta, userProfile?.weightKg, getTipProteinGoal(tipMeta, userProfile), getTipMacroGoals(tipMeta, userProfile)).find(
+        target => target.trackingKey === targetTagParam && target.unit === targetUnit
+      )
     : undefined;
   const targetAmount = completedTarget?.amount ?? currentTarget?.amount ?? parseNumber(params.targetAmount);
   const selectedDateKeys = useMemo(
@@ -610,14 +610,27 @@ export default function TipTargetDetailsScreen() {
     });
 
     return calculateIntakeForTarget(targetTagParam, targetUnit, mealSummaries, supplementsForPeriod, selectedTrackingValue);
-  }, [currentTarget, isWeeklyTarget, selectedDateKey, selectedDateKeys, dailyNutritionTracking, takenDates, targetTagParam, targetUnit, targetSupplementIds, selectedTrackingValue]);
+  }, [
+    currentTarget,
+    isWeeklyTarget,
+    selectedDateKey,
+    selectedDateKeys,
+    dailyNutritionTracking,
+    takenDates,
+    targetTagParam,
+    targetUnit,
+    targetSupplementIds,
+    selectedTrackingValue,
+  ]);
 
   const supplementActual = completedTarget ? (completedTarget.supplementActual ?? 0) : supplementAmount;
   const foodActual = completedTarget ? (completedTarget.foodActual ?? Math.max(0, completedTarget.actual - supplementActual)) : foodAmount;
   const totalActual = foodActual + supplementActual;
   const contributingMeals = useMemo(() => {
     if (targetUnit === 'items' || targetUnit === 'count' || targetUnit === 'plants') {
-      const contributions = (weeklyNutritionTracking[selectedWeekBounds.weekStartKey] ?? []).filter(item => isWeeklyTarget || selectedDateKeys.includes(item.date));
+      const contributions = (weeklyNutritionTracking[selectedWeekBounds.weekStartKey] ?? []).filter(
+        item => isWeeklyTarget || selectedDateKeys.includes(item.date)
+      );
 
       return contributions
         .map((contribution): ContributingNutritionEntry | null => {

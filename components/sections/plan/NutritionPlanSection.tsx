@@ -180,7 +180,7 @@ export const NutritionPlanSection: React.FC<Props> = ({ colors }) => {
                     </ThemedText>
                     <IconSymbol
                       name="chevron.right"
-                      size={18}
+                      size={32}
                       color={colors.icon}
                       style={[styles.toggleBadgeIcon, { transform: [{ rotate: arrowRotation }] }]}
                     />

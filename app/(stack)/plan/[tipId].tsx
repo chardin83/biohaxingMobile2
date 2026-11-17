@@ -291,7 +291,7 @@ export default function PlanDetailsScreen() {
                         {t(`metrics:kinds.${link.kind}`, { defaultValue: link.kind })}
                       </ThemedText>
                     </View>
-                    <IconSymbol name="chevron.right" size={18} color={colors.textMuted} />
+                    <IconSymbol name="chevron.right" size={32} color={colors.textMuted} />
                   </TouchableOpacity>
                 );
               })}

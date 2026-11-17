@@ -45,6 +45,7 @@ const AppButton: React.FC<AppButtonProps> = ({
   const { colors } = useTheme();
   const leftIcon = icon ?? (variant === 'premium' ? 'crown' : undefined);
   const resolvedRightIcon = rightIcon ?? (variant === 'premium' ? 'chevron.right' : undefined);
+  const rightIconSize = resolvedRightIcon === 'chevron.left' || resolvedRightIcon === 'chevron.right' ? 32 : 18;
 
   const isPrimary = variant === 'primary';
   const variantStyles = {
@@ -92,7 +93,7 @@ const AppButton: React.FC<AppButtonProps> = ({
         accessible
       >
         <View style={styles.buttonContent}>
-          <View style={[styles.content, variant === 'premium' && styles.premiumContent, rightIconAtEdge && styles.edgeContent]}>
+          <View style={[styles.content, variant === 'premium' && styles.premiumContent, rightIconAtEdge && [styles.edgeContent, { paddingHorizontal: rightIconSize + 10 }]]}>
             {leftIcon && <IconSymbol name={leftIcon} size={26} color={iconColor} />}
 
             <ThemedText type="defaultSemiBold" style={[styles.text, textColorStyle, variant === 'premium' && styles.premiumText]}>
@@ -102,10 +103,10 @@ const AppButton: React.FC<AppButtonProps> = ({
             {resolvedRightIcon &&
               (rightIconAtEdge ? (
                 <View style={styles.edgeIcon}>
-                  <IconSymbol name={resolvedRightIcon} size={18} color={iconColor} />
+                  <IconSymbol name={resolvedRightIcon} size={rightIconSize} color={iconColor} />
                 </View>
               ) : (
-                <IconSymbol name={resolvedRightIcon} size={18} color={iconColor} />
+                <IconSymbol name={resolvedRightIcon} size={rightIconSize} color={iconColor} />
               ))}
           </View>
 
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  edgeContent: { width: '100%', paddingHorizontal: 28 },
+  edgeContent: { width: '100%' },
   edgeIcon: { position: 'absolute', right: 0 },
   premiumContent: { width: '100%' },
   premiumText: { flex: 1, flexShrink: 1 },

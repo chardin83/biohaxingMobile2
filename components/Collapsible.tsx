@@ -1,6 +1,6 @@
 import { useTheme } from '@react-navigation/native';
 import { PropsWithChildren, useState } from 'react';
-import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
@@ -10,10 +10,12 @@ export function Collapsible({
   title,
   subtitle,
   headingStyle,
+  titleStyle,
   leftContent,
   rightContent,
   chevronPosition = 'left',
   chevronColor,
+  chevronStyle,
   contentStyle,
   accessibilityLabel,
   accessibilityHint,
@@ -25,10 +27,12 @@ export function Collapsible({
   title: string;
   subtitle?: string;
   headingStyle?: StyleProp<ViewStyle>;
+  titleStyle?: StyleProp<TextStyle>;
   leftContent?: React.ReactNode;
   rightContent?: React.ReactNode;
   chevronPosition?: 'left' | 'right';
   chevronColor?: string;
+  chevronStyle?: StyleProp<TextStyle>;
   contentStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -40,35 +44,39 @@ export function Collapsible({
   const [internalIsOpen, setInternalIsOpen] = useState(!initialCollapsed);
   const isOpen = controlledIsOpen ?? internalIsOpen;
   const { colors } = useTheme();
-  const chevron = <IconSymbol name="chevron.right" size={18} color={chevronColor ?? colors.icon} style={{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }} />;
+  const chevron = <IconSymbol name="chevron.right" size={32} color={chevronColor ?? colors.icon} style={[{ transform: [{ rotate: isOpen ? '-90deg' : '90deg' }] }, chevronStyle]} />;
+
+  const heading = (
+    <TouchableOpacity
+      style={[styles.heading, headingStyle]}
+      onPress={() => {
+        setInternalIsOpen(!isOpen);
+        onOpenChange?.(!isOpen);
+      }}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? (subtitle ? `${title}, ${subtitle}` : title)}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ expanded: isOpen }}
+    >
+      {chevronPosition === 'left' && chevron}
+      {leftContent}
+      {subtitle ? (
+        <View style={styles.title}>
+          <ThemedText type={titleType} style={titleStyle}>{title}</ThemedText>
+          <ThemedText type="caption">{subtitle}</ThemedText>
+        </View>
+      ) : (
+        <ThemedText type={titleType} style={[styles.title, titleStyle]}>{title}</ThemedText>
+      )}
+      {rightContent}
+      {chevronPosition === 'right' && chevron}
+    </TouchableOpacity>
+  );
 
   return (
     <>
-      <TouchableOpacity
-        style={[styles.heading, headingStyle]}
-        onPress={() => {
-          setInternalIsOpen(!isOpen);
-          onOpenChange?.(!isOpen);
-        }}
-        activeOpacity={0.8}
-        accessibilityRole="button"
-        accessibilityLabel={accessibilityLabel ?? (subtitle ? `${title}, ${subtitle}` : title)}
-        accessibilityHint={accessibilityHint}
-        accessibilityState={{ expanded: isOpen }}
-      >
-        {chevronPosition === 'left' && chevron}
-        {leftContent}
-        {subtitle ? (
-          <View style={styles.title}>
-            <ThemedText type={titleType}>{title}</ThemedText>
-            <ThemedText type="caption">{subtitle}</ThemedText>
-          </View>
-        ) : (
-          <ThemedText type={titleType} style={styles.title}>{title}</ThemedText>
-        )}
-        {rightContent}
-        {chevronPosition === 'right' && chevron}
-      </TouchableOpacity>
+      {heading}
       {isOpen && <View style={[styles.content, contentStyle]}>{children}</View>}
     </>
   );

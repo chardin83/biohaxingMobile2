@@ -3,8 +3,9 @@ import { useTheme } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { type ImageStyle, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors } from '@/app/theme/Colors';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
@@ -39,6 +40,8 @@ export default function MetricDetailScreen() {
 
   const [comparisonMetricId, setComparisonMetricId] = React.useState<MetricId | ''>('');
   const [comparisonDropdownOpen, setComparisonDropdownOpen] = React.useState(false);
+  const { top: topInset } = useSafeAreaInsets();
+  const comparisonMenuTopPadding = Platform.OS === 'android' ? topInset + 8 : 8;
   const [selectedDays, setSelectedDays] = React.useState<TimeWindowOption>(30);
 
   const [periodEnd, setPeriodEnd] = React.useState(() => new Date().toISOString().slice(0, 10));
@@ -128,7 +131,11 @@ export default function MetricDetailScreen() {
             compact
             value={String(selectedDays) as '7' | '30' | '90'}
             onChange={value => setSelectedDays(Number(value) as TimeWindowOption)}
-            options={(['7', '30', '90'] as const).map(value => ({ value, label: value }))}
+            options={(['7', '30', '90'] as const).map(value => ({
+              value,
+              label: value,
+              accessibilityLabel: t('metrics:aiAnalysis.periodDays', { count: Number(value) }),
+            }))}
           />
           <ProgressDateNavigator
             compact
@@ -155,12 +162,16 @@ export default function MetricDetailScreen() {
               ...(Object.keys(metrics) as MetricId[]).map(id => ({ label: t(`metrics:${metrics[id].nameKey}`, { defaultValue: id }), value: id })),
             ]}
             listMode="MODAL"
+            modalProps={{ statusBarTranslucent: Platform.OS === 'android' }}
             searchable
             searchPlaceholder={t('metrics:trendChart.compareMetrics')}
             style={{ backgroundColor: colors.cardBackground, borderColor: colors.borderLight }}
             textStyle={{ color: colors.text }}
+            arrowIconStyle={{ tintColor: colors.text } as ImageStyle & ViewStyle}
+            closeIconStyle={{ tintColor: colors.text } as ImageStyle & ViewStyle}
             modalContentContainerStyle={{ backgroundColor: colors.background }}
-            searchContainerStyle={{ borderBottomColor: colors.borderLight }}
+            closeIconContainerStyle={styles.comparisonCloseButton}
+            searchContainerStyle={{ borderBottomColor: colors.borderLight, paddingTop: comparisonMenuTopPadding }}
             searchTextInputStyle={{ color: colors.text, borderColor: colors.borderLight }}
           />
         </Card>
@@ -206,7 +217,8 @@ export default function MetricDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  periodRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  comparisonCloseButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  periodRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   metricHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   metricTitle: { flex: 1 },
   content: {

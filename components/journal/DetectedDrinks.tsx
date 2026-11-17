@@ -64,7 +64,7 @@ export function DetectedDrinks({
                 hitSlop={8}
                 onPress={() => setExpandedDrinks(current => ({ ...current, [index]: !current[index] }))}
               >
-                <IconSymbol name="chevron.right" size={18} color={colors.icon} style={expandedDrinks[index] ? styles.chevronOpen : undefined} />
+                <IconSymbol name="chevron.right" size={32} color={colors.icon} style={expandedDrinks[index] ? styles.chevronOpen : undefined} />
               </Pressable>
             </View>
             {expandedDrinks[index] ? (

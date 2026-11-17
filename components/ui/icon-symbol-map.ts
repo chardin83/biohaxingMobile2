@@ -4,30 +4,24 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 
 type MaterialIconName = React.ComponentProps<typeof MaterialIcons>['name'];
 
-type IconDefinition = {
-  sf: SFSymbol;
-  material: MaterialIconName;
-  materialCommunity?: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
-  useMaterialCommunityOnIOS?: boolean;
-};
+type MaterialCommunityIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
+type IconDefinition =
+  | { sf: SFSymbol; material: MaterialIconName; materialCommunity?: never }
+  | { sf?: SFSymbol; material?: MaterialIconName; materialCommunity: MaterialCommunityIconName };
 
 export const ICON_SYMBOLS = {
   'healthCheck': {
-    sf: 'stethoscope',
-    material: 'local-hospital',
     materialCommunity: 'stethoscope',
-    useMaterialCommunityOnIOS: true,
   },
   'bloodDrop': { sf: 'drop.fill', material: 'water-drop' },
-  'bloodPressure': { sf: 'gauge.medium', material: 'speed', materialCommunity: 'gauge' },
-  'hormones': { sf: 'atom', material: 'science', materialCommunity: 'molecule' },
-  'heartPulse': { sf: 'waveform.path.ecg', material: 'monitor-heart', materialCommunity: 'heart-pulse' },
-  'digestion': { sf: 'figure.core.training', material: 'restaurant', materialCommunity: 'stomach', useMaterialCommunityOnIOS: true },
-  'brain': { sf: 'brain', material: 'psychology', materialCommunity: 'brain' },
+  'bloodPressure': { sf: 'gauge.medium', materialCommunity: 'gauge' },
+  'hormones': { sf: 'atom', materialCommunity: 'molecule' },
+  'heartPulse': { sf: 'waveform.path.ecg', materialCommunity: 'heart-pulse' },
+  'digestion': { materialCommunity: 'stomach' },
+  'brain': { sf: 'brain', materialCommunity: 'brain' },
 
   'crown': {
     sf: 'crown.fill',
-    material: 'workspace-premium',
     materialCommunity: 'crown',
   },
   'question': {
@@ -36,22 +30,16 @@ export const ICON_SYMBOLS = {
   },
   'calendarCheck': {
     sf: 'calendar.badge.checkmark',
-    material: 'event-available',
     materialCommunity: 'calendar-check-outline',
   },
   'close': {
-    sf: 'xmark',
-    material: 'close',
+    materialCommunity: 'close',
   },
   'lotus': {
-    sf: 'camera.macro',
-    material: 'spa',
     materialCommunity: 'spa',
-    useMaterialCommunityOnIOS: true,
   },
   'firework': {
     sf: 'fireworks',
-    material: 'celebration',
     materialCommunity: 'firework',
   },
   'dna': {
@@ -90,17 +78,11 @@ export const ICON_SYMBOLS = {
     sf: 'paperplane.fill',
     material: 'send',
   },
-  'chevron.left.forwardslash.chevron.right': {
-    sf: 'chevron.left.forwardslash.chevron.right',
-    material: 'code',
-  },
   'chevron.right': {
-    sf: 'chevron.right',
-    material: 'chevron-right',
+    materialCommunity: 'chevron-right',
   },
   'chevron.left': {
-    sf: 'chevron.left',
-    material: 'chevron-left',
+    materialCommunity: 'chevron-left',
   },
   'calendar': {
     sf: 'calendar',
@@ -138,14 +120,10 @@ export const ICON_SYMBOLS = {
   },
   'target': {
     sf: 'target',
-    material: 'my-location',
     materialCommunity: 'bullseye-arrow',
   },
   'bullseyeArrow': {
-    sf: 'target',
-    material: 'my-location',
     materialCommunity: 'bullseye-arrow',
-    useMaterialCommunityOnIOS: true,
   },
   'chat': {
     sf: 'bubble.left.and.bubble.right.fill',
@@ -159,10 +137,6 @@ export const ICON_SYMBOLS = {
   'ellipsis': {
     sf: 'ellipsis',
     material: 'more-horiz',
-  },
-  'expandMore': {
-    sf: 'chevron.down', // valfritt SF-symbolnamn
-    material: 'expand-more',
   },
   'search': {
     sf: 'magnifyingglass',
@@ -298,7 +272,6 @@ export const ICON_SYMBOLS = {
   },
   'shieldCheck': {
     sf: 'checkmark.shield.fill',
-    material: 'verified-user',
     materialCommunity: 'shield-check',
   },
   'shield': {
@@ -358,10 +331,7 @@ export const ICON_SYMBOLS = {
     material: 'restaurant',
   },
   'vegetables': {
-    sf: 'carrot',
-    material: 'eco',
     materialCommunity: 'carrot',
-    useMaterialCommunityOnIOS: true,
   },
   'drink': {
     sf: 'cup.and.saucer.fill',
