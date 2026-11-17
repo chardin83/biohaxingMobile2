@@ -1,7 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useTheme } from '@react-navigation/native';
-import * as Crypto from 'expo-crypto';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { t } from 'i18next';
 import React, { JSX, useCallback, useEffect, useRef, useState } from 'react';
@@ -23,19 +22,11 @@ import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { askGPT, buildSystemPrompt } from '@/services/gptServices';
 
 import { useStorage } from '../../context/StorageContext';
-import { Message } from '../../domain/Message';
-
-// Ensure each message has a unique id
-function createMessage(message: Omit<Message, 'id'> & { id?: string }): Message & { id: string } {
-  return {
-    ...message,
-    id: message.id ?? `${message.role}-${Crypto.randomUUID()}`,
-  };
-}
+import { type ChatMessage, createChatMessage, type Message } from '../../domain/Message';
 
 export default function ChatWithGPT4o(): JSX.Element {
   const premiumRef = useRef<PremiumBottomSheetRef>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState<string>('');
   const { remaining, total, ready: quotaReady, consumeQuestion } = useCoachQuestions();
   const sendingQuestion = useRef(false);
@@ -129,7 +120,7 @@ export default function ChatWithGPT4o(): JSX.Element {
 
   useEffect(() => {
     setMessages([
-      createMessage({
+      createChatMessage({
         role: 'assistant',
         content: t('chat.welcomeMessage'),
       }),
@@ -139,11 +130,11 @@ export default function ChatWithGPT4o(): JSX.Element {
   useEffect(() => {
     if (initialPrompt) {
       const sendInitialPrompt = async () => {
-        const userMessage = createMessage({ role: 'user', content: initialPrompt });
-        const planOverviewMessage = createMessage({
+        const userMessage = createChatMessage({ role: 'user', content: initialPrompt });
+        const planOverviewMessage: Message = {
           role: 'system',
           content: fullSystemPrompt(),
-        });
+        };
 
         const visibleMessages = [userMessage];
         const messagesToSend = [planOverviewMessage, ...visibleMessages];
@@ -155,17 +146,17 @@ export default function ChatWithGPT4o(): JSX.Element {
           const data = await askGPT(messagesToSend);
           if (data.type === 'text') {
             const content = data.content ?? '🤖 Inget svar tillgängligt.';
-            setMessages(prev => [...prev, createMessage({ role: 'assistant', content })]);
+            setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content })]);
           }
         } catch (error) {
-          setMessages(prev => [...prev, createMessage({ role: 'assistant', content: 'Något gick fel. 😕 ' + error })]);
+          setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content: 'Något gick fel. 😕 ' + error })]);
         } finally {
           setLoading(false);
         }
       };
 
       sendInitialPrompt().catch(error => {
-        setMessages(prev => [...prev, createMessage({ role: 'assistant', content: 'Något gick fel. 😕 ' + error })]);
+        setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content: 'Något gick fel. 😕 ' + error })]);
         setLoading(false);
       });
     }
@@ -179,11 +170,11 @@ export default function ChatWithGPT4o(): JSX.Element {
         supplements: suppList,
       });
 
-      const userMessage = createMessage({ role: 'user', content: introPrompt });
-      const planOverviewMessage = createMessage({
+      const userMessage = createChatMessage({ role: 'user', content: introPrompt });
+      const planOverviewMessage: Message = {
         role: 'system',
         content: fullSystemPrompt(),
-      });
+      };
 
       const messagesToSend = [planOverviewMessage, userMessage];
       setMessages([userMessage]);
@@ -196,21 +187,21 @@ export default function ChatWithGPT4o(): JSX.Element {
 
           setMessages(prev => [
             ...prev,
-            createMessage({ role: 'assistant', content: gptReply }),
-            createMessage({
+            createChatMessage({ role: 'assistant', content: gptReply }),
+            createChatMessage({
               role: 'assistant',
               content: t('chat.askToAddSupplements'),
             }),
           ]);
         } catch (e) {
-          setMessages(prev => [...prev, createMessage({ role: 'assistant', content: 'Fel: ' + e })]);
+          setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content: 'Fel: ' + e })]);
         } finally {
           setLoading(false);
         }
       };
 
       ask().catch(error => {
-        setMessages(prev => [...prev, createMessage({ role: 'assistant', content: 'Fel: ' + error })]);
+        setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content: 'Fel: ' + error })]);
         setLoading(false);
       });
     }
@@ -237,11 +228,11 @@ export default function ChatWithGPT4o(): JSX.Element {
       sendingQuestion.current = false;
     }
 
-    const userMessage = createMessage({ role: 'user', content: input });
-    const planOverviewMessage = createMessage({
+    const userMessage = createChatMessage({ role: 'user', content: input });
+    const planOverviewMessage: Message = {
       role: 'system',
       content: fullSystemPrompt(),
-    });
+    };
 
     const visibleMessages = [...messages, userMessage];
     const messagesToSend = [planOverviewMessage, ...visibleMessages];
@@ -261,14 +252,14 @@ export default function ChatWithGPT4o(): JSX.Element {
 
       if (data.type === 'text') {
         const content = data.content ?? '🤖 Inget svar tillgängligt.';
-        setMessages(prev => [...prev, createMessage({ role: 'assistant', content })]);
+        setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content })]);
       } else if (data.type === 'function_call' && data.arguments) {
         await handleGPTFunctionCall(data.arguments, setMessages);
       } else {
-        setMessages(prev => [...prev, createMessage({ role: 'assistant', content: 'Inget användbart svar.' })]);
+        setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content: 'Inget användbart svar.' })]);
       }
     } catch (error) {
-      setMessages(prev => [...prev, createMessage({ role: 'assistant', content: 'Något gick fel. 😕 ' + error })]);
+      setMessages(prev => [...prev, createChatMessage({ role: 'assistant', content: 'Något gick fel. 😕 ' + error })]);
     } finally {
       setLoading(false);
     }
@@ -319,9 +310,9 @@ export default function ChatWithGPT4o(): JSX.Element {
             ]}
           >
             {!PREMIUM && <CoachOverview remaining={remaining} total={total} onDiscoverPremium={() => premiumRef.current?.present()} />}
-            {messages.map((msg, index) => (
+            {messages.map(msg => (
               <View
-                key={`${msg.role}-${index}`}
+                key={msg.id}
                 style={[
                   styles.messageBubble,
                   msg.role === 'user'

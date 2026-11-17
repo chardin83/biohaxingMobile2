@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { useSession } from '@/app/context/SessionStorage';
 import { useStorage } from '@/app/context/StorageContext';
-import { Message } from '@/app/domain/Message';
+import { type ChatMessage, createChatMessage } from '@/app/domain/Message';
 import { Plan } from '@/app/domain/Plan';
 import { Supplement } from '@/app/domain/Supplement';
 import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
@@ -24,20 +24,20 @@ export function useGPTFunctionHandler() {
         quantity: string;
         unit: string;
       },
-      setMessages?: React.Dispatch<React.SetStateAction<Message[]>>
+      setMessages?: React.Dispatch<React.SetStateAction<ChatMessage[]>>
     ) => {
       const { supplement, time, name, quantity, unit } = gptArguments;
 
       if (!shareHealthPlan) {
         setMessages?.(prev => [
           ...prev,
-          {
+          createChatMessage({
             role: 'assistant',
             content: t(
               'chat.sharePlanWarning',
               '⚠️ Du har inte delat din plan, så jag kan inte lägga till kosttillskottet. Vill du dela din plan först?'
             ),
-          },
+          }),
         ]);
         setForceOpenPopup(true);
         return;
@@ -62,10 +62,10 @@ export function useGPTFunctionHandler() {
       if (alreadyExists) {
         setMessages?.(prev => [
           ...prev,
-          {
+          createChatMessage({
             role: 'assistant',
             content: t('chat.supplementAlreadyExists', `⚠️ ${supplement} finns redan i planen för kl. ${time}.`),
-          },
+          }),
         ]);
         return;
       }
@@ -75,10 +75,10 @@ export function useGPTFunctionHandler() {
       if (!catalogMatch) {
         setMessages?.(prev => [
           ...prev,
-          {
+          createChatMessage({
             role: 'assistant',
             content: t('chat.supplementNotFound', { supplement }),
-          },
+          }),
         ]);
         return;
       }
@@ -104,13 +104,13 @@ export function useGPTFunctionHandler() {
 
       setMessages?.(prev => [
         ...prev,
-        {
+        createChatMessage({
           role: 'assistant',
           content: t(
             'chat.supplementAdded',
             `✅ Jag har lagt till ${supplement} ${quantity}${unit} kl. ${time} i ditt schema.`
           ),
-        },
+        }),
       ]);
     },
     [shareHealthPlan, setForceOpenPopup, setPlans, supplementPlans, supplementCatalog, saveSupplementToPlan]

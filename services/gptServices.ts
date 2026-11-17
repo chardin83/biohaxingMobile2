@@ -400,7 +400,7 @@ export const askGPT = async (messagesToSend: Message[]): Promise<GPTResponse> =>
   const res = await fetch(ENDPOINTS.askAIv2, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: messagesToSend }),
+    body: JSON.stringify({ messages: messagesToSend.map(({ role, content }) => ({ role, content })) }),
   });
 
   const text = await res.text();

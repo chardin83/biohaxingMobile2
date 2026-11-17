@@ -222,6 +222,16 @@ export function MetricValuesBottomSheet({
     return null;
   }
 
+  const metric = metrics[metricId];
+  const resolvedMetricName = metricName ?? t(`metrics:${metricId}.name`);
+  const manualEntryActions = metric.source === 'metrics'
+    ? {
+        onAddPress: handleOpenAddMetricSheet,
+        onEditEntry: handleEditEntry,
+        onDeleteEntry: handleDeleteEntry,
+      }
+    : undefined;
+
   return (
     <Portal>
       <BottomSheet
@@ -243,16 +253,14 @@ export function MetricValuesBottomSheet({
             virtualized
             header={
               <ThemedText type="title3" style={styles.title}>
-                {metricName ?? t(`metrics:${metricId}.name`)}
+                {resolvedMetricName}
               </ThemedText>
             }
             entries={registeredEntries}
             colors={colors}
-            emptyText={t('metrics:trendChart.empty', { metric: metricName ?? t(`metrics:${metricId}.name`) })}
-            onAddPress={metricId && metrics[metricId].source !== 'metrics' ? undefined : handleOpenAddMetricSheet}
+            emptyText={t('metrics:trendChart.empty', { metric: resolvedMetricName })}
+            {...manualEntryActions}
             onAddSleepBatchPress={isSleepRelatedMetric ? handleOpenSleepBatchSheet : undefined}
-            onEditEntry={metricId && metrics[metricId].source !== 'metrics' ? undefined : handleEditEntry}
-            onDeleteEntry={metricId && metrics[metricId].source !== 'metrics' ? undefined : handleDeleteEntry}
             registeredValuesTitle={t('common:metricValuesBottomSheet.registeredValuesTitle')}
             dateLabel={t('common:metricValuesBottomSheet.columns.date')}
             valueLabel={t('common:metricValuesBottomSheet.columns.value')}
@@ -260,7 +268,7 @@ export function MetricValuesBottomSheet({
           />
         ) : (
           <BottomSheetView style={styles.contentContainer} accessibilityState={{ busy: true }}>
-            <ThemedText type="title3">{metricName ?? t(`metrics:${metricId}.name`)}</ThemedText>
+            <ThemedText type="title3">{resolvedMetricName}</ThemedText>
             <ActivityIndicator size="large" color={colors.primary} style={styles.loadingIndicator} />
           </BottomSheetView>
         )}
@@ -273,7 +281,7 @@ export function MetricValuesBottomSheet({
         onClose={handleCloseAddMetricSheet}
         onSave={handleSaveMetric}
         metricId={metricId}
-        metricName={metricName ?? t(`metrics:${metricId}.name`)}
+        metricName={resolvedMetricName}
         metricValue={metricValue}
         setMetricValue={setMetricValue}
         metricUnit={metricUnit}
@@ -283,7 +291,7 @@ export function MetricValuesBottomSheet({
         recordedAt={recordedAt}
         setRecordedAt={setRecordedAt}
         colors={colors}
-        units={metricId && metrics[metricId]?.units ? metrics[metricId].units : []}
+        units={metric.units ?? []}
       />
 
       {isSleepBatchSheetVisible && (

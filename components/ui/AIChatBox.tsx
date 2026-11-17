@@ -45,7 +45,10 @@ export default function AIChatBox({ questions, onQuestionPress, busy = false, de
             accessibilityState={{ disabled: busy }}
             disabled={busy}
             onPress={() => onQuestionPress(suggestion)}
-            style={({ pressed }) => [styles.tile, { backgroundColor: colors.overlayLight, opacity: busy ? 0.5 : pressed ? 0.7 : 1 }]}
+            style={({ pressed }) => {
+              const activeOpacity = pressed ? 0.7 : 1;
+              return [styles.tile, { backgroundColor: colors.overlayLight, opacity: busy ? 0.5 : activeOpacity }];
+            }}
           >
             <ThemedText type="caption">{suggestion}</ThemedText>
           </Pressable>
@@ -69,7 +72,10 @@ export default function AIChatBox({ questions, onQuestionPress, busy = false, de
           accessibilityState={{ disabled: !canSend, busy }}
           disabled={!canSend}
           onPress={sendQuestion}
-          style={({ pressed }) => [styles.send, { opacity: !canSend ? 0.4 : pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => {
+            const activeOpacity = pressed ? 0.7 : 1;
+            return [styles.send, { opacity: canSend ? activeOpacity : 0.4 }];
+          }}
         >
           <IconSymbol name="paperplane.fill" size={20} color={canSend ? colors.primaryText : colors.textMuted} />
         </Pressable>

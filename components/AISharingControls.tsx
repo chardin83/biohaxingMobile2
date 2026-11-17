@@ -49,8 +49,14 @@ export default function AISharingControls({
     }
   };
 
+  const requiredSharing = {
+    healthPlan: shareHealthPlan,
+    interests: shareInterests,
+    age: profileSharing?.age,
+  };
+
   const saveRequired = (field: RequiredSharingField, action: () => void | Promise<void>) => {
-    const wasChecked = field === 'healthPlan' ? shareHealthPlan : field === 'interests' ? shareInterests : profileSharing?.age;
+    const wasChecked = requiredSharing[field];
     if (wasChecked) setTouched(prev => ({ ...prev, [field]: true }));
     return save(action);
   };
@@ -58,7 +64,7 @@ export default function AISharingControls({
   const missing = (field: RequiredSharingField) =>
     requirePersonalDetails &&
     (showRequiredErrors || touched[field]) &&
-    !(field === 'healthPlan' ? shareHealthPlan : field === 'interests' ? shareInterests : profileSharing?.age);
+    !requiredSharing[field];
   const optionStyle = (field?: RequiredSharingField) => [
     styles.option,
     { borderColor: field && missing(field) ? colors.error : colors.border, backgroundColor: colors.secondaryBackground },

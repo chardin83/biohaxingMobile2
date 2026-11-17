@@ -3,7 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { Message } from '@/app/domain/Message';
+import { type ChatMessage, createChatMessage } from '@/app/domain/Message';
 import ChatMessageContent from '@/components/ChatMessageContent';
 import { ThemedModal } from '@/components/ThemedModal';
 import { ThemedText } from '@/components/ThemedText';
@@ -15,13 +15,18 @@ import PremiumOffer from '@/components/ui/PremiumOffer';
 import { PREMIUM } from '@/constants/Premium';
 import { analyzeMetric, type MetricAnalysisResult } from '@/services/metricAnalysis';
 
-export default function MetricAnalysis({ context, hasData, days, metricNames }: { context: string; hasData: boolean; days: number; metricNames: string[] }) {
+export default function MetricAnalysis({
+  context,
+  hasData,
+  days,
+  metricNames,
+}: Readonly<{ context: string; hasData: boolean; days: number; metricNames: string[] }>) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [premiumVisible, setPremiumVisible] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [result, setResult] = React.useState<MetricAnalysisResult | null>(null);
-  const [history, setHistory] = React.useState<Message[]>([]);
+  const [history, setHistory] = React.useState<ChatMessage[]>([]);
   const [failedQuestion, setFailedQuestion] = React.useState<string | undefined>();
   const [error, setError] = React.useState(false);
   const pending = React.useRef(false);
@@ -42,12 +47,15 @@ export default function MetricAnalysis({ context, hasData, days, metricNames }: 
     pending.current = true;
     setBusy(true);
     setError(false);
-    const nextHistory: Message[] = question ? [...history, { role: 'user', content: question }] : [];
+    const nextHistory: ChatMessage[] = question
+      ? [...history, createChatMessage({ role: 'user', content: question })]
+      : [];
     try {
-      const content = await analyzeMetric(context, i18n.resolvedLanguage ?? i18n.language, nextHistory);
+      const messages = nextHistory.map(({ role, content }) => ({ role, content }));
+      const content = await analyzeMetric(context, i18n.resolvedLanguage ?? i18n.language, messages);
       if (mounted.current) {
         setResult(content);
-        setHistory([...nextHistory, { role: 'assistant', content: JSON.stringify(content) }]);
+        setHistory([...nextHistory, createChatMessage({ role: 'assistant', content: JSON.stringify(content) })]);
         setFailedQuestion(undefined);
       }
     } catch {
@@ -79,13 +87,13 @@ export default function MetricAnalysis({ context, hasData, days, metricNames }: 
       {!hasData && <ThemedText>{t('metrics:aiAnalysis.noData')}</ThemedText>}
       {PREMIUM && result ? (
         <>
-          {history.map((message, index) =>
+          {history.map(message =>
             message.role === 'user' ? (
-              <ThemedText key={index} type="defaultSemiBold" style={styles.button}>
+              <ThemedText key={message.id} type="defaultSemiBold" style={styles.button}>
                 {message.content}
               </ThemedText>
             ) : (
-              <ChatMessageContent key={index} content={(JSON.parse(message.content) as MetricAnalysisResult).analysis} />
+              <ChatMessageContent key={message.id} content={(JSON.parse(message.content) as MetricAnalysisResult).analysis} />
             )
           )}
           <AIChatBox questions={result.followUpQuestions} onQuestionPress={question => analyze(question)} busy={busy} />

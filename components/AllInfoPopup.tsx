@@ -59,13 +59,12 @@ const AIInfoPopup: React.FC<AIInfoPopupProps> = ({ visible, setVisible, requireP
   };
   const confirm = () => {
     if (busy) return;
-    const firstMissing: RequiredSharingField | undefined = !shareHealthPlan
-      ? 'healthPlan'
-      : !shareInterests
-        ? 'interests'
-        : !profileSharing?.age
-          ? 'age'
-          : undefined;
+    const sharingFields: [RequiredSharingField, boolean | undefined][] = [
+      ['healthPlan', shareHealthPlan],
+      ['interests', shareInterests],
+      ['age', profileSharing?.age],
+    ];
+    const firstMissing = sharingFields.find(([, shared]) => !shared)?.[0];
     if (requirePersonalDetails && firstMissing) {
       setShowRequiredErrors(true);
       AccessibilityInfo.announceForAccessibility(t('aiSharing.requiredForPlan'));

@@ -17,6 +17,26 @@ function getEntryDate(recordedAt: string) {
   return Number.isFinite(date.getTime()) ? toLocalDateKey(date) : recordedAt.slice(0, 10);
 }
 
+function formatEntryTime(recordedAt: string, formatter: Intl.DateTimeFormat) {
+  const date = new Date(recordedAt);
+  return Number.isFinite(date.getTime()) ? formatter.format(date) : '—';
+}
+
+function formatEntrySource(entry: MetricValueEntry, t: ReturnType<typeof useTranslation>['t']) {
+  const origin = t(`metrics:origins.${getMetricOrigin(entry)}`);
+  if (!isImportedMetric(entry)) {
+    return [origin, entry.notes].filter(Boolean).join(' · ');
+  }
+
+  if (entry.provenanceVersion !== 1) {
+    return `${origin} · ${t('metrics:unknownOriginalSource')}`;
+  }
+
+  const records = entry.sourceRecords?.length ? entry.sourceRecords : [entry];
+  const sourceNames = new Set(records.map(record => record.sourceName ?? record.sourceId ?? t('metrics:unknownOriginalSource')));
+  return `${origin} · ${[...sourceNames].join(', ')}`;
+}
+
 function formatDuration(minutesTotal: number) {
   const roundedMinutes = Math.max(0, Math.round(minutesTotal));
   const hours = Math.floor(roundedMinutes / 60);
@@ -130,22 +150,14 @@ export function MetricValuesTableSection({
         </ThemedText>
         {showTime && (
           <ThemedText style={styles.timeCell} type="caption">
-            {Number.isFinite(new Date(entry.recordedAt).getTime()) ? timeFormatter.format(new Date(entry.recordedAt)) : '—'}
+            {formatEntryTime(entry.recordedAt, timeFormatter)}
           </ThemedText>
         )}
         <ThemedText style={styles.tableCellSmall} type="caption">
           {formatMetricValue(entry)}
         </ThemedText>
         <ThemedText style={styles.tableCellLarge} type="caption">
-          {isImportedMetric(entry)
-            ? `${t(`metrics:origins.${getMetricOrigin(entry)}`)} · ${
-                entry.provenanceVersion === 1
-                  ? [
-                      ...new Set((entry.sourceRecords?.length ? entry.sourceRecords : [entry]).map(record => record.sourceName ?? record.sourceId ?? t('metrics:unknownOriginalSource'))),
-                    ].join(', ')
-                  : t('metrics:unknownOriginalSource')
-              }`
-            : [t(`metrics:origins.${getMetricOrigin(entry)}`), entry.notes].filter(Boolean).join(' · ')}
+          {formatEntrySource(entry, t)}
         </ThemedText>
         {(onEditEntry || onDeleteEntry) && (
           <ThemedText type="default" style={[styles.icon, { color: colors.textLight || '#888' }]}>
