@@ -18,7 +18,7 @@ type SaveCancelButtonsProps = {
 
 export function SaveCancelButtons({ onCancel, onSave, saveTitle, layout = 'row', showCancelButton = true, saveGlow = false, saveDisabled = false, busy = false, style }: Readonly<SaveCancelButtonsProps>) {
   const { fontScale, width } = useWindowDimensions();
-  const stacked = layout === 'column' || fontScale >= 1.4 || width < 360;
+  const stacked = layout === 'column' || !showCancelButton || fontScale >= 1.4 || width < 360;
 
   const cancelButton = showCancelButton && <CancelButton onPress={onCancel} disabled={busy} style={stacked ? styles.stackedButton : styles.button} />;
   const saveButton = onSave && <SaveButton title={saveTitle} onPress={onSave} disabled={saveDisabled} busy={busy} glow={saveGlow} style={stacked ? styles.stackedButton : styles.button} />;

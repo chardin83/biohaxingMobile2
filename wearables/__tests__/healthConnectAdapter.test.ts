@@ -79,6 +79,23 @@ it('uses the activity source priority before summing workouts', async () => {
   expect(result[0]).toMatchObject({ activeMinutes: 60, activeProvenance: { sourceId: 'com.garmin.connect' } });
 });
 
+it('imports steps even when reading exercise sessions is denied', async () => {
+  const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
+  getUserProfile.mockResolvedValue({});
+  const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  jest.mocked(readRecords).mockResolvedValueOnce({
+    records: [{ endTime: '2026-10-20T12:00:00Z', count: 550 }],
+  } as any);
+  jest.mocked(readRecords).mockRejectedValueOnce(new Error('Exercise permission denied'));
+
+  try {
+    const result = await new HealthConnectAdapter().getDailyActivity({ start: '2026-10-20T00:00:00Z', end: '2026-10-21T00:00:00Z' });
+    expect(result).toEqual([expect.objectContaining({ date: '2026-10-20', steps: 550 })]);
+  } finally {
+    warning.mockRestore();
+  }
+});
+
 it('imports workout sessions from all pages with original source and activity type', async () => {
   const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
   getUserProfile.mockResolvedValue({});

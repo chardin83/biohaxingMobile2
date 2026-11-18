@@ -5,28 +5,22 @@ import {
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
 
+import { HEALTH_CONNECT_READ_PERMISSIONS } from '@/wearables/healthConnectAdapter';
+
 export async function requestHealthConnectPermissions(): Promise<boolean> {
   const status = await getSdkStatus();
-  console.log('Health Connect SDK status:', status);
 
   if (status !== SdkAvailabilityStatus.SDK_AVAILABLE) {
     return false;
   }
 
   const initialized = await initialize();
-  console.log('Health Connect initialized:', initialized);
 
   if (!initialized) {
     return false;
   }
 
-  const grantedPermissions = await requestPermission([
-    { accessType: 'read', recordType: 'SleepSession' },
-    { accessType: 'read', recordType: 'Steps' },
-    { accessType: 'read', recordType: 'HeartRate' },
-  ]);
-
-  console.log('Granted permissions:', grantedPermissions);
+  const grantedPermissions = await requestPermission(HEALTH_CONNECT_READ_PERMISSIONS);
 
   return grantedPermissions.length > 0;
 }

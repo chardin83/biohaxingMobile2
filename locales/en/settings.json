@@ -3,6 +3,8 @@
     "appleTitle": "Apple Health",
     "appleIntroduction": "Sync your activity, sleep and other health data for better insights.",
     "androidTitle": "Health Connect",
+    "androidSyncDisabled": "Turn on Health Connect in Biohaxing’s settings to sync.",
+    "openSettings": "Open settings",
     "appleDescription": "When enabled, the app can read health data from Apple Health...",
     "androidDescription": "When enabled, the app can read health data from Health Connect...",
     "hideApplePrompt": "I don’t use Apple Health – don’t show again",

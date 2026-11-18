@@ -1,8 +1,9 @@
 import { useTheme } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, useWindowDimensions, View, ViewProps } from 'react-native';
+import { Alert, RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, useWindowDimensions, View, ViewProps } from 'react-native';
 import { type ComposedGesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -136,9 +137,17 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
             <RefreshControl
               refreshing={isSyncing}
               onRefresh={() => {
-                sync().catch(error => {
-                  console.warn('Wearable refresh sync failed:', error);
-                });
+                sync()
+                  .then(result => {
+                    if (result !== 'healthConnectDisabled') return;
+                    Alert.alert(t('settings:healthSync.androidTitle'), t('settings:healthSync.androidSyncDisabled'), [
+                      { text: t('general.cancel'), style: 'cancel' },
+                      { text: t('settings:healthSync.openSettings'), onPress: () => router.push('/(stack)/settings/health-sync') },
+                    ]);
+                  })
+                  .catch(error => {
+                    console.warn('Wearable refresh sync failed:', error);
+                  });
               }}
               progressViewOffset={defaultPaddingTop}
             />

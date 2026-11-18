@@ -30,7 +30,7 @@ import {
 } from './types';
 import { healthConnectWorkoutType } from './workoutTypes';
 
-const PERMISSIONS: Permission[] = [
+export const HEALTH_CONNECT_READ_PERMISSIONS: Permission[] = [
   {
     accessType: 'read',
     recordType: 'SleepSession',
@@ -127,34 +127,33 @@ function getPressureInMmHg(
 export class HealthConnectAdapter implements WearableAdapter {
   source = 'healthconnect' as const;
 
-  private initialized = false;
+  private initialization?: Promise<void>;
 
-  private async ensureInit() {
-    if (this.initialized) {
-      return;
-    }
+  private ensureInit() {
+    this.initialization ??= this.initializeClient().catch(error => {
+      this.initialization = undefined;
+      throw error;
+    });
+    return this.initialization;
+  }
 
+  private async initializeClient() {
     const status = await getSdkStatus();
-
     if (status !== SdkAvailabilityStatus.SDK_AVAILABLE) {
       throw new Error(`Health Connect not available. Status: ${status}`);
     }
 
-    const initialized = await initialize();
-
-    if (!initialized) {
+    if (!(await initialize())) {
       throw new Error('Health Connect initialize failed');
     }
-
-    this.initialized = true;
   }
 
   async requestPermissions() {
     await this.ensureInit();
 
-    const granted = await requestPermission(PERMISSIONS);
+    const granted = await requestPermission(HEALTH_CONNECT_READ_PERMISSIONS);
 
-    return PERMISSIONS.every(required =>
+    return HEALTH_CONNECT_READ_PERMISSIONS.every(required =>
       granted.some(permission => permission.accessType === required.accessType && permission.recordType === required.recordType)
     );
   }
@@ -164,7 +163,7 @@ export class HealthConnectAdapter implements WearableAdapter {
 
     const granted = await getGrantedPermissions();
 
-    return PERMISSIONS.every(required =>
+    return HEALTH_CONNECT_READ_PERMISSIONS.every(required =>
       granted.some(permission => permission.accessType === required.accessType && permission.recordType === required.recordType)
     );
   }
@@ -180,12 +179,12 @@ export class HealthConnectAdapter implements WearableAdapter {
   private async getPermissionStatus() {
     await this.ensureInit();
     const granted = await getGrantedPermissions();
-    const grantedCount = PERMISSIONS.filter(required =>
+    const grantedCount = HEALTH_CONNECT_READ_PERMISSIONS.filter(required =>
       granted.some(permission => permission.accessType === required.accessType && permission.recordType === required.recordType)
     ).length;
     return {
       hasAnyPermissions: grantedCount > 0,
-      hasAllPermissions: grantedCount === PERMISSIONS.length,
+      hasAllPermissions: grantedCount === HEALTH_CONNECT_READ_PERMISSIONS.length,
     };
   }
 
@@ -266,7 +265,7 @@ export class HealthConnectAdapter implements WearableAdapter {
     } catch (err) {
       console.warn('[HealthConnectAdapter] getSleep failed', err);
 
-      return [];
+      throw err;
     }
   }
 
@@ -283,7 +282,6 @@ export class HealthConnectAdapter implements WearableAdapter {
         ascendingOrder: true,
       });
 
-      //console.log('[HealthConnectAdapter] Blood pressure records', JSON.stringify(result.records, null, 2));
 
       return result.records.flatMap(record => {
         const systolic = getPressureInMmHg(record.systolic);
@@ -308,7 +306,7 @@ export class HealthConnectAdapter implements WearableAdapter {
     } catch (err) {
       console.warn('[HealthConnectAdapter] getBloodPressure failed', err);
 
-      return [];
+      throw err;
     }
   }
 
@@ -318,7 +316,7 @@ export class HealthConnectAdapter implements WearableAdapter {
       return await this.getHRVPages(range);
     } catch (err) {
       console.warn('[HealthConnectAdapter] getHRV failed', err);
-      return [];
+      throw err;
     }
   }
 
@@ -367,7 +365,7 @@ export class HealthConnectAdapter implements WearableAdapter {
         }));
     } catch (err) {
       console.warn('[HealthConnectAdapter] getRestingHeartRate failed', err);
-      return [];
+      throw err;
     }
   }
 
@@ -382,7 +380,7 @@ export class HealthConnectAdapter implements WearableAdapter {
         },
         ascendingOrder: true,
       });
-      //console.log('[HealthConnectAdapter] VO2 max records', JSON.stringify(result.records, null, 2));
+
       return result.records
         .filter(record => typeof record.vo2MillilitersPerMinuteKilogram === 'number')
         .map(record => ({
@@ -393,25 +391,23 @@ export class HealthConnectAdapter implements WearableAdapter {
         }));
     } catch (err) {
       console.warn('[HealthConnectAdapter] getVO2Max failed', err);
-      return [];
+      throw err;
     }
   }
 
   async getDailyActivity(range: TimeRange): Promise<DailyActivity[]> {
     try {
       await this.ensureInit();
-      const [stepsResult, exerciseSessions, userProfile] = await Promise.all([
-        readRecords('Steps', {
-          timeRangeFilter: {
-            operator: 'between',
-            startTime: range.start,
-            endTime: range.end,
-          },
-        }),
+      const [stepsRead, exerciseRead, userProfile] = await Promise.allSettled([
+        this.getSteps(range),
         this.getExerciseSessions(range),
         getUserProfile(),
       ]);
-      const maxHeartRate = userProfile.maxHeartRate;
+      const steps = stepsRead.status === 'fulfilled' ? stepsRead.value : [];
+      const exerciseSessions = exerciseRead.status === 'fulfilled' ? exerciseRead.value : [];
+      if (stepsRead.status === 'rejected' && exerciseSessions.length === 0) throw stepsRead.reason;
+      if (exerciseRead.status === 'rejected' && steps.length === 0) throw exerciseRead.reason;
+      const maxHeartRate = userProfile.status === 'fulfilled' ? userProfile.value.maxHeartRate : undefined;
       const activityByDay = new Map<string, DailyActivity>();
       const getDay = (date: string) => {
         const dateKey = toLocalDateISO(date);
@@ -426,7 +422,7 @@ export class HealthConnectAdapter implements WearableAdapter {
         activityByDay.set(dateKey, created);
         return created;
       };
-      for (const record of stepsResult.records) {
+      for (const record of steps) {
         const day = getDay(record.endTime);
         day.steps = (day.steps ?? 0) + record.count;
       }
@@ -441,54 +437,57 @@ export class HealthConnectAdapter implements WearableAdapter {
           .filter(({ activeMinutes, date }) => Number.isFinite(activeMinutes) && activeMinutes > 0 && !date.includes('NaN')),
         'active_minutes'
       );
-      const sessionActivities = await Promise.all(
-        validSessions.map(async ({ session, activeMinutes }) => ({
-          session,
-          activeMinutes,
-          heartRateSamples: await this.getHeartRateSamples({ start: session.startTime, end: session.endTime }).catch(() => []),
-        }))
-      );
-      for (const { session, activeMinutes, heartRateSamples } of sessionActivities) {
-        const day = getDay(session.endTime);
-        day.activeMinutes = (day.activeMinutes ?? 0) + activeMinutes;
-        const sessionProvenance = healthConnectProvenance(session);
-        const importedWorkout: WorkoutSession = {
-          source: 'healthconnect',
-          ...sessionProvenance,
-          startTime: session.startTime,
-          endTime: session.endTime,
-          activityType: healthConnectWorkoutType(session.exerciseType),
-          activityName: session.title,
-        };
-        day.workouts = [...(day.workouts ?? []), importedWorkout];
-        day.activeProvenance = aggregateProvenance([...(day.activeProvenance ? [day.activeProvenance] : []), sessionProvenance]);
-        const sessionHeartRates = selectMetricSource(
-          heartRateSamples
-            .filter(sample => sample.time >= Date.parse(session.startTime) && sample.time <= Date.parse(session.endTime) && Number.isFinite(sample.value))
-            .map(sample => ({ ...sample, ...sample.provenance })),
-          'intensity_minutes'
+      const heartRateBatchSize = 4;
+      for (let index = 0; index < validSessions.length; index += heartRateBatchSize) {
+        const sessionActivities = await Promise.all(
+          validSessions.slice(index, index + heartRateBatchSize).map(async ({ session, activeMinutes }) => ({
+            session,
+            activeMinutes,
+            heartRateSamples: await this.getHeartRateSamples({ start: session.startTime, end: session.endTime }).catch(() => []),
+          }))
         );
-        importedWorkout.averageHeartRate = calculateWorkoutAverageHeartRate(sessionHeartRates, session.startTime, session.endTime);
-        if (!maxHeartRate) continue;
-        const threshold = maxHeartRate * VIGOROUS_HEART_RATE_FRACTION;
-        const workoutIntensity = calculateWorkoutIntensity(sessionHeartRates, session.startTime, session.endTime, threshold, maxHeartRate * MODERATE_HEART_RATE_FRACTION, maxHeartRate * HIGH_INTENSITY_HEART_RATE_FRACTION);
-        const lastIntenseExerciseAt = this.getLastIntenseExerciseAt(sessionHeartRates, session.startTime, session.endTime, threshold);
-        if (workoutIntensity) {
-          Object.assign(importedWorkout, workoutIntensity);
-          day.intensityMinutes = (day.intensityMinutes ?? 0) + workoutIntensity.intensityMinutes;
-        }
-        const intensityProvenance = aggregateProvenance([
-          sessionProvenance,
-          ...sessionHeartRates
-            .filter(sample => sample.time >= new Date(session.startTime).getTime() && sample.time <= new Date(session.endTime).getTime())
-            .map(sample => sample.provenance),
-        ]);
-        day.intensityProvenance = aggregateProvenance([...(day.intensityProvenance ? [day.intensityProvenance] : []), intensityProvenance]);
-        if (lastIntenseExerciseAt) {
-          const currentLastIntenseAt = day.lastIntenseExerciseAt;
-          if (!currentLastIntenseAt || new Date(lastIntenseExerciseAt).getTime() > new Date(currentLastIntenseAt).getTime()) {
-            day.lastIntenseExerciseAt = lastIntenseExerciseAt;
-            day.lastIntenseProvenance = intensityProvenance;
+        for (const { session, activeMinutes, heartRateSamples } of sessionActivities) {
+          const day = getDay(session.endTime);
+          day.activeMinutes = (day.activeMinutes ?? 0) + activeMinutes;
+          const sessionProvenance = healthConnectProvenance(session);
+          const importedWorkout: WorkoutSession = {
+            source: 'healthconnect',
+            ...sessionProvenance,
+            startTime: session.startTime,
+            endTime: session.endTime,
+            activityType: healthConnectWorkoutType(session.exerciseType),
+            activityName: session.title,
+          };
+          day.workouts = [...(day.workouts ?? []), importedWorkout];
+          day.activeProvenance = aggregateProvenance([...(day.activeProvenance ? [day.activeProvenance] : []), sessionProvenance]);
+          const sessionHeartRates = selectMetricSource(
+            heartRateSamples
+              .filter(sample => sample.time >= Date.parse(session.startTime) && sample.time <= Date.parse(session.endTime) && Number.isFinite(sample.value))
+              .map(sample => ({ ...sample, ...sample.provenance })),
+            'intensity_minutes'
+          );
+          importedWorkout.averageHeartRate = calculateWorkoutAverageHeartRate(sessionHeartRates, session.startTime, session.endTime);
+          if (!maxHeartRate) continue;
+          const threshold = maxHeartRate * VIGOROUS_HEART_RATE_FRACTION;
+          const workoutIntensity = calculateWorkoutIntensity(sessionHeartRates, session.startTime, session.endTime, threshold, maxHeartRate * MODERATE_HEART_RATE_FRACTION, maxHeartRate * HIGH_INTENSITY_HEART_RATE_FRACTION);
+          const lastIntenseExerciseAt = this.getLastIntenseExerciseAt(sessionHeartRates, session.startTime, session.endTime, threshold);
+          if (workoutIntensity) {
+            Object.assign(importedWorkout, workoutIntensity);
+            day.intensityMinutes = (day.intensityMinutes ?? 0) + workoutIntensity.intensityMinutes;
+          }
+          const intensityProvenance = aggregateProvenance([
+            sessionProvenance,
+            ...sessionHeartRates
+              .filter(sample => sample.time >= new Date(session.startTime).getTime() && sample.time <= new Date(session.endTime).getTime())
+              .map(sample => sample.provenance),
+          ]);
+          day.intensityProvenance = aggregateProvenance([...(day.intensityProvenance ? [day.intensityProvenance] : []), intensityProvenance]);
+          if (lastIntenseExerciseAt) {
+            const currentLastIntenseAt = day.lastIntenseExerciseAt;
+            if (!currentLastIntenseAt || new Date(lastIntenseExerciseAt).getTime() > new Date(currentLastIntenseAt).getTime()) {
+              day.lastIntenseExerciseAt = lastIntenseExerciseAt;
+              day.lastIntenseProvenance = intensityProvenance;
+            }
           }
         }
       }
@@ -501,8 +500,22 @@ export class HealthConnectAdapter implements WearableAdapter {
       }));
     } catch (err) {
       console.warn('[HealthConnectAdapter] getDailyActivity failed', err);
-      return [];
+      throw err;
     }
+  }
+
+  private async getSteps(range: TimeRange) {
+    const records = [];
+    let pageToken: string | undefined;
+    do {
+      const page = await readRecords('Steps', {
+        timeRangeFilter: { operator: 'between', startTime: range.start, endTime: range.end },
+        pageToken,
+      });
+      records.push(...page.records);
+      pageToken = page.pageToken;
+    } while (pageToken);
+    return records;
   }
 
   private async getExerciseSessions(range: TimeRange) {

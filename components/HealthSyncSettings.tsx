@@ -46,12 +46,7 @@ export function HealthSyncSettings({ style }: Readonly<{ style?: StyleProp<ViewS
     }
 
     if (Platform.OS === 'android') {
-      console.log('Requesting Health Connect permissions...');
-
       const hasPermission = await requestHealthConnectPermissions();
-
-      console.log('Health Connect permission result:', hasPermission);
-
       setHealthSyncEnabled(hasPermission);
       return;
     }

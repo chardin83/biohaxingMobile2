@@ -6,12 +6,22 @@ import type { DailyTrainingTracking, TrainingLogEntry } from './trainingTypes';
 
 const DELETED_PREFIX = 'deletedSyncedTraining:';
 const deleted = new Set<string>();
+let resetVersion = 0;
 
 export const isImportedTraining = (entry: TrainingLogEntry) => entry.origin === 'healthkit' || entry.origin === 'healthconnect';
 
 export async function loadDeletedTrainingKeys() {
+  const version = resetVersion;
   const keys = await AsyncStorage.getAllKeys();
+  if (version !== resetVersion) return;
   keys.filter(key => key.startsWith(DELETED_PREFIX)).forEach(key => deleted.add(key.slice(DELETED_PREFIX.length)));
+}
+
+export async function clearDeletedTrainingKeys() {
+  const keys = (await AsyncStorage.getAllKeys()).filter(key => key.startsWith(DELETED_PREFIX));
+  if (keys.length > 0) await AsyncStorage.multiRemove(keys);
+  resetVersion += 1;
+  deleted.clear();
 }
 
 export function rememberDeletedTraining(entry: TrainingLogEntry) {

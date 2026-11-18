@@ -46,6 +46,7 @@ const AppButton: React.FC<AppButtonProps> = ({
   const leftIcon = icon ?? (variant === 'premium' ? 'crown' : undefined);
   const resolvedRightIcon = rightIcon ?? (variant === 'premium' ? 'chevron.right' : undefined);
   const rightIconSize = resolvedRightIcon === 'chevron.left' || resolvedRightIcon === 'chevron.right' ? 32 : 18;
+  const textOnly = !leftIcon && !resolvedRightIcon && !rightIconAtEdge;
 
   const isPrimary = variant === 'primary';
   const variantStyles = {
@@ -93,10 +94,10 @@ const AppButton: React.FC<AppButtonProps> = ({
         accessible
       >
         <View style={styles.buttonContent}>
-          <View style={[styles.content, variant === 'premium' && styles.premiumContent, rightIconAtEdge && [styles.edgeContent, { paddingHorizontal: rightIconSize + 10 }]]}>
+          <View style={[styles.content, textOnly && styles.textOnlyContent, variant === 'premium' && styles.premiumContent, rightIconAtEdge && [styles.edgeContent, { paddingHorizontal: rightIconSize + 10 }]]}>
             {leftIcon && <IconSymbol name={leftIcon} size={26} color={iconColor} />}
 
-            <ThemedText type="defaultSemiBold" style={[styles.text, textColorStyle, variant === 'premium' && styles.premiumText]}>
+            <ThemedText type="defaultSemiBold" selectable={false} style={[styles.text, textOnly && styles.textOnlyLabel, textColorStyle, variant === 'premium' && styles.premiumText]}>
               {title}
             </ThemedText>
 
@@ -151,6 +152,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
+  textOnlyContent: { width: '100%', flexDirection: 'column', alignItems: 'stretch' },
+  textOnlyLabel: { flexShrink: 0 },
   edgeContent: { width: '100%' },
   edgeIcon: { position: 'absolute', right: 0 },
   premiumContent: { width: '100%' },

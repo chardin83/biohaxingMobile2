@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { WorkoutSession } from '@/wearables/types';
 
-import { isImportedTraining, loadDeletedTrainingKeys, mergeImportedTraining, rememberDeletedTraining, workoutToTrainingEntry } from '../trainingImport';
+import { clearDeletedTrainingKeys, isImportedTraining, loadDeletedTrainingKeys, mergeImportedTraining, rememberDeletedTraining, workoutToTrainingEntry } from '../trainingImport';
 import type { TrainingLogEntry } from '../trainingTypes';
 
 const workout: WorkoutSession = {
@@ -58,4 +58,16 @@ it('locks imported records at the storage layer while leaving manual entries edi
   const tracking = { [entry.date]: [entry, manual] };
   expect(updateTrainingEntryInTracking(tracking, entry.date, entry.id, { durationMinutes: 5 })).toBe(tracking);
   expect(updateTrainingEntryInTracking(tracking, entry.date, manual.id, { durationMinutes: 25 })[entry.date][1].durationMinutes).toBe(25);
+});
+
+it('allows previously deleted workouts to sync after a full reset', async () => {
+  const entry = workoutToTrainingEntry({ ...workout, source: 'healthconnect', sourceRecordId: 'reset-run' })!;
+  await rememberDeletedTraining(entry);
+  expect(mergeImportedTraining({}, [entry])[entry.date]).toEqual([]);
+
+  await clearDeletedTrainingKeys();
+  await loadDeletedTrainingKeys();
+
+  expect(await AsyncStorage.getItem(`deletedSyncedTraining:${entry.id}`)).toBeNull();
+  expect(mergeImportedTraining({}, [entry])[entry.date]).toEqual([entry]);
 });

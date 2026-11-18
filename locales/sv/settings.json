@@ -3,6 +3,8 @@
     "appleTitle": "Apple Hälsa",
     "appleIntroduction": "Synkronisera din aktivitet, sömn och andra hälsodata för att få bättre insikter.",
     "androidTitle": "Health Connect",
+    "androidSyncDisabled": "Slå på Health Connect i Biohaxings inställningar för att synka.",
+    "openSettings": "Öppna inställningar",
     "appleDescription": "När du aktiverar detta kan appen läsa hälsodata från Apple Health för att förbättra hälsostatistik. Data lagras lokalt och delas inte utan ditt uttryckliga tillstånd.",
     "androidDescription": "När du aktiverar detta kan appen läsa hälsodata från Health Connect för att förbättra hälsostatistik. Data lagras lokalt och delas inte utan ditt uttryckliga tillstånd.",
     "hideApplePrompt": "Jag använder inte Apple Hälsa – visa inte igen",

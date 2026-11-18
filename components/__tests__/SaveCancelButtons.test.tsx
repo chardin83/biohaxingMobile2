@@ -50,11 +50,17 @@ it('uses custom save text for both the visible label and screen readers', () => 
 });
 
 it('supports save-only and cancel-only dialogs', () => {
+  jest.spyOn(RN, 'useWindowDimensions').mockReturnValue({ width: 400, height: 800, scale: 1, fontScale: 1 });
   const onSave = jest.fn();
   const onCancel = jest.fn();
   const screen = render(<SaveCancelButtons onSave={onSave} onCancel={onCancel} showCancelButton={false} saveTitle="OK" />);
   expect(screen.queryByRole('button', { name: 'general.cancel' })).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'OK' }));
+  const okButton = screen.getByRole('button', { name: 'OK' });
+  expect(RN.StyleSheet.flatten(okButton.props.style).width).toBe('100%');
+  const label = screen.getByText('OK');
+  expect(RN.StyleSheet.flatten(label.props.style).flexShrink).toBe(0);
+  expect(label.props.selectable).toBe(false);
+  fireEvent.press(okButton);
   expect(onSave).toHaveBeenCalledTimes(1);
   screen.rerender(<SaveCancelButtons onCancel={onCancel} />);
   expect(screen.queryByRole('button', { name: 'general.save' })).toBeNull();

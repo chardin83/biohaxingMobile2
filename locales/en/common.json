@@ -25,6 +25,7 @@
     "saveError": "Could not save the entry. Please try again."
   },
   "back": "Back",
+  "ok": "OK",
   "today": "Today",
   "general": {
     "understood": "Got it",

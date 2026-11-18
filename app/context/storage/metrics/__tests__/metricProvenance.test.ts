@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { isDeletedSyncedMetric, loadDeletedMetricKeys, rememberDeletedMetric } from '../deletedMetricStorage';
+import { clearDeletedMetricKeys, isDeletedSyncedMetric, loadDeletedMetricKeys, rememberDeletedMetric } from '../deletedMetricStorage';
 import { canEditMetric, getMetricOrigin, getMetricSyncKey, isLegacyMetricUpgrade, protectImportedMetrics } from '../metricProvenance';
 import { getAllMetricEntries, syncMetricEntries } from '../metricStorage';
 import type { MetricEntry } from '../metricTypes';
@@ -73,4 +73,19 @@ it('does not treat sync reconciliation as a user deletion', () => {
   const previous = { ...health, metricId: 'sleep_duration' as const, unit: 'min', recordedAt: '2026-10-14T00:00:00Z', sourceRecordId: 'reconciled-sleep' };
   syncMetricEntries([previous], [], false);
   expect(isDeletedSyncedMetric(previous)).toBe(false);
+});
+
+it('clears both cached and persisted metric deletion history on reset', async () => {
+  const entry = { ...health, sourceRecordId: 'reset-metric-history' };
+  const trainingKey = 'deletedSyncedTraining:reset-metric-history';
+  await AsyncStorage.setItem(trainingKey, '1');
+  await rememberDeletedMetric(entry);
+  expect(isDeletedSyncedMetric(entry)).toBe(true);
+
+  await clearDeletedMetricKeys();
+  await loadDeletedMetricKeys();
+
+  expect(isDeletedSyncedMetric(entry)).toBe(false);
+  expect((await AsyncStorage.getAllKeys()).filter(key => key.startsWith('deletedSyncedMetric:'))).toEqual([]);
+  expect(await AsyncStorage.getItem(trainingKey)).toBe('1');
 });

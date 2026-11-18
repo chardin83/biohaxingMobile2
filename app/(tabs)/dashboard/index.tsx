@@ -166,7 +166,7 @@ export default function DashboardScreen() {
   const coverageTabBorder = activeTab === 'coverage' ? colors.accentStrong : 'transparent';
 
   return (
-    <Container background="gradient" gradientKey="sunrise" gradientLocations={colors.gradients?.sunrise?.locations3 as any} centerContent>
+    <Container background="gradient" gradientKey="sunrise" gradientLocations={colors.gradients?.sunrise?.locations3 as any} centerContent syncWearableOnRefresh>
       <View style={styles.imageWrapper}>
         <Image source={Smart} style={styles.image} resizeMode="cover" testID="dashboard-image" />
         <Text

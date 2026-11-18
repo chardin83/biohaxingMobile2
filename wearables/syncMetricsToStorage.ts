@@ -93,51 +93,42 @@ function getMinutesBeforeBedtime(lastIntenseExerciseAt: string, bedtime: ClockTi
 }
 
 export async function syncWearableMetricsToStorage(adapter: WearableAdapter, upsertMetricEntries: UpsertMetricEntries, lookbackDays = 30, upsertTrainingEntries?: (entries: TrainingLogEntry[]) => void) {
-  const start = new Date(Date.now() - lookbackDays * 24 * 60 * 60 * 1000);
-  start.setHours(0, 0, 0, 0);
+  const end = new Date();
+  const start = new Date(end.getTime() - lookbackDays * 24 * 60 * 60 * 1000);
+  // Rounding to midnight can cross Health Connect's history limit after first authorization.
+  if (adapter.source !== 'healthconnect') start.setHours(0, 0, 0, 0);
   const range = {
     start: start.toISOString(),
-    end: new Date().toISOString(),
+    end: end.toISOString(),
   };
 
+  const readErrors: string[] = [];
+  const allowPartialRead = <T,>(read: Promise<T[]>, label: string) =>
+    read.catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      readErrors.push(`${label} · ${message}`);
+      console.warn(`[WearableSync] Failed to fetch ${label}`, error);
+      return [];
+    });
+  const android = adapter.source === 'healthconnect';
+  const sleepRead = adapter.getSleep(range);
+  const vo2MaxRead = adapter.getVO2Max(range);
+  const activityRead = adapter.getDailyActivity(range);
   const [sleep, vo2Max, activity, hrvs, restingHeartRates, bloodPressure, userProfile, savedMetrics] = await Promise.all([
-    adapter.getSleep(range),
-    adapter.getVO2Max(range),
-    adapter.getDailyActivity(range),
-
-    adapter.getHRV(range).catch(error => {
-      console.warn('[WearableSync] Failed to fetch HRV', error);
-
-      return [];
-    }),
-
-    adapter.getRestingHeartRate(range).catch(error => {
-      console.warn('[WearableSync] Failed to fetch resting heart rate', error);
-
-      return [];
-    }),
-
-    adapter.getBloodPressure(range).catch(error => {
-      console.warn('[WearableSync] Failed to fetch blood pressure', error);
-
-      return [];
-    }),
+    android ? allowPartialRead(sleepRead, 'Sleep') : sleepRead,
+    android ? allowPartialRead(vo2MaxRead, 'VO₂ max') : vo2MaxRead,
+    android ? allowPartialRead(activityRead, 'Activity') : activityRead,
+    allowPartialRead(adapter.getHRV(range), 'HRV'),
+    allowPartialRead(adapter.getRestingHeartRate(range), 'Resting heart rate'),
+    allowPartialRead(adapter.getBloodPressure(range), 'Blood pressure'),
     getUserProfile(),
     getAllMetricEntries(),
   ]);
 
-  /*console.log(
-    '[HealthConnectAdapter] intense exercise',
-    JSON.stringify(
-      activity.map(entry => ({
-        date: entry.date,
-        intensityMinutes: entry.intensityMinutes,
-        lastIntenseExerciseAt: entry.lastIntenseExerciseAt,
-      })),
-      null,
-      2
-    )
-  );*/
+
+  if (android && readErrors.length > 0 && ![sleep, vo2Max, activity, hrvs, restingHeartRates, bloodPressure].some(records => records.length > 0)) {
+    throw new Error(readErrors.join('\n'));
+  }
 
   if (upsertTrainingEntries) {
     await loadDeletedTrainingKeys();
@@ -146,10 +137,6 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
   }
 
   const notesLabel = adapter.source === 'healthkit' ? 'AppleHealth' : 'HealthConnect';
-
-  //console.log('[WearableSync] Activity from adapter:', activity);
-
-  //console.log('[WearableSync] Blood pressure from adapter:', bloodPressure);
 
   const bloodPressureEntries = bloodPressure.filter(isValidBloodPressureReading).flatMap(reading => {
     const readingNotes = notesLabel;
@@ -245,6 +232,18 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
         }) satisfies MetricEntry
     ),
 
+    ...activity.flatMap(entry =>
+      typeof entry.steps === 'number' && Number.isFinite(entry.steps) && entry.steps >= 0
+        ? [{
+            metricId: 'steps',
+            value: entry.steps,
+            unit: 'count',
+            recordedAt: toRecordedAt(entry.date),
+            notes: notesLabel,
+          } satisfies MetricEntry]
+        : []
+    ),
+
     ...activity
       .filter(entry => typeof entry.lastIntenseExerciseAt === 'string' && Boolean(userProfile.bedtime))
       .map(entry => ({
@@ -259,12 +258,6 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
         } => item.minutes !== null
       )
       .map(({ entry, minutes }) => {
-        /*console.log('[WearableSync] intense before bedtime', {
-          date: entry.date,
-          lastIntenseExerciseAt: entry.lastIntenseExerciseAt,
-          bedtime: userProfile.bedtime,
-          minutes,
-        });*/
         return {
           metricId: 'intense_exercise_before_sleep',
           value: minutes,

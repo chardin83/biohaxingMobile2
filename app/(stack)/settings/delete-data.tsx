@@ -236,14 +236,14 @@ export default function DeleteDataPage() {
     }
 
     if (selected.healthData) {
-      clearMetricEntries();
       setHealthSyncEnabled(false);
+      await clearMetricEntries({ resetDeletionHistory: allSelected });
       await setHideHealthSyncPrompt(false);
     }
 
     if (selected.logs) {
       await clearLifeStyleLog();
-      clearDailyTrainingTracking();
+      await clearDailyTrainingTracking({ resetDeletionHistory: allSelected });
       clearDailyHabitTracking();
       setWeeklyNutritionTracking({});
       clearDailyNutritionTracking();
@@ -273,6 +273,7 @@ export default function DeleteDataPage() {
       await clearChat();
     }
   }, [
+    allSelected,
     clearLifeStyleLog,
     clearArchivedPlans,
     clearEducationXP,

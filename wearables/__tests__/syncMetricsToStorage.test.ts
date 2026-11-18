@@ -19,7 +19,44 @@ const createAdapter = (hrvs: HRVSummary[]): WearableAdapter => ({
   getBloodPressure: jest.fn().mockResolvedValue([]),
 });
 
+it('saves Android step totals as visible measurements', async () => {
+  const adapter = createAdapter([]);
+  jest.mocked(adapter.getDailyActivity).mockResolvedValue([{ source: 'healthconnect', date: '2026-11-18', steps: 1250 }]);
+  const upsert = jest.fn();
+
+  const result = await syncWearableMetricsToStorage(adapter, upsert);
+
+  expect(upsert).toHaveBeenCalledWith([expect.objectContaining({ metricId: 'steps', value: 1250, unit: 'count', origin: 'healthconnect' })]);
+  expect(result.entryCount).toBe(1);
+});
+
+it('keeps the Android read range within 30 days when Health Connect is empty', async () => {
+  jest.useFakeTimers().setSystemTime(new Date('2026-11-18T14:30:00Z'));
+  try {
+    const adapter = createAdapter([]);
+    const upsert = jest.fn();
+
+    await expect(syncWearableMetricsToStorage(adapter, upsert)).resolves.toMatchObject({ entryCount: 0 });
+    expect(adapter.getSleep).toHaveBeenCalledWith({ start: '2026-10-19T14:30:00.000Z', end: '2026-11-18T14:30:00.000Z' });
+    expect(upsert).toHaveBeenCalledWith([]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
 describe('HRV metric sync', () => {
+  it('reports the native read error when Health Connect imports nothing', async () => {
+    const adapter = createAdapter([]);
+    jest.mocked(adapter.getSleep).mockRejectedValue(new Error('Health Connect provider disconnected'));
+    const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    try {
+      await expect(syncWearableMetricsToStorage(adapter, jest.fn())).rejects.toThrow('Sleep · Health Connect provider disconnected');
+    } finally {
+      warning.mockRestore();
+    }
+  });
+
   it.each([
     { source: 'healthconnect', date: '2026-10-05', rmssdMs: 42 },
     { source: 'healthkit', date: '2026-10-05', sdnnMs: 55 },

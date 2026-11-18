@@ -52,6 +52,7 @@ export default function GlobalLevelUpModal() {
   return (
     <ThemedModal
       visible={levelUpModalVisible}
+      androidBackdropBlur
       backdropDecoration={<Sparks behindContent />}
       title={t('levelUp.title')}
       style={styles.modal}

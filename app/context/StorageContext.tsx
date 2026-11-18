@@ -2,7 +2,7 @@
 import * as Crypto from 'expo-crypto';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { isDeletedSyncedMetric } from '@/app/context/storage/metrics/deletedMetricStorage';
+import { clearDeletedMetricKeys, isDeletedSyncedMetric } from '@/app/context/storage/metrics/deletedMetricStorage';
 import { getLegacyMetricSyncKey, getMetricSyncKey, protectImportedMetrics } from '@/app/context/storage/metrics/metricProvenance';
 import { subscribeArchivedPlans, subscribePlans } from '@/app/context/storage/plans/planEvents';
 import { getPlanStorage, saveTrainingPlanSettings } from '@/app/context/storage/plans/planStorage';
@@ -108,7 +108,7 @@ import {
   saveCustomSupplements,
   saveTakenDates,
 } from './storage/supplements/supplementStorage';
-import { mergeImportedTraining, rememberDeletedTraining } from './storage/training/trainingImport';
+import { clearDeletedTrainingKeys, mergeImportedTraining, rememberDeletedTraining } from './storage/training/trainingImport';
 import {
   addTrainingEntryToTracking,
   getTrainingStorage,
@@ -221,7 +221,7 @@ interface StorageContextType extends LifeStyleStorageValue {
   addTrainingEntry: (entry: TrainingLogInput) => TrainingLogEntry;
   updateTrainingEntry: (dateKey: string, entryId: string, updates: Partial<TrainingLogInput>) => void;
   removeTrainingEntry: (dateKey: string, entryId: string) => void;
-  clearDailyTrainingTracking: () => void;
+  clearDailyTrainingTracking: (options?: { resetDeletionHistory?: boolean }) => Promise<void>;
   dailyHabitTracking: DailyHabitTracking;
   addHabitEntry: (dateKey: string, trackingKey: string, entry: HabitEntry) => void;
   updateHabitEntry: (dateKey: string, trackingKey: string, updates: Partial<HabitEntry>) => void;
@@ -236,7 +236,7 @@ interface StorageContextType extends LifeStyleStorageValue {
   addMetricEntry: (entry: MetricEntry) => void;
   upsertMetricEntries: (entries: MetricEntry[]) => void;
   getMetricHistory: (metricId: MetricId) => MetricEntry[];
-  clearMetricEntries: () => void;
+  clearMetricEntries: (options?: { resetDeletionHistory?: boolean }) => Promise<void>;
   healthSyncEnabled: boolean;
   hasConnectedAppleHealth: boolean;
   markAppleHealthConnected: () => Promise<void>;
@@ -462,12 +462,6 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
          */
 
         setMetricEntriesState(metrics);
-
-        // Preview the level-up modal on startup in development.
-        if (__DEV__) {
-          setNewLevelReached(3);
-          setLevelUpModalVisible(true);
-        }
       } catch (err) {
         console.error('Kunde inte ladda storage:', err);
       } finally {
@@ -836,11 +830,14 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     [setDailyTrainingTracking]
   );
 
-  const clearDailyTrainingTracking = useCallback(() => {
+  const clearDailyTrainingTracking = useCallback(async ({ resetDeletionHistory = false } = {}) => {
+    if (resetDeletionHistory) await clearDeletedTrainingKeys();
     setDailyTrainingTracking(previous => {
-      Object.values(previous)
-        .flat()
-        .forEach(entry => rememberDeletedTraining(entry).catch(console.error));
+      if (!resetDeletionHistory) {
+        Object.values(previous)
+          .flat()
+          .forEach(entry => rememberDeletedTraining(entry).catch(console.error));
+      }
       return Object.fromEntries(Object.keys(previous).map(date => [date, []]));
     });
   }, [setDailyTrainingTracking]);
@@ -917,12 +914,12 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
    * Metrics
    */
 
-  const setMetricEntries = useCallback((updater: MetricEntry[] | ((prev: MetricEntry[]) => MetricEntry[]), fromSync = false) => {
+  const setMetricEntries = useCallback((updater: MetricEntry[] | ((prev: MetricEntry[]) => MetricEntry[]), mode: 'edit' | 'sync' | 'reset' = 'edit') => {
     setMetricEntriesState(prev => {
       const proposed = typeof updater === 'function' ? updater(prev) : updater;
-      const updated = refreshRecoveryAfterMetricChanges(prev, fromSync ? proposed : protectImportedMetrics(prev, proposed));
+      const updated = refreshRecoveryAfterMetricChanges(prev, mode === 'edit' ? protectImportedMetrics(prev, proposed) : proposed);
 
-      syncMetricEntries(prev, updated, !fromSync);
+      syncMetricEntries(prev, updated, mode === 'edit');
 
       return updated;
     });
@@ -976,7 +973,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
           });
 
         return next.sort((a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime());
-      }, true);
+      }, 'sync');
     },
     [setMetricEntries]
   );
@@ -1010,8 +1007,9 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     [combinedMetricEntries]
   );
 
-  const clearMetricEntries = useCallback(() => {
-    setMetricEntries([]);
+  const clearMetricEntries = useCallback(async ({ resetDeletionHistory = false } = {}) => {
+    if (resetDeletionHistory) await clearDeletedMetricKeys();
+    setMetricEntries([], resetDeletionHistory ? 'reset' : 'edit');
   }, [setMetricEntries]);
 
   /*

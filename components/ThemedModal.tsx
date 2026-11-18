@@ -15,6 +15,7 @@ interface ThemedModalProps {
   visible: boolean;
   title: React.ReactNode;
   backdropDecoration?: React.ReactNode;
+  androidBackdropBlur?: boolean;
   headerAccessory?: React.ReactNode;
   titleColor?: string;
   iconName?: IconSymbolName;
@@ -34,6 +35,7 @@ export const ThemedModal = ({
   visible,
   title,
   backdropDecoration,
+  androidBackdropBlur = false,
   headerAccessory,
   titleColor,
   iconName,
@@ -51,7 +53,12 @@ export const ThemedModal = ({
 
   return (
     <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
-      <BlurView intensity={25} tint={dark ? 'dark' : 'light'} style={styles.overlay}>
+      <BlurView
+        intensity={25}
+        tint={dark ? 'dark' : 'light'}
+        experimentalBlurMethod={androidBackdropBlur ? 'dimezisBlurView' : 'none'}
+        style={styles.overlay}
+      >
         {backdropDecoration}
         <View
           accessibilityViewIsModal
