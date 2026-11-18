@@ -1,4 +1,4 @@
-import { Plan } from '@/app/domain/Plan';
+import { SupplementPlan } from '@/app/domain/SupplementPlan';
 import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
 import { PlanCategory } from '@/types/planCategory';
 import type { TrainingActivityFilter, TrainingIntensityFilter } from '@/types/training';
@@ -14,6 +14,8 @@ export type PlanTipEntry = {
   comment?: string;
 };
 
+export type PlanTipInput = Omit<PlanTipEntry, 'id'>;
+
 export type ArchivedPlanTipEntry = PlanTipEntry & {
   endedAt: string;
 };
@@ -28,7 +30,7 @@ export type ReasonSummary = {
 };
 
 export type PlansByCategory = {
-  supplements: Plan[];
+  supplements: SupplementPlan[];
   training: PlanTipEntry[];
   nutrition: PlanTipEntry[];
   other: PlanTipEntry[];

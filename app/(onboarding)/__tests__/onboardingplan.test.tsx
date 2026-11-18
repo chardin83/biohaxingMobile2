@@ -16,6 +16,7 @@ let mockShareArchivedPlans = false;
 const mockArchives = { training: [], nutrition: [], other: [], supplements: [] };
 let mockSharePersonalDetails = true;
 let mockTempPlans: any = null;
+const mockAddPlanTip = jest.fn();
 const mockPlans = { supplements: [], training: [], nutrition: [], other: [] };
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: jest.fn() }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { error: 'red' } }) }));
@@ -30,6 +31,7 @@ jest.mock('@/app/context/StorageContext', () => ({
     plans: mockPlans,
     tempPlans: mockTempPlans,
     setPlans: mockSetPlans,
+    addPlanTip: mockAddPlanTip,
     setTempPlans: mockSetTempPlans,
     myAreas: ['sleep'],
     myLevel: 1,
@@ -164,6 +166,7 @@ it('only completes onboarding after accepting the generated plan', async () => {
   screen.rerender(<OnboardingPlan />);
   fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockSetPlans).toHaveBeenCalled();
+  expect(mockAddPlanTip).toHaveBeenCalledWith(expect.objectContaining({ tipId: 'daily_walk', planCategory: 'training' }));
   expect(mockComplete).toHaveBeenCalledWith(true);
 });
 it('shows an error and allows retry when generation fails', async () => {

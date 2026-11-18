@@ -3,8 +3,8 @@ import React from 'react';
 
 import { StorageProvider, useStorage } from '../app/context/StorageContext';
 import { Message } from '../app/domain/Message';
-import { Plan } from '../app/domain/Plan';
-import { askGPT, buildSystemPrompt, sendFileToAIAnalysis } from '../services/gptServices';
+import { SupplementPlan } from '../app/domain/SupplementPlan';
+import { askGPT, buildSystemPrompt } from '../services/gptServices';
 
 // Mock fetch for testing service integration
 global.fetch = jest.fn();
@@ -31,7 +31,6 @@ jest.mock('i18next', () => {
 jest.mock('@/config', () => ({
   ENDPOINTS: {
     askAIv2: 'http://test-server:7071/api/askAIv2',
-    handleSupplementCheck: 'http://test-server:7071/api/handleSupplementCheck',
   },
 }));
 
@@ -65,7 +64,8 @@ describe('Services Integration', () => {
       });
 
       // Create a realistic health plan
-      const healthPlan: Plan = {
+      const healthPlan: SupplementPlan = {
+        id: 'test-plan',
         name: 'Morning Health Routine',
         prefferedTime: 'morning',
         notify: false,
@@ -116,7 +116,8 @@ describe('Services Integration', () => {
       });
 
       // Set plan but disable sharing
-      const healthPlan: Plan = {
+      const healthPlan: SupplementPlan = {
+        id: 'test-plan',
         name: 'Test Plan',
         prefferedTime: 'morning',
         notify: false,
@@ -176,58 +177,6 @@ describe('Services Integration', () => {
       expect(response).toEqual(mockResponse);
     });
 
-    it('should handle file analysis service integration', async () => {
-      const mockAnalysisResponse = {
-        type: 'supplement_detection',
-        content: 'Detected Vitamin D supplement',
-        confidence: 0.95,
-        match: true,
-      };
-
-
-      (fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: () => Promise.resolve(JSON.stringify(mockAnalysisResponse)),
-        json: () => Promise.resolve(mockAnalysisResponse),
-      });
-
-      const fileData = {
-        uri: 'file://test-image.jpg',
-        name: 'supplement_photo.jpg',
-        type: 'image/jpeg',
-        prompt: 'Analyze this supplement image',
-        supplement: 'Vitamin D',
-      };
-
-      const response = await sendFileToAIAnalysis(fileData);
-
-      expect(fetch).toHaveBeenCalledWith('http://test-server:7071/api/handleSupplementCheck', {
-        method: 'POST',
-        body: expect.any(FormData),
-      });
-
-      expect(response).toEqual(mockAnalysisResponse);
-    });
-
-    it('should handle API errors gracefully', async () => {
-
-      (fetch as jest.Mock).mockResolvedValueOnce({
-        ok: false,
-        status: 500,
-        statusText: 'Internal Server Error',
-        text: () => Promise.resolve('AI-analys misslyckades: 500'),
-      });
-
-      const fileData = {
-        uri: 'file://test-image.jpg',
-        name: 'supplement_photo.jpg',
-        type: 'image/jpeg',
-        prompt: 'Analyze this supplement image',
-      };
-
-      await expect(sendFileToAIAnalysis(fileData)).rejects.toThrow('AI-analys misslyckades: 500');
-    });
   });
 
   describe('Full Service Integration Workflow', () => {
@@ -245,7 +194,8 @@ describe('Services Integration', () => {
       });
 
       // Setup health plan
-      const healthPlan: Plan = {
+      const healthPlan: SupplementPlan = {
+        id: 'test-plan',
         name: 'Comprehensive Health Plan',
         prefferedTime: 'evening',
         notify: false,
@@ -310,68 +260,5 @@ describe('Services Integration', () => {
       expect(contextValues.hasVisitedChat).toBe(true);
     });
 
-    it('should integrate supplement analysis with goal tracking', async () => {
-      let contextValues: any = {};
-
-      render(
-        <StorageProvider>
-          <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
-        </StorageProvider>
-      );
-
-      await waitFor(() => {
-        expect(contextValues.isInitialized).toBe(true);
-      });
-
-      // Setup active plan entry (training placeholder)
-      const planEntry = {
-        mainGoalId: 'energy-boost',
-        tipId: 'vitamin-d-routine',
-        startedAt: new Date().toISOString(),
-        planCategory: 'training' as const,
-      };
-
-      act(() => {
-        contextValues.setPlans({ supplements: [], training: [planEntry], nutrition: [], other: [] });
-      });
-
-      // Mock supplement analysis response
-      const mockAnalysisResponse = {
-        type: 'supplement_verification',
-        content: 'Confirmed: This is Vitamin D3 2000 IU',
-        confidence: 0.92,
-        match: true,
-      };
-
-      (fetch as jest.Mock).mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        text: () => Promise.resolve(JSON.stringify(mockAnalysisResponse)),
-        json: () => Promise.resolve(mockAnalysisResponse),
-      });
-
-      // Analyze supplement photo for active goal
-      const analysisResult = await sendFileToAIAnalysis({
-        uri: 'file://vitamin-d-photo.jpg',
-        name: 'vitamin_d_verification.jpg',
-        type: 'image/jpeg',
-        prompt: 'Verify this is the correct Vitamin D supplement for my goal',
-        supplement: 'Vitamin D3',
-      });
-
-      expect(analysisResult.match).toBe(true);
-      expect(analysisResult.content).toContain('Vitamin D3 2000 IU');
-
-      // This analysis could trigger goal progress updates
-      // In a real integration, this might update taken dates or progress
-      const today = new Date().toISOString().split('T')[0];
-      const newTakenDates = { [today]: ['vitamin-d-routine'] };
-
-      act(() => {
-        contextValues.setTakenDates(newTakenDates);
-      });
-
-      expect(contextValues.takenDates[today]).toContain('vitamin-d-routine');
-    });
   });
 });

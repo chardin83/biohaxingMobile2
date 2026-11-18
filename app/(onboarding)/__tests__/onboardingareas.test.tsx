@@ -18,6 +18,7 @@ jest.mock('@/app/context/StorageContext', () => ({
     updateUserProfile: mockUpdate,
     setHasCompletedOnboarding: mockComplete,
     setPlans: mockPlans,
+    addSupplementPlan: (plan: unknown) => mockPlans(plan),
     setOnboardingStep: jest.fn(),
     userProfile: {},
     onboardingStep: 0,
@@ -215,7 +216,7 @@ it('saves supplements separately for each selected time', () => {
   expect(mockComplete).not.toHaveBeenCalled();
   fireEvent.press(screen.getByText('Magnesium'));
   fireEvent.press(screen.getByText('onboarding.continue'));
-  const saved = mockPlans.mock.calls[0][0]({ supplements: [] }).supplements;
+  const saved = mockPlans.mock.calls.map(([plan]) => plan);
   expect(saved.map((plan: any) => plan.prefferedTime)).toEqual(['08:00', '21:00']);
   expect(saved.every((plan: any) => plan.supplements[0].supplement.id === 'magnesium')).toBe(true);
   expect(mockComplete).not.toHaveBeenCalled();

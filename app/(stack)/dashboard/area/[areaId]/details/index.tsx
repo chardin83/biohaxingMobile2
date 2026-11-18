@@ -67,6 +67,7 @@ export default function AreaDetailScreen() {
     setTipVerdict,
     plans,
     setPlans,
+    addPlanTip,
     myLevel,
     nutritionXpClaims,
     dailyNutritionTracking,
@@ -149,23 +150,13 @@ export default function AreaDetailScreen() {
     const timestamp = now.toISOString();
     const offerTomorrow = (tip?.targetPeriod === 'daily' && now.getHours() >= 15) || (tip?.targetPeriod === 'weekly' && now.getDay() === 0);
     const startedAt = offerTomorrow ? startOfTomorrow(now).toISOString() : timestamp;
-    setPlans(previous => {
-      const entries = previous[category];
-      if (entries.some(entry => entry.tipId === effectiveTipId)) return previous;
-      return {
-        ...previous,
-        [category]: [
-          ...entries,
-          {
-            tipId: effectiveTipId,
-            startedAt,
-            createdBy: 'you',
-            editedAt: timestamp,
-            editedBy: 'you',
-            planCategory: category,
-          },
-        ],
-      };
+    addPlanTip({
+      tipId: effectiveTipId,
+      startedAt,
+      createdBy: 'you',
+      editedAt: timestamp,
+      editedBy: 'you',
+      planCategory: category,
     });
     setJustAddedPlanCategory(category);
     setLateAddedAt(offerTomorrow ? now : null);

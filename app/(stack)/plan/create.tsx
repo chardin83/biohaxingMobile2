@@ -5,7 +5,6 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
 import AIInfoPopup from '@/components/AllInfoPopup';
@@ -37,6 +36,7 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
     tempPlans,
     setTempPlans,
     setPlans,
+    addPlanTip,
     myAreas,
     myLevel,
     shareHealthPlan,
@@ -351,7 +351,6 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           })
           .map(tip => ({
             ...tip,
-            id: tip.id ?? Crypto.randomUUID(),
             startedAt: tip.startedAt ?? now,
           })),
         nutrition: (tempPlans.nutrition ?? [])
@@ -362,7 +361,6 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           })
           .map(tip => ({
             ...tip,
-            id: tip.id ?? Crypto.randomUUID(),
             startedAt: tip.startedAt ?? now,
           })),
         other: (tempPlans.other ?? [])
@@ -373,7 +371,6 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           })
           .map(tip => ({
             ...tip,
-            id: tip.id ?? Crypto.randomUUID(),
             startedAt: tip.startedAt ?? now,
           })),
       };
@@ -384,17 +381,6 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           filteredPlans.other.length +
           filteredPlans.supplements.reduce((count, plan) => count + plan.supplements.length, 0) >
         0;
-
-      const mergeTips = (existing: PlanTipEntry[], incoming: PlanTipEntry[]): PlanTipEntry[] => {
-        const seen = new Set(existing.map(item => item.tipId));
-        const merged: PlanTipEntry[] = [...existing];
-        incoming.forEach(item => {
-          if (!seen.has(item.tipId)) {
-            merged.push(item);
-          }
-        });
-        return merged;
-      };
 
       const mergeSupplementPlans = (existing: typeof filteredPlans.supplements, incoming: typeof filteredPlans.supplements) => {
         const planMap = new Map<string, (typeof filteredPlans.supplements)[number]>();
@@ -422,6 +408,7 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           planMap.set(key, {
             ...current,
             ...plan,
+            id: current?.id ?? Crypto.randomUUID(),
             notify: current?.notify ?? plan.notify,
             supplements: [...(current?.supplements ?? []), ...supplements],
           });
@@ -432,13 +419,12 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
 
       setPlans(prev => ({
         ...prev,
-        ...filteredPlans,
         reasonSummary: filteredPlans.reasonSummary?.text ? filteredPlans.reasonSummary : prev.reasonSummary,
         supplements: mergeSupplementPlans(prev.supplements ?? [], filteredPlans.supplements ?? []),
-        training: mergeTips(prev.training ?? [], filteredPlans.training ?? []),
-        nutrition: mergeTips(prev.nutrition ?? [], filteredPlans.nutrition ?? []),
-        other: mergeTips(prev.other ?? [], filteredPlans.other ?? []),
       }));
+      for (const category of ['training', 'nutrition', 'other'] as const) {
+        filteredPlans[category].forEach(tip => addPlanTip({ ...tip, planCategory: category }));
+      }
     }
     setTempPlans(null);
     if (onboarding) completeOnboarding(acceptedAIPlan);

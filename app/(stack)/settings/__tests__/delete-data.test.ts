@@ -7,6 +7,7 @@ describe('pruneCustomSupplementReferences', () => {
     const plans = {
       supplements: [
         {
+          id: 'morning-plan',
           name: 'Morning',
           prefferedTime: '08:00',
           notify: false,

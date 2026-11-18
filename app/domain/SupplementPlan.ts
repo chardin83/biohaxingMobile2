@@ -1,6 +1,7 @@
 import { SupplementPlanEntry } from './SupplementPlanEntry';
 
-export interface Plan {
+export interface SupplementPlan {
+  id: string;
   name: string;
   prefferedTime: string;
   supplements: SupplementPlanEntry[];
@@ -8,3 +9,5 @@ export interface Plan {
   notificationId?: string;
   reason?: string;
 }
+
+export type SupplementPlanInput = Omit<SupplementPlan, 'id'>;

@@ -138,10 +138,11 @@ export const SupplementsLoggerTab = ({ selectedDate, preselectedSupplementId }: 
           {plans.supplements.map(plan => {
             const planSupplements = Array.isArray(plan.supplements) ? plan.supplements : [];
             const isDisabled = planSupplements.length === 0;
+            const planTitle = `${plan.name} (${plan.prefferedTime})`;
             return (
               <AppButton
-                key={plan.name}
-                title={plan.name}
+                key={plan.id}
+                title={planTitle}
                 onPress={() => {
                   setSelectedTime(new Date(`${selectedDate}T${plan.prefferedTime}`));
                   setPlanSupplementsToPick(planSupplements.map(entry => entry.supplement));
@@ -153,7 +154,7 @@ export const SupplementsLoggerTab = ({ selectedDate, preselectedSupplementId }: 
                 variant="primary"
                 style={styles.planButton}
                 disabled={isDisabled}
-                accessibilityLabel={plan.name}
+                accessibilityLabel={planTitle}
                 disabledText={isDisabled ? t('plan.noSupplementsInPlan', { plan: plan.name.toLowerCase() }) : undefined}
               />
             );

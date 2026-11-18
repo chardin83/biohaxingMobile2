@@ -3,7 +3,7 @@ import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { StorageProvider, useStorage } from '../app/context/StorageContext';
-import { Plan } from '../app/domain/Plan';
+import { SupplementPlan } from '../app/domain/SupplementPlan';
 
 // This is an integration test that uses real AsyncStorage and real context
 describe('StorageContext Integration', () => {
@@ -28,7 +28,8 @@ describe('StorageContext Integration', () => {
   });
 
   it('should persist and load plans from real AsyncStorage', async () => {
-    const testPlan: Plan = {
+    const testPlan: SupplementPlan = {
+      id: 'test-plan',
       name: 'Test Health Plan',
       prefferedTime: 'morning',
       notify: false,

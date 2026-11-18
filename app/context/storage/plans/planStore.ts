@@ -1,4 +1,6 @@
-import { Plan } from '@/app/domain/Plan';
+import { randomUUID } from 'expo-crypto';
+
+import { SupplementPlan, SupplementPlanInput } from '@/app/domain/SupplementPlan';
 import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
 
 import { emitArchivedPlans, emitPlans } from './planEvents';
@@ -20,28 +22,31 @@ export const setPlans = async (plans: PlansByCategory): Promise<PlansByCategory>
 
   return plans;
 };
-export const updatePlans = async (updater: Partial<PlansByCategory> | ((current: PlansByCategory) => PlansByCategory)): Promise<PlansByCategory> => {
-  const current = await getPlans();
+let pendingPlanUpdate: Promise<unknown> = Promise.resolve();
 
-  const updated =
-    typeof updater === 'function'
-      ? updater(current)
-      : {
-          ...current,
-          ...updater,
-        };
+export const updatePlans = (updater: Partial<PlansByCategory> | ((current: PlansByCategory) => PlansByCategory)): Promise<PlansByCategory> => {
+  const operation = pendingPlanUpdate.then(async () => {
+    const current = await getPlans();
 
-  await savePlans(updated);
-  emitPlans(updated);
+    const updated =
+      typeof updater === 'function'
+        ? updater(current)
+        : {
+            ...current,
+            ...updater,
+          };
 
-  return updated;
+    return setPlans(updated);
+  });
+  pendingPlanUpdate = operation.catch(() => undefined);
+  return operation;
 };
 
-export const saveSupplementToPlan = async (selectedPlan: Plan, supplement: SupplementPlanEntry, isEditingSupplement: boolean): Promise<Plan> => {
+export const saveSupplementToPlan = async (selectedPlan: SupplementPlan | SupplementPlanInput, supplement: SupplementPlanEntry, isEditingSupplement: boolean): Promise<SupplementPlan> => {
   const plans = await getPlans();
   const supplementPlans = plans.supplements ?? [];
 
-  const existingPlan = supplementPlans.find(plan => plan.name === selectedPlan.name && plan.prefferedTime === selectedPlan.prefferedTime);
+  const existingPlan = supplementPlans.find(plan => 'id' in selectedPlan && plan.id === selectedPlan.id);
 
   const targetKey = supplement.supplement?.id ?? supplement.supplement?.name;
 
@@ -49,11 +54,12 @@ export const saveSupplementToPlan = async (selectedPlan: Plan, supplement: Suppl
     throw new Error('Ogiltigt tillskott (saknar id/namn).');
   }
 
-  let updatedSupplementPlans: Plan[];
-  let updatedPlan: Plan;
+  let updatedSupplementPlans: SupplementPlan[];
+  let updatedPlan: SupplementPlan;
 
   if (!existingPlan) {
     updatedPlan = {
+      id: 'id' in selectedPlan ? selectedPlan.id : randomUUID(),
       name: selectedPlan.name,
       prefferedTime: selectedPlan.prefferedTime,
       supplements: [supplement],
@@ -72,7 +78,7 @@ export const saveSupplementToPlan = async (selectedPlan: Plan, supplement: Suppl
     };
 
     updatedSupplementPlans = supplementPlans.map(plan =>
-      plan.name === existingPlan.name && plan.prefferedTime === existingPlan.prefferedTime ? updatedPlan : plan
+      plan === existingPlan ? updatedPlan : plan
     );
   } else {
     const supplementExists = (existingPlan.supplements ?? []).some(existingSupplement => {
@@ -91,7 +97,7 @@ export const saveSupplementToPlan = async (selectedPlan: Plan, supplement: Suppl
     };
 
     updatedSupplementPlans = supplementPlans.map(plan =>
-      plan.name === existingPlan.name && plan.prefferedTime === existingPlan.prefferedTime ? updatedPlan : plan
+      plan === existingPlan ? updatedPlan : plan
     );
   }
 
@@ -138,10 +144,10 @@ export const archivePlan = async (category: Exclude<keyof ArchivedPlansByCategor
   emitArchivedPlans(nextArchivedPlans);
 };
 
-export const archiveSupplement = async (supplementName: string, planName: string, preferredTime: string) => {
+export const archiveSupplement = async (supplementName: string, planId: string) => {
   const [plans, archivedPlans] = await Promise.all([getPlans(), getArchivedPlans()]);
 
-  const planIndex = plans.supplements.findIndex(plan => plan.name === planName && plan.prefferedTime === preferredTime);
+  const planIndex = plans.supplements.findIndex(plan => plan.id === planId);
 
   if (planIndex < 0) {
     return;
@@ -190,10 +196,10 @@ export const archiveSupplement = async (supplementName: string, planName: string
   emitArchivedPlans(nextArchivedPlans);
 };
 
-export const archiveSupplementPlan = async (planName: string, preferredTime: string) => {
+export const archiveSupplementPlan = async (planId: string) => {
   const [plans, archivedPlans] = await Promise.all([getPlans(), getArchivedPlans()]);
 
-  const planIndex = plans.supplements.findIndex(plan => plan.name === planName && plan.prefferedTime === preferredTime);
+  const planIndex = plans.supplements.findIndex(plan => plan.id === planId);
 
   if (planIndex < 0) {
     return;

@@ -20,6 +20,8 @@ import {
   EMPTY_PLANS,
   type PlanDraft,
   type PlansByCategory,
+  type PlanTipEntry,
+  type PlanTipInput,
   type TrainingPlanSettings,
 } from '@/app/context/storage/plans/planTypes';
 import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
@@ -48,8 +50,8 @@ import { reconcileSyncedMetrics } from '@/wearables/reconcileSyncedMetrics';
 import { refreshRecoveryAfterMetricChanges } from '@/wearables/recoveryMetrics';
 import { useWearable } from '@/wearables/wearableProvider';
 
-import { Plan } from '../domain/Plan';
 import { type Supplement } from '../domain/Supplement';
+import { SupplementPlan, SupplementPlanInput } from '../domain/SupplementPlan';
 import { SupplementPlanEntry } from '../domain/SupplementPlanEntry';
 import { SupplementTime } from '../domain/SupplementTime';
 import {
@@ -134,12 +136,14 @@ export type ReasonSummary = {
 interface StorageContextType extends LifeStyleStorageValue {
   plans: PlansByCategory;
   setPlans: (plans: PlansByCategory | ((prev: PlansByCategory) => PlansByCategory)) => void;
-  saveSupplementToPlan: (selectedPlan: Plan, supplement: SupplementPlanEntry, isEditingSupplement: boolean) => Promise<Plan | null>;
+  addPlanTip: (tip: PlanTipInput) => PlanTipEntry;
+  addSupplementPlan: (plan: SupplementPlanInput) => SupplementPlan;
+  saveSupplementToPlan: (selectedPlan: SupplementPlan | SupplementPlanInput, supplement: SupplementPlanEntry, isEditingSupplement: boolean) => Promise<SupplementPlan | null>;
   archivedPlans: ArchivedPlansByCategory;
   clearArchivedPlans: () => Promise<void>;
   archivePlan: (category: Exclude<keyof ArchivedPlansByCategory, 'supplements'>, planId: string) => Promise<unknown>;
-  archiveSupplementPlan: (planName: string, preferredTime: string) => Promise<unknown>;
-  archiveSupplement: (supplementName: string, planName: string, preferredTime: string) => Promise<unknown>;
+  archiveSupplementPlan: (planId: string) => Promise<unknown>;
+  archiveSupplement: (supplementName: string, planId: string) => Promise<unknown>;
   hasVisitedChat: boolean;
   setHasVisitedChat: (val: boolean) => void;
   profileSharing: ProfileSharing;
@@ -488,7 +492,29 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     updatePlans(update).catch(() => {});
   }, []);
 
-  const saveSupplementToPlan = useCallback(async (selectedPlan: Plan, supplement: SupplementPlanEntry, isEditingSupplement: boolean): Promise<Plan | null> => {
+  const addPlanTip = useCallback((tip: PlanTipInput): PlanTipEntry => {
+    const nextEntry: PlanTipEntry = {
+      ...tip,
+      id: Crypto.randomUUID(),
+    };
+    setPlans(prev => {
+      const entries = prev[tip.planCategory];
+      if (entries.some(entry => entry.tipId === tip.tipId)) return prev;
+      return { ...prev, [tip.planCategory]: [...entries, nextEntry] };
+    });
+    return nextEntry;
+  }, [setPlans]);
+
+  const addSupplementPlan = useCallback((plan: SupplementPlanInput): SupplementPlan => {
+    const nextPlan: SupplementPlan = {
+      ...plan,
+      id: Crypto.randomUUID(),
+    };
+    setPlans(prev => ({ ...prev, supplements: [...prev.supplements, nextPlan] }));
+    return nextPlan;
+  }, [setPlans]);
+
+  const saveSupplementToPlan = useCallback(async (selectedPlan: SupplementPlan | SupplementPlanInput, supplement: SupplementPlanEntry, isEditingSupplement: boolean): Promise<SupplementPlan | null> => {
     try {
       return await saveSupplementToPlanStore(selectedPlan, supplement, isEditingSupplement);
     } catch (err) {
@@ -1396,6 +1422,8 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
       ...lifeStyle,
       plans: plansState,
       setPlans,
+      addPlanTip,
+      addSupplementPlan,
       saveSupplementToPlan,
       archivedPlans: archivedPlansState,
       clearArchivedPlans,
@@ -1509,7 +1537,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
       clearUserProfile,
     }),
     // prettier-ignore
-    [lifeStyle, plansState, setPlans, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
+    [lifeStyle, plansState, setPlans, addPlanTip, addSupplementPlan, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
       dailyNutritionTrackingState, addNutritionEntry, updateNutritionEntry, removeNutritionEntry, clearDailyNutritionTracking, weeklyNutritionTrackingState, setWeeklyNutritionTracking, dailyDrinkTrackingState, addDrinkEntry, updateDrinkEntry, removeDrinkEntry, clearDailyDrinkTracking, trainingPlanSettingsState, setTrainingPlanSettings, dailyTrainingTrackingState, upsertTrainingEntries, addTrainingEntry, updateTrainingEntry, removeTrainingEntry, clearDailyTrainingTracking, dailyHabitTrackingState, dailyHabitTrackingWithMetrics, addHabitEntry, updateHabitEntry, removeHabitEntry, clearDailyHabitTracking, showMusicState, setShowMusic, tempPlans, setTempPlans, combinedMetricEntries, addMetricEntry, upsertMetricEntries, setMetricEntries, getMetricHistory, clearMetricEntries, healthSyncEnabledState, setHealthSyncEnabled, hasConnectedAppleHealthState, markAppleHealthConnected, hideHealthSyncPromptState, setHideHealthSyncPrompt, hideBarcodeInfoState, setHideBarcodeInfo, userProfileState, saveUserProfile, updateUserProfile, clearUserProfile]
   );
 

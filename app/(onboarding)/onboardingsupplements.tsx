@@ -23,7 +23,7 @@ export default function OnboardingSupplements() {
   const { t } = useTranslation('common');
   const router = useRouter();
   const { colors, dark } = useTheme();
-  const { setPlans, setOnboardingStep, userProfile } = useStorage();
+  const { addSupplementPlan, setOnboardingStep, userProfile } = useStorage();
   const supplements = useSupplements()
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -69,7 +69,7 @@ export default function OnboardingSupplements() {
             })),
         };
       });
-      setPlans(prev => ({ ...prev, supplements: [...prev.supplements, ...plans] }));
+      plans.forEach(plan => addSupplementPlan(plan));
     }
     setOnboardingStep(4);
     router.replace('/(onboarding)/onboardingplan');

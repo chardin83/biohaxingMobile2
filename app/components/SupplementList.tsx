@@ -19,14 +19,14 @@ import { CancelButton } from '@/components/ui/CancelButton';
 import DiscreetButton from '@/components/ui/DiscreetButton';
 
 import { useStorage } from '../context/StorageContext';
-import type { Plan } from '../domain/Plan';
 import { Supplement } from '../domain/Supplement';
+import { type SupplementPlan, type SupplementPlanInput } from '../domain/SupplementPlan';
 import { SupplementPlanEntry } from '../domain/SupplementPlanEntry';
 
 interface SupplementListProps {
   supplements: Supplement[];
   plannedSupplements: { ids: Set<string>; names: Set<string> };
-  supplementPlans: any[];
+  supplementPlans: SupplementPlan[];
 }
 
 const SupplementList: React.FC<SupplementListProps> = ({ supplements, plannedSupplements, supplementPlans }) => {
@@ -38,8 +38,8 @@ const SupplementList: React.FC<SupplementListProps> = ({ supplements, plannedSup
   const sheetDesign = useBottomSheetDesign(colors);
   const addToPlanRef = React.useRef<BottomSheetModal>(null);
   const openingCreatePlan = React.useRef(false);
-  const openingDosagePlan = React.useRef<Plan | null>(null);
-  const [dosagePlan, setDosagePlan] = React.useState<Plan | null>(null);
+  const openingDosagePlan = React.useRef<SupplementPlan | null>(null);
+  const [dosagePlan, setDosagePlan] = React.useState<SupplementPlan | SupplementPlanInput | null>(null);
   const [expandedSupplements, setExpandedSupplements] = React.useState<string[]>([]);
   const [addToPlanVisible, setAddToPlanVisible] = React.useState(false);
   const [pendingSupplement, setPendingSupplement] = React.useState<Supplement | null>(null);
@@ -66,7 +66,7 @@ const SupplementList: React.FC<SupplementListProps> = ({ supplements, plannedSup
     setAddToPlanVisible(true);
   };
 
-  const handleChoosePlan = (plan: Plan) => {
+  const handleChoosePlan = (plan: SupplementPlan) => {
     if (!pendingSupplement) return;
     openingDosagePlan.current = plan;
     setAddToPlanVisible(false);
@@ -140,7 +140,7 @@ const SupplementList: React.FC<SupplementListProps> = ({ supplements, plannedSup
           <SupplementWarnings supplement={pendingSupplement} />
           <ThemedText type="default">{t('supplementList.chooseTime')}</ThemedText>
           {supplementPlans.map(p => (
-            <View key={p.name} style={styles.supplementPlanItem}>
+            <View key={p.id} style={styles.supplementPlanItem}>
               <AppButton title={`${p.name} (${p.prefferedTime})`} onPress={() => handleChoosePlan(p)} variant="primary" />
             </View>
           ))}

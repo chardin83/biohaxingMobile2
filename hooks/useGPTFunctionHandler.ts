@@ -4,13 +4,13 @@ import { useCallback } from 'react';
 import { useSession } from '@/app/context/SessionStorage';
 import { useStorage } from '@/app/context/StorageContext';
 import { type ChatMessage, createChatMessage } from '@/app/domain/Message';
-import { Plan } from '@/app/domain/Plan';
 import { Supplement } from '@/app/domain/Supplement';
+import { SupplementPlan, SupplementPlanInput } from '@/app/domain/SupplementPlan';
 import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
 import { useSupplements } from '@/locales/supplements';
 
 export function useGPTFunctionHandler() {
-  const { plans, setPlans, shareHealthPlan, saveSupplementToPlan } = useStorage();
+  const { plans, shareHealthPlan, saveSupplementToPlan } = useStorage();
   const { setForceOpenPopup } = useSession();
   const supplementPlans = plans.supplements;
   const supplementCatalog = useSupplements();
@@ -33,29 +33,21 @@ export function useGPTFunctionHandler() {
           ...prev,
           createChatMessage({
             role: 'assistant',
-            content: t(
-              'chat.sharePlanWarning',
-              '⚠️ Du har inte delat din plan, så jag kan inte lägga till kosttillskottet. Vill du dela din plan först?'
-            ),
+            content: t('chat.sharePlanWarning', '⚠️ Du har inte delat din plan, så jag kan inte lägga till kosttillskottet. Vill du dela din plan först?'),
           }),
         ]);
         setForceOpenPopup(true);
         return;
       }
 
-      let matchingPlan = supplementPlans.find(plan => plan.prefferedTime === time);
+      let matchingPlan: SupplementPlan | SupplementPlanInput | undefined = supplementPlans.find(plan => plan.prefferedTime === time);
 
-      // Om planen inte finns, skapa den först
-      if (!matchingPlan) {
-        matchingPlan = {
-          name,
-          prefferedTime: time,
-          supplements: [],
-          notify: false,
-        };
-        const createdPlan: Plan = { ...matchingPlan } as Plan;
-        setPlans(prev => ({ ...prev, supplements: [...prev.supplements, createdPlan] }));
-      }
+      matchingPlan ??= {
+        name,
+        prefferedTime: time,
+        supplements: [],
+        notify: false,
+      };
 
       const alreadyExists = matchingPlan.supplements.some(s => s.supplement.name.toLowerCase() === supplement.toLowerCase());
 
@@ -106,14 +98,11 @@ export function useGPTFunctionHandler() {
         ...prev,
         createChatMessage({
           role: 'assistant',
-          content: t(
-            'chat.supplementAdded',
-            `✅ Jag har lagt till ${supplement} ${quantity}${unit} kl. ${time} i ditt schema.`
-          ),
+          content: t('chat.supplementAdded', `✅ Jag har lagt till ${supplement} ${quantity}${unit} kl. ${time} i ditt schema.`),
         }),
       ]);
     },
-    [shareHealthPlan, setForceOpenPopup, setPlans, supplementPlans, supplementCatalog, saveSupplementToPlan]
+    [shareHealthPlan, setForceOpenPopup, supplementPlans, supplementCatalog, saveSupplementToPlan]
   );
 
   return { handleGPTFunctionCall };

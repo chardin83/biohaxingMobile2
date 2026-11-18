@@ -36,7 +36,7 @@ import { PressableCard } from '@/components/ui/PressableCard';
 import { formatDate } from '@/utils/dateUtils';
 import { getSupplementTimeIcon } from '@/utils/supplementTimeIcon';
 
-import { Plan } from '../../domain/Plan';
+import { SupplementPlan } from '../../domain/SupplementPlan';
 
 // Helper: Request notification permissions
 async function requestNotificationPermission() {
@@ -62,7 +62,7 @@ async function cancelNotificationById(notificationId?: string) {
 }
 
 // Helper: Schedule notification for a supplement plan and return notificationId
-async function scheduleSupplementNotification(plan: Plan): Promise<string | undefined> {
+async function scheduleSupplementNotification(plan: SupplementPlan): Promise<string | undefined> {
   if (!plan.notify) return undefined;
   const [hours, minutes] = plan.prefferedTime.split(':').map(Number);
   const supplementList = plan.supplements && plan.supplements.length > 0 ? plan.supplements.map(s => s.supplement.name).join(', ') : 'Inga tillskott';
@@ -86,7 +86,7 @@ async function scheduleSupplementNotification(plan: Plan): Promise<string | unde
   }
 }
 
-// Plan category mapping not currently used; remove to avoid unused warnings
+// SupplementPlan category mapping not currently used; remove to avoid unused warnings
 
 export default function Plans() {
   // Request notification permissions on mount
@@ -235,21 +235,21 @@ export default function Plans() {
   });
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<SupplementPlan | null>(null);
   const [isEditingPlan, setIsEditingPlan] = useState(false);
   const [isEditingSupplement, setIsEditingSupplement] = useState(false);
-  const [planForSupplementEdit, setPlanForSupplementEdit] = useState<Plan | null>(null);
+  const [planForSupplementEdit, setPlanForSupplementEdit] = useState<SupplementPlan | null>(null);
   const [expandedPlans, setExpandedPlans] = useState<Record<string, boolean>>({});
   const [showAllReason, setShowAllReason] = useState(false);
-  const [planActionsTarget, setPlanActionsTarget] = useState<Plan | null>(null);
-  const [supplementActionsTarget, setSupplementActionsTarget] = useState<SupplementPlanEntry | null>(null);
-  const [planForMultivitamin, setPlanForMultivitamin] = useState<Plan | null>(null);
+  const [planActionsTarget, setPlanActionsTarget] = useState<SupplementPlan | null>(null);
+  const [supplementActionsTarget, setSupplementActionsTarget] = useState<(SupplementPlanEntry & { planId: string }) | null>(null);
+  const [planForMultivitamin, setPlanForMultivitamin] = useState<SupplementPlan | null>(null);
   const planActionsBottomSheetRef = React.useRef<BottomSheet>(null);
   const supplementActionsBottomSheetRef = React.useRef<BottomSheet>(null);
 
   const [supplement, setSupplement] = useState<SupplementPlanEntry | null>(null);
 
-  const { archiveSupplementPlan, archiveSupplement, saveSupplementToPlan, customSupplements, plans, setCustomSupplements, setPlans, errorMessage } =
+  const { archiveSupplementPlan, archiveSupplement, saveSupplementToPlan, addSupplementPlan, customSupplements, plans, setCustomSupplements, setPlans, errorMessage } =
     useStorage();
 
   const handleGoToCreatePlan = () => {
@@ -269,18 +269,19 @@ export default function Plans() {
     }
   }, [params.openCreate]);
 
-  const savePlans = (updatedPlans: Plan[]) => {
+  const savePlans = (updatedPlans: SupplementPlan[]) => {
     setPlans(prev => ({ ...prev, supplements: updatedPlans }));
   };
 
   // Removed unused handleSavePlan; CreateTimeSlotBottomSheet handles creation flow
 
   const deleteSelectedSupplement = () => {
+    if (!supplementActionsTarget) return;
     const updatedPlans = supplementPlans.map(plan =>
-      plan.name === supplementActionsTarget?.planName
+      plan.id === supplementActionsTarget.planId
         ? {
             ...plan,
-            supplements: plan.supplements.filter(sup => sup.supplement.name !== supplementActionsTarget?.supplement.name),
+            supplements: plan.supplements.filter(sup => sup.supplement.name !== supplementActionsTarget.supplement.name),
           }
         : plan
     );
@@ -288,15 +289,14 @@ export default function Plans() {
     savePlans(updatedPlans);
   };
 
-  const handleEditSupplement = (planName: string, supplementTitle: string) => {
-    const plan = supplementPlans.find(p => p.name === planName) || null;
+  const handleEditSupplement = (plan: SupplementPlan, supplementTitle: string) => {
     setPlanForSupplementEdit(plan);
-    const sup = plan?.supplements.find(s => s.supplement.name === supplementTitle) || null;
+    const sup = plan.supplements.find(s => s.supplement.name === supplementTitle) || null;
     setSupplement(sup || null);
     setIsEditingSupplement(true);
   };
 
-  const savePlanAsMultivitamin = (plan: Plan, name: string, components: Supplement[]) => {
+  const savePlanAsMultivitamin = (plan: SupplementPlan, name: string, components: Supplement[]) => {
     const existingMultivitamin = plan.supplements.find(entry => entry.supplement.components)?.supplement;
     const multivitamin = {
       id: existingMultivitamin?.id ?? `custom-multivitamin-${Date.now()}`,
@@ -346,17 +346,17 @@ export default function Plans() {
     return now;
   };
 
-  const handleEditPlan = (plan: Plan) => {
+  const handleEditPlan = (plan: SupplementPlan) => {
     setSelectedPlan(plan);
     setIsEditingPlan(true); // Enter edit mode
     setModalVisible(true); // Open the modal
   };
 
   // Toggle notification for a plan (and handle time changes)
-  const handleNotify = async (plan: Plan) => {
+  const handleNotify = async (plan: SupplementPlan) => {
     const updatedPlans = await Promise.all(
       supplementPlans.map(async p => {
-        if (p.name === plan.name) {
+        if (p.id === plan.id) {
           // Avboka ev. gammal notis
           await cancelNotificationById(p.notificationId);
           const newNotify = !p.notify;
@@ -379,7 +379,7 @@ export default function Plans() {
     }));
   };
 
-  const openPlanActions = (plan: Plan) => {
+  const openPlanActions = (plan: SupplementPlan) => {
     setPlanActionsTarget(plan);
   };
 
@@ -414,7 +414,7 @@ export default function Plans() {
   const archiveSelectedPlan = async () => {
     if (!planActionsTarget) return;
     try {
-      await archiveSupplementPlan(planActionsTarget.name, planActionsTarget.prefferedTime);
+      await archiveSupplementPlan(planActionsTarget.id);
       closePlanActions();
     } catch (error) {
       console.error('Failed to archive supplement plan:', error);
@@ -423,11 +423,10 @@ export default function Plans() {
 
   const deleteSelectedPlan = () => {
     if (!planActionsTarget) return;
-    const planName = planActionsTarget.name;
-    const preferredTime = planActionsTarget.prefferedTime;
+    const planKey = planActionsTarget.id;
     setPlans(prev => ({
       ...prev,
-      supplements: prev.supplements.filter(plan => plan.name !== planName || plan.prefferedTime !== preferredTime),
+      supplements: prev.supplements.filter(plan => plan.id !== planKey),
     }));
     closePlanActions();
   };
@@ -435,15 +434,15 @@ export default function Plans() {
   const archiveSelectedSupplement = async () => {
     if (!supplementActionsTarget) return;
     try {
-      await archiveSupplement(supplementActionsTarget.supplement.name, supplementActionsTarget.planName, supplementActionsTarget.prefferedTime);
+      await archiveSupplement(supplementActionsTarget.supplement.name, supplementActionsTarget.planId);
       closeSupplementActions();
     } catch (error) {
       console.error('Failed to archive supplement:', error);
     }
   };
 
-  const renderPlanRow = (plan: Plan) => {
-    const planKey = `${plan.name}-${plan.prefferedTime}`;
+  const renderPlanRow = (plan: SupplementPlan) => {
+    const planKey = plan.id;
     const isExpanded = !!expandedPlans[planKey];
     const supplements = plan.supplements ?? [];
     const supplementCount = supplements.length;
@@ -485,8 +484,8 @@ export default function Plans() {
                   key={`${plan.name}-${entry.supplement.id ?? entry.supplement.name}`}
                   planName={plan.name}
                   supplement={entry.supplement} // <-- skicka hela SupplementPlanEntry
-                  onRemoveSupplement={() => setSupplementActionsTarget(entry)}
-                  onEditSupplement={handleEditSupplement}
+                  onRemoveSupplement={() => setSupplementActionsTarget({ ...entry, planId: plan.id, planName: plan.name, prefferedTime: plan.prefferedTime })}
+                  onEditSupplement={(_, title) => handleEditSupplement(plan, title)}
                 />
               ))
             ) : (
@@ -527,7 +526,7 @@ export default function Plans() {
       return <ThemedText type="default">{t('plan.noSupplementSlots')}</ThemedText>;
     }
 
-    return supplementPlans.map(plan => <View key={`${plan.name}-${plan.prefferedTime}`}>{renderPlanRow(plan)}</View>);
+    return supplementPlans.map(plan => <View key={plan.id}>{renderPlanRow(plan)}</View>);
   };
 
   const reasonSummary = plans.reasonSummary?.text ?? '';
@@ -683,7 +682,7 @@ export default function Plans() {
             // Uppdatera befintlig plan
             const updatedPlans = await Promise.all(
               supplementPlans.map(async plan => {
-                if (plan.name === selectedPlan.name && plan.prefferedTime === selectedPlan.prefferedTime) {
+                if (plan.id === selectedPlan.id) {
                   // Avboka ev. gammal notis
                   await cancelNotificationById(plan.notificationId);
                   let notificationId = plan.notificationId;
@@ -708,12 +707,14 @@ export default function Plans() {
               prefferedTime: planData.prefferedTime,
               notify: planData.notify,
             };
-            let notificationId;
-            if (planData.notify) {
-              notificationId = await scheduleSupplementNotification({ ...newPlan, notificationId: undefined });
+            const savedPlan = addSupplementPlan(newPlan);
+            if (savedPlan.notify) {
+              const notificationId = await scheduleSupplementNotification(savedPlan);
+              setPlans(prev => ({
+                ...prev,
+                supplements: prev.supplements.map(plan => plan.id === savedPlan.id ? { ...plan, notificationId } : plan),
+              }));
             }
-            const updatedPlans = [...supplementPlans, { ...newPlan, notificationId }];
-            savePlans(updatedPlans);
           }
           setModalVisible(false);
           setIsEditingPlan(false);
