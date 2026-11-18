@@ -650,7 +650,6 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
         onPress={() => mealLoggerBottomSheetRef.current?.present()}
         disabled={isAnalyzing}
         variant="primary"
-        glow={true}
         icon="camera"
         rightIcon="sparkles"
         content={isAnalyzing ? <AnalysisStatus /> : null}

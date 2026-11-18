@@ -333,11 +333,15 @@
   },
   "createPlan": {
     "title": "AI-plan",
+    "heroTitle": "Skapa din plan",
+    "heroTitleSuffix": "med",
+    "heroDescription": "Få ett personligt upplägg för kost, träning, tillskott och livsstil baserat på dina mål.",
     "createAIPlan": "✨ Skapa AI-plan",
     "createAIPlanLabel": "Skapa AI-plan",
     "createAIPlanHint": "Du måste godkänna eller avbryta nuvarande AI-plan innan du kan skapa en ny.",
     "intro": "Skapa och granska din personliga hälsoplan",
     "aiCommentTitle": "AI-kommentar",
+    "resultTitle": "Din AI-plan",
     "aiSupplements": "Kosttillskott - {{count}} nya",
     "aiSupplementsLabel": "Kosttillskott",
     "aiSupplementsSelected": "Kosttillskott - {{selected}} av {{total}}",
@@ -359,8 +363,10 @@
     "creatingAIPlan": "Skapar AI-plan",
     "duplicateWarning": "AI-planen innehaller {{count}} dubbletter som redan finns i din plan.",
     "goals": {
-      "title": "Vad är ditt/dina mål?",
-      "suggestions": ["Bygga muskler", "Gå ner i vikt", "Få mer energi", "Förbättra konditionen", "Må bättre", "Bli starkare", "Bättre matvanor"],
+      "title": "Vad vill du uppnå?",
+      "description": "Välj ett eller flera mål eller skriv ett eget.",
+      "required": "Välj minst ett mål eller skriv ett eget för att skapa din plan.",
+      "suggestions": ["Sova bättre", "Få mer energi", "Minska stress", "Nå en hälsosammare vikt", "Förbättra konditionen", "Må bättre", "Bli starkare", "Bättre matvanor"],
       "customPlaceholder": "Eget mål..."
     },
     "sharePlanText": "För att skapa en AI-plan delar du din plan, dina mål och dina profiluppgifter: ålder, biologiskt kön, aktivitetsnivå samt längd och vikt om du har angett dem. Födelsedatum skickas inte.",

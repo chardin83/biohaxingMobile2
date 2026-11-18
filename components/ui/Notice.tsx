@@ -3,13 +3,14 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import type { AppTheme } from '@/app/theme/AppTheme';
 import { ThemedText } from '@/components/ThemedText';
 
 import { CloseButton } from './CloseButton';
 import type { IconSymbolName } from './icon-symbol-map';
 import { IconSymbol } from './IconSymbol';
 
-type NoticeVariant = 'info' | 'success' | 'warning' | 'tutorial' | 'subtle' | 'error';
+type NoticeVariant = 'info' | 'success' | 'warning' | 'tutorial' | 'subtle' | 'error' | 'errorOnWarm';
 
 type NoticeProps = Readonly<{
   title?: string;
@@ -39,39 +40,27 @@ export default function Notice({
   const { colors } = useTheme();
   const { t } = useTranslation('common');
   const [dismissed, setDismissed] = React.useState(false);
+  const { isError, isSubtle, isTutorial, hasPlainIcon, iconSize, iconColor, iconHeight, resolvedIconName, backgroundColor, borderColor, accentColor, textStyle } =
+    getNoticeAppearance(colors, variant, iconName);
   React.useEffect(() => {
-    if (variant === 'error' && Platform.OS === 'ios') {
+    if (isError && Platform.OS === 'ios') {
       AccessibilityInfo.announceForAccessibility([title, message].filter(Boolean).join('. '));
     }
-  }, [variant, title, message]);
-  const isTutorial = variant === 'tutorial';
+  }, [isError, title, message]);
   const actionLabel = isTutorial ? t('general.understood') : dismissLabel;
+  const messageContainerStyle = showIcon && !title && [styles.centeredMessage, { minHeight: iconHeight }];
   const dismiss = () => {
     if (isTutorial) setDismissed(true);
     onDismiss?.();
   };
 
-  const isWarning = variant === 'warning';
-
-  const variantStyles = {
-    error: { backgroundColor: 'rgba(255,59,48,0.1)', accentColor: colors.error, iconName: 'error' },
-    subtle: { backgroundColor: 'transparent', accentColor: colors.textMuted, iconName: 'privacy' },
-    info: { backgroundColor: colors.infoWeak, accentColor: colors.infoColor, iconName: 'info' },
-    success: { backgroundColor: colors.surfaceGreen, accentColor: colors.surfaceGreenBorder, iconName: 'check' },
-    warning: { backgroundColor: colors.surfaceWarning, accentColor: colors.warning, iconName: 'warning' },
-    tutorial: { backgroundColor: colors.primaryVeryWeak, accentColor: colors.primary, iconName: 'info' },
-  } as const;
-
-  const { backgroundColor, accentColor, iconName: defaultIconName } = variantStyles[variant];
-  const textColor = isWarning || isTutorial || variant === 'error' ? accentColor : undefined;
-  const textStyle = textColor ? { color: textColor } : undefined;
-  const alertProps = variant === 'error'
-    ? {
+  const alertProps = isError
+    ? ({
         accessible: true,
         accessibilityLabel: [title, message].filter(Boolean).join('. '),
         accessibilityRole: 'alert',
         accessibilityLiveRegion: 'polite',
-      } as const
+      } as const)
     : undefined;
 
   if (dismissed) return null;
@@ -83,7 +72,7 @@ export default function Notice({
         styles.container,
         {
           backgroundColor,
-          borderColor: variant === 'subtle' ? colors.borderLight : accentColor,
+          borderColor,
         },
         style,
       ]}
@@ -96,10 +85,11 @@ export default function Notice({
               backgroundColor: colors.cardBackground,
               borderColor: accentColor,
             },
-            variant === 'subtle' && styles.subtleIcon,
+            hasPlainIcon && styles.plainIcon,
+            isSubtle && styles.subtleIcon,
           ]}
         >
-          <IconSymbol name={iconName ?? defaultIconName} size={iconName ? 20 : 16} color={accentColor} />
+          <IconSymbol name={resolvedIconName} size={iconSize} color={iconColor} />
         </View>
       )}
       <View style={styles.textContainer}>
@@ -109,9 +99,11 @@ export default function Notice({
           </ThemedText>
         ) : null}
         {message ? (
-          <ThemedText type={variant === 'subtle' ? 'explainer' : 'caption'} style={textStyle}>
-            {message}
-          </ThemedText>
+          <View style={messageContainerStyle}>
+            <ThemedText type={isSubtle ? 'explainer' : 'caption'} style={textStyle}>
+              {message}
+            </ThemedText>
+          </View>
         ) : null}
         {children}
         {(isTutorial || (onDismiss && actionLabel)) && (
@@ -128,6 +120,52 @@ export default function Notice({
   );
 }
 
+function getNoticeAppearance(colors: AppTheme['colors'], variant: NoticeVariant, iconName?: IconSymbolName) {
+  const isWarmError = variant === 'errorOnWarm';
+  const isError = variant === 'error' || isWarmError;
+  const isSubtle = variant === 'subtle';
+  const isTutorial = variant === 'tutorial';
+  const hasPlainIcon = variant === 'info' || isError || isTutorial;
+  const defaultIconSize = isSubtle ? 22 : 16;
+  const iconSize = iconName || hasPlainIcon ? 26 : defaultIconSize;
+  const isWarning = variant === 'warning';
+
+  const variantStyles = {
+    error: { backgroundColor: 'rgba(255,59,48,0.1)', accentColor: colors.error, iconName: 'error' },
+    errorOnWarm: { ...colors.noticeErrorOnWarm, iconName: 'error' },
+    subtle: { backgroundColor: 'transparent', accentColor: colors.textMuted, iconName: 'privacy' },
+    info: { backgroundColor: colors.infoWeak, accentColor: colors.infoColor, iconName: 'info' },
+    success: { backgroundColor: colors.surfaceGreen, accentColor: colors.surfaceGreenBorder, iconName: 'check' },
+    warning: { backgroundColor: colors.surfaceWarning, accentColor: colors.warning, iconName: 'warning' },
+    tutorial: { backgroundColor: colors.primaryVeryWeak, accentColor: colors.primary, iconName: 'info' },
+  } as const;
+
+  const { backgroundColor, accentColor, iconName: defaultIconName } = variantStyles[variant];
+  let iconColor = accentColor;
+  let borderColor = isSubtle ? colors.borderLight : accentColor;
+  if (isWarmError) {
+    iconColor = colors.noticeErrorOnWarm.iconColor;
+    borderColor = colors.noticeErrorOnWarm.borderColor;
+  }
+  if (variant === 'success') iconColor = colors.noticeSuccessIcon;
+  const textColor = isWarning || isTutorial || isError ? accentColor : undefined;
+  const textStyle = textColor ? { color: textColor } : undefined;
+  return {
+    isError,
+    isSubtle,
+    isTutorial,
+    hasPlainIcon,
+    iconSize,
+    iconColor,
+    iconHeight: isSubtle ? styles.subtleIcon.height : styles.icon.height,
+    resolvedIconName: iconName ?? defaultIconName,
+    backgroundColor,
+    borderColor,
+    accentColor,
+    textStyle,
+  };
+}
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -137,7 +175,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 10,
   },
-  subtleIcon: { backgroundColor: 'transparent', borderWidth: 0, width: 20, height: 20 },
+  subtleIcon: { backgroundColor: 'transparent', borderWidth: 0, width: 26, height: 26 },
+  plainIcon: { backgroundColor: 'transparent', borderWidth: 0 },
   icon: {
     width: 28,
     height: 28,
@@ -151,6 +190,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  centeredMessage: { justifyContent: 'center' },
   dismissAction: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,8 +1,8 @@
 import { useTheme } from '@react-navigation/native';
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Calendar, LocaleConfig } from 'react-native-calendars';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Calendar, type CalendarProps, LocaleConfig } from 'react-native-calendars';
 
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
@@ -294,10 +294,8 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
     return null;
   }
 
-  const journalTheme = {
-    backgroundColor: colors.cardBackground,
-
-    journalBackground: colors.cardBackground,
+  const journalTheme: CalendarProps['theme'] = {
+    calendarBackground: 'transparent',
 
     dayTextColor: colors.text,
 
@@ -316,31 +314,8 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
     arrowColor: colors.primary,
   };
 
-  const containerShadow =
-    Platform.OS === 'ios'
-      ? {
-          shadowColor: colors.buttonGlow,
-          shadowOffset: {
-            width: 0,
-            height: 0,
-          },
-          shadowOpacity: 0.4,
-          shadowRadius: 8,
-        }
-      : {
-          elevation: 6,
-        };
-
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: colors.cardBackground,
-        },
-        containerShadow,
-      ]}
-    >
+    <View style={styles.container}>
       <View style={styles.headerRow}>
         {isExpanded ? (
           <TouchableOpacity
@@ -416,18 +391,11 @@ JournalComponent.displayName = 'JournalComponent';
 const styles = StyleSheet.create({
   container: {
     padding: 10,
-    borderRadius: globalStyles.card.borderRadius,
     marginTop: 12,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 6,
   },
 
   calendar: {
+    backgroundColor: 'transparent',
     borderRadius: globalStyles.borders.borderRadius,
     overflow: 'hidden',
   },

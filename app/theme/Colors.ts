@@ -1,6 +1,20 @@
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#00FFFF'; // anpassad till din accentfärg
 
+export const goldenGlowButtonFallback = 'rgba(255,180,80,1)';
+
+const goldenGlowButtonFilled = {
+  gradient: ['#FFE579', '#FFBA55', '#D7823D'],
+  border: '#FFE09B',
+  text: '#201508',
+} as const;
+
+export const levelUpGoldLineColors = {
+  highlight: '#fff5bb',
+  glint: '#ffc252',
+  glintHighlight: '#fffbea',
+} as const;
+
 export const levelUpShieldColors = {
   halo: '#ffad32',
   rimHighlight: '#fff8ca',
@@ -160,6 +174,14 @@ export const Colors = {
     goldenGlowButtonText: '#2e2a26',
     goldenGlowButtonBackground: 'rgba(255, 246, 231, 0.92)',
     goldenGlowButtonGlow: 'rgba(255, 170, 60, 0.9)',
+    goldenGlowButtonFilled,
+    aiPlan: {
+      goalSurface: 'rgba(255, 253, 247, 0.65)',
+      goalBorder: 'rgba(113, 80, 46, 0.28)',
+      selectedGoalBorder: '#856000',
+      selectedBadge: { background: '#FFD86B', text: '#201508' },
+      goalIcons: { violet: '#7453B2', gold: '#8B5C09', teal: '#007669', indigo: '#5D58A9' },
+    },
 
     gold: 'rgba(255,215,100,0.95)',
     levelUpLineGold: '#ffad27',
@@ -172,6 +194,13 @@ export const Colors = {
     goldTransparent: 'rgba(255,215,100,0.07)',
     surfaceRed: 'rgba(217, 83, 79, 0.12)',
     surfaceRedBorder: 'rgba(217, 83, 79, 0.9)',
+    noticeErrorOnWarm: {
+      backgroundColor: '#FFF0E9',
+      accentColor: '#9F343E',
+      borderColor: '#E9A4A4',
+      iconColor: '#FF8585',
+    },
+    noticeSuccessIcon: '#6DD6A0',
     surfaceGreen: 'rgba(60, 179, 113, 0.12)',
     surfaceGreenBorder: 'rgba(60, 179, 113, 0.95)',
     surfaceGreenIcon: '#248348',
@@ -356,6 +385,14 @@ export const Colors = {
     goldenGlowButtonText: '#fff7e6',
     goldenGlowButtonBackground: 'rgba(11, 16, 33, 0.9)',
     goldenGlowButtonGlow: 'rgba(255, 180, 80, 0.8)',
+    goldenGlowButtonFilled,
+    aiPlan: {
+      goalSurface: 'rgba(133, 161, 211, 0.13)',
+      goalBorder: 'rgba(163, 188, 229, 0.36)',
+      selectedGoalBorder: 'rgba(255,215,100,0.95)',
+      selectedBadge: { background: '#FFD86B', text: '#201508' },
+      goalIcons: { violet: '#BFABFF', gold: '#FFD36D', teal: '#81E9D6', indigo: '#ACB5FF' },
+    },
 
     gold: 'rgba(255,215,100,0.95)',
     levelUpLineGold: '#ffad27',
@@ -368,6 +405,13 @@ export const Colors = {
     goldTransparent: 'rgba(255,215,100,0.07)',
     surfaceRed: 'rgba(255,100,100,0.12)',
     surfaceRedBorder: 'rgba(255,100,100,0.3)',
+    noticeErrorOnWarm: {
+      backgroundColor: 'rgba(74, 48, 56, 0.8)',
+      accentColor: '#FFF1ED',
+      borderColor: '#FFF1ED',
+      iconColor: '#FF8585',
+    },
+    noticeSuccessIcon: '#6DD6A0',
     surfaceGreen: 'rgba(100,255,150,0.12)',
     surfaceGreenBorder: 'rgba(100,255,150,0.3)',
     surfaceGreenIcon: '#64FF96',

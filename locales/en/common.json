@@ -333,11 +333,15 @@
   },
   "createPlan": {
     "title": "AI-plan",
+    "heroTitle": "Create your plan",
+    "heroTitleSuffix": "with",
+    "heroDescription": "Get a personalized plan for nutrition, exercise, supplements, and lifestyle based on your goals.",
     "createAIPlan": "✨ Create AI-plan",
     "createAIPlanLabel": "Create AI-plan",
     "createAIPlanHint": "You must approve or cancel the current AI plan before creating a new one.",
     "intro": "Create and review your personal health plan",
     "aiCommentTitle": "AI comment",
+    "resultTitle": "Your AI plan",
     "aiSupplements": "Supplements - {{count}} new",
     "aiSupplementsLabel": "Supplements",
     "aiSupplementsSelected": "Supplements - {{selected}} of {{total}}",
@@ -359,8 +363,10 @@
     "creatingAIPlan": "Creating AI plan",
     "duplicateWarning": "The AI plan includes {{count}} duplicates already in your plan.",
     "goals": {
-      "title": "What is your goal/goals?",
-      "suggestions": ["Build muscle", "Lose weight", "Get more energy", "Improve fitness", "Feel better", "Get stronger", "Better eating habits"],
+      "title": "What do you want to achieve?",
+      "description": "Choose one or more goals or write your own.",
+      "required": "Choose at least one goal or write your own to create your plan.",
+      "suggestions": ["Sleep better", "Get more energy", "Reduce stress", "Reach a healthier weight", "Improve fitness", "Feel better", "Get stronger", "Better eating habits"],
       "customPlaceholder": "Custom goal..."
     },
     "sharePlanText": "To create an AI plan, you share your plan, goals and profile details: age, biological sex, activity level, and height and weight if provided. Your date of birth is not sent.",

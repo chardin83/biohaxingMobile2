@@ -47,7 +47,9 @@ export function TextInputRow({ children, helperText }: Readonly<{ children: Reac
 type Props = TextInputProps & {
   label: string;
   containerStyle?: StyleProp<ViewStyle>;
+  inputContainerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
+  leadingIcon?: React.ReactElement;
   multilineInput?: boolean;
   isOptional?: boolean;
   disabled?: boolean;
@@ -59,7 +61,9 @@ type Props = TextInputProps & {
 const TextInput: React.FC<Props> = ({
   label,
   containerStyle,
+  inputContainerStyle,
   inputStyle,
+  leadingIcon,
   multilineInput = false,
   isOptional,
   disabled = false,
@@ -90,6 +94,7 @@ const TextInput: React.FC<Props> = ({
   const height = multilineInput ? Math.max(baseMinHeight, inputHeight) : baseMinHeight;
 
   const displayLabel = getInputLabel(label, isOptional, t);
+  const defaultAccessibilityLabel = suffix ? `${displayLabel}, ${suffix}` : displayLabel;
 
   const effectivePlaceholder = typeof placeholder === 'string' && placeholder.trim() === label.trim() ? undefined : placeholder;
 
@@ -113,15 +118,23 @@ const TextInput: React.FC<Props> = ({
           styles.inputContainer,
           disabled && styles.disabledInput,
           {
-            borderColor: displayedError ? colors.error : colors.border,
+            borderColor: colors.border,
             height,
           },
+          inputContainerStyle,
+          displayedError && { borderColor: colors.error },
         ]}
       >
+        {leadingIcon && (
+          <View pointerEvents="none" style={styles.leadingIcon}>
+            {leadingIcon}
+          </View>
+        )}
         <NativeTextInput
           style={[
             styles.input,
             multilineInput ? styles.inputMultiline : styles.inputSingleLine,
+            leadingIcon && styles.inputWithLeadingIcon,
             {
               color: colors.text,
             },
@@ -133,7 +146,7 @@ const TextInput: React.FC<Props> = ({
           onContentSizeChange={handleContentSizeChange}
           editable={!disabled}
           {...restProps}
-          accessibilityLabel={restProps.accessibilityLabel ?? `${displayLabel}${suffix ? `, ${suffix}` : ''}`}
+          accessibilityLabel={restProps.accessibilityLabel ?? defaultAccessibilityLabel}
           accessibilityHint={displayedError ?? helperText ?? restProps.accessibilityHint}
           accessibilityState={{ ...restProps.accessibilityState, disabled }}
           value={textValue}
@@ -190,6 +203,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     minHeight: 40,
   },
+  leadingIcon: { position: 'absolute', top: 0, bottom: 0, start: 12, justifyContent: 'center', zIndex: 1 },
+  inputWithLeadingIcon: { paddingStart: 41 },
   disabledInput: {
     opacity: 0.5,
   },

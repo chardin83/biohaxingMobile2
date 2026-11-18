@@ -22,7 +22,7 @@ function cacheDeletion(key: string, day: string) {
 function legacyDeletionDay(key: string) {
   try {
     const parts = JSON.parse(key);
-    const timestamp = Array.isArray(parts) && (parts.length === 3 || parts[2] === 'source') ? parts[parts.length - 1] : undefined;
+    const timestamp = Array.isArray(parts) && (parts.length === 3 || parts[2] === 'source') ? parts.at(-1) : undefined;
     if (typeof timestamp === 'number') {
       const date = new Date(timestamp);
       if (Number.isFinite(date.getTime())) return date.toISOString().slice(0, 10);

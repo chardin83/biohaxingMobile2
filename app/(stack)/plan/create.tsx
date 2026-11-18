@@ -3,13 +3,12 @@ import * as Crypto from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { useStorage } from '@/app/context/StorageContext';
-import { globalStyles } from '@/app/theme/globalStyles';
 import AIInfoPopup from '@/components/AllInfoPopup';
 import { Collapsible } from '@/components/Collapsible';
-import { GradientText } from '@/components/GradientText';
+import { LevelUpGoldLine } from '@/components/LevelUpGoldLine';
 import ShowAllButton from '@/components/ShowAllButton';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
@@ -27,10 +26,28 @@ import { createPlan } from '@/services/gptServices';
 import { getPlanProfile } from '@/utils/planProfile';
 import { resolvePlanTip } from '@/utils/resolvePlanTip';
 
+const goalTiles = [
+  { icon: 'moon', color: 'violet' },
+  { icon: 'mitochondrialHealth', color: 'gold' },
+  { icon: 'lotus', color: 'indigo' },
+  { icon: 'weight', color: 'teal' },
+  { icon: 'trainingRunning', color: 'indigo' },
+  { icon: 'heart', color: 'violet' },
+  { icon: 'trainingGym', color: 'teal' },
+  { icon: 'meal', color: 'gold' },
+] as const;
+
+type PlanGenerationError = 'createPlan.goals.required' | 'onboarding.aiPlanError';
+
 export default function CreatePlanScreen({ onboarding = false }: { onboarding?: boolean } = {}) {
   const router = useRouter();
   const { colors } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
   const { t, i18n } = useTranslation(['common', 'plan']);
+  const goalSuggestions = t('common:createPlan.goals.suggestions', { returnObjects: true }) as string[];
+  const singleColumn = width < 350 || fontScale >= 1.35;
+  const heroTitleStyle = [styles.heroTitle, width < 400 && styles.compactHeroTitle];
+  const { goalSurface, goalBorder, goalIcons, selectedBadge } = colors.aiPlan;
   const {
     plans,
     tempPlans,
@@ -52,12 +69,13 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
   const [selectedTipId, setSelectedTipId] = React.useState<string | null>(null);
   const [selectedGoals, setSelectedGoals] = React.useState<string[]>([]);
   const [customGoal, setCustomGoal] = React.useState('');
+  const [goalsOpen, setGoalsOpen] = React.useState(!tempPlans);
   const [showAIPopup, setShowAIPopup] = React.useState(false);
   const [AIPopUpOpened, setAIPopUpOpened] = React.useState(false);
 
   const generationInFlight = React.useRef(false);
   const [loading, setLoading] = React.useState(false);
-  const [generationError, setGenerationError] = React.useState(false);
+  const [generationError, setGenerationError] = React.useState<PlanGenerationError>();
   const [selectionAttempted, setSelectionAttempted] = React.useState(false);
   React.useEffect(() => setSelectionAttempted(false), [tempPlans]);
   const completeOnboarding = (acceptedAIPlan: boolean) => {
@@ -390,9 +408,7 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
           planMap.set(key, { ...plan, supplements: [...(plan.supplements ?? [])] });
         });
 
-        const seenSupplementIds = new Set(
-          existing.flatMap(plan => (plan.supplements ?? []).map(entry => entry.supplement.id))
-        );
+        const seenSupplementIds = new Set(existing.flatMap(plan => (plan.supplements ?? []).map(entry => entry.supplement.id)));
 
         incoming.forEach(plan => {
           const supplements = plan.supplements.filter(entry => {
@@ -439,23 +455,28 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
 
   const profileMissingAge = getPlanProfile(userProfile).age === undefined;
   const hasTempPlans = Boolean(tempPlans);
+  React.useEffect(() => setGoalsOpen(!hasTempPlans), [hasTempPlans]);
   const inputsDisabled = hasTempPlans || loading || profileMissingAge;
   const canSharePlanData = shareHealthPlan && shareInterests && Boolean(profileSharing?.age);
+  const customGoalText = customGoal.trim();
+  const goals = customGoalText && !selectedGoals.includes(customGoalText) ? [...selectedGoals, customGoalText] : selectedGoals;
+  const hasGoals = goals.length > 0;
+  const requestedGoals = tempPlans?.requestedGoals;
+  const goalSummary = (requestedGoals ?? goals).join(', ');
+  const visibleGenerationError = hasGoals && generationError === 'createPlan.goals.required' ? undefined : generationError;
   const handleCreatePlan = () => {
     if (profileMissingAge) return;
     if (generationInFlight.current || tempPlans) return;
-    setGenerationError(false);
+    if (!hasGoals) {
+      setGenerationError('createPlan.goals.required');
+      return;
+    }
+    setGenerationError(undefined);
     if (canSharePlanData) {
       generationInFlight.current = true;
       setLoading(true);
       const activeLanguage = (i18n.resolvedLanguage ?? i18n.language ?? 'en').toLowerCase();
       const locale: 'sv' | 'en' = activeLanguage.startsWith('sv') ? 'sv' : 'en';
-      // Kombinera valda mål och fritext (om ej tom och ej redan vald)
-      let goals = selectedGoals;
-      if (customGoal.trim().length > 0 && !goals.includes(customGoal.trim())) {
-        goals = [...goals, customGoal.trim()];
-      }
-
       console.log('[createPlan] goals:', goals);
       // Skicka både goals och myAreas till backend
       createPlan(plans, goals, myLevel, locale, myAreas, {
@@ -463,8 +484,8 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
         profileSharing,
         archivedPlans: shareArchivedPlans ? archivedPlans : undefined,
       })
-        .then(res => setTempPlans(res.plans))
-        .catch(() => setGenerationError(true))
+        .then(res => setTempPlans({ ...res.plans, requestedGoals: goals }))
+        .catch(() => setGenerationError('onboarding.aiPlanError'))
         .finally(() => {
           generationInFlight.current = false;
           setLoading(false);
@@ -517,145 +538,196 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
         skipLabel: t('onboarding.skipAIPlan'),
       })}
     >
-      <Card style={styles.card}>
-        <View style={styles.title}>
-          <GradientText>{t('createPlan.title')}</GradientText>
+      <View style={styles.hero}>
+        <View
+          style={styles.heroHeading}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={`${t('createPlan.heroTitle')} ${t('createPlan.heroTitleSuffix')} AI`}
+        >
+          <View style={styles.heroTitleRow}>
+            <IconSymbol name="sparkles" size={30} color={colors.goldText} />
+            <ThemedText type="title2" selectable={false} style={heroTitleStyle}>
+              {t('createPlan.heroTitle')}
+            </ThemedText>
+          </View>
+          <View style={styles.heroTitleRow}>
+            <ThemedText type="title2" selectable={false} numberOfLines={1} style={heroTitleStyle}>
+              {t('createPlan.heroTitleSuffix')}
+            </ThemedText>
+            <ThemedText type="title2" selectable={false} numberOfLines={1} style={[heroTitleStyle, styles.heroAccent, { color: colors.goldText }]}>
+              AI
+            </ThemedText>
+          </View>
+          <LevelUpGoldLine />
         </View>
-
-        {/* Målval */}
-
-        <ThemedText type="label" style={globalStyles.marginBottom8}>
-          {t('common:createPlan.goals.title')}
-        </ThemedText>
-        {(t('common:createPlan.goals.suggestions', { returnObjects: true }) as string[]).map(goal => (
-          <Checkbox
-            key={goal}
-            checked={selectedGoals.includes(goal)}
-            onPress={() => {
-              setSelectedGoals(prev => (prev.includes(goal) ? prev.filter(g => g !== goal) : [...prev, goal]));
+        <ThemedText style={[styles.heroSubtitle, { color: colors.textLight }]}>{t('createPlan.heroDescription')}</ThemedText>
+      </View>
+      <Card style={[styles.card, { backgroundColor: colors.cardBackground, borderColor: goalBorder }]}>
+        <Collapsible
+          title={t('createPlan.goals.title')}
+          titleType="title3"
+          subtitle={hasTempPlans ? goalSummary : t('createPlan.goals.description')}
+          subtitleStyle={{ color: hasTempPlans ? colors.textMuted : colors.textLight }}
+          leftContent={<IconSymbol name="target" size={27} color={colors.goldText} />}
+          chevronPosition="right"
+          headingStyle={styles.goalHeading}
+          contentStyle={styles.goalContent}
+          isOpen={goalsOpen}
+          onOpenChange={setGoalsOpen}
+        >
+          <View style={styles.goalGrid}>
+            {goalTiles.map(({ icon, color }, index) => {
+              const goal = goalSuggestions[index];
+              if (!goal) return null;
+              const selected = (requestedGoals ?? selectedGoals).includes(goal);
+              return (
+                <Pressable
+                  key={goal}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={goal}
+                  accessibilityState={{ checked: selected, disabled: inputsDisabled }}
+                  disabled={inputsDisabled}
+                  onPress={() => setSelectedGoals(prev => (prev.includes(goal) ? prev.filter(item => item !== goal) : [...prev, goal]))}
+                  style={({ pressed }) => [
+                    styles.goalTile,
+                    singleColumn && styles.goalTileFull,
+                    {
+                      backgroundColor: selected ? colors.surfaceWarning : goalSurface,
+                      borderColor: selected ? colors.aiPlan.selectedGoalBorder : goalBorder,
+                    },
+                    (inputsDisabled || pressed) && styles.dimmedGoal,
+                  ]}
+                >
+                  <IconSymbol name={icon} size={23} color={selected ? colors.goldText : goalIcons[color]} />
+                  <ThemedText type="defaultSemiBold" selectable={false} style={styles.goalLabel}>
+                    {goal}
+                  </ThemedText>
+                  {selected && (
+                    <View style={[styles.selectedBadge, { backgroundColor: selectedBadge.background }]}>
+                      <IconSymbol name="check" size={12} color={selectedBadge.text} />
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+          <TextInput
+            containerStyle={styles.customGoal}
+            inputContainerStyle={{ borderColor: goalBorder, borderWidth: styles.goalTile.borderWidth, backgroundColor: goalSurface }}
+            leadingIcon={<IconSymbol name="pencil" size={19} color={colors.textMuted} />}
+            placeholder={t('common:createPlan.goals.customPlaceholder')}
+            accessibilityLabel={t('common:createPlan.goals.customPlaceholder')}
+            value={customGoal}
+            onChangeText={setCustomGoal}
+            onSubmitEditing={() => {
+              if (customGoal.trim().length > 0 && !selectedGoals.includes(customGoal.trim())) {
+                setSelectedGoals(prev => [...prev, customGoal.trim()]);
+                setCustomGoal('');
+              }
             }}
-            label={goal}
-            style={globalStyles.marginBottom8}
+            label=""
+            returnKeyType="done"
             disabled={inputsDisabled}
           />
-        ))}
-        <TextInput
-          containerStyle={globalStyles.marginBottom16}
-          inputStyle={{ backgroundColor: colors.overlayLight, borderColor: colors.cardBorder }}
-          placeholder={t('common:createPlan.goals.customPlaceholder')}
-          placeholderTextColor={colors.text + '99'}
-          value={customGoal}
-          onChangeText={setCustomGoal}
-          onSubmitEditing={() => {
-            if (customGoal.trim().length > 0 && !selectedGoals.includes(customGoal.trim())) {
-              setSelectedGoals(prev => [...prev, customGoal.trim()]);
-              setCustomGoal('');
-            }
-          }}
-          label=""
-          returnKeyType="done"
-          disabled={inputsDisabled}
-        />
 
-        {profileMissingAge && (
-          <View style={styles.sectionSpacer}>
-            <ThemedText>{t('onboarding.ageRequiredForAI')}</ThemedText>
-            <AppButton title={t('onboarding.completeProfile')} variant="secondary" onPress={() => router.push('/settings/person')} />
-          </View>
-        )}
-        <GoldenGlowButton
-          style={styles.noMarginBottom}
-          title={t(loading ? 'createPlan.creatingAIPlan' : 'createPlan.createAIPlan')}
-          loading={loading}
-          onPress={handleCreatePlan}
-          accessibilityLabel={t('createPlan.createAIPlanLabel')}
-          accessibilityRole="button"
-          accessibilityHint={tempPlans ? t('createPlan.createAIPlanHint') : undefined}
-          disabled={inputsDisabled}
-        />
-        <PlanGenerationStatus
-          sharingRequired={!canSharePlanData && AIPopUpOpened}
-          generationError={generationError}
-          loading={loading}
-          hasTempPlans={hasTempPlans}
-          reasonSummary={tempPlans?.reasonSummary?.text ?? ''}
-          duplicateCount={duplicateSummary?.total ?? 0}
-        />
-
-        {tempPlans && (
-          <>
-            <Card style={tipCardStyle(newSupplementItems.length)}>
-              <Collapsible
-                title={supplementsTitle}
-                contentStyle={styles.collapsibleContent}
-                accessibilityLabel={t('createPlan.aiSupplementsLabel')}
-                initialCollapsed={newSupplementItems.length === 0}
-              >
-                <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
-                {renderNewList(newSupplementItems, 'supplements')}
-                <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
-                {renderExistingList(existingSupplementItems)}
-                <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
-                  {supplementsSummary}
-                </ThemedText>
-              </Collapsible>
-            </Card>
-            <Card style={tipCardStyle(newTrainingItems.length)}>
-              <Collapsible
-                title={trainingTitle}
-                contentStyle={styles.collapsibleContent}
-                accessibilityLabel={t('createPlan.aiTrainingLabel')}
-                initialCollapsed={newTrainingItems.length === 0}
-              >
-                <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
-                {renderNewList(newTrainingItems, 'training')}
-                <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
-                {renderExistingList(existingTrainingItems)}
-                <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
-                  {trainingSummary}
-                </ThemedText>
-              </Collapsible>
-            </Card>
-            <Card style={tipCardStyle(newNutritionItems.length)}>
-              <Collapsible
-                title={nutritionTitle}
-                contentStyle={styles.collapsibleContent}
-                accessibilityLabel={t('createPlan.aiNutritionLabel')}
-                initialCollapsed={newNutritionItems.length === 0}
-              >
-                <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
-                {renderNewList(newNutritionItems, 'nutrition')}
-                <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
-                {renderExistingList(existingNutritionItems)}
-                <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
-                  {nutritionSummary}
-                </ThemedText>
-              </Collapsible>
-            </Card>
-            <Card style={tipCardStyle(newOtherItems.length)}>
-              <Collapsible
-                title={otherTitle}
-                contentStyle={styles.collapsibleContent}
-                accessibilityLabel={t('createPlan.aiOtherLabel')}
-                initialCollapsed={newOtherItems.length === 0}
-              >
-                <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
-                {renderNewList(newOtherItems, 'other')}
-                <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
-                {renderExistingList(existingOtherItems)}
-                <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
-                  {otherSummary}
-                </ThemedText>
-              </Collapsible>
-            </Card>
-            {selectionError && <Notice variant="error" iconName="error" message={t('createPlan.selectAtLeastOne')} style={styles.selectionError} />}
-            <View style={styles.buttonRow}>
-              <AppButton title={t('createPlan.acceptAIPlan')} onPress={handleAccept} disabled={loading} glow />
-              <AppButton title={t(onboarding ? 'onboarding.skipAIPlan' : 'general.cancel')} onPress={handleCancel} disabled={loading} variant="secondary" />
+          {profileMissingAge && (
+            <View style={styles.sectionSpacer}>
+              <ThemedText>{t('onboarding.ageRequiredForAI')}</ThemedText>
+              <AppButton title={t('onboarding.completeProfile')} variant="secondary" onPress={() => router.push('/settings/person')} />
             </View>
-          </>
-        )}
+          )}
+          <GoldenGlowButton
+            filled
+            style={styles.createButton}
+            title={t(loading ? 'createPlan.creatingAIPlan' : 'createPlan.createAIPlan').replace(/^✨\s*/u, '')}
+            loading={loading}
+            onPress={handleCreatePlan}
+            accessibilityLabel={t('createPlan.createAIPlanLabel')}
+            accessibilityRole="button"
+            accessibilityHint={tempPlans ? t('createPlan.createAIPlanHint') : undefined}
+            disabled={inputsDisabled}
+          />
+          {!canSharePlanData && AIPopUpOpened && <Notice variant="errorOnWarm" message={t('aiSharing.requiredForPlan')} />}
+          {visibleGenerationError && <Notice variant="errorOnWarm" message={t(visibleGenerationError)} />}
+          {hasTempPlans && <ThemedText type="caption" style={styles.captionInfo}>{t('createPlan.createAIPlanHint')}</ThemedText>}
+        </Collapsible>
       </Card>
+      {tempPlans && (
+        <Card style={[styles.card, styles.resultCard, { borderColor: goalBorder }]}>
+          <ThemedText type="title2" accessibilityRole="header" style={styles.resultTitle}>{t('createPlan.resultTitle')}</ThemedText>
+          <GeneratedPlanSummary reasonSummary={tempPlans.reasonSummary?.text ?? ''} duplicateCount={duplicateSummary?.total ?? 0} />
+          <Card style={tipCardStyle(newSupplementItems.length)}>
+            <Collapsible
+              title={supplementsTitle}
+              contentStyle={styles.collapsibleContent}
+              accessibilityLabel={t('createPlan.aiSupplementsLabel')}
+              initialCollapsed={newSupplementItems.length === 0}
+            >
+              <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
+              {renderNewList(newSupplementItems, 'supplements')}
+              <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
+              {renderExistingList(existingSupplementItems)}
+              <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
+                {supplementsSummary}
+              </ThemedText>
+            </Collapsible>
+          </Card>
+          <Card style={tipCardStyle(newTrainingItems.length)}>
+            <Collapsible
+              title={trainingTitle}
+              contentStyle={styles.collapsibleContent}
+              accessibilityLabel={t('createPlan.aiTrainingLabel')}
+              initialCollapsed={newTrainingItems.length === 0}
+            >
+              <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
+              {renderNewList(newTrainingItems, 'training')}
+              <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
+              {renderExistingList(existingTrainingItems)}
+              <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
+                {trainingSummary}
+              </ThemedText>
+            </Collapsible>
+          </Card>
+          <Card style={tipCardStyle(newNutritionItems.length)}>
+            <Collapsible
+              title={nutritionTitle}
+              contentStyle={styles.collapsibleContent}
+              accessibilityLabel={t('createPlan.aiNutritionLabel')}
+              initialCollapsed={newNutritionItems.length === 0}
+            >
+              <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
+              {renderNewList(newNutritionItems, 'nutrition')}
+              <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
+              {renderExistingList(existingNutritionItems)}
+              <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
+                {nutritionSummary}
+              </ThemedText>
+            </Collapsible>
+          </Card>
+          <Card style={tipCardStyle(newOtherItems.length)}>
+            <Collapsible
+              title={otherTitle}
+              contentStyle={styles.collapsibleContent}
+              accessibilityLabel={t('createPlan.aiOtherLabel')}
+              initialCollapsed={newOtherItems.length === 0}
+            >
+              <SectionHeader variant="primary">{t('createPlan.new')}</SectionHeader>
+              {renderNewList(newOtherItems, 'other')}
+              <SectionHeader variant="dimmed">{t('createPlan.existing')}</SectionHeader>
+              {renderExistingList(existingOtherItems)}
+              <ThemedText type="caption" style={[styles.selectionSummary, styles.srOnly]} accessibilityLiveRegion="polite">
+                {otherSummary}
+              </ThemedText>
+            </Collapsible>
+          </Card>
+          {selectionError && <Notice variant="error" iconName="error" message={t('createPlan.selectAtLeastOne')} style={styles.selectionError} />}
+          <View style={styles.buttonRow}>
+            <AppButton title={t('createPlan.acceptAIPlan')} onPress={handleAccept} disabled={loading} glow />
+            <AppButton title={t(onboarding ? 'onboarding.skipAIPlan' : 'general.cancel')} onPress={handleCancel} disabled={loading} variant="secondary" />
+          </View>
+        </Card>
+      )}
       <TipDetailsBottomSheet tipId={selectedTipId} onDismiss={() => setSelectedTipId(null)} />
       <AIInfoPopup autoOpen={false} requirePersonalDetails busy={loading} visible={showAIPopup} setVisible={setShowAIPopup} onConfirm={handleCreatePlan} />
     </Container>
@@ -689,24 +761,14 @@ function getPlanContainerProps({
     currentStep: steps,
     totalSteps: steps,
     onBackPress: () => goBack('/(onboarding)/onboardingsupplements'),
-    footer: hasTempPlans ? undefined : (
-      <AppButton title={skipLabel} variant="secondary" disabled={loading} onPress={skipPlan} />
-    ),
+    footer: hasTempPlans ? undefined : <AppButton title={skipLabel} variant="secondary" disabled={loading} onPress={skipPlan} />,
   };
 }
 
-function PlanGenerationStatus({
-  sharingRequired,
-  generationError,
-  loading,
-  hasTempPlans,
+function GeneratedPlanSummary({
   reasonSummary,
   duplicateCount,
 }: Readonly<{
-  sharingRequired: boolean;
-  generationError: boolean;
-  loading: boolean;
-  hasTempPlans: boolean;
   reasonSummary: string;
   duplicateCount: number;
 }>) {
@@ -717,34 +779,6 @@ function PlanGenerationStatus({
 
   return (
     <>
-      <ThemedText type="error" style={styles.sectionSpacer}>
-        {sharingRequired ? t('aiSharing.requiredForPlan') : ''}
-      </ThemedText>
-      {generationError && (
-        <ThemedText type="error" accessibilityLiveRegion="polite">
-          {t('onboarding.aiPlanError')}
-        </ThemedText>
-      )}
-      {loading && (
-        <View style={styles.loadingWrapper}>
-          <View style={styles.loadingRow}>
-            <ActivityIndicator size="large" color={colors.gold} />
-            <ThemedText type="caption" style={styles.loadingText}>
-              {t('createPlan.creatingAIPlan')}
-            </ThemedText>
-          </View>
-        </View>
-      )}
-      {hasTempPlans && (
-        <ThemedText type="caption" style={styles.captionInfo}>
-          {t('createPlan.createAIPlanHint')}
-        </ThemedText>
-      )}
-      {!hasTempPlans && !loading && (
-        <ThemedText type="default" style={styles.introInfo}>
-          {t('createPlan.intro')}
-        </ThemedText>
-      )}
       {reasonSummary.length > 0 && (
         <>
           <ThemedText type="label">{t('createPlan.aiCommentTitle')}</ThemedText>
@@ -762,7 +796,7 @@ function PlanGenerationStatus({
           )}
         </>
       )}
-      {hasTempPlans && duplicateCount > 0 && (
+      {duplicateCount > 0 && (
         <ThemedText type="caption" style={styles.duplicateWarning}>
           {t('createPlan.duplicateWarning', { count: duplicateCount })}
         </ThemedText>
@@ -777,17 +811,50 @@ const styles = StyleSheet.create({
   tipLink: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   tipLabel: { flex: 1 },
   onboardingContent: { paddingTop: 130, paddingBottom: 180 },
+  hero: { alignItems: 'center', gap: 10, marginTop: 4, marginBottom: 22, paddingHorizontal: 4 },
+  heroHeading: { width: '100%', alignItems: 'center' },
+  heroTitleRow: { width: '100%', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 9 },
+  heroTitle: { maxWidth: '100%', flexShrink: 1, minWidth: 0, textAlign: 'center', fontSize: 27, lineHeight: 34, marginBottom: 0 },
+  compactHeroTitle: { fontSize: 24, lineHeight: 31 },
+  heroAccent: { fontStyle: 'italic', fontWeight: '800' },
+  heroSubtitle: { textAlign: 'center', fontSize: 15, lineHeight: 22, maxWidth: 360 },
   card: {
-    marginTop: 30,
-    marginHorizontal: 16,
-    padding: 16,
+    borderWidth: 1,
+    borderRadius: 22,
+    padding: 14,
   },
-  noMarginBottom: {
-    marginBottom: 0,
+  goalHeading: { gap: 10 },
+  goalContent: { marginLeft: 0, marginTop: 14 },
+  resultCard: { marginTop: 12 },
+  resultTitle: { marginBottom: 12 },
+  goalGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  goalTile: {
+    flexBasis: '48.75%',
+    minHeight: 60,
+    borderWidth: 1,
+    borderRadius: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 13,
   },
-  title: {
-    marginBottom: 30,
+  goalTileFull: { flexBasis: '100%' },
+  goalLabel: { flex: 1, lineHeight: 19 },
+  dimmedGoal: { opacity: 0.55 },
+  selectedBadge: {
+    position: 'absolute',
+    top: 3,
+    right: 3,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
+  customGoal: { marginTop: 4 },
+  createButton: { marginTop: 20, marginBottom: 0 },
   collapsibleContent: {
     marginLeft: 0,
   },
@@ -809,6 +876,7 @@ const styles = StyleSheet.create({
     opacity: 0.95,
   },
   captionInfo: {
+    marginTop: 12,
     textAlign: 'center',
     opacity: 0.7,
     marginBottom: 12,
@@ -818,14 +886,6 @@ const styles = StyleSheet.create({
     opacity: 0.75,
     marginBottom: 12,
   },
-  introInfo: {
-    marginTop: 80, // Mer utrymme över
-    marginBottom: 80, // Mer utrymme under
-    textAlign: 'center',
-    opacity: 0.7,
-    maxWidth: '90%',
-    alignSelf: 'center', // Centrerar i Card
-  },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -834,7 +894,6 @@ const styles = StyleSheet.create({
   sectionHeaderLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#bbb',
     marginHorizontal: 8,
   },
   sectionHeaderText: {
@@ -844,23 +903,6 @@ const styles = StyleSheet.create({
   showAllButton: {
     alignSelf: 'flex-end',
     marginBottom: 8,
-  },
-  loadingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 16,
-    gap: 12,
-  },
-  loadingText: {
-    fontSize: 16,
-    opacity: 0.7,
-  },
-  loadingWrapper: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 80,
-    marginBottom: 80,
   },
   listRow: {
     flexDirection: 'row',

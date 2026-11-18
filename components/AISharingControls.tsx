@@ -88,7 +88,7 @@ export default function AISharingControls({
   return (
     <View style={styles.content}>
       <ThemedText>{t('aiSharing.description')}</ThemedText>
-      {requirePersonalDetails && <ThemedText type="explainer">{t('aiSharing.requiredForPlan')}</ThemedText>}
+      {requirePersonalDetails && <Notice variant="info" message={t('aiSharing.requiredForPlan')} />}
       <Checkbox
         style={optionStyle('healthPlan')}
         onLayout={event => onRequiredFieldLayout?.('healthPlan', event.nativeEvent.layout.y)}

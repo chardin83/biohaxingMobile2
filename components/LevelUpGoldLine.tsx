@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { levelUpGoldLineColors } from '@/app/theme/Colors';
+
 const glintWidth = 52;
 const glintDuration = 650;
 
@@ -49,7 +51,7 @@ export function LevelUpGoldLine() {
             <LinearGradient id="levelUpGold" x2="100%" y2="0%">
               <Stop offset="0" stopColor={colors.levelUpLineGold} stopOpacity={0} />
               <Stop offset="0.18" stopColor={colors.levelUpLineGold} />
-              <Stop offset="0.5" stopColor="#fff5bb" />
+              <Stop offset="0.5" stopColor={levelUpGoldLineColors.highlight} />
               <Stop offset="0.82" stopColor={colors.levelUpLineGold} />
               <Stop offset="1" stopColor={colors.levelUpLineGold} stopOpacity={0} />
             </LinearGradient>
@@ -74,9 +76,9 @@ export function LevelUpGoldLine() {
         <Svg width={glintWidth} height={12}>
           <Defs>
             <LinearGradient id="levelUpGlint" x2="100%" y2="0%">
-              <Stop offset="0" stopColor="#ffc252" stopOpacity={0} />
-              <Stop offset="0.5" stopColor="#fffbea" />
-              <Stop offset="1" stopColor="#ffc252" stopOpacity={0} />
+              <Stop offset="0" stopColor={levelUpGoldLineColors.glint} stopOpacity={0} />
+              <Stop offset="0.5" stopColor={levelUpGoldLineColors.glintHighlight} />
+              <Stop offset="1" stopColor={levelUpGoldLineColors.glint} stopOpacity={0} />
             </LinearGradient>
           </Defs>
           <Rect y={3} width={glintWidth} height={6} rx={3} fill="url(#levelUpGlint)" />

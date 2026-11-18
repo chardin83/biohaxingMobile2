@@ -194,7 +194,7 @@ export default function Journal() {
               removeClippedSubviews={false}
               scrollGesture={scrollGesture}
             >
-              <View style={[styles.stickyHeader, { backgroundColor: colors.background }]}>
+              <View style={styles.stickyHeader}>
                 <JournalComponent onDayPress={handleDayPress} selectedDate={selectedDate} ref={journalRef} />
                 {tabs}
               </View>

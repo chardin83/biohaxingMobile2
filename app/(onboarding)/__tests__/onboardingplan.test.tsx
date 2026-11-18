@@ -2,9 +2,14 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
+import { Colors } from '@/app/theme/Colors';
+
 import OnboardingPlan from '../onboardingplan';
 
-const mockT = (key: string, options?: any) => (options?.returnObjects ? [] : key);
+const mockT = (key: string, options?: any) => {
+  if (key === 'common:createPlan.goals.suggestions') return ['Sova bättre', 'Få mer energi', 'Minska stress', 'Nå en hälsosammare vikt'];
+  return options?.returnObjects ? [] : key;
+};
 const mockReplace = jest.fn();
 const mockComplete = jest.fn();
 const mockSetOnboardingStep = jest.fn();
@@ -19,7 +24,7 @@ let mockTempPlans: any = null;
 const mockAddPlanTip = jest.fn();
 const mockPlans = { supplements: [], training: [], nutrition: [], other: [] };
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: jest.fn() }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { error: 'red' } }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light, dark: false }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: mockT,
@@ -86,7 +91,13 @@ jest.mock('@/components/ThemedText', () => ({
     return <Text>{children}</Text>;
   },
 }));
-jest.mock('@/components/Collapsible', () => ({ Collapsible: ({ children }: any) => children }));
+jest.mock('@/components/Collapsible', () => ({
+  Collapsible: (props: any) => {
+    if (props.isOpen === undefined) return props.children;
+    const { Collapsible } = jest.requireActual('@/components/Collapsible');
+    return <Collapsible {...props} />;
+  },
+}));
 jest.mock('@/components/ui/Card', () => ({ Card: ({ children }: any) => children }));
 jest.mock('@/components/ui/inputs/Checkbox', () => ({
   Checkbox: ({ label, accessibilityLabel, onPress, checked }: any) => {
@@ -98,7 +109,10 @@ jest.mock('@/components/ui/inputs/Checkbox', () => ({
     );
   },
 }));
-jest.mock('@/components/ui/inputs/TextInput', () => () => null);
+jest.mock('@/components/ui/inputs/TextInput', () => ({ placeholder, value, onChangeText }: any) => {
+  const { TextInput } = require('react-native');
+  return <TextInput placeholder={placeholder} value={value} onChangeText={onChangeText} />;
+});
 jest.mock('@/components/ui/Container', () => ({ children, footer, currentStep, totalSteps, onBackPress }: any) => {
   const { View, Text, Pressable } = require('react-native');
   return (
@@ -140,6 +154,44 @@ beforeEach(() => {
   mockShareInterests = true;
   mockShareArchivedPlans = false;
 });
+
+function renderPlanWithGoal() {
+  const screen = render(<OnboardingPlan />);
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Sova bättre' }));
+  return screen;
+}
+
+it('shows a goal error and stops generation when no goal was entered', () => {
+  const screen = render(<OnboardingPlan />);
+  fireEvent.press(screen.getByTestId('generate-plan-button'));
+  expect(screen.getByRole('alert', { name: 'createPlan.goals.required' })).toBeTruthy();
+  expect(mockGenerate).not.toHaveBeenCalled();
+  expect(screen.queryByText('Confirm AI sharing')).toBeNull();
+});
+
+it('accepts an entered custom goal without selecting a tile', async () => {
+  mockGenerate.mockResolvedValue({ plans: mockPlans });
+  const screen = render(<OnboardingPlan />);
+  fireEvent.changeText(screen.getByPlaceholderText('common:createPlan.goals.customPlaceholder'), '  Orka vandra  ');
+  fireEvent.press(screen.getByTestId('generate-plan-button'));
+  await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith({ ...mockPlans, requestedGoals: ['Orka vandra'] }));
+  expect(mockGenerate.mock.calls[0][1]).toEqual(['Orka vandra']);
+});
+
+it('lets users select and deselect multiple goal tiles independently', () => {
+  const screen = render(<OnboardingPlan />);
+  const sleep = () => screen.getByRole('checkbox', { name: 'Sova bättre' });
+  const energy = () => screen.getByRole('checkbox', { name: 'Få mer energi' });
+
+  fireEvent.press(sleep());
+  fireEvent.press(energy());
+  expect(sleep().props.accessibilityState.checked).toBe(true);
+  expect(energy().props.accessibilityState.checked).toBe(true);
+
+  fireEvent.press(sleep());
+  expect(sleep().props.accessibilityState.checked).toBe(false);
+  expect(energy().props.accessibilityState.checked).toBe(true);
+});
 it('finishes onboarding when the AI step is skipped', () => {
   const screen = render(<OnboardingPlan />);
   expect(screen.getByText('7/7')).toBeTruthy();
@@ -157,13 +209,20 @@ it('returns to supplements without completing onboarding', () => {
 it('only completes onboarding after accepting the generated plan', async () => {
   const generated = { ...mockPlans, training: [{ tipId: 'daily_walk' }] };
   mockGenerate.mockResolvedValue({ plans: generated });
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Få mer energi' }));
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
-  await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith(generated));
+  const draft = { ...generated, requestedGoals: ['Sova bättre', 'Få mer energi'] };
+  await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith(draft));
   expect(mockGenerate.mock.calls[0][5].userProfile).toMatchObject({ birthDate: '1990-01-01', biologicalSex: 'female' });
   expect(mockComplete).not.toHaveBeenCalled();
-  mockTempPlans = generated;
+  mockTempPlans = draft;
   screen.rerender(<OnboardingPlan />);
+  const goalsHeader = screen.getByRole('button', { name: 'createPlan.goals.title, Sova bättre, Få mer energi', expanded: false });
+  expect(screen.queryByTestId('generate-plan-button')).toBeNull();
+  expect(screen.getByText('createPlan.resultTitle')).toBeTruthy();
+  fireEvent.press(goalsHeader);
+  expect(screen.getByTestId('generate-plan-button').props.accessibilityState.disabled).toBe(true);
   fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockSetPlans).toHaveBeenCalled();
   expect(mockAddPlanTip).toHaveBeenCalledWith(expect.objectContaining({ tipId: 'daily_walk', planCategory: 'training' }));
@@ -171,13 +230,13 @@ it('only completes onboarding after accepting the generated plan', async () => {
 });
 it('shows an error and allows retry when generation fails', async () => {
   mockGenerate.mockRejectedValue(new Error('offline'));
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(screen.getByText('onboarding.aiPlanError')).toBeTruthy());
   expect(mockComplete).not.toHaveBeenCalled();
   mockGenerate.mockResolvedValueOnce({ plans: mockPlans });
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
-  await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith(mockPlans));
+  await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith({ ...mockPlans, requestedGoals: ['Sova bättre'] }));
 });
 
 it('shows the translated tip title in a generated plan', () => {
@@ -200,7 +259,7 @@ it('opens and closes tip details without accepting the plan', () => {
 
 it('does not send a plan request without separate permission for personal details', () => {
   mockSharePersonalDetails = false;
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockGenerate).not.toHaveBeenCalled();
   expect(screen.getByText('aiSharing.requiredForPlan')).toBeTruthy();
@@ -211,14 +270,14 @@ it('does not send a plan request without separate permission for personal detail
 it.each([true, false])('only provides archives when the optional permission is %s', async share => {
   mockShareArchivedPlans = share;
   mockGenerate.mockResolvedValue({ plans: mockPlans });
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(mockGenerate).toHaveBeenCalled());
   expect(mockGenerate.mock.calls[0][5].archivedPlans).toEqual(share ? mockArchives : undefined);
 });
 it('does not generate without interests consent', () => {
   mockShareInterests = false;
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
   fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockGenerate).not.toHaveBeenCalled();
 });
@@ -232,7 +291,7 @@ it('shows loading and disables the page button immediately after modal confirmat
       })
   );
   mockShareInterests = false;
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
   fireEvent.press(screen.getByTestId('generate-plan-button'));
   expect(screen.getByText('Confirm AI sharing')).toBeTruthy();
   mockShareInterests = true;
@@ -256,7 +315,7 @@ it('blocks duplicate requests even before React has rendered the loading state',
         resolve = done;
       })
   );
-  const screen = render(<OnboardingPlan />);
+  const screen = renderPlanWithGoal();
   const press = screen.UNSAFE_getByType(require('@/components/ui/GoldenGlowButton').GoldenGlowButton).props.onPress;
   act(() => {
     press();
@@ -300,11 +359,11 @@ it('marks tip cards red after accepting without selections and clears errors whe
   fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(screen.getByText('createPlan.selectAtLeastOne')).toBeTruthy();
   const cards = () => screen.UNSAFE_getAllByType(require('@/components/ui/Card').Card);
-  expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === 'red')).toHaveLength(1);
+  expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === Colors.light.error)).toHaveLength(1);
   expect(mockComplete).not.toHaveBeenCalled();
   fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
   expect(screen.queryByText('createPlan.selectAtLeastOne')).toBeNull();
-  expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === 'red')).toHaveLength(0);
+  expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === Colors.light.error)).toHaveLength(0);
   fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockComplete).toHaveBeenCalledWith(true);
 });

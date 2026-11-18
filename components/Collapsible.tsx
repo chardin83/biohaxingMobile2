@@ -11,6 +11,7 @@ export function Collapsible({
   subtitle,
   headingStyle,
   titleStyle,
+  subtitleStyle,
   leftContent,
   rightContent,
   chevronPosition = 'left',
@@ -28,6 +29,7 @@ export function Collapsible({
   subtitle?: string;
   headingStyle?: StyleProp<ViewStyle>;
   titleStyle?: StyleProp<TextStyle>;
+  subtitleStyle?: StyleProp<TextStyle>;
   leftContent?: React.ReactNode;
   rightContent?: React.ReactNode;
   chevronPosition?: 'left' | 'right';
@@ -64,7 +66,7 @@ export function Collapsible({
       {subtitle ? (
         <View style={styles.title}>
           <ThemedText type={titleType} style={titleStyle}>{title}</ThemedText>
-          <ThemedText type="caption">{subtitle}</ThemedText>
+          <ThemedText type="caption" style={subtitleStyle}>{subtitle}</ThemedText>
         </View>
       ) : (
         <ThemedText type={titleType} style={[styles.title, titleStyle]}>{title}</ThemedText>

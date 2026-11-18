@@ -40,6 +40,7 @@ export type PlansByCategory = {
 export type PlanDraftTip = Omit<PlanTipEntry, 'id'> & { id?: string };
 
 export type PlanDraft = Omit<PlansByCategory, 'training' | 'nutrition' | 'other'> & {
+  requestedGoals?: string[];
   training: PlanDraftTip[];
   nutrition: PlanDraftTip[];
   other: PlanDraftTip[];
