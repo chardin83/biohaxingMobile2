@@ -422,6 +422,11 @@ export default function DeleteDataPage() {
             <Checkbox checked={allSelected} onPress={selectAll} style={styles.selectAllCheckbox} />
             <ThemedText type="defaultSemiBold">{t('privacy.deleteData.selectAll')}</ThemedText>
           </View>
+          {allSelected && (
+            <View accessibilityLiveRegion="polite">
+              <Notice message={t('privacy.deleteData.fullResetNotice')} style={styles.fullResetNotice} />
+            </View>
+          )}
         </TouchableOpacity>
         {options.map((option, index) => (
           <TouchableOpacity
@@ -503,7 +508,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    flex: 1,
   },
   selectAllCheckbox: {
     marginTop: 0,
@@ -528,10 +532,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   selectAllCard: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
     borderTopLeftRadius: 10,
     borderTopRightRadius: 10,
     borderBottomLeftRadius: 4,
     borderBottomRightRadius: 4,
+  },
+  fullResetNotice: {
+    marginBottom: 8,
   },
   optionRowMiddle: {
     borderTopLeftRadius: 4,

@@ -1,10 +1,11 @@
-import { isDeletedSyncedMetric, loadDeletedMetricKeys } from '@/app/context/storage/metrics/deletedMetricStorage';
+import { isDeletedSyncedMetric, type MetricDeletionRange } from '@/app/context/storage/metrics/deletedMetricStorage';
 import { getAllMetricEntries } from '@/app/context/storage/metrics/metricStorage';
 import { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
 import { loadDeletedTrainingKeys, workoutToTrainingEntry } from '@/app/context/storage/training/trainingImport';
 import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
 import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
 import { ClockTime } from '@/types/ClockTime';
+import { toDateKey } from '@/utils/dateUtils';
 
 import { prioritizeSyncedMetrics } from './metricSourcePriority';
 import { reconcileSyncedMetrics } from './reconcileSyncedMetrics';
@@ -14,7 +15,7 @@ import { BloodPressureReading, WearableAdapter } from './types';
 
 export const WEARABLE_SYNC_INTERVAL_MS = 5 * 60 * 1000;
 
-type UpsertMetricEntries = (entries: MetricEntry[]) => void;
+type UpsertMetricEntries = (entries: MetricEntry[], deletionRange?: MetricDeletionRange) => void;
 
 function hasDeep(entry: any): entry is typeof entry & {
   stages: {
@@ -101,6 +102,11 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
     start: start.toISOString(),
     end: end.toISOString(),
   };
+  // Daily summaries use a local calendar date, while timestamped samples can use UTC.
+  const deletionRange = {
+    startDay: [toDateKey(start), range.start.slice(0, 10)].sort()[0],
+    endDay: [toDateKey(end), range.end.slice(0, 10)].sort()[1],
+  };
 
   const readErrors: string[] = [];
   const allowPartialRead = <T,>(read: Promise<T[]>, label: string) =>
@@ -122,7 +128,7 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
     allowPartialRead(adapter.getRestingHeartRate(range), 'Resting heart rate'),
     allowPartialRead(adapter.getBloodPressure(range), 'Blood pressure'),
     getUserProfile(),
-    getAllMetricEntries(),
+    getAllMetricEntries(deletionRange),
   ]);
 
 
@@ -334,18 +340,17 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
     ...bloodPressureEntries,
   ];
 
-  await loadDeletedMetricKeys();
   const importedEntries: MetricEntry[] = entries.map(entry => ({ ...entry, origin: adapter.source }));
-  const activeEntries = prioritizeSyncedMetrics(importedEntries.filter(entry => !isDeletedSyncedMetric(entry)));
+  const activeEntries = prioritizeSyncedMetrics(importedEntries.filter(entry => !isDeletedSyncedMetric(entry, deletionRange)));
   const recoveryEntries = buildSyncedRecoveryMetrics(
     reconcileSyncedMetrics(
-      savedMetrics.filter(entry => !isDeletedSyncedMetric(entry)),
+      savedMetrics.filter(entry => !isDeletedSyncedMetric(entry, deletionRange)),
       activeEntries
     ),
     activeEntries
   ).map(entry => ({ ...entry, origin: 'calculated' as const }));
   const syncedEntries = [...activeEntries, ...recoveryEntries];
-  upsertMetricEntries(syncedEntries);
+  upsertMetricEntries(syncedEntries, deletionRange);
 
   return {
     entryCount: syncedEntries.length,

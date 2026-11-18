@@ -2,7 +2,7 @@
 import * as Crypto from 'expo-crypto';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { clearDeletedMetricKeys, isDeletedSyncedMetric } from '@/app/context/storage/metrics/deletedMetricStorage';
+import { clearDeletedMetricKeys, isDeletedSyncedMetric, type MetricDeletionRange } from '@/app/context/storage/metrics/deletedMetricStorage';
 import { getLegacyMetricSyncKey, getMetricSyncKey, protectImportedMetrics } from '@/app/context/storage/metrics/metricProvenance';
 import { subscribeArchivedPlans, subscribePlans } from '@/app/context/storage/plans/planEvents';
 import { getPlanStorage, saveTrainingPlanSettings } from '@/app/context/storage/plans/planStorage';
@@ -234,7 +234,7 @@ interface StorageContextType extends LifeStyleStorageValue {
   metricEntries: MetricEntry[];
   setMetricEntries: (updater: MetricEntry[] | ((prev: MetricEntry[]) => MetricEntry[])) => void;
   addMetricEntry: (entry: MetricEntry) => void;
-  upsertMetricEntries: (entries: MetricEntry[]) => void;
+  upsertMetricEntries: (entries: MetricEntry[], deletionRange?: MetricDeletionRange) => void;
   getMetricHistory: (metricId: MetricId) => MetricEntry[];
   clearMetricEntries: (options?: { resetDeletionHistory?: boolean }) => Promise<void>;
   healthSyncEnabled: boolean;
@@ -933,7 +933,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
   );
 
   const upsertMetricEntries = useCallback(
-    (entries: MetricEntry[]) => {
+    (entries: MetricEntry[], deletionRange?: MetricDeletionRange) => {
       if (entries.length === 0) {
         return;
       }
@@ -951,7 +951,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
         });
 
         entries
-          .filter(entry => !isDeletedSyncedMetric(entry))
+          .filter(entry => !isDeletedSyncedMetric(entry, deletionRange))
           .forEach(entry => {
             const key = getMetricSyncKey(entry);
 

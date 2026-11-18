@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MetricId } from '@/locales/metrics';
 
 import { getStorageSize } from '../shared/storageSize';
-import { isDeletedSyncedMetric, loadDeletedMetricKeys, rememberDeletedMetric } from './deletedMetricStorage';
+import { isDeletedSyncedMetric, loadDeletedMetricKeys, type MetricDeletionRange, rememberDeletedMetric } from './deletedMetricStorage';
 import { getLegacyMetricSyncKey, getMetricOrigin, getMetricSyncKey, isImportedMetric } from './metricProvenance';
 import type { MetricEntry } from './metricTypes';
 
@@ -65,10 +65,9 @@ export const syncMetricEntries = (previous: MetricEntry[], updated: MetricEntry[
   });
 };
 
-export const getAllMetricEntries = async (): Promise<MetricEntry[]> => {
-  await loadDeletedMetricKeys();
+export const getAllMetricEntries = async (deletionRange?: MetricDeletionRange): Promise<MetricEntry[]> => {
+  const keys = await loadDeletedMetricKeys(deletionRange);
   const prefix = `${METRIC_ENTRIES_NAMESPACE}:`;
-  const keys = await AsyncStorage.getAllKeys();
 
   const metricKeys = keys.filter(key => key.startsWith(prefix));
 
@@ -80,7 +79,7 @@ export const getAllMetricEntries = async (): Promise<MetricEntry[]> => {
 
   return values
     .flatMap(([, value]) => (value ? (JSON.parse(value) as MetricEntry[]) : []))
-    .filter(entry => !isDeletedSyncedMetric(entry))
+    .filter(entry => !isDeletedSyncedMetric(entry, deletionRange))
     .map(entry => ({ ...entry, origin: getMetricOrigin(entry) }))
     .sort((a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime());
 };

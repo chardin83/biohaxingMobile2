@@ -47,6 +47,27 @@ it('loads a suppression record persisted by an earlier app session', async () =>
   expect(isDeletedSyncedMetric(entry)).toBe(true);
 });
 
+it('loads dated deletion markers only for the requested calendar days and retains date-less legacy IDs', async () => {
+  const old = { ...health, sourceRecordId: 'outside-scan', recordedAt: '2026-10-01T12:00:00Z' };
+  const current = { ...health, sourceRecordId: 'inside-scan', recordedAt: '2026-10-26T00:00:00Z' };
+  const legacy = { ...health, sourceRecordId: 'legacy-without-date' };
+  await AsyncStorage.setItem(`deletedSyncedMetric:2026-10-01:${getMetricSyncKey(old)}`, '1');
+  await rememberDeletedMetric(current);
+  await AsyncStorage.setItem(`deletedSyncedMetric:${getMetricSyncKey(legacy)}`, '1');
+  expect(await AsyncStorage.getItem(`deletedSyncedMetric:2026-10-26:${getMetricSyncKey(current)}`)).toBe('1');
+
+  const range = { startDay: '2026-10-26', endDay: '2026-11-18' };
+  await loadDeletedMetricKeys(range);
+  expect(isDeletedSyncedMetric(old)).toBe(false);
+  expect(isDeletedSyncedMetric(current, range)).toBe(true);
+  expect(isDeletedSyncedMetric(legacy, range)).toBe(true);
+
+  await loadDeletedMetricKeys();
+  expect(isDeletedSyncedMetric(old)).toBe(true);
+  expect(isDeletedSyncedMetric(old, range)).toBe(false);
+  expect(isDeletedSyncedMetric({ ...old, recordedAt: current.recordedAt })).toBe(false);
+});
+
 it('upgrades legacy metadata without treating the same record as a deletion', () => {
   const modern = { ...health, sourceId: 'app', sourceRecordId: 'uuid', provenanceVersion: 1 as const };
   expect(isLegacyMetricUpgrade(health, modern)).toBe(true);

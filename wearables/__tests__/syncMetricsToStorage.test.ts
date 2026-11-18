@@ -26,7 +26,7 @@ it('saves Android step totals as visible measurements', async () => {
 
   const result = await syncWearableMetricsToStorage(adapter, upsert);
 
-  expect(upsert).toHaveBeenCalledWith([expect.objectContaining({ metricId: 'steps', value: 1250, unit: 'count', origin: 'healthconnect' })]);
+  expect(upsert.mock.lastCall?.[0]).toEqual([expect.objectContaining({ metricId: 'steps', value: 1250, unit: 'count', origin: 'healthconnect' })]);
   expect(result.entryCount).toBe(1);
 });
 
@@ -38,7 +38,7 @@ it('keeps the Android read range within 30 days when Health Connect is empty', a
 
     await expect(syncWearableMetricsToStorage(adapter, upsert)).resolves.toMatchObject({ entryCount: 0 });
     expect(adapter.getSleep).toHaveBeenCalledWith({ start: '2026-10-19T14:30:00.000Z', end: '2026-11-18T14:30:00.000Z' });
-    expect(upsert).toHaveBeenCalledWith([]);
+    expect(upsert.mock.lastCall?.[0]).toEqual([]);
   } finally {
     jest.useRealTimers();
   }
@@ -65,7 +65,7 @@ describe('HRV metric sync', () => {
 
     await syncWearableMetricsToStorage(createAdapter([summary]), upsert);
 
-    expect(upsert).toHaveBeenCalledWith([
+    expect(upsert.mock.lastCall?.[0]).toEqual([
       expect.objectContaining({
         metricId: summary.rmssdMs !== undefined ? 'hrv_rmssd' : 'hrv_sdnn',
         value: summary.rmssdMs ?? summary.sdnnMs,
@@ -78,7 +78,7 @@ describe('HRV metric sync', () => {
   it('stores both formats separately when both are provided', async () => {
     const upsert = jest.fn();
     await syncWearableMetricsToStorage(createAdapter([{ source: 'mock', date: '2026-10-05', rmssdMs: 42, sdnnMs: 55 }]), upsert);
-    expect(upsert).toHaveBeenCalledWith([
+    expect(upsert.mock.lastCall?.[0]).toEqual([
       expect.objectContaining({ metricId: 'hrv_rmssd', value: 42 }),
       expect.objectContaining({ metricId: 'hrv_sdnn', value: 55 }),
     ]);
@@ -110,15 +110,16 @@ describe('HRV metric sync', () => {
 
     await syncWearableMetricsToStorage(createAdapter(summaries), upsert);
 
-    expect(upsert).toHaveBeenCalledWith([]);
+    expect(upsert.mock.lastCall?.[0]).toEqual([]);
   });
 });
 
 it('does not import a deleted Health measurement again, even when its value changes', async () => {
-  await rememberDeletedMetric({ metricId: 'hrv_sdnn', value: 40, unit: 'ms', recordedAt: '2026-10-22T00:00:00Z', origin: 'healthkit' });
+  const date = new Date().toISOString().slice(0, 10);
+  await rememberDeletedMetric({ metricId: 'hrv_sdnn', value: 40, unit: 'ms', recordedAt: `${date}T00:00:00Z`, origin: 'healthkit' });
   const upsert = jest.fn();
-  await syncWearableMetricsToStorage(createAdapter([{ source: 'healthkit', date: '2026-10-22', sdnnMs: 55 }]), upsert);
-  expect(upsert).toHaveBeenCalledWith([]);
+  await syncWearableMetricsToStorage(createAdapter([{ source: 'healthkit', date, sdnnMs: 55 }]), upsert);
+  expect(upsert.mock.lastCall?.[0]).toEqual([]);
 });
 
 it('persists the original source and record ID for each HRV sample', async () => {
@@ -134,11 +135,12 @@ it('persists the original source and record ID for each HRV sample', async () =>
 });
 
 it('blocks only the deleted original record while preserving another source at the same time', async () => {
-  await rememberDeletedMetric({ metricId: 'hrv_rmssd', origin: 'healthconnect', sourceId: 'app-a', sourceRecordId: 'blocked', unit: 'ms', value: 40, recordedAt: '2026-10-13T12:00:00Z' });
+  const date = new Date().toISOString().slice(0, 10);
+  await rememberDeletedMetric({ metricId: 'hrv_rmssd', origin: 'healthconnect', sourceId: 'app-a', sourceRecordId: 'blocked', unit: 'ms', value: 40, recordedAt: `${date}T12:00:00Z` });
   const upsert = jest.fn();
   await syncWearableMetricsToStorage(createAdapter([
-    { source: 'healthconnect', date: '2026-10-13', recordedAt: '2026-10-13T12:05:00Z', rmssdMs: 45, sourceId: 'app-a', sourceRecordId: 'blocked' },
-    { source: 'healthconnect', date: '2026-10-13', recordedAt: '2026-10-13T12:00:00Z', rmssdMs: 50, sourceId: 'app-b', sourceRecordId: 'keep' },
+    { source: 'healthconnect', date, recordedAt: `${date}T12:05:00Z`, rmssdMs: 45, sourceId: 'app-a', sourceRecordId: 'blocked' },
+    { source: 'healthconnect', date, recordedAt: `${date}T12:00:00Z`, rmssdMs: 50, sourceId: 'app-b', sourceRecordId: 'keep' },
   ]), upsert);
   expect(upsert.mock.calls[0][0]).toEqual([expect.objectContaining({ sourceId: 'app-b', sourceRecordId: 'keep' })]);
 });
