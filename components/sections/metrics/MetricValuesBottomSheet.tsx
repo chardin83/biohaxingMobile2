@@ -2,7 +2,7 @@ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, StyleSheet } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 
 import { canEditMetric, getMetricSyncKey } from '@/app/context/storage/metrics/metricProvenance';
@@ -234,45 +234,47 @@ export function MetricValuesBottomSheet({
 
   return (
     <Portal>
-      <BottomSheet
-        ref={bottomSheetRef}
-        snapPoints={snapPoints}
-        enableDynamicSizing={false}
-        enablePanDownToClose
-        backgroundStyle={sheetDesign.backgroundStyle}
-        handleComponent={sheetDesign.handleComponent}
-        animateOnMount
-        index={-1}
-        onChange={handleSheetChange}
-        onAnimate={(_from, to) => {
-          if (to >= 0) setIsTableVisible(true);
-        }}
-      >
-        {isTableVisible && entriesReady ? (
-          <MetricValuesTableSection
-            virtualized
-            header={
-              <ThemedText type="title3" style={styles.title}>
-                {resolvedMetricName}
-              </ThemedText>
-            }
-            entries={registeredEntries}
-            colors={colors}
-            emptyText={t('metrics:trendChart.empty', { metric: resolvedMetricName })}
-            {...manualEntryActions}
-            onAddSleepBatchPress={isSleepRelatedMetric ? handleOpenSleepBatchSheet : undefined}
-            registeredValuesTitle={t('common:metricValuesBottomSheet.registeredValuesTitle')}
-            dateLabel={t('common:metricValuesBottomSheet.columns.date')}
-            valueLabel={t('common:metricValuesBottomSheet.columns.value')}
-            notesLabel={t('metrics:sourceAndNotes')}
-          />
-        ) : (
-          <BottomSheetView style={styles.contentContainer} accessibilityState={{ busy: true }}>
-            <ThemedText type="title3">{resolvedMetricName}</ThemedText>
-            <ActivityIndicator size="large" color={colors.primary} style={styles.loadingIndicator} />
-          </BottomSheetView>
-        )}
-      </BottomSheet>
+      <View pointerEvents="box-none" style={styles.sheetViewport}>
+        <BottomSheet
+          ref={bottomSheetRef}
+          snapPoints={snapPoints}
+          enableDynamicSizing={false}
+          enablePanDownToClose
+          backgroundStyle={sheetDesign.backgroundStyle}
+          handleComponent={sheetDesign.handleComponent}
+          animateOnMount
+          index={-1}
+          onChange={handleSheetChange}
+          onAnimate={(_from, to) => {
+            if (to >= 0) setIsTableVisible(true);
+          }}
+        >
+          {isTableVisible && entriesReady ? (
+            <MetricValuesTableSection
+              virtualized
+              header={
+                <ThemedText type="title3" style={styles.title}>
+                  {resolvedMetricName}
+                </ThemedText>
+              }
+              entries={registeredEntries}
+              colors={colors}
+              emptyText={t('metrics:trendChart.empty', { metric: resolvedMetricName })}
+              {...manualEntryActions}
+              onAddSleepBatchPress={isSleepRelatedMetric ? handleOpenSleepBatchSheet : undefined}
+              registeredValuesTitle={t('common:metricValuesBottomSheet.registeredValuesTitle')}
+              dateLabel={t('common:metricValuesBottomSheet.columns.date')}
+              valueLabel={t('common:metricValuesBottomSheet.columns.value')}
+              notesLabel={t('metrics:sourceAndNotes')}
+            />
+          ) : (
+            <BottomSheetView style={styles.contentContainer} accessibilityState={{ busy: true }}>
+              <ThemedText type="title3">{resolvedMetricName}</ThemedText>
+              <ActivityIndicator size="large" color={colors.primary} style={styles.loadingIndicator} />
+            </BottomSheetView>
+          )}
+        </BottomSheet>
+      </View>
 
       <RegisterMetricBottomSheet
         bottomSheetRef={registerBottomSheetRef}
@@ -309,6 +311,8 @@ export function MetricValuesBottomSheet({
 }
 
 const styles = StyleSheet.create({
+  // The handle notch extends above the sheet's closed position.
+  sheetViewport: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
   loadingIndicator: { marginVertical: 24 },
   contentContainer: {
     flex: 1,

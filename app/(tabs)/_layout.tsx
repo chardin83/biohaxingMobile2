@@ -1,13 +1,15 @@
 import { useTheme } from '@react-navigation/native';
+import { BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import { IconSymbolName } from '@/components/ui/icon-symbol-map';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import TabBarBackground from '@/components/ui/TabBarBackground';
+import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 
 import i18n from '../i18n';
 
@@ -21,6 +23,11 @@ const PlanTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="che
 const ChatTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="chat" color={color} />;
 const SearchTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="search" color={color} />;
 const SettingsTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="ellipsis" color={color} />;
+
+function AndroidTabBarBackground() {
+  const { dark } = useTheme();
+  return <BlurView experimentalBlurMethod="dimezisBlurView" tint={dark ? 'dark' : 'light'} intensity={55} style={StyleSheet.absoluteFill} />;
+}
 
 export default function TabLayout() {
   const { t } = useTranslation();
@@ -46,9 +53,10 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         headerShown: false,
         tabBarButton: HapticTab,
-        tabBarBackground: Platform.OS === 'ios' ? TabBarBackground : undefined,
+        tabBarBackground: supportsAndroidBackdropBlur ? AndroidTabBarBackground : TabBarBackground,
         tabBarStyle: Platform.select({
           ios: { position: 'absolute', backgroundColor: 'transparent' },
+          android: supportsAndroidBackdropBlur ? { position: 'absolute', backgroundColor: 'transparent' } : { backgroundColor: colors.background },
           default: { backgroundColor: colors.tabBarBackground },
         }),
       }}

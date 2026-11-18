@@ -1,3 +1,8 @@
+import { Platform } from 'react-native';
+
+// Use the GPU-backed blur implementation available from Android 12.
+export const supportsAndroidBackdropBlur = Platform.OS === 'android' && Number(Platform.Version) >= 31;
+
 // Utility to compute blur tint/intensity from a color string
 export type BlurTint = 'light' | 'dark';
 
