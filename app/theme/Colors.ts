@@ -16,21 +16,20 @@ export const levelUpGoldLineColors = {
 } as const;
 
 export const levelUpShieldColors = {
-  halo: '#ffad32',
-  rimHighlight: '#fff8ca',
-  rimGold: '#ffcd55',
-  rimShadow: '#d97b06',
-  rimLight: '#ffe778',
-  faceHighlight: '#29c5bc',
-  faceMidtone: '#063841',
-  faceShadow: '#0a262d',
-  arrowHighlight: '#fff5aa',
-  arrowShadow: '#f39309',
-  haloRing: '#ffbd53',
-  rimOutline: '#fff4ae',
-  arrowOutline: '#ffeaa1',
-  text: '#fff8df',
-  stars: '#ffdf73',
+  halo: '#ff9500',
+  rimHighlight: '#fff1a0',
+  rimGold: '#ffbd13',
+  rimShadow: '#c05a00',
+  rimLight: '#ffdb39',
+  faceHighlight: '#784007',
+  faceMidtone: '#3a1b04',
+  faceShadow: '#1b0e05',
+  arrowHighlight: '#fff088',
+  arrowShadow: '#ff9200',
+  rimOutline: '#ffe45c',
+  arrowOutline: '#ffdc46',
+  text: '#fff4b0',
+  stars: '#ffec81',
 } as const;
 
 export const Colors = {

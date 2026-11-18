@@ -26,12 +26,10 @@ export default function GlobalLevelUpModal() {
 
   // Spela musik när modalen öppnas
   useEffect(() => {
-    if (levelUpModalVisible && newLevelReached) {
-      if (showMusic) {
-        play().catch(error => {
-          console.warn('Failed to play level-up music:', error);
-        });
-      }
+    if (levelUpModalVisible && newLevelReached && showMusic) {
+      play().catch(error => {
+        console.warn('Failed to play level-up music:', error);
+      });
     }
   }, [levelUpModalVisible, newLevelReached, play, showMusic]);
 
@@ -87,11 +85,14 @@ const styles = StyleSheet.create({
   },
   shield: {
     width: '100%',
-    maxWidth: 238,
-    marginTop: -134,
+    maxWidth: 267,
+    marginTop: -158,
     marginBottom: 8,
   },
   levelText: {
+    width: '100%',
+    flexShrink: 0,
+    lineHeight: 24,
     textAlign: 'center',
   },
   musicRow: {

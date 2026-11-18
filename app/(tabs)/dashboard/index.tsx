@@ -269,19 +269,19 @@ export default function DashboardScreen() {
                   <Line x1={0} y1={1} x2="100%" y2={1} stroke={colors.primary} strokeWidth={1} strokeDasharray="6 6" />
                 </Svg>
               )}
-            <AppCard
-              icon={item.icon}
-              title={t(`areas:${item.id}.title`)}
-              description={description}
-              isActive={isActiveForCard}
-              xp={xpForCard}
-              onPress={() =>
-                router.push({
-                  pathname: '/dashboard/area/[areaId]',
-                  params: { areaId },
-                })
-              }
-            />
+              <AppCard
+                icon={item.icon}
+                title={t(`areas:${item.id}.title`)}
+                description={description}
+                isActive={isActiveForCard}
+                xp={xpForCard}
+                onPress={() =>
+                  router.push({
+                    pathname: '/dashboard/area/[areaId]',
+                    params: { areaId },
+                  })
+                }
+              />
             </React.Fragment>
           );
         })}
