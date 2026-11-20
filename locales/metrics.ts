@@ -141,27 +141,6 @@ export const metrics = {
     ],
   },
 
-  blood_lactate: {
-    id: 'blood_lactate',
-    group: 'activity',
-    iconName: 'bloodDrop',
-    emoji: '🩸',
-    nameKey: 'blood_lactate.name',
-    descriptionKey: 'blood_lactate.description',
-    canonicalUnit: 'mmol/L',
-    source: 'metrics',
-    suggestedFrequency: 'perTest',
-    units: [
-      {
-        unit: 'mmol/L',
-        system: 'all',
-        toCanonical: { mul: 1 },
-        fromCanonical: { mul: 1 },
-        precision: 1,
-      },
-    ],
-  },
-
   // ---------------- BLOOD PRESSURE ----------------
 
   systolic_bp: {
@@ -789,7 +768,6 @@ export const tipMetricLinks: Record<string, TipMetricLink[]> = {
     { metricId: 'energy', kind: 'subjective' },
   ],
   'vigorous_exercise_lactate': [
-    { metricId: 'blood_lactate', kind: 'primary' },
     { metricId: 'vo2_max', kind: 'primary' },
     { metricId: 'resting_hr', kind: 'secondary' },
     { metricId: 'systolic_bp', kind: 'secondary' },

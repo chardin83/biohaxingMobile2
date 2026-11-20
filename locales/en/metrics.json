@@ -16,7 +16,6 @@
     "apob": ["What does an ApoB test tell me about blood lipids?", "How does ApoB differ from LDL cholesterol?", "What should I know when comparing two ApoB tests?"],
     "triglycerides": ["What are triglycerides?", "How can a meal affect a triglyceride test?", "How do triglycerides differ from cholesterol?"],
     "hdl": ["What does HDL cholesterol measure?", "How does HDL differ from LDL?", "Why is HDL interpreted alongside other blood lipids?"],
-    "blood_lactate": ["What does blood lactate measure?", "How does lactate change as exercise intensity rises?", "Why does the timing of a lactate test matter?"],
     "systolic_bp": ["What does the top blood pressure number mean?", "How can rest and posture affect a reading?", "How can I compare blood pressure readings taken at different times?"],
     "diastolic_bp": ["What does the bottom blood pressure number mean?", "How does the bottom number differ from the top one?", "How can cuff size affect a reading?"],
     "fasting_glucose": ["What does a fasting glucose test show?", "How does fasting glucose differ from HbA1c?", "What can affect fasting glucose from one morning to the next?"],
@@ -300,6 +299,10 @@
         "description": "Heart-rate-based time during logged workouts at or above 70% of your specified maximum heart rate. Workouts without sufficient heart-rate data have no value. Overlapping intervals are counted only once.",
         "shortName": "Intensity min",
         "missingMaxHeartRate": "Max heart rate missing"
+    },
+    "steps": {
+        "name": "Steps",
+        "description": "Total number of steps per day."
     },
     "todaysSteps":{
         "name": "Today's steps",

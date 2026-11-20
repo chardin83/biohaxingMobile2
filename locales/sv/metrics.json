@@ -16,7 +16,6 @@
     "apob": ["Vad säger ett ApoB-prov om blodfetterna?", "Hur skiljer sig ApoB från LDL-kolesterol?", "Vad är bra att känna till när man jämför två ApoB-prov?"],
     "triglycerides": ["Vad är triglycerider?", "Hur kan en måltid påverka ett triglyceridprov?", "Hur skiljer sig triglycerider från kolesterol?"],
     "hdl": ["Vad mäter HDL-kolesterol?", "Hur skiljer sig HDL från LDL?", "Varför tolkas HDL tillsammans med andra blodfetter?"],
-    "blood_lactate": ["Vad mäter laktat i blodet?", "Hur förändras laktat när träningsintensiteten ökar?", "Varför spelar tidpunkten för laktatmätningen roll?"],
     "systolic_bp": ["Vad betyder det övre blodtrycket?", "Hur kan vila och kroppsställning påverka mätningen?", "Hur jämför jag blodtryck tagna vid olika tillfällen?"],
     "diastolic_bp": ["Vad betyder det undre blodtrycket?", "Hur skiljer sig det undre värdet från det övre?", "Hur kan manschettens storlek påverka mätningen?"],
     "fasting_glucose": ["Vad visar ett fasteglukosprov?", "Hur skiljer sig fasteglukos från HbA1c?", "Vad kan påverka fasteglukos från en morgon till nästa?"],
@@ -293,6 +292,10 @@
         "shortName": "Intensiva min",
         "description": "Pulsberäknad tid under loggade träningspass vid minst 70 % av din angivna maxpuls. Pass utan tillräckligt pulsunderlag saknar värde. Överlappande tider räknas bara en gång.",
         "missingMaxHeartRate": "Maxpuls saknas"
+    },
+    "steps": {
+        "name": "Steg",
+        "description": "Totalt antal steg per dag."
     },
     "todaysSteps":{
       "name": "Dagens steg",
