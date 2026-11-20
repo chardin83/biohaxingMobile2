@@ -1,5 +1,5 @@
 {
-  "aiChatBox": {"placeholder": "Ask your own question…", "send": "Send question", "title": "Want to know more", "description": "Ask a follow-up question. AI uses the same data and period.", "answering": "AI is answering…"},
+  "aiChatBox": {"followUpTitle": "Ask a follow-up question", "placeholder": "Ask your own question…", "send": "Send question", "title": "Want to know more", "description": "Ask a question", "answering": "AI is answering…"},
   "longevityTrendsChart": {
     "title": "Your longevity metrics",
     "explainer": "Tap GI to see the trend and period average. Values are calculated automatically from your food log."
@@ -332,6 +332,14 @@
     "createdBy": "Created by {{name}}"
   },
   "createPlan": {
+    "questions": {
+      "description": "Ask AI about creating and reviewing your health plan.",
+      "benefits": "Why is it helpful to have a plan?",
+      "focus": "How many health goals should I focus on at once?",
+      "review": "How often should I adjust and evaluate my plan?",
+      "limit": "You’ve used this week’s AI questions.",
+      "error": "Could not get an answer. Please try again."
+    },
     "title": "AI-plan",
     "heroTitle": "Create your plan",
     "heroTitleSuffix": "with",

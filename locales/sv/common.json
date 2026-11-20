@@ -1,5 +1,5 @@
 {
-  "aiChatBox": {"placeholder": "Skriv en egen fråga…", "send": "Skicka fråga", "title": "Vill du veta mer", "description": "Ställ en följdfråga. AI:n använder samma data och period.", "answering": "AI svarar…"},
+  "aiChatBox": {"followUpTitle": "Ställ en följdfråga", "placeholder": "Skriv en egen fråga…", "send": "Skicka fråga", "title": "Vill du veta mer", "description": "Ställ en fråga", "answering": "AI svarar…"},
   "longevityTrendsChart": {
     "title": "Dina mätvärden för livslängd",
     "explainer": "Tryck på GI för att se utvecklingen och periodens genomsnitt. Värdena hämtas automatiskt från matloggen."
@@ -332,6 +332,14 @@
     "createdBy": "Skapad av {{name}}"
   },
   "createPlan": {
+    "questions": {
+      "description": "Fråga AI om att skapa och följa upp din hälsoplan.",
+      "benefits": "Varför är det bra att ha en plan?",
+      "focus": "Hur många hälsomål bör jag fokusera på samtidigt?",
+      "review": "Hur ofta bör jag justera och utvärdera min plan?",
+      "limit": "Du har använt veckans AI-frågor.",
+      "error": "Det gick inte att hämta ett svar. Försök igen."
+    },
     "title": "AI-plan",
     "heroTitle": "Skapa din plan",
     "heroTitleSuffix": "med",

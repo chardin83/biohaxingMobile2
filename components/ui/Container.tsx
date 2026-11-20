@@ -39,7 +39,7 @@ type ContainerProps = ViewProps & {
 export type ContainerScrollRef = {
   scrollToEnd(options?: { animated?: boolean }): void;
   scrollTo(options: { x?: number; y?: number; animated?: boolean }): void;
-  scrollToElement(target: View, options?: { topOffset?: number }): void;
+  scrollToElement(target: View, options?: { topOffset?: number; align?: 'top' | 'center' }): void;
 };
 
 const getDefaultPaddingTop = (showBackButton: boolean, showStepIndicator: boolean) => {
@@ -83,12 +83,16 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
     useImperativeHandle(ref, () => ({
       scrollToEnd: options => internalScrollRef.current?.scrollToEnd(options),
       scrollTo: options => internalScrollRef.current?.scrollTo(options),
-      scrollToElement: (target, { topOffset = 0 } = {}) => {
+      scrollToElement: (target, { topOffset = 0, align = 'center' } = {}) => {
         // React Native exposes this native ref, but its ScrollView typings omit it.
         const scrollView = internalScrollRef.current as (ScrollView & { getInnerViewRef(): View | null }) | null;
         const contentView = scrollView?.getInnerViewRef();
         if (!scrollView || !contentView) return;
         target.measureLayout(contentView, (_x, y, _width, height) => {
+          if (align === 'top') {
+            scrollView.scrollTo({ y: Math.max(0, y - topOffset), animated: true });
+            return;
+          }
           scrollView.getNativeScrollRef()?.measure((_left, _top, _viewportWidth, viewportHeight) => {
             scrollView.scrollTo({ y: Math.max(0, y - Math.max(topOffset, (viewportHeight - height) / 2)), animated: true });
           });

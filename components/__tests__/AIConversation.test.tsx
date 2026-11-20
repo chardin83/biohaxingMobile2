@@ -1,0 +1,36 @@
+import { fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
+
+import AIConversation from '@/components/ui/AIConversation';
+
+jest.mock('@/components/ui/AIChatBox', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/components/ChatMessageContent', () => ({
+  __esModule: true,
+  default: ({ content }: { content: string }) => {
+    const { Text } = require('react-native');
+    return <Text>{content}</Text>;
+  },
+}));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+
+it('scrolls to the initial analysis and then to each answered question once', () => {
+  const scrollToElement = jest.fn();
+  const scrollRef = { current: { scrollToElement, scrollTo: jest.fn(), scrollToEnd: jest.fn() } };
+  const initialAnswer = { id: 'analysis', role: 'assistant', content: 'Initial analysis' } as const;
+  const question = { id: 'question', role: 'user', content: 'What changed?' } as const;
+  const answer = { id: 'answer', role: 'assistant', content: 'A new answer' } as const;
+  const props = { scrollRef, onQuestionPress: jest.fn(), topOffset: 100 };
+  const screen = render(<AIConversation {...props} history={[initialAnswer]} />, { createNodeMock: () => ({}) });
+
+  fireEvent(screen.getByText(initialAnswer.content), 'layout');
+  expect(scrollToElement).toHaveBeenCalledTimes(1);
+
+  screen.rerender(<AIConversation {...props} history={[initialAnswer, question, answer]} />);
+  const heading = screen.getByRole('header', { name: question.content });
+  fireEvent(heading, 'layout');
+  fireEvent(heading, 'layout');
+
+  expect(scrollToElement).toHaveBeenCalledTimes(2);
+  expect(scrollToElement).toHaveBeenLastCalledWith(expect.any(Object), { align: 'top', topOffset: 100 });
+  expect(screen.getByText(answer.content)).toBeTruthy();
+});

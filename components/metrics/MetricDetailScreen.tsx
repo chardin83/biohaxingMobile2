@@ -1,21 +1,20 @@
 import BottomSheet from '@gorhom/bottom-sheet';
 import { useTheme } from '@react-navigation/native';
-import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { type ImageStyle, Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type ImageStyle, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Colors } from '@/app/theme/Colors';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
 import { ThemedText } from '@/components/ThemedText';
+import AIShortcut, { AI_SHORTCUT_HEIGHT } from '@/components/ui/AIShortcut';
 import { Card } from '@/components/ui/Card';
 import Container, { type ContainerScrollRef } from '@/components/ui/Container';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import OptionSelector from '@/components/ui/inputs/OptionSelector';
-import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 import { type MetricId, metrics } from '@/locales/metrics';
 import { tips } from '@/locales/tips';
 import { buildMetricAnalysisContext } from '@/services/metricAnalysis';
@@ -27,8 +26,6 @@ import { MetricTrendChart } from './MetricTrendChart';
 import TipGoalConfirmation from './TipGoalConfirmation';
 
 type TimeWindowOption = 7 | 30 | 90;
-
-const SHORTCUT_BAR_HEIGHT = 68;
 
 export default function MetricDetailScreen() {
   const router = useRouter();
@@ -45,7 +42,7 @@ export default function MetricDetailScreen() {
   const [comparisonMetricId, setComparisonMetricId] = React.useState<MetricId | ''>('');
   const [comparisonDropdownOpen, setComparisonDropdownOpen] = React.useState(false);
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
-  const shortcutBarHeight = SHORTCUT_BAR_HEIGHT + bottomInset;
+  const shortcutBarHeight = AI_SHORTCUT_HEIGHT + bottomInset;
   const comparisonMenuTopPadding = Platform.OS === 'android' ? topInset + 8 : 8;
   const [selectedDays, setSelectedDays] = React.useState<TimeWindowOption>(30);
 
@@ -90,6 +87,15 @@ export default function MetricDetailScreen() {
 
   const containerRef = React.useRef<ContainerScrollRef>(null);
   const analysisRef = React.useRef<View>(null);
+  const analysisVisibility = React.useRef({ scrollY: 0, viewportHeight: 0, analysisY: 0, analysisHeight: 0 });
+  const [isAnalysisVisible, setIsAnalysisVisible] = React.useState(false);
+
+  const updateAnalysisVisibility = () => {
+    const { scrollY, viewportHeight, analysisY, analysisHeight } = analysisVisibility.current;
+    const visibleHeight = Math.min(analysisY + analysisHeight, scrollY + viewportHeight - shortcutBarHeight) - Math.max(analysisY, scrollY + topInset);
+    setIsAnalysisVisible(analysisHeight > 0 && visibleHeight >= Math.min(64, analysisHeight));
+  };
+
   const scrollToAnalysis = () => {
     if (analysisRef.current) containerRef.current?.scrollToElement(analysisRef.current, { topOffset: 100 });
   };
@@ -129,6 +135,15 @@ export default function MetricDetailScreen() {
       <Container
         ref={containerRef}
         contentContainerStyle={{ paddingBottom: shortcutBarHeight + 16 }}
+        onLayout={({ nativeEvent }) => {
+          analysisVisibility.current.viewportHeight = nativeEvent.layout.height;
+          updateAnalysisVisibility();
+        }}
+        onScroll={({ nativeEvent }) => {
+          analysisVisibility.current.scrollY = nativeEvent.contentOffset.y;
+          updateAnalysisVisibility();
+        }}
+        scrollEventThrottle={16}
         background="default"
         gradientLocations={themeGradients.sunrise.locations2 as any}
         showBackButton
@@ -221,55 +236,38 @@ export default function MetricDetailScreen() {
             yAxisBounds={selectedConfig.yAxisBounds}
             onViewRegisteredValues={openMetricValuesTable}
           />
-          <View ref={analysisRef} collapsable={false}>
-            <MetricAnalysis
-              key={analysisContext}
-              context={analysisContext}
-              hasData={analysisMetric.values.length > 0}
-              days={selectedDays}
-              metricNames={[selectedConfig.metricName, ...(comparisonMetricId && comparisonConfig ? [comparisonConfig.metricName] : [])]}
-            />
-          </View>
+        </View>
+        <View
+          ref={analysisRef}
+          collapsable={false}
+          style={styles.analysisSection}
+          onLayout={({ nativeEvent }) => {
+            analysisVisibility.current.analysisY = nativeEvent.layout.y;
+            analysisVisibility.current.analysisHeight = nativeEvent.layout.height;
+            updateAnalysisVisibility();
+          }}
+        >
+          <MetricAnalysis
+            key={analysisContext}
+            scrollRef={containerRef}
+            context={analysisContext}
+            metricId={resolvedMetricId}
+            hasData={analysisMetric.values.length > 0}
+            days={selectedDays}
+            metricNames={[selectedConfig.metricName, ...(comparisonMetricId && comparisonConfig ? [comparisonConfig.metricName] : [])]}
+          />
         </View>
 
         <MetricValuesBottomSheet bottomSheetRef={metricValuesBottomSheetRef} metricId={resolvedMetricId} metricName={selectedConfig.metricName} />
       </Container>
-      <View pointerEvents="box-none" style={[styles.shortcutRow, { height: shortcutBarHeight, paddingBottom: bottomInset }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('metrics:aiAnalysis.title')}
-          onPress={scrollToAnalysis}
-          style={({ pressed }) => [styles.shortcutHalo, pressed && styles.shortcutPressed]}
-        >
-          {Platform.OS === 'android' && !supportsAndroidBackdropBlur ? (
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, dark ? styles.darkShortcutTint : styles.lightShortcutTint]} />
-          ) : (
-            <BlurView
-              pointerEvents="none"
-              tint={dark ? 'dark' : 'light'}
-              intensity={35}
-              experimentalBlurMethod={supportsAndroidBackdropBlur ? 'dimezisBlurView' : 'none'}
-              style={StyleSheet.absoluteFill}
-            />
-          )}
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.primaryVeryWeak }]} />
-          <View style={[styles.shortcutIcon, { backgroundColor: colors.primary }]}>
-            <IconSymbol name="sparkles" size={23} color={dark ? colors.background : '#fff'} />
-          </View>
-        </Pressable>
-      </View>
+      {!isAnalysisVisible && <AIShortcut label={t('metrics:aiAnalysis.title')} bottomInset={bottomInset} onPress={scrollToAnalysis} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  shortcutRow: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
-  lightShortcutTint: { backgroundColor: 'rgba(248,245,240,0.88)' },
-  darkShortcutTint: { backgroundColor: 'rgba(0,19,38,0.88)' },
-  shortcutHalo: { borderRadius: 36, overflow: 'hidden', padding: 8 },
-  shortcutPressed: { opacity: 0.75 },
-  shortcutIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  analysisSection: { marginTop: 12 },
   comparisonCloseButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   periodRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   metricHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },

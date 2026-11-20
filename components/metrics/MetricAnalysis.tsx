@@ -4,27 +4,38 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { type ChatMessage, createChatMessage } from '@/app/domain/Message';
-import ChatMessageContent from '@/components/ChatMessageContent';
 import { ThemedModal } from '@/components/ThemedModal';
 import { ThemedText } from '@/components/ThemedText';
-import AIChatBox from '@/components/ui/AIChatBox';
+import AIConversation from '@/components/ui/AIConversation';
 import AppButton from '@/components/ui/AppButton';
 import { Card } from '@/components/ui/Card';
+import type { ContainerScrollRef } from '@/components/ui/Container';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PremiumOffer from '@/components/ui/PremiumOffer';
 import { PREMIUM } from '@/constants/Premium';
-import { analyzeMetric, type MetricAnalysisResult } from '@/services/metricAnalysis';
+import { type MetricId, metrics } from '@/locales/metrics';
+import { analyzeMetric, askMetricQuestion, type MetricAnalysisResult } from '@/services/metricAnalysis';
 
 export default function MetricAnalysis({
   context,
   hasData,
   days,
   metricNames,
-}: Readonly<{ context: string; hasData: boolean; days: number; metricNames: string[] }>) {
+  metricId,
+  scrollRef,
+}: Readonly<{
+  context: string;
+  hasData: boolean;
+  days: number;
+  metricNames: string[];
+  metricId: MetricId;
+  scrollRef: React.RefObject<ContainerScrollRef | null>;
+}>) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [premiumVisible, setPremiumVisible] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const [hasAnalyzed, setHasAnalyzed] = React.useState(false);
   const [result, setResult] = React.useState<MetricAnalysisResult | null>(null);
   const [history, setHistory] = React.useState<ChatMessage[]>([]);
   const [failedQuestion, setFailedQuestion] = React.useState<string | undefined>();
@@ -43,19 +54,27 @@ export default function MetricAnalysis({
       setPremiumVisible(true);
       return;
     }
-    if (!hasData || pending.current) return;
+    if (pending.current || (!question && !hasData)) return;
     pending.current = true;
     setBusy(true);
     setError(false);
-    const nextHistory: ChatMessage[] = question
-      ? [...history, createChatMessage({ role: 'user', content: question })]
-      : [];
+    const nextHistory: ChatMessage[] = question ? [...history, createChatMessage({ role: 'user', content: question })] : [];
     try {
       const messages = nextHistory.map(({ role, content }) => ({ role, content }));
-      const content = await analyzeMetric(context, i18n.resolvedLanguage ?? i18n.language, messages);
+      const language = i18n.resolvedLanguage ?? i18n.language;
+      const descriptionKey = metrics[metricId].descriptionKey;
+      const content =
+        question && !hasAnalyzed
+          ? await askMetricQuestion(
+              { name: metricNames[0], description: descriptionKey ? t(`metrics:${descriptionKey}`, { defaultValue: '' }) : '' },
+              language,
+              messages
+            )
+          : await analyzeMetric(context, language, messages);
       if (mounted.current) {
         setResult(content);
-        setHistory([...nextHistory, createChatMessage({ role: 'assistant', content: JSON.stringify(content) })]);
+        setHistory([...(question ? nextHistory : history), createChatMessage({ role: 'assistant', content: JSON.stringify(content) })]);
+        if (!question) setHasAnalyzed(true);
         setFailedQuestion(undefined);
       }
     } catch {
@@ -77,7 +96,7 @@ export default function MetricAnalysis({
           {t('metrics:aiAnalysis.title')}
         </ThemedText>
       </View>
-      {PREMIUM && result ? (
+      {hasAnalyzed ? (
         <ThemedText type="caption" style={{ color: colors.textMuted }}>
           {t('metrics:aiAnalysis.summary', { count: days, metrics: metricNames.join(' · ') })}
         </ThemedText>
@@ -85,27 +104,13 @@ export default function MetricAnalysis({
         <ThemedText>{t('metrics:aiAnalysis.description')}</ThemedText>
       )}
       {!hasData && <ThemedText>{t('metrics:aiAnalysis.noData')}</ThemedText>}
-      {PREMIUM && result ? (
-        <>
-          {history.map(message =>
-            message.role === 'user' ? (
-              <ThemedText key={message.id} type="defaultSemiBold" style={styles.button}>
-                {message.content}
-              </ThemedText>
-            ) : (
-              <ChatMessageContent key={message.id} content={(JSON.parse(message.content) as MetricAnalysisResult).analysis} />
-            )
-          )}
-          <AIChatBox questions={result.followUpQuestions} onQuestionPress={question => analyze(question)} busy={busy} />
-        </>
-      ) : null}
       {error && (
         <View>
           <ThemedText accessibilityRole="alert">{t('metrics:aiAnalysis.error')}</ThemedText>
-          {result && <AppButton title={t('metrics:aiAnalysis.retry')} disabled={busy} onPress={() => analyze(failedQuestion)} />}
+          {failedQuestion && <AppButton title={t('metrics:aiAnalysis.retry')} disabled={busy} onPress={() => analyze(failedQuestion)} />}
         </View>
       )}
-      {!result && (
+      {!hasAnalyzed && (
         <AppButton
           title={t(PREMIUM ? 'metrics:aiAnalysis.analyze' : 'metrics:aiAnalysis.unlock')}
           variant={PREMIUM ? 'primary' : 'premium'}
@@ -120,6 +125,16 @@ export default function MetricAnalysis({
           {t('metrics:aiAnalysis.premiumOnly')}
         </ThemedText>
       )}
+      <AIConversation
+        history={history}
+        scrollRef={scrollRef}
+        topOffset={100}
+        getAnswerContent={content => (JSON.parse(content) as MetricAnalysisResult).analysis}
+        questions={result?.followUpQuestions ?? (t(`metrics:starterQuestions.${metricId}`, { returnObjects: true }) as string[])}
+        onQuestionPress={analyze}
+        busy={busy}
+        description={hasAnalyzed ? t('metrics:aiAnalysis.followUpDescription') : undefined}
+      />
       {premiumVisible && (
         <ThemedModal visible title={t('common:premium.premium')} onClose={() => setPremiumVisible(false)} showCancelButton={false}>
           <PremiumOffer onDismiss={() => setPremiumVisible(false)} />

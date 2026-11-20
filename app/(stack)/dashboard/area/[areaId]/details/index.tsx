@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import SupplementList from '@/app/components/SupplementList';
 import { useStorage } from '@/app/context/StorageContext';
@@ -14,6 +15,7 @@ import DetailsTopSection from '@/components/sections/details/DetailsTopSection';
 import InformationSection, { type InformationSectionRef } from '@/components/sections/details/InformationSection';
 import TipGroupSection from '@/components/sections/details/TipGroupSection';
 import { ThemedText } from '@/components/ThemedText';
+import AIShortcut from '@/components/ui/AIShortcut';
 import AppButton from '@/components/ui/AppButton';
 import { CloseButton } from '@/components/ui/CloseButton';
 import Container, { ContainerScrollRef } from '@/components/ui/Container';
@@ -24,7 +26,6 @@ import { NotFound } from '@/components/ui/NotFound';
 import Notice from '@/components/ui/Notice';
 import PremiumBottomSheet, { type PremiumBottomSheetRef } from '@/components/ui/PremiumBottomSheet';
 import VerdictBottomSheet from '@/components/VerdictBottomSheet';
-import { AIPromptKey, AIPrompts } from '@/constants/AIPrompts';
 import { MAX_TIP_EDUCATION_XP } from '@/constants/tipXP';
 import { areas } from '@/locales/areas';
 import { useSupplements } from '@/locales/supplements';
@@ -53,6 +54,12 @@ export default function AreaDetailScreen() {
   const premiumSheetRef = React.useRef<PremiumBottomSheetRef>(null);
   const informationRef = React.useRef<InformationSectionRef>(null);
   const containerRef = React.useRef<ContainerScrollRef>(null);
+  const criticalThinkingRef = React.useRef<View>(null);
+  const { bottom: bottomInset } = useSafeAreaInsets();
+  const scrollToCriticalThinking = () => {
+    const target = criticalThinkingRef.current;
+    if (target) containerRef.current?.scrollToElement(target, { align: 'top', topOffset: 100 });
+  };
   const { colors } = useTheme();
   const { areaId, tipId, fromPlan } = useLocalSearchParams<{
     areaId: string;
@@ -97,7 +104,6 @@ export default function AreaDetailScreen() {
 
   const notFound = !hasMainArea || !tip;
 
-  const descriptionKey = tip?.descriptionKey;
   const titleKey = tip?.title;
 
   const planCategory = tip?.planCategory;
@@ -371,196 +377,182 @@ export default function AreaDetailScreen() {
   const progress = Math.min(educationXpEarned / maxEducationXp, 1);
   const progressLabel = educationXpEarned >= maxEducationXp ? `${t('common:tipDetails.fullyExplored')} 🎉` : `${educationXpEarned}/${maxEducationXp} XP`;
 
-  const handleCriticalThinkingPress = (questionKey: AIPromptKey) => {
-    const tipTranslation = t(`tips:${titleKey}`);
-    const informationTranslation = t(`tips:${descriptionKey}`) || '';
-    const tipInfo = `Tip: ${tipTranslation}\nInformation: ${informationTranslation}`;
-    let fullPrompt = '';
-    if (questionKey === 'insights.studies') {
-      fullPrompt = AIPrompts.insights.studies(tipInfo, t);
-    } else if (questionKey === 'insights.experts') {
-      fullPrompt = AIPrompts.insights.experts(tipInfo, t);
-    } else if (questionKey === 'insights.risks') {
-      fullPrompt = AIPrompts.insights.risks(tipInfo, t);
-    }
-    if (areaId && tipId) {
-      const xpGained = incrementTipChat(areaId, tipId, questionKey.split('.')[1]);
-      if (xpGained > 0) {
-        console.log(`🎉 You gained ${xpGained} XP for exploring this question!`);
-      } else {
-        console.log(`ℹ️ You've already explored this question`);
-      }
-    }
-    router.push({
-      pathname: '/(tabs)/chat',
-      params: {
-        initialPrompt: fullPrompt,
-        returnPath: `/dashboard/area/${areaId}/details`,
-        returnParams: JSON.stringify({ areaId, tipId }),
-      },
-    });
-  };
-
   if (notFound) {
     return <NotFound text="Goal not found." />;
   }
 
   return (
-    <Container
-      ref={containerRef}
-      onScroll={() => informationRef.current?.checkVisibility()}
-      scrollEventThrottle={100}
-      background="gradient"
-      gradientLocations={colors.gradients?.sunrise?.locations1 as any}
-      showBackButton
-      onBackPress={() => {
-        if (currentVerdict) {
-          router.back();
-          return;
-        }
-        leaveAfterVerdictDismiss.current = true;
-        openVerdictSheet();
-      }}
-    >
-      {showAddedNotice && (
-        <Notice variant="success" showIcon={false}>
-          <View style={styles.noticeHeading}>
-            <IconSymbol name="checkCircleOutline" size={24} color={colors.surfaceGreenIcon} />
-            <ThemedText type="defaultSemiBold" style={styles.noticeHeadingTitle}>
-              {t('common:plan.tipAddedTitle')}
-            </ThemedText>
-            <View style={styles.noticeClose}>
-              <CloseButton onPress={() => setJustAddedPlanCategory(null)} accessibilityLabel={t('common:general.close')} />
-            </View>
-          </View>
-          <ThemedText type="caption">{t('common:plan.tipAddedMessage', { tipName: t(`tips:${titleKey}`) })}</ThemedText>
-          {lateAddedAt && (
-            <View style={styles.startDayActions}>
-              <ThemedText type="caption">{t(tip?.targetPeriod === 'weekly' ? 'common:plan.sundayStartQuestion' : 'common:plan.lateStartQuestion')}</ThemedText>
-              <RadioButton indicatorPosition="left" selected={!startsLater} onPress={() => changeGoalStartDay(false)}>
-                <ThemedText>{t('common:plan.startToday')}</ThemedText>
-              </RadioButton>
-              <RadioButton indicatorPosition="left" selected={startsLater} onPress={() => changeGoalStartDay(true)}>
-                <ThemedText>{t('common:plan.startTomorrow')}</ThemedText>
-              </RadioButton>
-            </View>
-          )}
-          {mealsToUpdate.length > 0 && (
-            <View style={styles.noticeWarning}>
-              <IconSymbol name="warningOutline" size={20} color={colors.warning} />
-              <View style={styles.noticeWarningText}>
-                <ThemedText type="defaultSemiBold" style={{ color: colors.text }}>
-                  {t('common:plan.mealsToReanalyze', { count: mealsToUpdate.length })}
-                </ThemedText>
-                <ThemedText type="caption" style={{ color: colors.text }}>
-                  {t('journal:nutritionLogger.copyAnalysis.journalWarning', { count: 1 })}
-                </ThemedText>
+    <>
+      <Container
+        ref={containerRef}
+        onScroll={() => informationRef.current?.checkVisibility()}
+        scrollEventThrottle={100}
+        background="gradient"
+        gradientLocations={colors.gradients?.sunrise?.locations1 as any}
+        showBackButton
+        onBackPress={() => {
+          if (currentVerdict) {
+            router.back();
+            return;
+          }
+          leaveAfterVerdictDismiss.current = true;
+          openVerdictSheet();
+        }}
+      >
+        {showAddedNotice && (
+          <Notice variant="success" showIcon={false}>
+            <View style={styles.noticeHeading}>
+              <IconSymbol name="checkCircleOutline" size={24} color={colors.surfaceGreenIcon} />
+              <ThemedText type="defaultSemiBold" style={styles.noticeHeadingTitle}>
+                {t('common:plan.tipAddedTitle')}
+              </ThemedText>
+              <View style={styles.noticeClose}>
+                <CloseButton onPress={() => setJustAddedPlanCategory(null)} accessibilityLabel={t('common:general.close')} />
               </View>
             </View>
-          )}
-          <AppButton
-            variant="primary"
-            icon={mealsToUpdate.length ? 'sync' : 'calendar'}
-            title={t(mealsToUpdate.length ? 'common:plan.updateLoggedMeals' : 'common:plan.showJournal', { count: mealsToUpdate.length })}
-            style={styles.noticeButton}
-            onPress={() =>
-              router.push({
-                pathname: '/(tabs)/journal',
-                params: {
-                  selectedDate: toDateKey(new Date()),
-                  openTab: justAddedPlanCategory === 'nutrition' ? 'meal' : (justAddedPlanCategory ?? 'other'),
-                  focusTipId: mealsToUpdate.length || startsLater ? undefined : effectiveTipId,
-                  reanalyzeTipId: mealsToUpdate.length ? effectiveTipId : undefined,
-                  focusRequestId: String(Date.now()),
-                },
-              })
-            }
-          />
-          {fromPlan === '1' && (
-            <View style={styles.noticePlanLink}>
-              <DiscreetButton title={t('common:plan.backToMyPlan') + ' ›'} onPress={() => router.dismissTo('/(tabs)/plan')} />
-            </View>
-          )}
-        </Notice>
-      )}
-
-      <DetailsTopSection
-        areaId={areaId}
-        colors={colors}
-        tip={tip}
-        myLevel={myLevel}
-        titleKey={titleKey}
-        isFavorite={isFavorite}
-        totalXpEarned={totalXpEarned}
-        educationXpEarned={educationXpEarned}
-        nutritionXpEarned={nutritionXpEarned}
-        infoText={infoText}
-        progress={progress}
-        progressLabel={progressLabel}
-        showTopPlanAction={showTopPlanAction}
-        isTipInPlan={isTipInPlan}
-        planBadgeLabel={planBadgeLabel}
-        addPlanButtonTitle={addPlanButtonTitle}
-        handleAddPlanEntry={handleAddTipPlanEntry}
-        showSupplementDiscreetButton={showSupplementDiscreetButton}
-      />
-
-      {tip?.veganInfo && (
-        <Notice variant="success" iconName="vegan" title={t(`tips:${tip.veganInfo}.title`)} message={t(`tips:${tip.veganInfo}.description`)} />
-      )}
-
-      <TargetsSection
-        onDiscoverPremium={() => premiumSheetRef.current?.present()}
-        tip={tip}
-        colors={colors}
-        t={t}
-        onShowJournal={
-          isTipInPlan
-            ? () => {
-                let openTab = 'supplements';
-                if (isTipInTrainingPlan) openTab = 'training';
-                else if (isTipInNutritionPlan) openTab = 'meal';
-                else if (isTipInOtherPlan) openTab = 'other';
+            <ThemedText type="caption">{t('common:plan.tipAddedMessage', { tipName: t(`tips:${titleKey}`) })}</ThemedText>
+            {lateAddedAt && (
+              <View style={styles.startDayActions}>
+                <ThemedText type="caption">{t(tip?.targetPeriod === 'weekly' ? 'common:plan.sundayStartQuestion' : 'common:plan.lateStartQuestion')}</ThemedText>
+                <RadioButton indicatorPosition="left" selected={!startsLater} onPress={() => changeGoalStartDay(false)}>
+                  <ThemedText>{t('common:plan.startToday')}</ThemedText>
+                </RadioButton>
+                <RadioButton indicatorPosition="left" selected={startsLater} onPress={() => changeGoalStartDay(true)}>
+                  <ThemedText>{t('common:plan.startTomorrow')}</ThemedText>
+                </RadioButton>
+              </View>
+            )}
+            {mealsToUpdate.length > 0 && (
+              <View style={styles.noticeWarning}>
+                <IconSymbol name="warningOutline" size={20} color={colors.warning} />
+                <View style={styles.noticeWarningText}>
+                  <ThemedText type="defaultSemiBold" style={{ color: colors.text }}>
+                    {t('common:plan.mealsToReanalyze', { count: mealsToUpdate.length })}
+                  </ThemedText>
+                  <ThemedText type="caption" style={{ color: colors.text }}>
+                    {t('journal:nutritionLogger.copyAnalysis.journalWarning', { count: 1 })}
+                  </ThemedText>
+                </View>
+              </View>
+            )}
+            <AppButton
+              variant="primary"
+              icon={mealsToUpdate.length ? 'sync' : 'calendar'}
+              title={t(mealsToUpdate.length ? 'common:plan.updateLoggedMeals' : 'common:plan.showJournal', { count: mealsToUpdate.length })}
+              style={styles.noticeButton}
+              onPress={() =>
                 router.push({
                   pathname: '/(tabs)/journal',
                   params: {
                     selectedDate: toDateKey(new Date()),
-                    openTab,
-                    focusTipId: effectiveTipId,
+                    openTab: justAddedPlanCategory === 'nutrition' ? 'meal' : (justAddedPlanCategory ?? 'other'),
+                    focusTipId: mealsToUpdate.length || startsLater ? undefined : effectiveTipId,
+                    reanalyzeTipId: mealsToUpdate.length ? effectiveTipId : undefined,
                     focusRequestId: String(Date.now()),
                   },
-                });
+                })
               }
-            : undefined
-        }
-      />
+            />
+            {fromPlan === '1' && (
+              <View style={styles.noticePlanLink}>
+                <DiscreetButton title={t('common:plan.backToMyPlan') + ' ›'} onPress={() => router.dismissTo('/(tabs)/plan')} />
+              </View>
+            )}
+          </Notice>
+        )}
 
-      {tip && <InformationSection key={tip.id} ref={informationRef} tipId={tip.id} descriptionKey={tip.descriptionKey} />}
-      <TipGroupSection tip={tip} fromPlan={fromPlan} />
-      <AreaRelevanceSection tip={tip} areaId={areaId} />
-      <TimingInfoSection tip={tip} />
-      <CriticalThinkingSection askedQuestions={askedQuestions} onPress={handleCriticalThinkingPress} />
-      <RelatedMetricsSection tipId={effectiveTipId} />
-      <VerdictBottomSheet
-        verdictSheetRef={verdictSheetRef}
-        snapPoints={['85%']}
-        colors={colors}
-        currentVerdict={currentVerdict}
-        onVerdictPress={(v: any) => handleVerdictPress(v as any)}
-        onDismiss={() => {
-          if (leaveAfterVerdictDismiss.current) {
-            leaveAfterVerdictDismiss.current = false;
-            router.back();
+        <DetailsTopSection
+          areaId={areaId}
+          colors={colors}
+          tip={tip}
+          myLevel={myLevel}
+          titleKey={titleKey}
+          isFavorite={isFavorite}
+          totalXpEarned={totalXpEarned}
+          educationXpEarned={educationXpEarned}
+          nutritionXpEarned={nutritionXpEarned}
+          infoText={infoText}
+          progress={progress}
+          progressLabel={progressLabel}
+          showTopPlanAction={showTopPlanAction}
+          isTipInPlan={isTipInPlan}
+          planBadgeLabel={planBadgeLabel}
+          addPlanButtonTitle={addPlanButtonTitle}
+          handleAddPlanEntry={handleAddTipPlanEntry}
+          showSupplementDiscreetButton={showSupplementDiscreetButton}
+        />
+
+        {tip?.veganInfo && (
+          <Notice variant="success" iconName="vegan" title={t(`tips:${tip.veganInfo}.title`)} message={t(`tips:${tip.veganInfo}.description`)} />
+        )}
+
+        <TargetsSection
+          onDiscoverPremium={() => premiumSheetRef.current?.present()}
+          tip={tip}
+          colors={colors}
+          t={t}
+          onShowJournal={
+            isTipInPlan
+              ? () => {
+                  let openTab = 'supplements';
+                  if (isTipInTrainingPlan) openTab = 'training';
+                  else if (isTipInNutritionPlan) openTab = 'meal';
+                  else if (isTipInOtherPlan) openTab = 'other';
+                  router.push({
+                    pathname: '/(tabs)/journal',
+                    params: {
+                      selectedDate: toDateKey(new Date()),
+                      openTab,
+                      focusTipId: effectiveTipId,
+                      focusRequestId: String(Date.now()),
+                    },
+                  });
+                }
+              : undefined
           }
-        }}
-      />
+        />
 
-      <NutritionFoodsSection tip={tip} />
-      {(resolvedSupplements.length > 0 || supplementPlans?.some(p => Array.isArray(p.supplements) && p.supplements.length > 0)) && (
-        <SupplementList supplements={resolvedSupplements} plannedSupplements={plannedSupplements} supplementPlans={supplementPlans} />
-      )}
-      <PremiumBottomSheet ref={premiumSheetRef} />
-    </Container>
+        {tip && <InformationSection key={tip.id} ref={informationRef} tipId={tip.id} descriptionKey={tip.descriptionKey} />}
+        <TipGroupSection tip={tip} fromPlan={fromPlan} />
+        <AreaRelevanceSection tip={tip} areaId={areaId} />
+        <TimingInfoSection tip={tip} />
+        {tip && (
+          <View ref={criticalThinkingRef} collapsable={false}>
+            <CriticalThinkingSection
+              key={tip.id}
+              askedQuestions={askedQuestions}
+              tipTitle={t(`tips:${tip.title}`)}
+              tipDescription={t(`tips:${tip.descriptionKey}`)}
+              scrollRef={containerRef}
+              onQuestionAnswered={questionType => {
+                if (areaId && tipId) incrementTipChat(areaId, tipId, questionType);
+              }}
+            />
+          </View>
+        )}
+        <RelatedMetricsSection tipId={effectiveTipId} />
+        <VerdictBottomSheet
+          verdictSheetRef={verdictSheetRef}
+          snapPoints={['85%']}
+          colors={colors}
+          currentVerdict={currentVerdict}
+          onVerdictPress={(v: any) => handleVerdictPress(v as any)}
+          onDismiss={() => {
+            if (leaveAfterVerdictDismiss.current) {
+              leaveAfterVerdictDismiss.current = false;
+              router.back();
+            }
+          }}
+        />
+
+        <NutritionFoodsSection tip={tip} />
+        {(resolvedSupplements.length > 0 || supplementPlans?.some(p => Array.isArray(p.supplements) && p.supplements.length > 0)) && (
+          <SupplementList supplements={resolvedSupplements} plannedSupplements={plannedSupplements} supplementPlans={supplementPlans} />
+        )}
+        <PremiumBottomSheet ref={premiumSheetRef} />
+      </Container>
+      {tip && <AIShortcut label={t('common:tipDetails.criticalThinking')} bottomInset={bottomInset} onPress={scrollToCriticalThinking} />}
+    </>
   );
 }
 

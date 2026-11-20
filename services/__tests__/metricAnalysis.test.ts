@@ -1,5 +1,9 @@
+import enMetrics from '@/locales/en/metrics.json';
+import { metrics } from '@/locales/metrics';
+import svMetrics from '@/locales/sv/metrics.json';
+
 import { askGPT } from '../gptServices';
-import { analyzeMetric, buildMetricAnalysisContext, parseMetricAnalysis } from '../metricAnalysis';
+import { analyzeMetric, askMetricQuestion, buildMetricAnalysisContext, parseMetricAnalysis } from '../metricAnalysis';
 
 jest.mock('../gptServices', () => ({ askGPT: jest.fn() }));
 jest.mock('@/constants/Premium', () => ({ PREMIUM: false }));
@@ -65,4 +69,29 @@ it('preserves page context and conversation when answering a follow-up', async (
   ];
   await analyzeMetric('visible page data', 'sv', history);
   expect(jest.mocked(askGPT).mock.calls[0][0].slice(1)).toEqual([{ role: 'user', content: 'visible page data' }, ...history]);
+});
+
+it('provides three distinct starter questions for each metric in both languages', () => {
+  for (const { starterQuestions } of [enMetrics, svMetrics]) {
+    expect(Object.keys(starterQuestions).sort()).toEqual(Object.keys(metrics).sort());
+    for (const questions of Object.values(starterQuestions)) {
+      expect(questions).toHaveLength(3);
+      expect(questions.every(question => question.endsWith('?'))).toBe(true);
+      expect(new Set(questions).size).toBe(3);
+    }
+  }
+});
+
+it('answers a general question without including measurements in the request', async () => {
+  jest.requireMock('@/constants/Premium').PREMIUM = true;
+  const response = { analysis: 'Answer', followUpQuestions: ['One?', 'Two?', 'Three?'] };
+  jest.mocked(askGPT).mockResolvedValue({ type: 'text', content: JSON.stringify(response) });
+  const info = { name: 'Vilopuls', description: 'Hjärtfrekvens i vila', values: [55] };
+  const question = { role: 'user' as const, content: 'Vad mäter vilopuls?' };
+
+  await expect(askMetricQuestion(info, 'sv', [question])).resolves.toEqual(response);
+  const [system, context, message] = jest.mocked(askGPT).mock.calls[0][0];
+  expect(system.content).toContain('inga uppmätta värden');
+  expect(JSON.parse(context.content)).toEqual({ name: info.name, description: info.description });
+  expect(message).toEqual(question);
 });

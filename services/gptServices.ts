@@ -9,10 +9,13 @@ import { GPTResponse } from '@/app/domain/GPTResponse';
 import { Message } from '@/app/domain/Message';
 import i18n from '@/app/i18n';
 import { ENDPOINTS } from '@/config';
+import { AIPrompts } from '@/constants/AIPrompts';
 import { PREMIUM } from '@/constants/Premium';
+import type { InsightQuestionType } from '@/constants/tipXP';
 import englishFood from '@/locales/en/food.json';
 import swedishFood from '@/locales/sv/food.json';
 import { tips } from '@/locales/tips';
+import { parseAnswerWithFollowUps } from '@/services/answerWithFollowUps';
 import type { ProfileSharing } from '@/types/aiSharing';
 import type { BarcodeEnrichmentInput } from '@/types/nutrition/barcodeAnalysis';
 import { FOOD_NUTRIENT_PROFILES, type FoodKey } from '@/types/nutrition/foodProfiles';
@@ -406,6 +409,24 @@ export const askGPT = async (messagesToSend: Message[]): Promise<GPTResponse> =>
   const text = await res.text();
   return JSON.parse(text) as GPTResponse;
 };
+
+export async function askPlanQuestion(history: Message[]) {
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const reply = await askGPT([{ role: 'system', content: i18n.t('prompts:system.planQuestions', { language }) }, ...history]);
+  if (reply.type !== 'text' || !reply.content?.trim()) throw new Error('Empty plan guidance response');
+  return parseAnswerWithFollowUps(reply.content);
+}
+
+export async function askTipQuestion(tipTitle: string, tipDescription: string, history: Message[], questionType?: InsightQuestionType) {
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const tipInfo = JSON.stringify({ title: tipTitle, description: tipDescription });
+  const messages = questionType
+    ? [...history.slice(0, -1), { role: 'user' as const, content: AIPrompts.insights[questionType](tipInfo, key => i18n.t(key)) }]
+    : [{ role: 'user' as const, content: tipInfo }, ...history];
+  const reply = await askGPT([{ role: 'system', content: i18n.t('prompts:system.tipQuestions', { language }) }, ...messages]);
+  if (reply.type !== 'text' || !reply.content?.trim()) throw new Error('Empty tip guidance response');
+  return parseAnswerWithFollowUps(reply.content);
+}
 
 function getNutritionLocale(params: AnalyseParams): 'sv' | 'en' {
   const activeLanguage = (i18n.resolvedLanguage ?? i18n.language ?? 'en').toLowerCase();

@@ -1,3 +1,5 @@
+import type { BlurTint } from 'expo-blur';
+
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#00FFFF'; // anpassad till din accentfärg
 
@@ -53,6 +55,11 @@ export const Colors = {
     primary: '#1FAE9E',
     primaryText: '#08665E',
     primaryVeryWeak: 'rgba(31, 174, 158, 0.08)',
+    aiShortcut: {
+      fallbackBackground: 'rgba(248,245,240,0.88)',
+      icon: '#fff',
+      blurTint: 'light' as BlurTint,
+    },
     secondary: 'rgba(17,24,28,0.35)',
     secondaryBackground: '#F7FAFC',
     border: 'rgba(17,24,28,0.5)',
@@ -272,6 +279,11 @@ export const Colors = {
     primary: '#32D1A6',
     primaryText: '#32D1A6',
     primaryVeryWeak: 'rgba(50, 209, 166, 0.10)',
+    aiShortcut: {
+      fallbackBackground: 'rgba(0,19,38,0.88)',
+      icon: '#001326',
+      blurTint: 'dark' as BlurTint,
+    },
     secondary: 'rgba(255,255,255,0.5)',
     secondaryBackground: '#122033',
     border: '#013255',
