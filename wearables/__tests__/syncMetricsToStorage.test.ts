@@ -1,10 +1,11 @@
 import { rememberDeletedMetric } from '@/app/context/storage/metrics/deletedMetricStorage';
+import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
 
 import { syncWearableMetricsToStorage } from '../syncMetricsToStorage';
 import { type HRVSummary, type WearableAdapter } from '../types';
 
 jest.mock('@/app/context/storage/userProfile/userProfileStore', () => ({
-  getUserProfile: jest.fn().mockResolvedValue({}),
+  getUserProfile: jest.fn(),
 }));
 
 const createAdapter = (hrvs: HRVSummary[]): WearableAdapter => ({
@@ -143,6 +144,32 @@ it('blocks only the deleted original record while preserving another source at t
     { source: 'healthconnect', date, recordedAt: `${date}T12:00:00Z`, rmssdMs: 50, sourceId: 'app-b', sourceRecordId: 'keep' },
   ]), upsert);
   expect(upsert.mock.calls[0][0]).toEqual([expect.objectContaining({ sourceId: 'app-b', sourceRecordId: 'keep' })]);
+});
+
+it('syncs exercise before bedtime as lifestyle answers using the configured bedtime', async () => {
+  const adapter = createAdapter([]);
+  const beforeBedtime = new Date(2026, 9, 20, 18, 0).toISOString();
+  const afterBedtime = new Date(2026, 9, 21, 22, 30).toISOString();
+  const tooEarly = new Date(2026, 9, 24, 17, 59).toISOString();
+  jest.mocked(getUserProfile).mockResolvedValueOnce({ bedtime: '22:00' });
+  jest.mocked(adapter.getDailyActivity).mockResolvedValue([
+    { source: 'healthconnect', date: '2026-10-20', lastIntenseExerciseAt: beforeBedtime },
+    { source: 'healthconnect', date: '2026-10-21', lastIntenseExerciseAt: afterBedtime },
+    { source: 'healthconnect', date: '2026-10-22', activeMinutes: 60 },
+    { source: 'healthconnect', date: '2026-10-23', lastIntenseExerciseAt: 'invalid' },
+    { source: 'healthconnect', date: '2026-10-24', lastIntenseExerciseAt: tooEarly },
+  ]);
+  const upsertMetrics = jest.fn();
+  const syncLifestyle = jest.fn().mockResolvedValue(undefined);
+
+  await syncWearableMetricsToStorage(adapter, upsertMetrics, 30, jest.fn(), syncLifestyle);
+
+  expect(syncLifestyle).toHaveBeenCalledWith([
+    { date: '2026-10-20', value: true, recordedAt: beforeBedtime },
+    { date: '2026-10-21', value: false, recordedAt: afterBedtime },
+    { date: '2026-10-24', value: false, recordedAt: tooEarly },
+  ]);
+  expect(upsertMetrics.mock.calls[0][0]).toEqual([]);
 });
 
 it('syncs workouts to the training log without a target and derives active minutes there', async () => {

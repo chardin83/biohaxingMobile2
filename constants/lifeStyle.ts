@@ -6,6 +6,7 @@ export const LIFE_STYLE_ITEMS = {
   caffeine: { category: 'nutrition' },
   alcohol: { category: 'nutrition' },
   alcoholBeforeSleep: { category: 'sleep' },
+  intenseExerciseBeforeSleep: { category: 'sleep' },
 } as const;
 
 export type LifeStyleId = keyof typeof LIFE_STYLE_ITEMS;

@@ -1,11 +1,12 @@
+import type { SyncedExerciseBeforeSleep } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
 import { isDeletedSyncedMetric, type MetricDeletionRange } from '@/app/context/storage/metrics/deletedMetricStorage';
 import { getAllMetricEntries } from '@/app/context/storage/metrics/metricStorage';
 import { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
 import { loadDeletedTrainingKeys, workoutToTrainingEntry } from '@/app/context/storage/training/trainingImport';
 import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
 import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
-import { ClockTime } from '@/types/ClockTime';
 import { toDateKey } from '@/utils/dateUtils';
+import { isExerciseWithinFourHoursBeforeBedtime } from '@/utils/sleepTimeUtils';
 
 import { prioritizeSyncedMetrics } from './metricSourcePriority';
 import { reconcileSyncedMetrics } from './reconcileSyncedMetrics';
@@ -83,17 +84,13 @@ export function shouldSyncWearableData(lastSyncAt?: string, intervalMs = WEARABL
   return Date.now() - lastSync >= intervalMs;
 }
 
-function getMinutesBeforeBedtime(lastIntenseExerciseAt: string, bedtime: ClockTime): number | null {
-  const intenseAt = new Date(lastIntenseExerciseAt);
-  if (Number.isNaN(intenseAt.getTime())) {
-    return null;
-  }
-  const [hours, minutes] = bedtime.split(':').map(Number);
-  const bedtimeAt = new Date(intenseAt.getFullYear(), intenseAt.getMonth(), intenseAt.getDate(), hours, minutes, 0, 0);
-  return Math.round((bedtimeAt.getTime() - intenseAt.getTime()) / 60000);
-}
-
-export async function syncWearableMetricsToStorage(adapter: WearableAdapter, upsertMetricEntries: UpsertMetricEntries, lookbackDays = 30, upsertTrainingEntries?: (entries: TrainingLogEntry[]) => void) {
+export async function syncWearableMetricsToStorage(
+  adapter: WearableAdapter,
+  upsertMetricEntries: UpsertMetricEntries,
+  lookbackDays = 30,
+  upsertTrainingEntries?: (entries: TrainingLogEntry[]) => void,
+  syncExerciseBeforeSleep?: (entries: readonly SyncedExerciseBeforeSleep[]) => Promise<void>
+) {
   const end = new Date();
   const start = new Date(end.getTime() - lookbackDays * 24 * 60 * 60 * 1000);
   // Rounding to midnight can cross Health Connect's history limit after first authorization.
@@ -104,8 +101,8 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
   };
   // Daily summaries use a local calendar date, while timestamped samples can use UTC.
   const deletionRange = {
-    startDay: [toDateKey(start), range.start.slice(0, 10)].sort()[0],
-    endDay: [toDateKey(end), range.end.slice(0, 10)].sort()[1],
+    startDay: [toDateKey(start), range.start.slice(0, 10)].sort((a, b) => a.localeCompare(b))[0],
+    endDay: [toDateKey(end), range.end.slice(0, 10)].sort((a, b) => a.localeCompare(b))[1],
   };
 
   const readErrors: string[] = [];
@@ -120,14 +117,13 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
   const sleepRead = adapter.getSleep(range);
   const vo2MaxRead = adapter.getVO2Max(range);
   const activityRead = adapter.getDailyActivity(range);
-  const [sleep, vo2Max, activity, hrvs, restingHeartRates, bloodPressure, userProfile, savedMetrics] = await Promise.all([
+  const [sleep, vo2Max, activity, hrvs, restingHeartRates, bloodPressure, savedMetrics] = await Promise.all([
     android ? allowPartialRead(sleepRead, 'Sleep') : sleepRead,
     android ? allowPartialRead(vo2MaxRead, 'VO₂ max') : vo2MaxRead,
     android ? allowPartialRead(activityRead, 'Activity') : activityRead,
     allowPartialRead(adapter.getHRV(range), 'HRV'),
     allowPartialRead(adapter.getRestingHeartRate(range), 'Resting heart rate'),
     allowPartialRead(adapter.getBloodPressure(range), 'Blood pressure'),
-    getUserProfile(),
     getAllMetricEntries(deletionRange),
   ]);
 
@@ -251,30 +247,6 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
     ),
 
     ...activity
-      .filter(entry => typeof entry.lastIntenseExerciseAt === 'string' && Boolean(userProfile.bedtime))
-      .map(entry => ({
-        entry,
-        minutes: getMinutesBeforeBedtime(entry.lastIntenseExerciseAt!, userProfile.bedtime!),
-      }))
-      .filter(
-        (
-          item
-        ): item is typeof item & {
-          minutes: number;
-        } => item.minutes !== null
-      )
-      .map(({ entry, minutes }) => {
-        return {
-          metricId: 'intense_exercise_before_sleep',
-          value: minutes,
-          unit: 'min',
-          recordedAt: toRecordedAt(entry.date),
-          notes: notesLabel,
-          ...copyProvenance(entry.lastIntenseProvenance ?? entry),
-        } satisfies MetricEntry;
-      }),
-
-    ...activity
       .filter(entry => typeof entry.activeMinutes === 'number' && !upsertTrainingEntries)
       .map(
         entry =>
@@ -351,6 +323,18 @@ export async function syncWearableMetricsToStorage(adapter: WearableAdapter, ups
   ).map(entry => ({ ...entry, origin: 'calculated' as const }));
   const syncedEntries = [...activeEntries, ...recoveryEntries];
   upsertMetricEntries(syncedEntries, deletionRange);
+
+  if (syncExerciseBeforeSleep && activity.some(day => day.lastIntenseExerciseAt)) {
+    const { bedtime } = await getUserProfile();
+    if (bedtime) {
+      const records = activity.flatMap(({ date, lastIntenseExerciseAt }) => {
+        if (!lastIntenseExerciseAt) return [];
+        const value = isExerciseWithinFourHoursBeforeBedtime(lastIntenseExerciseAt, bedtime);
+        return value === undefined ? [] : [{ date, value, recordedAt: lastIntenseExerciseAt }];
+      });
+      if (records.length > 0) await syncExerciseBeforeSleep(records);
+    }
+  }
 
   return {
     entryCount: syncedEntries.length,

@@ -19,7 +19,6 @@ export const METRIC_SOURCE_PRIORITIES: Partial<Record<MetricId, readonly MetricS
   vo2_max: ['garmin', 'apple', 'samsung', 'fitbit', 'oura'],
   active_minutes: ACTIVITY_PRIORITY,
   intensity_minutes: ACTIVITY_PRIORITY,
-  intense_exercise_before_sleep: ACTIVITY_PRIORITY,
   steps: ACTIVITY_PRIORITY,
   systolic_bp: BLOOD_PRESSURE_PRIORITY,
   diastolic_bp: BLOOD_PRESSURE_PRIORITY,

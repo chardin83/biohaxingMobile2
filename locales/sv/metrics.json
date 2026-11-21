@@ -30,7 +30,6 @@
     "resting_hr": ["Vad säger vilopulsen om kondition och återhämtning?", "Varför kan vilopulsen variera från dag till dag?", "Hur kan jag mäta vilopulsen på ett jämförbart sätt?"],
     "hrv_rmssd": ["Vad mäter HRV med metoden RMSSD?", "Varför är det relevant att jämföra HRV med min egen baslinje?", "Hur kan jag få mer jämförbara RMSSD-mätningar?"],
     "hrv_sdnn": ["Vad mäter HRV med metoden SDNN?", "Vad är skillnaden mellan SDNN och RMSSD?", "Varför spelar mätningens längd roll för SDNN?"],
-    "intense_exercise_before_sleep": ["Hur kan intensiv träning nära läggdags påverka sömnen?", "Spelar tiden mellan träningspasset och läggdags roll?", "Hur kan jag jämföra sömnen efter kvällsträning med andra kvällar?"],
     "sleep_duration": ["Vad är skillnaden mellan sovtid och tid i sängen?", "Hur kan jag följa sovtid när den varierar mellan vardag och helg?", "Varför kan två olika enheter visa olika sovtid samma natt?"],
     "sleep_bedtime": ["Varför kan regelbunden läggtid spela roll?", "Hur jämför jag läggtider före och efter midnatt?", "Hur skiljer sig en registrerad läggtid från när jag somnar?"],
     "deep_sleep": ["Vad är djupsömn?", "Hur tillförlitligt uppskattar en klocka djupsömn?", "Varför kan mängden djupsömn variera mellan nätter?"],
@@ -246,13 +245,6 @@
     "sleep_latency": {
         "name": "Insomningstid",
         "description": "Hur lång tid det tar att somna."
-    },
-    "intense_exercise_before_sleep": {
-        "name": "Intensiv träning innan sömn",
-        "shortName": "Intensiv träning",
-        "description": "Registrera om du har utfört intensiv träning innan du gick och lade dig.",
-        "beforeSleep": "Innan sömn",
-        "afterSleep": "Efter sömn"
     },
     "weight": {
         "name": "Kroppsvikt",

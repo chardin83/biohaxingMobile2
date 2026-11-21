@@ -30,7 +30,6 @@
     "resting_hr": ["What can resting heart rate tell me about fitness and recovery?", "Why can resting heart rate vary from day to day?", "How can I measure resting heart rate consistently?"],
     "hrv_rmssd": ["What does the RMSSD measure of HRV capture?", "Why compare HRV with my own baseline?", "How can I make my RMSSD readings more comparable?"],
     "hrv_sdnn": ["What does the SDNN measure of HRV capture?", "How do SDNN and RMSSD differ?", "Why does recording length matter for SDNN?"],
-    "intense_exercise_before_sleep": ["How can intense exercise close to bedtime affect sleep?", "Does the time between exercise and bedtime matter?", "How can I compare sleep after evening workouts with other nights?"],
     "sleep_duration": ["How does time asleep differ from time in bed?", "How can I track sleep duration when weekdays and weekends differ?", "Why might two devices report different sleep duration for the same night?"],
     "sleep_bedtime": ["Why might a regular bedtime matter?", "How can I compare bedtimes before and after midnight?", "How does my recorded bedtime differ from when I fall asleep?"],
     "deep_sleep": ["What is deep sleep?", "How reliably can a watch estimate deep sleep?", "Why can the amount of deep sleep vary between nights?"],
@@ -253,13 +252,6 @@
     "sleep_latency": {
         "name": "Sleep onset time",
         "description": "How long it takes you to fall asleep."
-    },
-    "intense_exercise_before_sleep": {
-        "name": "Intense exercise before sleep",
-        "shortName": "Intense exercise",
-        "description": "Record if you performed intense exercise before going to bed.",
-        "beforeSleep": "Before sleep",
-        "afterSleep": "After sleep"
     },
     "weight": {
         "name": "Body weight",

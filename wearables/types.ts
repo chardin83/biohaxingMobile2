@@ -69,7 +69,6 @@ export type DailyActivity = SampleProvenance & {
   workouts?: WorkoutSession[];
   activeProvenance?: SampleProvenance;
   intensityProvenance?: SampleProvenance;
-  lastIntenseProvenance?: SampleProvenance;
   steps?: number;
   activeMinutes?: number;
   highIntensityMinutes?: number;

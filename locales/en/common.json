@@ -19,7 +19,8 @@
       "caffeineBeforeSleep": "Caffeine close to bedtime",
       "caffeine": "Caffeine",
       "alcohol": "Alcohol",
-      "alcoholBeforeSleep": "Alcohol close to bedtime"
+      "alcoholBeforeSleep": "Alcohol close to bedtime",
+      "intenseExerciseBeforeSleep": "Intense exercise within four hours of bedtime"
     },
     "loadError": "Could not load the lifestyle log.",
     "saveError": "Could not save the entry. Please try again."
@@ -985,8 +986,7 @@
       "sleep_duration": "Sleep duration shows your total nightly recovery. A stable level around 7 to 9 hours supports hormone balance, immune function, and mental sharpness.",
       "deep_sleep": "Deep sleep is the phase where the body prioritizes physical recovery, tissue repair, and immune support. The trend helps show whether recovery is actually improving over time.",
       "rem_sleep": "REM sleep supports memory consolidation, emotional processing, and learning. Tracking REM over time gives a better signal of stress, sleep quality, and mental recovery.",
-      "sleep_bedtime": "Bedtime consistency is one of the most powerful levers for sleep quality. The trend shows whether your sleep timing is becoming more stable — a key factor for circadian rhythm and overall recovery.",
-      "intense_exercise_before_sleep": "Intense exercise before sleep can negatively impact sleep quality. The trend shows whether evening workouts affect your recovery over time."
+      "sleep_bedtime": "Bedtime consistency is one of the most powerful levers for sleep quality. The trend shows whether your sleep timing is becoming more stable — a key factor for circadian rhythm and overall recovery."
     }
   },
   "todaysActivityCharts": {

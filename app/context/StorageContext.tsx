@@ -754,11 +754,16 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     setDailyDrinkTracking({});
   }, [setDailyDrinkTracking]);
 
-  const { syncDrinkTags, lifeStyleLoading, lifeStyleError } = lifeStyle;
+  const { syncDrinkTags, updateExerciseBeforeSleep, lifeStyleLoading, lifeStyleError } = lifeStyle;
   useEffect(() => {
     if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError) return;
     syncDrinkTags(dailyDrinkTrackingState, userProfileState.bedtime).catch(console.error);
   }, [isInitialized, userProfileInitialized, lifeStyleLoading, lifeStyleError, syncDrinkTags, dailyDrinkTrackingState, userProfileState.bedtime]);
+
+  useEffect(() => {
+    if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError || !userProfileState.bedtime) return;
+    updateExerciseBeforeSleep(userProfileState.bedtime, dailyTrainingTrackingState).catch(console.error);
+  }, [isInitialized, userProfileInitialized, lifeStyleLoading, lifeStyleError, updateExerciseBeforeSleep, userProfileState.bedtime, dailyTrainingTrackingState]);
 
   /*
    * Training

@@ -226,7 +226,6 @@ export const Colors = {
       steps: 'rgba(120,170,255,0.95)',
       intensityMinutes: 'rgba(255,120,100,0.95)',
       activeMinutes: 'rgba(0,191,174,0.95)',
-      intenseExerciseBeforeSleep: 'rgba(255,170,60,0.95)',
     },
 
     area: {
@@ -442,7 +441,6 @@ export const Colors = {
       steps: 'rgba(120,170,255,0.95)',
       intensityMinutes: 'rgba(255,120,100,0.95)',
       activeMinutes: 'rgba(0,191,174,0.95)',
-      intenseExerciseBeforeSleep: 'rgba(255,170,60,0.95)',
     },
 
     area: {

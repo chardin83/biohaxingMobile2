@@ -19,7 +19,8 @@
       "caffeineBeforeSleep": "Koffein nära läggdags",
       "caffeine": "Koffein",
       "alcohol": "Alkohol",
-      "alcoholBeforeSleep": "Alkohol nära läggdags"
+      "alcoholBeforeSleep": "Alkohol nära läggdags",
+      "intenseExerciseBeforeSleep": "Intensiv träning inom fyra timmar före läggdags"
     },
     "loadError": "Kunde inte läsa livsstilsloggen.",
     "saveError": "Kunde inte spara registreringen. Försök igen."
@@ -985,8 +986,7 @@
       "sleep_duration": "Sömnlängd visar din totala nattliga återhämtning. En stabil nivå på ungefär 7 till 9 timmar stödjer hormonbalans, immunförsvar och mental skärpa.",
       "deep_sleep": "Djupsömn är fasen där kroppen prioriterar fysisk återhämtning, vävnadsreparation och immunstöd. Trenden hjälper dig se om återhämtningen faktiskt förbättras över tid.",
       "rem_sleep": "REM-sömn stödjer minneskonsolidering, emotionell bearbetning och inlärning. Att följa REM över tid ger en bättre bild av stress, sömnkvalitet och mental återhämtning.",
-      "sleep_bedtime": "Läggtidskonsistens är en av de kraftfullaste faktorerna för sömnkvalitet. Trenden visar om din sömnrytm blir mer stabil — en nyckel för dygnsrytm och återhämtning.",
-      "intense_exercise_before_sleep": "Intensiv träning innan sömn kan påverka sömnkvaliteten negativt. Trenden visar om kvällsträning påverkar din återhämtning över tid."
+      "sleep_bedtime": "Läggtidskonsistens är en av de kraftfullaste faktorerna för sömnkvalitet. Trenden visar om din sömnrytm blir mer stabil — en nyckel för dygnsrytm och återhämtning."
     }
   },
   "todaysActivityCharts": {

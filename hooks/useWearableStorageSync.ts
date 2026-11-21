@@ -7,7 +7,7 @@ import { useWearable } from '@/wearables/wearableProvider';
 export const useWearableStorageSync = () => {
   const { adapter, isSyncing, beginSync, finishSync, markSynced } = useWearable();
 
-  const { healthSyncEnabled, upsertMetricEntries, upsertTrainingEntries, isReadyForHealthSync } = useStorage();
+  const { healthSyncEnabled, upsertMetricEntries, upsertTrainingEntries, syncExerciseBeforeSleep, isReadyForHealthSync } = useStorage();
 
   const sync = useCallback(async () => {
     if (!isReadyForHealthSync || !beginSync()) return;
@@ -21,7 +21,7 @@ export const useWearableStorageSync = () => {
         if (status.state === 'error') throw new Error(status.message);
         if (status.state !== 'connected') throw new Error('Health Connect read permissions are missing');
       }
-      await syncWearableMetricsToStorage(adapter, upsertMetricEntries, 30, upsertTrainingEntries);
+      await syncWearableMetricsToStorage(adapter, upsertMetricEntries, 30, upsertTrainingEntries, syncExerciseBeforeSleep);
 
       markSynced();
     } catch (error) {
@@ -30,7 +30,7 @@ export const useWearableStorageSync = () => {
     } finally {
       finishSync(syncError);
     }
-  }, [adapter, healthSyncEnabled, isReadyForHealthSync, beginSync, finishSync, markSynced, upsertMetricEntries, upsertTrainingEntries]);
+  }, [adapter, healthSyncEnabled, isReadyForHealthSync, beginSync, finishSync, markSynced, upsertMetricEntries, upsertTrainingEntries, syncExerciseBeforeSleep]);
 
   return {
     sync,

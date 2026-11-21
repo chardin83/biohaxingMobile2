@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { MetricId } from '@/locales/metrics';
+import { type MetricId, metrics } from '@/locales/metrics';
 
 import { getStorageSize } from '../shared/storageSize';
 import { isDeletedSyncedMetric, loadDeletedMetricKeys, type MetricDeletionRange, rememberDeletedMetric } from './deletedMetricStorage';
@@ -69,7 +69,7 @@ export const getAllMetricEntries = async (deletionRange?: MetricDeletionRange): 
   const keys = await loadDeletedMetricKeys(deletionRange);
   const prefix = `${METRIC_ENTRIES_NAMESPACE}:`;
 
-  const metricKeys = keys.filter(key => key.startsWith(prefix));
+  const metricKeys = keys.filter(key => key.startsWith(prefix) && Object.hasOwn(metrics, key.slice(prefix.length)));
 
   if (metricKeys.length === 0) {
     return [];

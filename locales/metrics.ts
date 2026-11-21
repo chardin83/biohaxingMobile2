@@ -357,19 +357,6 @@ export const metrics = {
     units: [{ unit: 'ms', system: 'all', toCanonical: { mul: 1 }, fromCanonical: { mul: 1 } }],
   },
 
-  intense_exercise_before_sleep: {
-    id: 'intense_exercise_before_sleep',
-    group: 'sleep',
-    iconName: 'moon',
-    emoji: '🏋️‍♂️',
-    nameKey: 'intense_exercise_before_sleep.name',
-    descriptionKey: 'intense_exercise_before_sleep.description',
-    canonicalUnit: 'min',
-    source: 'metrics',
-    suggestedFrequency: 'daily',
-    units: [{ unit: 'min', system: 'all', toCanonical: { mul: 1 }, fromCanonical: { mul: 1 } }],
-  },
-
   // ---------------- SLEEP ----------------
 
   sleep_duration: {

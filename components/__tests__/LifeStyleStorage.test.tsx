@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useLifeStyleStorage } from '@/app/context/storage/lifeStyle/useLifeStyleStorage';
+import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import { toDateKey } from '@/utils/dateUtils';
 
 const date = '2026-10-15';
 beforeEach(async () => { await AsyncStorage.clear(); });
@@ -47,6 +49,113 @@ it('stores concurrent answers independently of plans and habit target logs', asy
   unmount();
   const restored = renderHook(useLifeStyleStorage);
   await waitFor(() => expect(restored.result.current.lifeStyleLog[date]?.calmActivity?.value).toBe(false));
+});
+
+it('persists synced exercise answers and preserves a manual correction on later syncs', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const now = new Date();
+  const today = toDateKey(now);
+  const entry = { date: today, value: true, recordedAt: now.toISOString() };
+  await act(async () => { await result.current.syncExerciseBeforeSleep([entry]); });
+  expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${today}`))!).intenseExerciseBeforeSleep)
+    .toEqual({ value: true, recordedAt: entry.recordedAt, source: 'wearable' });
+
+  await act(async () => {
+    await result.current.logLifeStyleEntry(today, 'intenseExerciseBeforeSleep', false);
+    await result.current.syncExerciseBeforeSleep([entry]);
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
+});
+
+it('skips previously synced exercise and updates today only for a newer sample', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const now = new Date();
+  now.setHours(18, 0, 0, 0);
+  const today = toDateKey(now);
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const entries = [yesterday, now].map(day => ({
+    date: toDateKey(day),
+    value: true,
+    recordedAt: day.toISOString(),
+  }));
+
+  await act(async () => {
+    await result.current.syncExerciseBeforeSleep(entries);
+    await result.current.syncExerciseBeforeSleep(entries.map(entry => ({ ...entry, value: false })));
+  });
+
+  expect(result.current.lifeStyleLog[toDateKey(yesterday)].intenseExerciseBeforeSleep?.value).toBe(true);
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(true);
+
+  const newerSamples = entries.map(entry => ({
+    ...entry,
+    value: false,
+    recordedAt: new Date(Date.parse(entry.recordedAt) + 60_000).toISOString(),
+  }));
+  await act(async () => { await result.current.syncExerciseBeforeSleep(newerSamples); });
+
+  expect(result.current.lifeStyleLog[toDateKey(yesterday)].intenseExerciseBeforeSleep?.value).toBe(true);
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
+});
+
+it('recalculates today’s wearable answer from its saved timestamp when bedtime changes', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const exercise = new Date();
+  exercise.setHours(18, 0, 0, 0);
+  const today = toDateKey(exercise);
+  const yesterday = new Date(exercise);
+  yesterday.setDate(exercise.getDate() - 1);
+  const yesterdayKey = toDateKey(yesterday);
+
+  await act(async () => {
+    await result.current.syncExerciseBeforeSleep([
+      { date: yesterdayKey, value: true, recordedAt: yesterday.toISOString() },
+      { date: today, value: true, recordedAt: exercise.toISOString() },
+    ]);
+    await result.current.updateExerciseBeforeSleep('23:00', {});
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
+  expect(result.current.lifeStyleLog[yesterdayKey].intenseExerciseBeforeSleep?.value).toBe(true);
+  expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${today}`))!).intenseExerciseBeforeSleep.value).toBe(false);
+
+  await act(async () => {
+    await result.current.logLifeStyleEntry(today, 'intenseExerciseBeforeSleep', false);
+    await result.current.updateExerciseBeforeSleep('22:00', {});
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
+});
+
+it('counts manual intense and high intensity sessions and restores the wearable answer after edits', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const end = new Date();
+  end.setHours(19, 0, 0, 0);
+  const today = toDateKey(end);
+  const recordedAt = end.toISOString();
+  const training: TrainingLogEntry = {
+    id: 'workout', date: today, activityType: 'gym', durationMinutes: 30,
+    createdAt: recordedAt, endTime: recordedAt, intensity: 'intense',
+  };
+
+  await act(async () => {
+    await result.current.syncExerciseBeforeSleep([{ date: today, value: false, recordedAt: new Date(end.getTime() + 4 * 3_600_000).toISOString() }]);
+    await result.current.updateExerciseBeforeSleep('22:00', { [today]: [training] });
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep).toMatchObject({ source: 'training', value: true });
+
+  await act(async () => {
+    await result.current.updateExerciseBeforeSleep('22:00', { [today]: [{ ...training, intensity: 'high' }] });
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(true);
+
+  await act(async () => {
+    await result.current.updateExerciseBeforeSleep('22:00', { [today]: [{ ...training, intensity: 'moderate' }] });
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep).toMatchObject({ source: 'wearable', value: false });
 });
 
 it('distinguishes No from an unanswered item and can remove entries and clear the log', async () => {

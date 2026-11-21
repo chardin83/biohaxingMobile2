@@ -18,14 +18,12 @@ import { MetricId } from '@/locales/metrics';
 import { buildTrendData } from '@/utils/metrics';
 
 import { Card } from '../ui/Card';
-import { IntenseExerciseBeforeSleepMetric } from './IntenseExerciseBeforeSleep';
 
 export const SLEEP_TREND_METRIC_KEYS = [
   'sleep_duration',
   'deep_sleep',
   'rem_sleep',
   'sleep_bedtime',
-  'intense_exercise_before_sleep',
 ] as const satisfies readonly MetricId[];
 
 export type SleepTrendMetricKey = (typeof SLEEP_TREND_METRIC_KEYS)[number];
@@ -124,13 +122,6 @@ export function SleepTrendsChart() {
           data: trendData.sleep_bedtime,
           accentColor: colors.chart.sleepBedtime,
         };
-      case 'intense_exercise_before_sleep':
-        return {
-          metricName: t('metrics:intense_exercise_before_sleep.name'),
-          unit: 'min',
-          data: trendData.intense_exercise_before_sleep,
-          accentColor: colors.chart.intenseExerciseBeforeSleep,
-        };
       case 'sleep_duration':
       default:
         return {
@@ -153,12 +144,8 @@ export function SleepTrendsChart() {
       <View style={globalStyles.row}>
         <SleepConsistencyLabel showDivider />
         <View style={globalStyles.col}>
-          <SleepConsistencyMetric onPress={() => toggleMetric('sleep_bedtime')} isSelected={selectedTrendMetric === 'sleep_bedtime'} showDivider />
+          <SleepConsistencyMetric onPress={() => toggleMetric('sleep_bedtime')} isSelected={selectedTrendMetric === 'sleep_bedtime'} />
         </View>
-        <IntenseExerciseBeforeSleepMetric
-          onPress={() => toggleMetric('intense_exercise_before_sleep')}
-          isSelected={selectedTrendMetric === 'intense_exercise_before_sleep'}
-        />
       </View>
       {selectedTrendConfig && (
         <MetricTrendChart

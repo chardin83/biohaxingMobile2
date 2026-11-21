@@ -486,7 +486,6 @@ export class HealthConnectAdapter implements WearableAdapter {
             const currentLastIntenseAt = day.lastIntenseExerciseAt;
             if (!currentLastIntenseAt || new Date(lastIntenseExerciseAt).getTime() > new Date(currentLastIntenseAt).getTime()) {
               day.lastIntenseExerciseAt = lastIntenseExerciseAt;
-              day.lastIntenseProvenance = intensityProvenance;
             }
           }
         }

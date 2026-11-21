@@ -661,7 +661,6 @@ export class HealthKitAdapter implements WearableAdapter {
           (!day.lastIntenseExerciseAt || new Date(lastIntenseExerciseAt).getTime() > new Date(day.lastIntenseExerciseAt).getTime())
         ) {
           day.lastIntenseExerciseAt = lastIntenseExerciseAt;
-          day.lastIntenseProvenance = intensityProvenance;
         }
       }
       return [...activityByDay.values()].map(entry => ({

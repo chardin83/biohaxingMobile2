@@ -18,7 +18,7 @@ jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({
 
 beforeEach(() => mockSave.mockReset().mockResolvedValue(undefined));
 
-it.each(['caffeine', 'caffeineBeforeSleep'])('logs %s as a lifestyle entry', async id => {
+it.each(['caffeine', 'caffeineBeforeSleep', 'intenseExerciseBeforeSleep'])('logs %s as a lifestyle entry', async id => {
   const screen = render(<LifeStylePage />);
   fireEvent.press(screen.getByLabelText(`common:lifeStyle.items.${id}: common:filter.yes`));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(toDateKey(new Date()), id, true));
@@ -29,14 +29,14 @@ it('saves yes and no for the selected day and navigates back to today', async ()
   fireEvent.press(screen.getByLabelText('common:lifeStyle.items.dimmedLights: common:filter.no'));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(toDateKey(new Date()), 'dimmedLights', false));
   await waitFor(() => expect(screen.getByLabelText('common:lifeStyle.items.dimmedLights: common:filter.no').props.accessibilityState.disabled).toBe(false));
-  fireEvent.press(screen.getByText('‹'));
+  fireEvent.press(screen.getByRole('button', { name: 'general.previousPeriod' }));
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
   fireEvent.press(screen.getByLabelText('common:lifeStyle.items.calmActivity: common:filter.yes'));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(toDateKey(yesterday), 'calmActivity', true));
-  fireEvent.press(screen.getByText('›'));
+  fireEvent.press(screen.getByRole('button', { name: 'general.nextPeriod' }));
   await waitFor(() => expect(screen.getByLabelText('common:lifeStyle.items.calmActivity: common:filter.no').props.accessibilityState.disabled).toBe(false));
-  fireEvent.press(screen.getByText('›'));
+  fireEvent.press(screen.getByRole('button', { name: 'general.nextPeriod' }));
   fireEvent.press(screen.getByLabelText('common:lifeStyle.items.calmActivity: common:filter.no'));
   await waitFor(() => expect(mockSave).toHaveBeenLastCalledWith(toDateKey(new Date()), 'calmActivity', false));
 });
