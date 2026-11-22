@@ -13,15 +13,57 @@
   "lifeStyle": {
     "title": "Livsstilslogg",
     "items": {
-      "dimmedLights": "Dämpade belysningen",
-      "calmActivity": "Gjorde något lugnt",
-      "reducedScreens": "Drog ned på skärmljuset / ingen skärm",
-      "caffeineBeforeSleep": "Koffein nära läggdags",
-      "caffeine": "Koffein",
-      "alcohol": "Alkohol",
-      "alcoholBeforeSleep": "Alkohol nära läggdags",
-      "intenseExerciseBeforeSleep": "Intensiv träning inom fyra timmar före läggdags"
+      "dimmedLights": {
+        "name": "Dämpade belysningen",
+        "description": "Logga Ja om du dämpade belysningen före läggdags, till exempel genom att släcka taklampan eller använda en svagare lampa.",
+        "loggingReason": "I en laboratoriestudie dämpade vanlig rumsbelysning före läggdags melatoninsignalen jämfört med svag belysning. Melatonin är en del av kroppens signal om att det är natt.",
+        "shortName": "Dämpat ljus"
+      },
+      "calmActivity": {
+        "name": "Gjorde något lugnt",
+        "description": "Logga Ja om du gjorde något lugnt före läggdags, till exempel läste, lyssnade på lugn musik eller gjorde en avslappningsövning.",
+        "loggingReason": "I en studie på personer med sömnsvårigheter upplevde deltagare som lyssnade på musik vid läggdags att de sov bättre. Forskarna såg ingen tydlig förändring i de objektiva sömnmätningarna.",
+        "shortName": "Lugn aktivitet"
+      },
+      "reducedScreens": {
+        "name": "Drog ned på skärmljuset / ingen skärm",
+        "description": "Logga Ja om du sänkte skärmens ljusstyrka eller lade undan skärmen före läggdags.",
+        "loggingReason": "I en kontrollerad studie tog det längre tid att somna efter kvällsläsning på en lysande läsplatta än efter läsning i en pappersbok. Forskarna såg också att kvällens melatoninsignal försköts.",
+        "shortName": "Mindre skärmljus"
+      },
+      "caffeineBeforeSleep": {
+        "name": "Koffein nära läggdags",
+        "description": "Den här faktorn visar om du drack något med koffein mindre än åtta timmar före läggdags.",
+        "loggingReason": "Koffein kan påverka sömnen flera timmar efter intag. I ett kontrollerat försök störde en hög dos sömnen mer ju närmare läggdags den togs.",
+        "shortName": "Koffein före sömn"
+      },
+      "caffeine": {
+        "name": "Koffein",
+        "description": "Den här faktorn visar om du drack något med koffein under dagen, till exempel kaffe, te eller energidryck.",
+        "loggingReason": "Mängden koffein spelar roll för sömnen. I ett kontrollerat försök gav en hög dos kortare och ytligare sömn, medan forskarna inte kunde påvisa någon tydlig effekt av den lägre dosen.",
+        "shortName": "Koffein"
+      },
+      "alcohol": {
+        "name": "Alkohol",
+        "description": "Den här faktorn visar om du drack alkohol under dagen.",
+        "loggingReason": "Alkohol kan ändra hur sömnen fördelas mellan olika sömnstadier. I en laboratoriestudie fick deltagarna mindre REM-sömn efter att ha druckit alkohol före läggdags.",
+        "shortName": "Alkohol"
+      },
+      "alcoholBeforeSleep": {
+        "name": "Alkohol nära läggdags",
+        "description": "Den här faktorn visar om du drack alkohol mindre än fyra timmar före läggdags.",
+        "loggingReason": "Alkohol före läggdags kan fördröja den första REM-perioden. I en laboratoriestudie minskade också mängden REM-sömn, särskilt tidigt på natten.",
+        "shortName": "Alkohol före sömn"
+      },
+      "intenseExerciseBeforeSleep": {
+        "name": "Intensiv träning inom fyra timmar före läggdags",
+        "description": "Den här faktorn gäller intensiv eller högintensiv träning under de fyra timmarna före din inställda läggtid. Manuellt loggade pass bedöms utifrån när de slutade.",
+        "loggingReason": "I en stor studie med aktivitetsmätare hängde hård träning nära läggdags ihop med senare insomning och kortare sömn. Sambandet var tydligare när passen var hårdare och låg närmare läggdags.",
+        "shortName": "Intensiv träning före sömn"
+      }
     },
+    "aboutFactor": "Om {{factor}}",
+    "whyLogged": "Varför loggas detta?",
     "loadError": "Kunde inte läsa livsstilsloggen.",
     "saveError": "Kunde inte spara registreringen. Försök igen."
   },

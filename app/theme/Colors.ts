@@ -5,6 +5,13 @@ const tintColorDark = '#00FFFF'; // anpassad till din accentfärg
 
 export const goldenGlowButtonFallback = 'rgba(255,180,80,1)';
 
+export const lifeStyleChartColors = {
+  marker: '#afa2ff',
+  highlight: '#c4b5fd',
+  selectedRow: 'rgba(196, 181, 253, 0.28)',
+  disabledChipBorder: 'rgba(128, 128, 128, 0.18)',
+} as const;
+
 const goldenGlowButtonFilled = {
   gradient: ['#FFE579', '#FFBA55', '#D7823D'],
   border: '#FFE09B',
@@ -173,6 +180,11 @@ export const Colors = {
     },
     cardBackground: 'rgba(252, 239, 225, 0.6)', // Transparent card bakgrund
     chartTooltipBackground: 'rgba(252, 239, 225, 0.95)',
+    lifeStyleNotice: {
+      backgroundColor: lifeStyleChartColors.selectedRow,
+      borderColor: lifeStyleChartColors.marker,
+      iconColor: '#7453B2',
+    },
     cardBorder: 'rgba(255,190,120,0.45)', // Transparent card border
     cardTitle: 'rgba(17,24,28,0.85)',
     //checkmark: '#C3FF00',
@@ -389,6 +401,11 @@ export const Colors = {
     },
     cardBackground: 'rgba(255,255,255,0.06)', // Transparent card bakgrund
     chartTooltipBackground: 'rgba(255,255,255,0.16)',
+    lifeStyleNotice: {
+      backgroundColor: 'rgba(196, 181, 253, 0.06)',
+      borderColor: 'rgba(198, 154, 244, 0.72)',
+      iconColor: '#C69AF4',
+    },
     cardBorder: 'rgba(255,215,100,0.18)', // Transparent card border
     cardTitle: 'rgba(255,255,255,0.85)',
     //checkmark: '',

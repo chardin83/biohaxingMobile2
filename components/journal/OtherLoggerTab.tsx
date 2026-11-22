@@ -256,7 +256,7 @@ export default function OtherLoggerTab({
           return (
             <View key={question} style={styles.question}>
               <ThemedText style={styles.questionText}>
-                {index + 1}. {t(`common:lifeStyle.items.${question}`)}
+                {index + 1}. {t(`common:lifeStyle.items.${question}.name`)}
               </ThemedText>
               <OptionSelector
                 compact
@@ -265,7 +265,7 @@ export default function OtherLoggerTab({
                   { value: 'true', label: t('common:filter.yes') },
                   { value: 'false', label: t('common:filter.no') },
                 ]}
-                accessibilityLabel={t(`common:lifeStyle.items.${question}`)}
+                accessibilityLabel={t(`common:lifeStyle.items.${question}.name`)}
                 disabled={lifeStyleLoading || Boolean(lifeStyleLoadError)}
                 onChange={value => {
                   setLifeStyleSaveError(false);

@@ -67,11 +67,11 @@ export default function DrinkLoggingInfoModal({ requestKey, kind }: Readonly<{ r
       <View style={styles.content}>
         <ThemedText>{t(`${prefix}.description`)}</ThemedText>
         <View style={styles.section}>
-          <ThemedText type="defaultSemiBold">{t(`common:lifeStyle.items.${kind}`)}</ThemedText>
+          <ThemedText type="defaultSemiBold">{t(`common:lifeStyle.items.${kind}.name`)}</ThemedText>
           <ThemedText type="caption">{t(`${prefix}.intake`)}</ThemedText>
         </View>
         <View style={styles.section}>
-          <ThemedText type="defaultSemiBold">{t(`common:lifeStyle.items.${kind}BeforeSleep`)}</ThemedText>
+          <ThemedText type="defaultSemiBold">{t(`common:lifeStyle.items.${kind}BeforeSleep.name`)}</ThemedText>
           <ThemedText type="caption">{t(`${prefix}.beforeSleep`, { bedtime: userProfile.bedtime ?? DEFAULT_BEDTIME })}</ThemedText>
         </View>
         <ThemedText type="caption">{t(`${prefix}.updates`)}</ThemedText>

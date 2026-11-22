@@ -17,6 +17,7 @@ type NoticeProps = Readonly<{
   message?: string;
   variant?: NoticeVariant;
   iconName?: IconSymbolName;
+  iconColor?: string;
   showIcon?: boolean;
   onDismiss?: () => void;
   dismissLabel?: string;
@@ -30,6 +31,7 @@ export default function Notice({
   message,
   variant = 'info',
   iconName,
+  iconColor: customIconColor,
   showIcon = true,
   onDismiss,
   dismissLabel,
@@ -89,7 +91,7 @@ export default function Notice({
             isSubtle && styles.subtleIcon,
           ]}
         >
-          <IconSymbol name={resolvedIconName} size={iconSize} color={iconColor} />
+          <IconSymbol name={resolvedIconName} size={iconSize} color={customIconColor ?? iconColor} />
         </View>
       )}
       <View style={styles.textContainer}>

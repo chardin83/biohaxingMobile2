@@ -13,15 +13,57 @@
   "lifeStyle": {
     "title": "Lifestyle log",
     "items": {
-      "dimmedLights": "Dimmed the lights",
-      "calmActivity": "Did something calming",
-      "reducedScreens": "Reduced screen brightness / no screen",
-      "caffeineBeforeSleep": "Caffeine close to bedtime",
-      "caffeine": "Caffeine",
-      "alcohol": "Alcohol",
-      "alcoholBeforeSleep": "Alcohol close to bedtime",
-      "intenseExerciseBeforeSleep": "Intense exercise within four hours of bedtime"
+      "dimmedLights": {
+        "name": "Dimmed the lights",
+        "description": "Log Yes if you dimmed the lights before bed, for example by turning off an overhead light or using a dimmer lamp.",
+        "loggingReason": "In a lab study, ordinary room lighting before bed suppressed the melatonin signal compared with dim light. Melatonin is part of the body’s signal that it is nighttime.",
+        "shortName": "Dim lights"
+      },
+      "calmActivity": {
+        "name": "Did something calming",
+        "description": "Log Yes if you did something calming before bed, such as reading, listening to calm music, or doing a relaxation exercise.",
+        "loggingReason": "In a study of people with insomnia, participants who listened to music at bedtime reported better sleep. The researchers found no clear change in objective sleep measurements.",
+        "shortName": "Calm activity"
+      },
+      "reducedScreens": {
+        "name": "Reduced screen brightness / no screen",
+        "description": "Log Yes if you reduced your screen brightness or put your screen away before bed.",
+        "loggingReason": "In a controlled study, people took longer to fall asleep after reading on a light-emitting e-reader than after reading a printed book. Their evening melatonin timing also shifted later.",
+        "shortName": "Less screen light"
+      },
+      "caffeineBeforeSleep": {
+        "name": "Caffeine close to bedtime",
+        "description": "This factor shows whether you had a caffeinated drink less than eight hours before bedtime.",
+        "loggingReason": "Caffeine can affect sleep several hours after consumption. In a controlled trial, a high dose disrupted sleep more when taken closer to bedtime.",
+        "shortName": "Caffeine before bed"
+      },
+      "caffeine": {
+        "name": "Caffeine",
+        "description": "This factor shows whether you had a caffeinated drink during the day, such as coffee, tea, or an energy drink.",
+        "loggingReason": "The amount of caffeine matters for sleep. In a controlled trial, a high dose resulted in shorter, lighter sleep, while the researchers found no clear effect from the lower dose.",
+        "shortName": "Caffeine"
+      },
+      "alcohol": {
+        "name": "Alcohol",
+        "description": "This factor shows whether you drank alcohol during the day.",
+        "loggingReason": "Alcohol can change how sleep is distributed across sleep stages. In a lab study, participants had less REM sleep after drinking alcohol before bed.",
+        "shortName": "Alcohol"
+      },
+      "alcoholBeforeSleep": {
+        "name": "Alcohol close to bedtime",
+        "description": "This factor shows whether you drank alcohol less than four hours before bedtime.",
+        "loggingReason": "Alcohol before bed can delay the first REM period. In a lab study, it also reduced REM sleep, particularly early in the night.",
+        "shortName": "Alcohol before bed"
+      },
+      "intenseExerciseBeforeSleep": {
+        "name": "Intense exercise within four hours of bedtime",
+        "description": "This factor covers vigorous or high-intensity exercise in the four hours before your configured bedtime. Manually logged workouts are assessed using their end time.",
+        "loggingReason": "In a large study using activity trackers, strenuous exercise close to bedtime was linked to later sleep onset and shorter sleep. The association was stronger for harder workouts closer to bedtime.",
+        "shortName": "Intense exercise before bed"
+      }
     },
+    "aboutFactor": "About {{factor}}",
+    "whyLogged": "Why is this logged?",
     "loadError": "Could not load the lifestyle log.",
     "saveError": "Could not save the entry. Please try again."
   },

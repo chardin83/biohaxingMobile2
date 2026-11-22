@@ -37,8 +37,8 @@ it('shows both coffee tags on the first coffee log and remembers acknowledgement
   screen.rerender(<CaffeineLoggingInfoModal requestKey={1} />);
   await finishOpening();
   expect(screen.getByTestId('coffee-info').props.iconName).toBe('book');
-  expect(screen.getByText('common:lifeStyle.items.caffeine')).toBeTruthy();
-  expect(screen.getByText('common:lifeStyle.items.caffeineBeforeSleep')).toBeTruthy();
+  expect(screen.getByText('common:lifeStyle.items.caffeine.name')).toBeTruthy();
+  expect(screen.getByText('common:lifeStyle.items.caffeineBeforeSleep.name')).toBeTruthy();
   await act(async () => fireEvent.press(screen.getByText('caffeineLoggingInfo.understood')));
   expect(screen.queryByTestId('coffee-info')).toBeNull();
   screen.unmount();
@@ -59,8 +59,8 @@ it('shows both alcohol tags and remembers alcohol acknowledgement independently 
   await AsyncStorage.setItem('caffeineLoggingInfoSeen', 'true');
   const screen = render(<DrinkLoggingInfoModal requestKey={1} kind="alcohol" />);
   await finishOpening();
-  expect(screen.getByText('common:lifeStyle.items.alcohol')).toBeTruthy();
-  expect(screen.getByText('common:lifeStyle.items.alcoholBeforeSleep')).toBeTruthy();
+  expect(screen.getByText('common:lifeStyle.items.alcohol.name')).toBeTruthy();
+  expect(screen.getByText('common:lifeStyle.items.alcoholBeforeSleep.name')).toBeTruthy();
   expect(screen.getByText('alcoholLoggingInfo.beforeSleep')).toBeTruthy();
   await act(async () => fireEvent.press(screen.getByText('alcoholLoggingInfo.understood')));
   expect(await AsyncStorage.getItem('alcoholLoggingInfoSeen')).toBe('true');

@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useStorage } from '@/app/context/StorageContext';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
+import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from '@/components/metrics/LifeStyleFactorBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/ui/Card';
 import Container from '@/components/ui/Container';
@@ -20,6 +21,7 @@ export default function LifeStylePage() {
   const [selectedDay, setSelectedDay] = useState(today);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [infoFactor, setInfoFactor] = useState<LifeStyleId>();
 
   const changeDay = (offset: number) => {
     const date = fromDateKey(selectedDay);
@@ -51,12 +53,13 @@ export default function LifeStylePage() {
       <Card style={styles.card}>
         {(Object.keys(LIFE_STYLE_ITEMS) as LifeStyleId[]).map((id, index) => {
           const answer = lifeStyleLog[selectedDay]?.[id];
+          const name = t(`common:lifeStyle.items.${id}.name`);
           return (
             <View key={id} style={[styles.row, index > 0 && styles.dividedRow, { borderColor: colors.borderLight }]}>
-              <ThemedText style={styles.label}>{t(`common:lifeStyle.items.${id}`)}</ThemedText>
+              <LifeStyleFactorTitle name={name} type="default" onInfoPress={() => setInfoFactor(id)} />
               <OptionSelector
                 compact
-                accessibilityLabel={t(`common:lifeStyle.items.${id}`)}
+                accessibilityLabel={name}
                 value={answer ? String(answer.value) : undefined}
                 options={[
                   { value: 'true', label: t('common:filter.yes') },
@@ -73,6 +76,7 @@ export default function LifeStylePage() {
       </Card>
       {lifeStyleError && <ThemedText type="error">{t(`common:${lifeStyleError}`)}</ThemedText>}
       {saveError && <ThemedText type="error">{t('common:lifeStyle.saveError')}</ThemedText>}
+      {infoFactor && <LifeStyleFactorBottomSheet factor={infoFactor} onClose={() => setInfoFactor(undefined)} />}
     </Container>
   );
 }
@@ -81,5 +85,4 @@ const styles = StyleSheet.create({
   card: { marginTop: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   dividedRow: { borderTopWidth: StyleSheet.hairlineWidth },
-  label: { flex: 1 },
 });

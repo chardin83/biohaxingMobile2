@@ -3,14 +3,20 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { Menu } from 'react-native-paper';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
+import type { LifeStyleDay } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
 import { useStorage } from '@/app/context/StorageContext';
+import { lifeStyleChartColors } from '@/app/theme/Colors';
+import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
+import { CloseButton } from '@/components/ui/CloseButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
-import { LIFE_STYLE_ITEMS } from '@/constants/lifeStyle';
+import { LIFE_STYLE_ITEMS, type LifeStyleId } from '@/constants/lifeStyle';
 import { getGlycemicIndexCoverage, type GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
+
+import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from './LifeStyleFactorBottomSheet';
 
 export interface MetricTrendPoint {
   readonly date: string;
@@ -34,6 +40,8 @@ type AxisEntry = {
   readonly id: 'max' | 'mid' | 'min';
   readonly value: number;
 };
+
+type LifeStyleFilter = { id: LifeStyleId; value: boolean };
 
 export type MetricComparisonSeries = {
   readonly data: MetricTrendPoint[];
@@ -133,6 +141,26 @@ function buildAreaPath(points: { x: number; y: number }[], chartBottom: number) 
   return `${linePath} L ${lastPoint.x} ${chartBottom} L ${firstPoint.x} ${chartBottom} Z`;
 }
 
+function getLifeStyleHighlights(
+  days: [string, LifeStyleDay][],
+  filter: LifeStyleFilter | undefined,
+  getXForDate: ((date: string) => number) | undefined,
+  chartWidth: number,
+  daysToShow: number
+) {
+  if (!filter || !getXForDate) return [];
+
+  const plotRight = chartWidth - CHART_PADDING.right;
+  const halfDayWidth = (plotRight - CHART_PADDING.left) / (2 * Math.max(1, daysToShow - 1));
+  return days.flatMap(([date, day]) => {
+    if (day[filter.id]?.value !== filter.value) return [];
+    const x = getXForDate(date);
+    if (x < CHART_PADDING.left || x > plotRight) return [];
+    const left = Math.max(CHART_PADDING.left, x - halfDayWidth);
+    return [{ date, left, width: Math.min(plotRight, x + halfDayWidth) - left }];
+  });
+}
+
 export function MetricTrendChart(props: Readonly<MetricTrendChartProps>) {
   const { colors } = useTheme();
   const { t } = useTranslation('metrics');
@@ -188,6 +216,12 @@ function MetricTrendChartContent({
   const { lifeStyleLog } = useStorage();
   const [menuVisible, setMenuVisible] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState<string>();
+  const [selectedLifeStyleFilter, setSelectedLifeStyleFilter] = React.useState<LifeStyleFilter>();
+  const [lifeStyleInfoFactor, setLifeStyleInfoFactor] = React.useState<LifeStyleId>();
+  const isLifeStyleFilterSelected = (id: LifeStyleId, value: boolean) => selectedLifeStyleFilter?.id === id && selectedLifeStyleFilter.value === value;
+  const toggleLifeStyleFilter = (id: LifeStyleId, value: boolean) => {
+    setSelectedLifeStyleFilter(current => (current?.id === id && current.value === value ? undefined : { id, value }));
+  };
   React.useEffect(() => {
     setSelectedDate(undefined);
   }, [endDate, daysToShow]);
@@ -203,6 +237,9 @@ function MetricTrendChartContent({
         },
         subtitleText: {
           color: colors.textMuted,
+        },
+        tooltipText: {
+          color: colors.text,
         },
         emptyText: {
           color: colors.textMuted,
@@ -485,7 +522,19 @@ function MetricTrendChartContent({
   const selectedComparisonValue = comparisonData.find(point => point.date === selectedDate)?.value;
   const selectedComparisonLabel = formatComparisonValue(selectedComparisonValue, comparison);
   const lifeStyleDate = selectedDate ?? endDate;
-  const selectedLifeStyleEntries = Object.entries(lifeStyleLog[lifeStyleDate] ?? {}).filter(([, entry]) => entry !== undefined);
+  const lifeStyleDay = lifeStyleLog[lifeStyleDate] ?? {};
+  const selectedLifeStyleIds = (Object.keys(lifeStyleDay) as LifeStyleId[]).filter(id => lifeStyleDay[id] !== undefined);
+  const periodLifeStyleDays = Object.entries(lifeStyleLog).filter(([date]) => date >= xAxisDates[0] && date <= endDate);
+  const periodLifeStyleFilters = (Object.keys(LIFE_STYLE_ITEMS) as LifeStyleId[])
+    .map(id => ({
+      id,
+      answers: [true, false].map(value => ({
+        value,
+        count: periodLifeStyleDays.filter(([, day]) => day[id]?.value === value).length,
+      })),
+    }))
+    .filter(({ answers }) => answers.some(({ count }) => count > 0));
+  const highlightedLifeStyleDays = getLifeStyleHighlights(periodLifeStyleDays, selectedLifeStyleFilter, chartGeometry?.getXForDate, chartWidth, daysToShow);
   const selectionVisible = selectedDate !== undefined && xAxisDates[0] !== undefined && selectedDate >= xAxisDates[0];
   const yAxisLabelStyles = React.useMemo(
     () =>
@@ -661,7 +710,23 @@ function MetricTrendChartContent({
                   <Stop offset="0" stopColor={lineColor} stopOpacity="0.28" />
                   <Stop offset="1" stopColor={lineColor} stopOpacity="0.04" />
                 </LinearGradient>
+                <LinearGradient id="lifeStyleHighlightGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <Stop offset="0%" stopColor={lifeStyleChartColors.highlight} stopOpacity={0.06} />
+                  <Stop offset="35%" stopColor={lifeStyleChartColors.highlight} stopOpacity={0.28} />
+                  <Stop offset="100%" stopColor={lifeStyleChartColors.highlight} stopOpacity={0.28} />
+                </LinearGradient>
               </Defs>
+              {highlightedLifeStyleDays.map(({ date, left, width }) => (
+                <Rect
+                  key={date}
+                  testID={`lifestyle-highlight-${date}`}
+                  x={left}
+                  y={CHART_PADDING.top}
+                  width={width}
+                  height={chartGeometry.chartBottom - CHART_PADDING.top}
+                  fill="url(#lifeStyleHighlightGradient)"
+                />
+              ))}
               {chartGeometry.gridLines.map((gridY, index) => (
                 <Line
                   key={chartGeometry.axisEntries[index]?.id ?? `grid-${gridY}`}
@@ -754,19 +819,19 @@ function MetricTrendChartContent({
               accessibilityLiveRegion="polite"
               style={[styles.tooltip, { backgroundColor: colors.chartTooltipBackground, borderColor: colors.borderLight }]}
             >
-              <ThemedText type="defaultSemiBold" style={styles.tooltipText}>
+              <ThemedText type="defaultSemiBold" style={dynamicStyles.tooltipText}>
                 {formatShortDate(selectedDate)} {selectedDate.slice(0, 4)}
               </ThemedText>
               <View style={styles.tooltipRow}>
                 <View style={[styles.legendDot, { backgroundColor: lineColor }]} />
-                <ThemedText type="caption" style={[styles.tooltipText, styles.tooltipValue]}>
+                <ThemedText type="caption" style={[dynamicStyles.tooltipText, styles.tooltipValue]}>
                   {metricName}: {selectedValue === undefined ? '—' : formatValue(selectedValue)}
                 </ThemedText>
               </View>
               {comparison && (
                 <View style={styles.tooltipRow}>
                   <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
-                  <ThemedText type="caption" style={[styles.tooltipText, styles.tooltipValue]}>
+                  <ThemedText type="caption" style={[dynamicStyles.tooltipText, styles.tooltipValue]}>
                     {comparison.metricName}: {selectedComparisonLabel}
                   </ThemedText>
                 </View>
@@ -808,7 +873,7 @@ function MetricTrendChartContent({
 
       <View style={styles.legend}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: colors.primary }]} />
+          <View style={[styles.legendDot, { backgroundColor: lineColor }]} />
           <ThemedText type="caption">
             {metricName}
             {unit ? ` (${unit})` : ''}
@@ -822,6 +887,17 @@ function MetricTrendChartContent({
               {comparison.metricName}
               {comparison.unit ? ` (${comparison.unit})` : ''}
             </ThemedText>
+          </View>
+        )}
+        {selectedLifeStyleFilter && (
+          <View style={styles.lifeStyleFilterChip}>
+            <ThemedText type="caption">{t(`common:lifeStyle.items.${selectedLifeStyleFilter.id}.shortName`)}</ThemedText>
+            <ThemedText type="caption"> – {t(selectedLifeStyleFilter.value ? 'common:filter.yes' : 'common:filter.no')}</ThemedText>
+            <CloseButton
+              onPress={() => setSelectedLifeStyleFilter(undefined)}
+              accessibilityLabel={t('trendChart.clearLifeStyleFilter')}
+              style={styles.lifeStyleFilterCloseButton}
+            />
           </View>
         )}
       </View>
@@ -848,12 +924,19 @@ function MetricTrendChartContent({
                       cx={x}
                       cy={12}
                       r={date === lifeStyleDate ? 5 : 4}
-                      fill={date === lifeStyleDate ? '#c4b5fd' : '#afa2ff'}
+                      fill={date === lifeStyleDate ? lifeStyleChartColors.highlight : lifeStyleChartColors.marker}
                       opacity={0.25 + 0.75 * Math.min(count / Object.keys(LIFE_STYLE_ITEMS).length, 1)}
                     />
                   );
                 })}
               </Svg>
+              <View
+                testID="metric-chart-lifestyle-touch-area"
+                style={StyleSheet.absoluteFill}
+                onStartShouldSetResponder={() => true}
+                onResponderGrant={event => selectDateAtX(event.nativeEvent.locationX)}
+                onResponderMove={event => selectDateAtX(event.nativeEvent.locationX)}
+              />
             </View>
           </View>
 
@@ -862,7 +945,7 @@ function MetricTrendChartContent({
             style={[styles.lifeStyleDetails, { backgroundColor: colors.cardBackground, borderColor: colors.borderLight }]}
           >
             <View style={styles.lifeStyleDetailHeader}>
-              <IconSymbol name="book" size={40} color="#afa2ff" />
+              <IconSymbol name="book" size={40} color={lifeStyleChartColors.marker} />
               <View style={styles.lifeStyleDetailLabel}>
                 <ThemedText type="defaultSemiBold">{t('trendChart.lifeStyleLog')}</ThemedText>
                 <ThemedText type="caption" style={{ color: colors.textMuted }}>
@@ -871,25 +954,94 @@ function MetricTrendChartContent({
               </View>
             </View>
             <View style={[styles.lifeStyleDivider, { backgroundColor: colors.borderLight }]} />
-            {selectedLifeStyleEntries.length === 0 && (
+            {selectedLifeStyleIds.length === 0 ? (
               <ThemedText type="caption" style={{ color: colors.textMuted }}>
                 {t('trendChart.noLifeStyleEntries')}
               </ThemedText>
-            )}
-            {selectedLifeStyleEntries.map(([id, entry]) => (
-              <View key={id} style={styles.lifeStyleDetailRow}>
-                <ThemedText type="caption" style={styles.lifeStyleDetailLabel}>
-                  {t(`common:lifeStyle.items.${id}`)}
-                </ThemedText>
-                <ThemedText type="defaultSemiBold">{t(entry?.value ? 'common:filter.yes' : 'common:filter.no')}</ThemedText>
+            ) : (
+              <View style={styles.lifeStyleDetailRows}>
+                {selectedLifeStyleIds.map(id => {
+                  const value = lifeStyleDay[id]?.value === true;
+                  const selected = isLifeStyleFilterSelected(id, value);
+                  const name = t(`common:lifeStyle.items.${id}.name`);
+                  const answer = t(value ? 'common:filter.yes' : 'common:filter.no');
+                  return (
+                    <View key={id} style={[styles.lifeStyleDetailRow, selected && styles.selectedLifeStyleDetailRow]}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${name}, ${answer}`}
+                        accessibilityState={{ selected }}
+                        onPress={() => toggleLifeStyleFilter(id, value)}
+                        style={styles.lifeStyleDetailSelection}
+                      >
+                        <LifeStyleFactorTitle name={name} onInfoPress={() => setLifeStyleInfoFactor(id)} />
+                        <ThemedText type="defaultSemiBold">{answer}</ThemedText>
+                      </Pressable>
+                    </View>
+                  );
+                })}
               </View>
-            ))}
+            )}
+            {periodLifeStyleFilters.length > 0 && (
+              <>
+                <View style={[styles.lifeStyleDivider, { backgroundColor: colors.borderLight }]} />
+                <Collapsible
+                  initialCollapsed
+                  title={t('trendChart.periodLifeStyleFactors')}
+                  titleType="caption"
+                  chevronPosition="right"
+                  headingStyle={styles.otherLifeStyleHeading}
+                  contentStyle={styles.otherLifeStyleRows}
+                >
+                  {periodLifeStyleFilters.map(({ id, answers }) => {
+                    const name = t(`common:lifeStyle.items.${id}.shortName`);
+                    return (
+                      <View key={id} style={styles.otherLifeStyleRow}>
+                        <LifeStyleFactorTitle name={name} onInfoPress={() => setLifeStyleInfoFactor(id)} />
+                        {answers.map(({ value, count }) => {
+                          const disabled = count === 0;
+                          const selected = !disabled && isLifeStyleFilterSelected(id, value);
+                          const mutedText = disabled && dynamicStyles.subtitleText;
+                          const answer = t(value ? 'common:filter.yes' : 'common:filter.no');
+                          const days = t('trendChart.lifeStyleDayCount', { count });
+                          return (
+                            <Pressable
+                              key={String(value)}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${name}, ${answer}, ${days}`}
+                              accessibilityState={{ selected, disabled }}
+                              disabled={disabled}
+                              onPress={() => toggleLifeStyleFilter(id, value)}
+                              style={[
+                                styles.lifeStyleDayCountChip,
+                                selected && styles.selectedLifeStyleDayCountChip,
+                                disabled && styles.disabledLifeStyleDayCountChip,
+                              ]}
+                            >
+                              <ThemedText type="caption" style={[styles.lifeStyleDayCountAnswer, mutedText]}>
+                                {answer}
+                              </ThemedText>
+                              <ThemedText type="caption" style={mutedText}>
+                                {days}
+                              </ThemedText>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    );
+                  })}
+                </Collapsible>
+              </>
+            )}
           </View>
         </>
       )}
 
       {!!onViewRegisteredValues && (
         <AppButton onPress={onViewRegisteredValues} title={t('trendChart.viewRegisteredValues')} variant="secondary" style={styles.ctaButton} />
+      )}
+      {lifeStyleInfoFactor && (
+        <LifeStyleFactorBottomSheet factor={lifeStyleInfoFactor} onClose={() => setLifeStyleInfoFactor(undefined)} />
       )}
     </View>
   );
@@ -899,12 +1051,56 @@ const styles = StyleSheet.create({
   lifeStyleDetails: { marginTop: 8, borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
   lifeStyleDetailHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   lifeStyleDivider: { height: StyleSheet.hairlineWidth, marginVertical: 4 },
-  lifeStyleDetailRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  lifeStyleDetailRows: { gap: 2 },
+  lifeStyleDetailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    borderRadius: 6,
+  },
+  lifeStyleDetailSelection: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  selectedLifeStyleDetailRow: {
+    backgroundColor: lifeStyleChartColors.selectedRow,
+    borderColor: lifeStyleChartColors.marker,
+  },
+  otherLifeStyleHeading: { minHeight: 44 },
+  otherLifeStyleRows: { marginLeft: 0, gap: 8 },
+  otherLifeStyleRow: { minHeight: 44, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  lifeStyleDayCountChip: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: lifeStyleChartColors.selectedRow,
+    borderWidth: 1,
+    borderRadius: 12,
+    width: 76,
+    minHeight: 48,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  selectedLifeStyleDayCountChip: {
+    backgroundColor: lifeStyleChartColors.selectedRow,
+    borderColor: lifeStyleChartColors.marker,
+  },
+  disabledLifeStyleDayCountChip: {
+    borderColor: lifeStyleChartColors.disabledChipBorder,
+  },
+  lifeStyleDayCountAnswer: { fontWeight: '700' },
+  lifeStyleFilterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: lifeStyleChartColors.selectedRow,
+    borderRadius: 14,
+    paddingLeft: 8,
+  },
+  lifeStyleFilterCloseButton: { width: 28, height: 28 },
   lifeStyleDetailLabel: { flex: 1 },
   lifeStyleRow: { height: 24, marginTop: 8, position: 'relative' },
   lifeStyleIcon: { position: 'absolute', left: 0, top: 4 },
   lifeStyleTrack: { marginLeft: CHART_FRAME_OFFSET },
-  tooltipText: { color: '#FFFFFF' },
   tooltipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tooltipValue: { flexShrink: 1 },
   tooltip: { position: 'absolute', top: 8, left: 8, maxWidth: '85%', borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
@@ -994,7 +1190,7 @@ const styles = StyleSheet.create({
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
     marginTop: 8,
   },

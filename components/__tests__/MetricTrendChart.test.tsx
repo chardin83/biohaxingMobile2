@@ -1,10 +1,32 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import React from 'react';
 
 import { MetricTrendChart, type MetricTrendOption } from '../metrics/MetricTrendChart';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { value?: number }) => key === 'trendChart.periodAverage' ? `Period average: ${options?.value}` : key === 'glycemic_index.coverage' ? `Coverage: ${options?.value}%` : key }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light, dark: false }) }));
+jest.mock('@gorhom/bottom-sheet', () => {
+  const mockReact = require('react');
+  const { View } = require('react-native');
+  return {
+    BottomSheetModal: mockReact.forwardRef(({ children }: React.PropsWithChildren, ref: React.Ref<unknown>) => {
+      const [visible, setVisible] = mockReact.useState(false);
+      mockReact.useImperativeHandle(ref, () => ({ present: () => setVisible(true) }));
+      return visible ? mockReact.createElement(View, null, children) : null;
+    }),
+    BottomSheetScrollView: View,
+  };
+});
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { value?: number; count?: number; factor?: string }) => {
+      if (key === 'trendChart.periodAverage') return `Period average: ${options?.value}`;
+      if (key === 'glycemic_index.coverage') return `Coverage: ${options?.value}%`;
+      if (key === 'trendChart.lifeStyleDayCount') return options?.count === 1 ? '1 day' : `${options?.count} days`;
+      if (key === 'lifeStyle.aboutFactor') return `About ${options?.factor}`;
+      return key;
+    },
+  }),
+}));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/AppButton', () => () => null);
 jest.mock('@/app/context/StorageContext', () => ({
@@ -13,7 +35,10 @@ jest.mock('@/app/context/StorageContext', () => ({
       dimmedLights: { value: true }, calmActivity: { value: false }, reducedScreens: { value: true },
     },
     [new Date(Date.now() - 86400000).toISOString().slice(0, 10)]: { dimmedLights: { value: false } },
-    '2000-01-01': { dimmedLights: { value: true } },
+    [new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10)]: { dimmedLights: { value: true }, caffeine: { value: true } },
+    [new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10)]: { caffeine: { value: true } },
+    [new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10)]: { caffeine: { value: false } },
+    '2000-01-01': { dimmedLights: { value: true }, alcohol: { value: true }, caffeine: { value: true } },
   } }),
 }));
 jest.mock('react-native-paper', () => {
@@ -114,7 +139,6 @@ it('draws comparison data on the shared time axis with a separate right scale', 
 });
 
 it('shows both series for the touched day in one tooltip and updates while dragging', async () => {
-  const { within } = require('@testing-library/react-native');
   const screen = render(<MetricTrendChart data={options[0].data} metricName="HRV" unit="ms" comparison={{
     data: [{ date: yesterday, value: 480 }], metricName: 'Sleep', color: 'blue', valueFormatter: value => `${value / 60}h`,
   }} />);
@@ -127,9 +151,9 @@ it('shows both series for the touched day in one tooltip and updates while dragg
   expect(tooltip.getByText('HRV: 40 ms')).toBeTruthy();
   expect(tooltip.getByText('Sleep: 8h')).toBeTruthy();
   const lifeStyleDetails = within(screen.getByTestId('metric-chart-lifestyle-details'));
-  expect(lifeStyleDetails.getByText('common:lifeStyle.items.dimmedLights')).toBeTruthy();
+  expect(lifeStyleDetails.getByText('common:lifeStyle.items.dimmedLights.name')).toBeTruthy();
   expect(lifeStyleDetails.getByText('common:filter.no')).toBeTruthy();
-  expect(lifeStyleDetails.queryByText('common:lifeStyle.items.calmActivity')).toBeNull();
+  expect(lifeStyleDetails.queryByText('common:lifeStyle.items.calmActivity.name')).toBeNull();
   fireEvent(touchArea, 'responderMove', { nativeEvent: { locationX: 248 } });
   expect(tooltip.getByText('HRV: 45 ms')).toBeTruthy();
   expect(tooltip.getByText('Sleep: —')).toBeTruthy();
@@ -137,7 +161,104 @@ it('shows both series for the touched day in one tooltip and updates while dragg
   expect(tooltip.getByText('HRV: —')).toBeTruthy();
   expect(lifeStyleDetails.getByText('trendChart.noLifeStyleEntries')).toBeTruthy();
   fireEvent.press(screen.getByTestId(`lifestyle-dot-${today}`));
-  expect(lifeStyleDetails.getByText('common:lifeStyle.items.calmActivity')).toBeTruthy();
+  expect(lifeStyleDetails.getByText('common:lifeStyle.items.calmActivity.name')).toBeTruthy();
+
+  const lifeStyleTrack = screen.getByTestId('metric-chart-lifestyle-touch-area');
+  fireEvent(lifeStyleTrack, 'responderGrant', { nativeEvent: { locationX: screen.getByTestId(`lifestyle-dot-${yesterday}`).props.cx } });
+  expect(tooltip.getByText('HRV: 40 ms')).toBeTruthy();
+  expect(lifeStyleDetails.getByText('common:filter.no')).toBeTruthy();
+  fireEvent(lifeStyleTrack, 'responderMove', { nativeEvent: { locationX: screen.getByTestId(`lifestyle-dot-${today}`).props.cx } });
+  expect(tooltip.getByText('HRV: 45 ms')).toBeTruthy();
+  expect(lifeStyleDetails.getByText('common:lifeStyle.items.calmActivity.name')).toBeTruthy();
+});
+
+it('highlights every visible yes day for the selected lifestyle row and toggles off', async () => {
+  const screen = render(<MetricTrendChart data={options[0].data} metricName="HRV" unit="ms" />);
+  const { View } = require('react-native');
+  await waitFor(() => expect(screen.UNSAFE_getAllByType(View).some(node => node.props.onLayout)).toBe(true));
+  fireEvent(screen.UNSAFE_getAllByType(View).find(node => node.props.onLayout)!, 'layout', { nativeEvent: { layout: { width: 256 } } });
+
+  const row = screen.getByText('common:lifeStyle.items.dimmedLights.name');
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  fireEvent.press(row);
+  expect(screen.getByText('common:lifeStyle.items.dimmedLights.shortName')).toBeTruthy();
+  expect(screen.getByTestId(`lifestyle-highlight-${today}`)).toBeTruthy();
+  expect(screen.getByTestId(`lifestyle-highlight-${twoDaysAgo}`)).toBeTruthy();
+  expect(screen.queryByTestId(`lifestyle-highlight-${yesterday}`)).toBeNull();
+  expect(screen.queryByTestId('lifestyle-highlight-2000-01-01')).toBeNull();
+
+  fireEvent.press(screen.getByRole('button', { name: 'trendChart.clearLifeStyleFilter' }));
+  expect(screen.queryByText('common:lifeStyle.items.dimmedLights.shortName')).toBeNull();
+  expect(screen.queryByTestId(`lifestyle-highlight-${today}`)).toBeNull();
+
+  fireEvent.press(row);
+  fireEvent.press(row);
+  expect(screen.queryByText('common:lifeStyle.items.dimmedLights.shortName')).toBeNull();
+  expect(screen.queryByTestId(`lifestyle-highlight-${today}`)).toBeNull();
+});
+
+it('lets the user pick a lifestyle filter from another day in the displayed period', async () => {
+  const screen = render(<MetricTrendChart data={options[0].data} metricName="HRV" />);
+  const { View } = require('react-native');
+  await waitFor(() => expect(screen.UNSAFE_getAllByType(View).some(node => node.props.onLayout)).toBe(true));
+  fireEvent(screen.UNSAFE_getAllByType(View).find(node => node.props.onLayout)!, 'layout', { nativeEvent: { layout: { width: 256 } } });
+
+  const expandable = screen.getByRole('button', { name: 'trendChart.periodLifeStyleFactors' });
+  expect(screen.queryByText('common:lifeStyle.items.caffeine.shortName')).toBeNull();
+  fireEvent.press(expandable);
+  expect(screen.getByText('common:lifeStyle.items.dimmedLights.shortName')).toBeTruthy();
+  expect(screen.getByText('common:lifeStyle.items.calmActivity.shortName')).toBeTruthy();
+  expect(screen.queryByText('common:lifeStyle.items.alcohol.shortName')).toBeNull();
+  const yesRow = screen.getByRole('button', { name: 'common:lifeStyle.items.caffeine.shortName, common:filter.yes, 2 days' });
+  const noRow = screen.getByRole('button', { name: 'common:lifeStyle.items.caffeine.shortName, common:filter.no, 1 day' });
+  const fourDaysAgo = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10);
+  fireEvent.press(screen.getByText('common:lifeStyle.items.caffeine.shortName'));
+  expect(screen.queryByTestId(`lifestyle-highlight-${fourDaysAgo}`)).toBeNull();
+  expect(yesRow.props.accessibilityState.selected).toBe(false);
+  fireEvent.press(yesRow);
+
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+  expect(screen.getByTestId(`lifestyle-highlight-${twoDaysAgo}`)).toBeTruthy();
+  expect(screen.queryByTestId(`lifestyle-highlight-${fourDaysAgo}`)).toBeNull();
+  expect(expandable.props.accessibilityState.expanded).toBe(true);
+  expect(yesRow.props.accessibilityState.selected).toBe(true);
+  const zeroDayChip = screen.getByRole('button', { name: 'common:lifeStyle.items.calmActivity.shortName, common:filter.yes, 0 days' });
+  expect(zeroDayChip).toBeDisabled();
+  expect(within(zeroDayChip).getByText('0 days')).toBeTruthy();
+  fireEvent.press(zeroDayChip);
+  expect(yesRow.props.accessibilityState.selected).toBe(true);
+  expect(within(yesRow).getByText('common:filter.yes')).toHaveStyle({ fontWeight: '700' });
+  expect(within(yesRow).getByText('2 days')).toBeTruthy();
+  expect(within(noRow).getByText('common:filter.no')).toHaveStyle({ fontWeight: '700' });
+  expect(within(noRow).getByText('1 day')).toBeTruthy();
+  fireEvent.press(noRow);
+  expect(noRow.props.accessibilityState.selected).toBe(true);
+  expect(screen.getByTestId(`lifestyle-highlight-${fourDaysAgo}`)).toBeTruthy();
+  expect(screen.queryByTestId(`lifestyle-highlight-${twoDaysAgo}`)).toBeNull();
+  fireEvent.press(expandable);
+  expect(screen.getByText('common:lifeStyle.items.caffeine.shortName')).toBeTruthy();
+  expect(expandable.props.accessibilityState.expanded).toBe(false);
+});
+
+it.each([
+  { expand: false, label: 'common:lifeStyle.items.dimmedLights.name', factor: 'dimmedLights' },
+  { expand: true, label: 'common:lifeStyle.items.caffeine.shortName', factor: 'caffeine' },
+])('opens inline factor information for $factor without selecting a chart filter', async ({ expand, label, factor }) => {
+  const screen = render(<MetricTrendChart data={options[0].data} metricName="HRV" />);
+  const { View } = require('react-native');
+  await waitFor(() => expect(screen.UNSAFE_getAllByType(View).some(node => node.props.onLayout)).toBe(true));
+  fireEvent(screen.UNSAFE_getAllByType(View).find(node => node.props.onLayout)!, 'layout', { nativeEvent: { layout: { width: 256 } } });
+  if (expand) fireEvent.press(screen.getByRole('button', { name: 'trendChart.periodLifeStyleFactors' }));
+  const stopPropagation = jest.fn();
+  const info = expand
+    ? screen.getByRole('button', { name: `About ${label}` })
+    : within(screen.getByRole('button', { name: `${label}, common:filter.yes` })).getByText('ⓘ');
+  fireEvent.press(info, { stopPropagation });
+  expect(stopPropagation).toHaveBeenCalled();
+  expect(screen.getByText(`lifeStyle.items.${factor}.description`)).toBeTruthy();
+  expect(screen.getByText('lifeStyle.whyLogged')).toBeTruthy();
+  expect(screen.getByText(`lifeStyle.items.${factor}.loggingReason`)).toBeTruthy();
+  expect(screen.queryAllByTestId(/^lifestyle-highlight-/)).toHaveLength(0);
 });
 
 it('allows inspecting a single registered value without a comparison', async () => {
