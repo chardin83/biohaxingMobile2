@@ -160,7 +160,7 @@ export function MetricValuesTableSection({
           {formatEntrySource(entry, t)}
         </ThemedText>
         {(onEditEntry || onDeleteEntry) && (
-          <ThemedText type="default" style={[styles.icon, { color: colors.textLight || '#888' }]}>
+          <ThemedText type="default" style={[styles.icon, { color: colors.textLight }]}>
             ⋮
           </ThemedText>
         )}

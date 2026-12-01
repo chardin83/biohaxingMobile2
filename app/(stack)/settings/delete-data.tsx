@@ -594,7 +594,4 @@ const styles = StyleSheet.create({
   deleteButtonDisabled: {
     opacity: 0.45,
   },
-  deleteButtonText: {
-    color: '#fff',
-  },
 });

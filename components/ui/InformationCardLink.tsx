@@ -80,7 +80,7 @@ export function InformationCardLink({
   const sheetItems = selectedRow?.items ?? items;
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const renderBackdrop = useCallback(
     (props: React.ComponentProps<typeof BottomSheetBackdrop>) => (
       <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />

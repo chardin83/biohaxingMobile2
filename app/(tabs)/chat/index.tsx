@@ -47,10 +47,7 @@ export default function ChatWithGPT4o(): JSX.Element {
   const dot2Anim = useRef(new Animated.Value(0.4)).current;
   const dot3Anim = useRef(new Animated.Value(0.4)).current;
 
-  const parsedSupplements = React.useMemo(
-    () => (supplements ? (JSON.parse(supplements) as string[]) : []),
-    [supplements]
-  );
+  const parsedSupplements = React.useMemo(() => (supplements ? (JSON.parse(supplements) as string[]) : []), [supplements]);
 
   const tabBarHeight = useBottomTabBarHeight();
   const isKeyboardVisible = useKeyboardVisible();
@@ -102,11 +99,7 @@ export default function ChatWithGPT4o(): JSX.Element {
         );
       };
 
-      const animation = Animated.parallel([
-        createPulse(dot1Anim, 0),
-        createPulse(dot2Anim, 150),
-        createPulse(dot3Anim, 300),
-      ]);
+      const animation = Animated.parallel([createPulse(dot1Anim, 0), createPulse(dot2Anim, 150), createPulse(dot3Anim, 300)]);
 
       animation.start();
 
@@ -284,8 +277,6 @@ export default function ChatWithGPT4o(): JSX.Element {
       {showBackButton && <BackButton onPress={handleBack} />}
       <KeyboardAvoidingView style={[styles.container, { backgroundColor: colors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={globalStyles.flex1}>
-
-
           {/* Visa XP-indikator om vi har tip-kontext */}
           {tipContext && (
             <View style={[styles.xpIndicator, { borderColor: colors.accentWeak, backgroundColor: colors.accentWeak }]}>
@@ -304,10 +295,7 @@ export default function ChatWithGPT4o(): JSX.Element {
               isNearBottom.current = distanceFromBottom < 100;
             }}
             scrollEventThrottle={400}
-            contentContainerStyle={[
-              styles.scrollContentContainer,
-              { paddingBottom: tabBarHeight + 80, paddingTop: paddingTopValue }
-            ]}
+            contentContainerStyle={[styles.scrollContentContainer, { paddingBottom: tabBarHeight + 80, paddingTop: paddingTopValue }]}
           >
             {!PREMIUM && <CoachOverview remaining={remaining} total={total} onDiscoverPremium={() => premiumRef.current?.present()} />}
             {messages.map(msg => (
@@ -329,7 +317,9 @@ export default function ChatWithGPT4o(): JSX.Element {
 
             {loading && (
               <View style={[styles.messageBubble, styles.assistantBubble, { backgroundColor: colors.assistantBubble }]}>
-                <ThemedText type="label" uppercase style={{ color: colors.textLight }}>{t('common:chat.assistantName')}:</ThemedText>
+                <ThemedText type="label" uppercase style={{ color: colors.textLight }}>
+                  {t('common:chat.assistantName')}:
+                </ThemedText>
                 <View style={styles.typingIndicator}>
                   <Animated.View style={[styles.typingDot, { opacity: dot1Anim, backgroundColor: colors.primary }]} />
                   <Animated.View style={[styles.typingDot, { opacity: dot2Anim, backgroundColor: colors.primary }]} />
@@ -346,7 +336,7 @@ export default function ChatWithGPT4o(): JSX.Element {
                 onChangeText={setInput}
                 placeholder="Skriv en fråga..."
                 containerStyle={styles.input}
-                multilineInput 
+                multilineInput
                 onFocus={() => {
                   setTimeout(() => {
                     scrollRef.current?.scrollToEnd({ animated: true });
@@ -417,13 +407,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingVertical: 1,
-  },
-  iconWrapperAdjusted: {
-    width: 36,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#000',
   },
   sendIcon: {
     padding: 6,

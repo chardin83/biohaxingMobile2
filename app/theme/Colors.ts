@@ -16,7 +16,7 @@ export const lifeStyleChartColors = {
   highlight: '#c4b5fd',
   selectedRow: 'rgba(196, 181, 253, 0.28)',
   disabledChipBorder: 'rgba(128, 128, 128, 0.18)',
-} as const;
+};
 
 const goldenGlowButtonFilled = {
   gradient: ['#FFE579', '#FFBA55', '#D7823D'],
@@ -47,7 +47,7 @@ export const levelUpShieldColors = {
   stars: '#ffec81',
 } as const;
 
-export const Colors = {
+const palettes = {
   light: {
     dashboardSync: {
       accent: 'rgba(0,191,174,0.95)',
@@ -61,6 +61,8 @@ export const Colors = {
     },
     text: '#11181C',
     background: 'rgba(248,245,240,1)',
+    card: '#FFFFFF',
+    notification: '#FF3B30',
     modalBackground: 'rgba(255,250,240,1)',
     tint: tintColorLight,
     //tabIconDefault: '#687076',
@@ -187,6 +189,7 @@ export const Colors = {
     cardBackground: 'rgba(252, 239, 225, 0.6)', // Transparent card bakgrund
     chartTooltipBackground: 'rgba(252, 239, 225, 0.95)',
     macros: macroColors,
+    lifeStyleIcon: lifeStyleChartColors.marker,
     lifeStyleNotice: {
       backgroundColor: lifeStyleChartColors.selectedRow,
       borderColor: lifeStyleChartColors.marker,
@@ -200,6 +203,7 @@ export const Colors = {
     goldenGlowButtonBackground: 'rgba(255, 246, 231, 0.92)',
     goldenGlowButtonGlow: 'rgba(255, 170, 60, 0.9)',
     goldenGlowButtonFilled,
+    spark: '#ffd17a',
     aiPlan: {
       goalSurface: 'rgba(255, 253, 247, 0.65)',
       goalBorder: 'rgba(113, 80, 46, 0.28)',
@@ -286,6 +290,8 @@ export const Colors = {
     },
     text: '#ECEDEE',
     background: '#001326',
+    card: '#121212',
+    notification: '#FF453A',
     modalBackground: '#122033',
     tint: tintColorDark,
     icon: '#2fe0c5',
@@ -323,6 +329,7 @@ export const Colors = {
     buttonGlow: '#00ffffcc',
     buttonTextGlow: '#00ffff88',
     assistantBubble: '#2C2C2C',
+    userBubble: 'transparent',
     delete: '#FF3B30',
     error: '#FF3B30',
     readinessRed: 'rgba(255,120,100,0.95)', // Lägg till denna rad
@@ -409,6 +416,7 @@ export const Colors = {
     cardBackground: 'rgba(255,255,255,0.06)', // Transparent card bakgrund
     chartTooltipBackground: 'rgba(255,255,255,0.16)',
     macros: macroColors,
+    lifeStyleIcon: lifeStyleChartColors.marker,
     lifeStyleNotice: {
       backgroundColor: 'rgba(196, 181, 253, 0.06)',
       borderColor: 'rgba(198, 154, 244, 0.72)',
@@ -421,6 +429,7 @@ export const Colors = {
     goldenGlowButtonBackground: 'rgba(11, 16, 33, 0.9)',
     goldenGlowButtonGlow: 'rgba(255, 180, 80, 0.8)',
     goldenGlowButtonFilled,
+    spark: '#ffd17a',
     aiPlan: {
       goalSurface: 'rgba(133, 161, 211, 0.13)',
       goalBorder: 'rgba(163, 188, 229, 0.36)',
@@ -495,3 +504,5 @@ export const Colors = {
     checkboxUncheckedBorder: 'rgba(255,255,255,0.35)',
   },
 };
+
+export const Colors: Record<'light' | 'dark', typeof palettes.light> = palettes;

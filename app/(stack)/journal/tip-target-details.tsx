@@ -505,7 +505,7 @@ const getRouteString = (value: string | string[] | undefined, fallback = ''): st
 export default function TipTargetDetailsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const { t, i18n } = useTranslation();
   const supplementMap = useSupplementMap();
   const foodAmountBottomSheetRef = useRef<ProductAmountBottomSheetRef>(null);

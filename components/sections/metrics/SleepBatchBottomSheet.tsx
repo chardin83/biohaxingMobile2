@@ -31,7 +31,7 @@ export function SleepBatchBottomSheet({
   handleCloseSleepBatchSheet,
 }: Readonly<SleepBatchBottomSheetProps>) {
   const { t } = useTranslation();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const [sleepBatchNotes, setSleepBatchNotes] = React.useState('');
   const [sleepBatchWakeTime, setSleepBatchWakeTime] = React.useState(() => {
     const next = new Date();

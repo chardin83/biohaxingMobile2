@@ -25,7 +25,7 @@ const NutritionAnalysisBottomSheet = forwardRef<BottomSheetModal, NutritionAnaly
   ({ image, ingredients = null, catalogIngredients = [], isAnalyzing = true }, ref) => {
     const { t } = useTranslation();
     const { colors } = useTheme();
-    const sheetDesign = useBottomSheetDesign(colors);
+    const sheetDesign = useBottomSheetDesign();
 
     const { top } = useSafeAreaInsets();
     const [catalogExpanded, setCatalogExpanded] = useState(false);

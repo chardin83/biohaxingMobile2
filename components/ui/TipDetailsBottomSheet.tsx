@@ -1,5 +1,4 @@
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
@@ -13,10 +12,9 @@ import { useBottomSheetDesign } from './BottomSheetDesign';
 
 export default function TipDetailsBottomSheet({ tipId, onDismiss }: { tipId: string | null; onDismiss: () => void }) {
   const sheetRef = useRef<BottomSheetModal>(null);
-  const { colors } = useTheme();
   const { t } = useTranslation(['common', 'tips']);
   const insets = useSafeAreaInsets();
-  const design = useBottomSheetDesign(colors);
+  const design = useBottomSheetDesign();
   const tip = tips.find(item => item.id === tipId);
   const backdrop = useCallback(
     (props: React.ComponentProps<typeof BottomSheetBackdrop>) => (

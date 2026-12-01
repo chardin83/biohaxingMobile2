@@ -22,7 +22,7 @@ const times = [
 export default function OnboardingSupplements() {
   const { t } = useTranslation('common');
   const router = useRouter();
-  const { colors, dark } = useTheme();
+  const { colors } = useTheme();
   const { addSupplementPlan, setOnboardingStep, userProfile } = useStorage();
   const supplements = useSupplements()
     .slice()
@@ -84,15 +84,14 @@ export default function OnboardingSupplements() {
       setIndex(index - 1);
     } else setStage('times');
   };
-  const headingColor = dark ? colors.textWhite : colors.text;
   const totalSteps = userProfile.trackMacros ? 9 : 7;
   const title =
     stage === 'times' ? (
-      <Text style={{ color: headingColor }}>
+      <Text style={{ color: colors.text }}>
         {t('onboarding.supplementTimesLead')} <Text style={{ color: colors.primaryText }}>{t('onboarding.supplementsAccent')}</Text>
       </Text>
     ) : (
-      <Text style={{ color: headingColor }}>
+      <Text style={{ color: colors.text }}>
         {t('onboarding.selectSupplementsLead')} <Text style={{ color: colors.primaryText }}>{t('onboarding.supplementsWord')}</Text>
         {'\n'}
         <Text>{t('onboarding.supplementsForTime', { time: t(`onboarding.${active?.key}`) })}</Text>
@@ -112,7 +111,7 @@ export default function OnboardingSupplements() {
         contentContainerStyle={styles.container}
       >
         <View style={styles.question}>
-          <Text accessibilityRole="header" style={[styles.title, { color: headingColor }]}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
             {t('onboarding.supplementsLead')} <Text style={{ color: colors.primaryText }}>{t('onboarding.supplementsAccent')}</Text>
           </Text>
           <Text style={[styles.description, { color: colors.text }]}>{t('onboarding.supplementsDescription')}</Text>
@@ -223,7 +222,7 @@ const styles = StyleSheet.create({
   searchInput: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, fontSize: 16, marginTop: 20, marginBottom: 16 },
   container: { paddingHorizontal: 20, paddingBottom: 140 },
   question: { marginTop: 48 },
-  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20, color: '#FFFFFF' },
+  title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
   description: { fontSize: 16, lineHeight: 24, marginBottom: 28 },
   answers: { gap: 24 },
   answer: { gap: 8 },

@@ -99,7 +99,7 @@ export default function RootLayout() {
                             headerStyle: {
                               backgroundColor: 'transparent',
                             },
-                            headerTintColor: '#fff',
+                            headerTintColor: theme.colors.textWhite,
                             headerTitleStyle: {
                               fontWeight: 'bold',
                             },

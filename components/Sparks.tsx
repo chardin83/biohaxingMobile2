@@ -1,3 +1,4 @@
+import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 
@@ -6,10 +7,11 @@ const randomForAnimation = () => Math.random(); // NOSONAR: Non-security animati
 
 type SparkProps = {
   id: number;
+  color: string;
   onComplete: (id: number) => void;
 };
 
-const Spark: React.FC<SparkProps> = ({ id, onComplete }) => {
+const Spark: React.FC<SparkProps> = ({ id, color, onComplete }) => {
   const opacity = useRef(new Animated.Value(1)).current;
   const positionY = useRef(new Animated.Value(0)).current;
 
@@ -54,6 +56,7 @@ const Spark: React.FC<SparkProps> = ({ id, onComplete }) => {
       style={[
         styles.spark,
         {
+          backgroundColor: color,
           opacity,
           left: horizontalFraction * width,
           transform: [{ translateY: positionY }, { translateX: offsetX }, { scale }],
@@ -64,6 +67,7 @@ const Spark: React.FC<SparkProps> = ({ id, onComplete }) => {
 };
 
 const Sparks: React.FC<{ behindContent?: boolean }> = ({ behindContent = false }) => {
+  const { colors } = useTheme();
   const [sparkList, setSparkList] = useState<number[]>([0, 1, 2, 3, 4, 5]);
   const nextSparkId = useRef(6);
 
@@ -84,7 +88,7 @@ const Sparks: React.FC<{ behindContent?: boolean }> = ({ behindContent = false }
   return (
     <View style={[styles.overlay, !behindContent && styles.foreground]} pointerEvents="none">
       {sparkList.map(id => (
-        <Spark key={id} id={id} onComplete={removeSpark} />
+        <Spark key={id} id={id} color={colors.spark} onComplete={removeSpark} />
       ))}
     </View>
   );
@@ -103,7 +107,6 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#ffd17a',
   },
 });
 

@@ -23,7 +23,7 @@ interface BarcodeInfoBottomSheetProps {
 const BarcodeInfoBottomSheet = forwardRef<BottomSheetModal, BarcodeInfoBottomSheetProps>(({ onContinue, onUsePhotoAnalysis, onDontShowAgainChange }, ref) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
 
   const snapPoints = useMemo(() => ['70%'], []);
 

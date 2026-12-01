@@ -1,5 +1,4 @@
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -23,10 +22,9 @@ type Props = {
 };
 
 const SaveMultivitaminBottomSheet: React.FC<Props> = ({ supplements, multivitamin, onSave, onCancel }) => {
-  const { colors } = useTheme();
   const { t } = useTranslation();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const [name, setName] = useState(multivitamin?.name ?? '');
   const [components, setComponents] = useState(supplements);
   const [editingSupplement, setEditingSupplement] = useState<Supplement | null>(null);

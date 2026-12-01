@@ -20,7 +20,7 @@ interface FoodPickerBottomSheetProps {
 const FoodPickerBottomSheet = forwardRef<BottomSheetModal, FoodPickerBottomSheetProps>(({ onSelect }, ref) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const [query, setQuery] = useState('');
 
   const snapPoints = useMemo(() => ['85%'], []);

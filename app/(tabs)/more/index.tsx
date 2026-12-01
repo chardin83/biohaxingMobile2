@@ -139,7 +139,7 @@ export default function SettingsPage() {
             key: 'lifeStyle',
             title: t('common:lifeStyle.title'),
             iconName: 'book',
-            iconColor: '#afa2ff',
+            iconColor: colors.lifeStyleIcon,
             onPress: () => router.push('/(stack)/lifestyle'),
           },
           {

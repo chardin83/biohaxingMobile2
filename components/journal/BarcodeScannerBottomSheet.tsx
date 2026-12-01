@@ -18,7 +18,7 @@ interface BarcodeScannerBottomSheetProps {
 const BarcodeScannerBottomSheet = forwardRef<BottomSheetModal, BarcodeScannerBottomSheetProps>(({ onProductFound }, ref) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const [manualBarcode, setManualBarcode] = useState('');
 
   const [permission, requestPermission] = useCameraPermissions();

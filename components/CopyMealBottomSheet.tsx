@@ -32,7 +32,7 @@ const CopyMealBottomSheet: React.FC<CopyMealBottomSheetProps> = ({
   handleCopyMeal,
   roundToOneDecimal,
 }) => {
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
 
   return (
     <BottomSheetModal

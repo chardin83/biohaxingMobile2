@@ -1,5 +1,4 @@
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet } from 'react-native';
@@ -33,9 +32,8 @@ type Props = Readonly<{
 
 export default function CreateTimeSlotBottomSheet({ visible, onClose, onCreate, initialName = '', initialTime, onDelete, children }: Props) {
   const { t } = useTranslation('common');
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const design = useBottomSheetDesign(colors);
+  const design = useBottomSheetDesign();
   const sheetRef = React.useRef<BottomSheetModal>(null);
   const showDeleteButton = Boolean(initialName) && onDelete !== undefined;
   const wasVisible = React.useRef(false);

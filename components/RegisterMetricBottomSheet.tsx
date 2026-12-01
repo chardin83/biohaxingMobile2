@@ -167,7 +167,7 @@ export function RegisterMetricBottomSheet({
     }
   };
   const snapPoints = useMemo(() => providedSnapPoints ?? ['30%', '70%', '90%'], [providedSnapPoints]);
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const hasOpenedRef = React.useRef(false);
   const hasMetricName = Boolean(metricName);
   const isSleepMinutesMetric = ['sleep_duration', 'deep_sleep', 'rem_sleep'].includes(metricId ?? '');

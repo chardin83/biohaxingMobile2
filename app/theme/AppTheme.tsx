@@ -1,21 +1,17 @@
-import { DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { DefaultTheme, type Theme } from '@react-navigation/native';
 
 import { Colors } from './Colors';
 
 export const MyLightTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors, // innehåller card/notification osv
-    ...Colors.light,        // dina egna
-  },
-} as const;
+  dark: false,
+  colors: Colors.light,
+  fonts: DefaultTheme.fonts,
+} satisfies Theme;
 
 export const MyDarkTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    ...Colors.dark,
-  },
-} as const;
+  dark: true,
+  colors: Colors.dark,
+  fonts: DefaultTheme.fonts,
+} satisfies Theme;
 
-export type AppTheme = typeof MyLightTheme; // (eller typeof MyDarkTheme, de bör ha samma shape)
+export type AppTheme = typeof MyLightTheme | typeof MyDarkTheme;

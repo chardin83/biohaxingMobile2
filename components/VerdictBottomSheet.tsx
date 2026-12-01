@@ -8,7 +8,6 @@ import VerdictSelector from './VerdictSelector';
 export type VerdictBottomSheetProps = {
   verdictSheetRef: React.RefObject<BottomSheetModal | null>;
   snapPoints?: string[];
-  colors: any;
   currentVerdict?: any;
   onVerdictPress: (v: any) => void;
   onDismiss?: () => void;
@@ -17,12 +16,11 @@ export type VerdictBottomSheetProps = {
 const VerdictBottomSheet: React.FC<VerdictBottomSheetProps> = ({
   verdictSheetRef,
   snapPoints = ['85%'],
-  colors,
   currentVerdict,
   onVerdictPress,
   onDismiss,
 }) => {
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
 
   const renderBackdrop = useCallback(
     (props: React.ComponentProps<typeof BottomSheetBackdrop>) => (

@@ -534,7 +534,6 @@ export default function AreaDetailScreen() {
         <VerdictBottomSheet
           verdictSheetRef={verdictSheetRef}
           snapPoints={['85%']}
-          colors={colors}
           currentVerdict={currentVerdict}
           onVerdictPress={(v: any) => handleVerdictPress(v as any)}
           onDismiss={() => {

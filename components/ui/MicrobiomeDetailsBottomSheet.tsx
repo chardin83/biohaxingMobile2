@@ -32,7 +32,7 @@ export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDis
     dismissAll();
     router.push({ pathname: '/dashboard/area/[areaId]/details', params: { areaId: targetAreaId, tipId } });
   };
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const bacteria = microbiome.find(item => item.id === bacteriaId);
   const area = bacteria?.areas.find(item => item.id === areaId);
   const renderBackdrop = useCallback(

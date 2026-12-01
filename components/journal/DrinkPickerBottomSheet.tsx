@@ -18,7 +18,7 @@ interface DrinkPickerBottomSheetProps {
 const DrinkPickerBottomSheet = forwardRef<BottomSheetModal, DrinkPickerBottomSheetProps>(({ onSelect }, ref) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
 
   const snapPoints = useMemo(() => ['70%'], []);
 

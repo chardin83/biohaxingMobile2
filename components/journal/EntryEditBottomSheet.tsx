@@ -1,5 +1,4 @@
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
@@ -36,8 +35,7 @@ const EntryEditBottomSheet: React.FC<EntryEditBottomSheetProps> = ({
   onSave,
 }) => {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const bottomSheetRef = React.useRef<BottomSheetModal>(null);
   React.useEffect(() => {
     if (!visible) {

@@ -28,7 +28,7 @@ export const SupplementActionsBottomSheet: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation('common');
   const { colors } = useTheme();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
 
   const handleDeletePress = React.useCallback(() => {
     Alert.alert(

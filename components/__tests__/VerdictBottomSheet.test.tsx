@@ -33,7 +33,7 @@ it('starts without presenting and dismisses after choosing a verdict', () => {
   const ref = React.createRef<any>();
   const onVerdictPress = jest.fn();
   const onDismiss = jest.fn();
-  const { getByText } = render(<VerdictBottomSheet verdictSheetRef={ref} colors={{}} onVerdictPress={onVerdictPress} onDismiss={onDismiss} />);
+  const { getByText } = render(<VerdictBottomSheet verdictSheetRef={ref} onVerdictPress={onVerdictPress} onDismiss={onDismiss} />);
   expect(mockPresent).not.toHaveBeenCalled();
   expect(mockModalProps.enableDynamicSizing).toBe(false);
   expect(mockModalProps.onDismiss).toBe(onDismiss);

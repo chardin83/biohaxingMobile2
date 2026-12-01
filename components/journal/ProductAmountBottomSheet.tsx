@@ -77,7 +77,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
   ({ onSave, onAnalyzePremium, onDiscoverPremium, focusedNutrient }, ref) => {
     const { colors } = useTheme();
     const { t, i18n } = useTranslation();
-    const sheetDesign = useBottomSheetDesign(colors);
+    const sheetDesign = useBottomSheetDesign();
 
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const scrollRef = useRef<BottomSheetScrollViewMethods>(null);

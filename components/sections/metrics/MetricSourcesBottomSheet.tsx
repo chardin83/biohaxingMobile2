@@ -1,5 +1,4 @@
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { Portal } from 'react-native-paper';
@@ -23,8 +22,7 @@ type Props = {
 };
 
 export function MetricSourcesBottomSheet({ bottomSheetRef, title, sources }: Props) {
-  const { colors } = useTheme();
-  const design = useBottomSheetDesign(colors);
+  const design = useBottomSheetDesign();
   const valuesRef = React.useRef<BottomSheet>(null);
   const [selectedSource, setSelectedSource] = React.useState<MetricSourceLink | null>(null);
   const pendingOpen = React.useRef(false);

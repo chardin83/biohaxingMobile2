@@ -15,7 +15,7 @@ export default function HenryInfoNotice() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const sheet = useRef<BottomSheetModal>(null);
-  const design = useBottomSheetDesign(colors);
+  const design = useBottomSheetDesign();
   const backdrop = useCallback((props: React.ComponentProps<typeof BottomSheetBackdrop>) => <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, []);
   return (
     <>

@@ -35,7 +35,7 @@ const MealLoggerBottomSheet = forwardRef<BottomSheetModal, MealLoggerBottomSheet
       refreshQuota();
       return subscribePhotoAnalysisQuota(refreshQuota);
     }, [refreshQuota]);
-    const sheetDesign = useBottomSheetDesign(colors);
+    const sheetDesign = useBottomSheetDesign();
 
     const snapPoints = useMemo(() => ['78%'], []);
 

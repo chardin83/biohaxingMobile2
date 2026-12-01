@@ -31,7 +31,7 @@ export const RegisterHabitValueBottomSheet: React.FC<RegisterHabitValueBottomShe
 }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const snapPoints = useMemo(() => ['35%'], []);
 
   const [value, setValue] = useState('');

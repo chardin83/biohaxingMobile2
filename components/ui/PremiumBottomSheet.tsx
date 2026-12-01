@@ -1,5 +1,4 @@
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
 import React, { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,10 +11,9 @@ export type PremiumBottomSheetRef = { present: () => void; dismiss: () => void }
 type Props = Readonly<{ onStartPremium?: (plan: PremiumPlan) => void }>;
 
 const PremiumBottomSheet = forwardRef<PremiumBottomSheetRef, Props>(({ onStartPremium }, ref) => {
-  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const modalRef = useRef<BottomSheetModal>(null);
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const dismiss = () => modalRef.current?.dismiss();
   useImperativeHandle(ref, () => ({ present: () => modalRef.current?.present(), dismiss: () => modalRef.current?.dismiss() }), []);
   const backdrop = useCallback((props: React.ComponentProps<typeof BottomSheetBackdrop>) => <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />, []);

@@ -21,7 +21,7 @@ export default function GeneDetailsBottomSheet({ geneId, areaId, onDismiss }: Re
   const { colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const gene = genes.find(item => item.id === geneId);
   const area = gene?.areas.find(item => item.id === areaId);
   const renderBackdrop = useCallback(

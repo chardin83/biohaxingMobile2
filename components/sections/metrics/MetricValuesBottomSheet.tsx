@@ -32,7 +32,7 @@ export function MetricValuesBottomSheet({
   metricName,
 }: Readonly<MetricValuesBottomSheetProps>) {
   const { colors } = useTheme();
-  const sheetDesign = useBottomSheetDesign(colors);
+  const sheetDesign = useBottomSheetDesign();
   const { t } = useTranslation(['common', 'metrics']);
   const { addMetricEntry, getMetricHistory, setMetricEntries } = useStorage();
 

@@ -1,24 +1,17 @@
 import { BottomSheetHandle } from '@gorhom/bottom-sheet';
+import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-type BottomSheetColors = {
-  background: string;
-  textMuted?: string;
-  borderLight?: string;
-};
-
-export function useBottomSheetDesign(colors: BottomSheetColors) {
-  const borderColor = colors.borderLight ?? 'rgba(0, 0, 0, 0.12)';
-  const indicatorColor = colors.textMuted ?? colors.borderLight ?? '#a8a8a8';
-
+export function useBottomSheetDesign() {
+  const { colors: { background, borderLight, textMuted } } = useTheme();
   const backgroundStyle = useMemo(
     () => ({
-      backgroundColor: colors.background,
+      backgroundColor: background,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
     }),
-    [colors.background]
+    [background]
   );
 
   const handleComponent = useCallback((props: React.ComponentProps<typeof BottomSheetHandle>) => {
@@ -29,16 +22,16 @@ export function useBottomSheetDesign(colors: BottomSheetColors) {
           props.style,
           styles.handle,
           {
-            backgroundColor: colors.background,
-            borderTopColor: borderColor,
+            backgroundColor: background,
+            borderTopColor: borderLight,
           },
         ]}
-        indicatorStyle={[props.indicatorStyle, styles.handleIndicator, { backgroundColor: indicatorColor }]}
+        indicatorStyle={[props.indicatorStyle, styles.handleIndicator, { backgroundColor: textMuted }]}
       >
-        <View pointerEvents="none" style={[styles.handleNotch, { backgroundColor: colors.background, borderColor }]} />
+        <View pointerEvents="none" style={[styles.handleNotch, { backgroundColor: background, borderColor: borderLight }]} />
       </BottomSheetHandle>
     );
-  }, [borderColor, colors.background, indicatorColor]);
+  }, [background, borderLight, textMuted]);
 
   return {
     backgroundStyle,

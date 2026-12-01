@@ -18,7 +18,7 @@ export default function AlcoholInfoBottomSheet({ onClose }: Readonly<{ onClose: 
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { bottom } = useSafeAreaInsets();
-  const design = useBottomSheetDesign(colors);
+  const design = useBottomSheetDesign();
   const sheetRef = useRef<BottomSheetModal>(null);
 
   useEffect(() => {

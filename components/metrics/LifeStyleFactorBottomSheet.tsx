@@ -45,7 +45,7 @@ export function LifeStyleFactorBottomSheet({ factor, onClose }: Readonly<{ facto
   const { colors } = useTheme();
   const { iconColor, ...noticeStyle } = colors.lifeStyleNotice;
   const { bottom } = useSafeAreaInsets();
-  const design = useBottomSheetDesign(colors);
+  const design = useBottomSheetDesign();
   const sheet = useRef<BottomSheetModal>(null);
 
   useEffect(() => {
