@@ -34,8 +34,12 @@ const STORAGE_KEYS = {
   HEALTH_SYNC_ENABLED: 'healthSyncEnabled',
   HIDE_HEALTH_SYNC_PROMPT: 'hideHealthSyncPrompt',
   HIDE_BARCODE_INFO: 'hideBarcodeInfo',
-  ALCOHOL_LOGGING_INFO_SEEN: 'alcoholLoggingInfoSeen',
-  CAFFEINE_LOGGING_INFO_SEEN: 'caffeineLoggingInfoSeen',
+  LIFE_STYLE_LOGGING_INFO_HIDDEN: {
+    alcohol: 'alcoholLoggingInfoHidden',
+    caffeine: 'caffeineLoggingInfoHidden',
+    largeMeal: 'largeMealLoggingInfoHidden',
+    intenseExercise: 'intenseExerciseLoggingInfoHidden',
+  },
 } as const;
 
 function parseProfileSharing(raw: string | null): ProfileSharing {
@@ -118,11 +122,13 @@ export const saveHideHealthSyncPrompt = (value: boolean) => AsyncStorage.setItem
 
 export const saveHideBarcodeInfo = (value: boolean) => AsyncStorage.setItem(STORAGE_KEYS.HIDE_BARCODE_INFO, String(value));
 
-export const getAlcoholLoggingInfoSeen = async () => (await AsyncStorage.getItem(STORAGE_KEYS.ALCOHOL_LOGGING_INFO_SEEN)) === 'true';
-export const saveAlcoholLoggingInfoSeen = () => AsyncStorage.setItem(STORAGE_KEYS.ALCOHOL_LOGGING_INFO_SEEN, 'true');
+export type LifeStyleLoggingInfoKind = keyof typeof STORAGE_KEYS.LIFE_STYLE_LOGGING_INFO_HIDDEN;
 
-export const getCaffeineLoggingInfoSeen = async () => (await AsyncStorage.getItem(STORAGE_KEYS.CAFFEINE_LOGGING_INFO_SEEN)) === 'true';
-export const saveCaffeineLoggingInfoSeen = () => AsyncStorage.setItem(STORAGE_KEYS.CAFFEINE_LOGGING_INFO_SEEN, 'true');
+export const getLifeStyleLoggingInfoHidden = async (kind: LifeStyleLoggingInfoKind) =>
+  (await AsyncStorage.getItem(STORAGE_KEYS.LIFE_STYLE_LOGGING_INFO_HIDDEN[kind])) === 'true';
+
+export const hideLifeStyleLoggingInfo = (kind: LifeStyleLoggingInfoKind) =>
+  AsyncStorage.setItem(STORAGE_KEYS.LIFE_STYLE_LOGGING_INFO_HIDDEN[kind], 'true');
 
 export const getHealthSettingsStorageSize = (): Promise<number> => getStorageSize([STORAGE_KEYS.HEALTH_SYNC_ENABLED, STORAGE_KEYS.HIDE_HEALTH_SYNC_PROMPT]);
 

@@ -64,7 +64,7 @@ it('tags coffee at 20:51 before a saved 23:00 bedtime', () => {
   expect(log[date].caffeineBeforeSleep?.value).toBe(true);
 });
 
-it.each([[14, 0, false], [14, 1, true], [16, 0, true], [21, 59, true], [8, 0, false]] as const)(
+it.each([[14, 0, false], [14, 1, true], [16, 0, true], [21, 59, true], [22, 30, true], [5, 59, true], [6, 0, false], [8, 0, false]] as const)(
   'evaluates coffee at %s:%s against a 22:00 bedtime', (hours, minutes, close) => {
     const log = syncCaffeineLifeStyle({}, { [date]: [coffeeAt(hours, minutes)] }, '22:00');
     expect(log[date].caffeine?.value).toBe(true);

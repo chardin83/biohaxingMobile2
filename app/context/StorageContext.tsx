@@ -38,6 +38,7 @@ import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing'
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { VerdictValue } from '@/types/verdict';
 import { buildGlycemicIndexMetrics } from '@/utils/glycemicIndexMetrics';
+import { getCalorieGoal } from '@/utils/nutritionGoals';
 import { buildCalorieMetrics } from '@/utils/nutritionMetrics';
 import {
   buildActiveMinutesMetrics,
@@ -754,11 +755,17 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     setDailyDrinkTracking({});
   }, [setDailyDrinkTracking]);
 
-  const { syncDrinkTags, updateExerciseBeforeSleep, lifeStyleLoading, lifeStyleError } = lifeStyle;
+  const { syncDrinkTags, syncLargeMealTag, updateExerciseBeforeSleep, lifeStyleLoading, lifeStyleError } = lifeStyle;
+  const calorieGoal = getCalorieGoal(userProfileState.nutritionGoals);
   useEffect(() => {
     if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError) return;
     syncDrinkTags(dailyDrinkTrackingState, userProfileState.bedtime).catch(console.error);
   }, [isInitialized, userProfileInitialized, lifeStyleLoading, lifeStyleError, syncDrinkTags, dailyDrinkTrackingState, userProfileState.bedtime]);
+
+  useEffect(() => {
+    if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError) return;
+    syncLargeMealTag(dailyNutritionTrackingState, calorieGoal, userProfileState.bedtime).catch(console.error);
+  }, [isInitialized, userProfileInitialized, lifeStyleLoading, lifeStyleError, syncLargeMealTag, dailyNutritionTrackingState, calorieGoal, userProfileState.bedtime]);
 
   useEffect(() => {
     if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError || !userProfileState.bedtime) return;

@@ -14,9 +14,10 @@ import { useCatalogTracking } from './useCatalogTracking';
 interface UseSaveNutritionProductParams {
   selectedDate: string;
   onFoodSaved: (entry: NutritionEntry) => void;
+  onEntryAdded?: (entry: NutritionEntry) => void;
 }
 
-export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved }: UseSaveNutritionProductParams) => {
+export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved, onEntryAdded }: UseSaveNutritionProductParams) => {
   const { addNutritionEntry, addDrinkEntry } = useStorage();
   const trackCatalogSignals = useCatalogTracking(selectedDate);
 
@@ -63,6 +64,7 @@ export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved }: UseSaveNu
           recordedAt,
           source: 'manual',
         });
+        onEntryAdded?.(nutritionEntry);
       } else {
         const nutritionEntry = addNutritionEntry(selectedDate, {
           type: 'meal',
@@ -77,10 +79,11 @@ export const useSaveNutritionProduct = ({ selectedDate, onFoodSaved }: UseSaveNu
         });
         trackCatalogSignals(nutritionEntry.id, product, amount);
         onFoodSaved(nutritionEntry);
+        onEntryAdded?.(nutritionEntry);
       }
 
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
     },
-    [addDrinkEntry, addNutritionEntry, onFoodSaved, selectedDate, trackCatalogSignals]
+    [addDrinkEntry, addNutritionEntry, onEntryAdded, onFoodSaved, selectedDate, trackCatalogSignals]
   );
 };

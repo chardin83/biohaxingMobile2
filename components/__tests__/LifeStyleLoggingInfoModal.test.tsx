@@ -2,8 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import CaffeineLoggingInfoModal from '@/components/journal/CaffeineLoggingInfoModal';
-import DrinkLoggingInfoModal from '@/components/journal/DrinkLoggingInfoModal';
+import LifeStyleLoggingInfoModal from '@/components/journal/LifeStyleLoggingInfoModal';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
@@ -31,41 +30,66 @@ beforeEach(async () => {
 afterEach(() => jest.useRealTimers());
 const finishOpening = async () => { await act(async () => { await jest.advanceTimersByTimeAsync(400); }); };
 
-it('shows both coffee tags on the first coffee log and remembers acknowledgement across mounts', async () => {
-  const screen = render(<CaffeineLoggingInfoModal requestKey={0} />);
+it('shows both coffee tags and reopens after an unchecked acknowledgement', async () => {
+  await AsyncStorage.setItem('caffeineLoggingInfoSeen', 'true');
+  const screen = render(<LifeStyleLoggingInfoModal requestKey={0} kind="caffeine" />);
   expect(screen.queryByTestId('coffee-info')).toBeNull();
-  screen.rerender(<CaffeineLoggingInfoModal requestKey={1} />);
+  screen.rerender(<LifeStyleLoggingInfoModal requestKey={1} kind="caffeine" />);
   await finishOpening();
   expect(screen.getByTestId('coffee-info').props.iconName).toBe('book');
   expect(screen.getByText('common:lifeStyle.items.caffeine.name')).toBeTruthy();
   expect(screen.getByText('common:lifeStyle.items.caffeineBeforeSleep.name')).toBeTruthy();
+  const checkbox = screen.getByRole('checkbox', { name: 'lifeStyleLoggingInfo.dontShowAgain' });
+  expect(checkbox).not.toBeChecked();
   await act(async () => fireEvent.press(screen.getByText('caffeineLoggingInfo.understood')));
   expect(screen.queryByTestId('coffee-info')).toBeNull();
+  expect(await AsyncStorage.getItem('caffeineLoggingInfoHidden')).toBeNull();
   screen.unmount();
-  const nextVisit = render(<CaffeineLoggingInfoModal requestKey={1} />);
+  const nextVisit = render(<LifeStyleLoggingInfoModal requestKey={1} kind="caffeine" />);
   await finishOpening();
-  expect(nextVisit.queryByTestId('coffee-info')).toBeNull();
+  expect(nextVisit.getByTestId('coffee-info')).toBeTruthy();
+  expect(nextVisit.getByRole('checkbox', { name: 'lifeStyleLoggingInfo.dontShowAgain' })).not.toBeChecked();
 });
 
 it('opens person settings at bedtime from the discreet link', async () => {
-  const screen = render(<CaffeineLoggingInfoModal requestKey={1} />);
+  const screen = render(<LifeStyleLoggingInfoModal requestKey={1} kind="caffeine" />);
   await finishOpening();
   fireEvent.press(screen.getByText('caffeineLoggingInfo.changeBedtime'));
   expect(screen.queryByTestId('coffee-info')).toBeNull();
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/(stack)/settings/person', params: { focus: 'bedtime' } });
 });
 
-it('shows both alcohol tags and remembers alcohol acknowledgement independently of caffeine', async () => {
-  await AsyncStorage.setItem('caffeineLoggingInfoSeen', 'true');
-  const screen = render(<DrinkLoggingInfoModal requestKey={1} kind="alcohol" />);
+it('shows both alcohol tags and remembers the explicit opt-out across mounts', async () => {
+  await AsyncStorage.setItem('caffeineLoggingInfoHidden', 'true');
+  const screen = render(<LifeStyleLoggingInfoModal requestKey={1} kind="alcohol" />);
   await finishOpening();
   expect(screen.getByText('common:lifeStyle.items.alcohol.name')).toBeTruthy();
   expect(screen.getByText('common:lifeStyle.items.alcoholBeforeSleep.name')).toBeTruthy();
   expect(screen.getByText('alcoholLoggingInfo.beforeSleep')).toBeTruthy();
+  fireEvent.press(screen.getByRole('checkbox', { name: 'lifeStyleLoggingInfo.dontShowAgain' }));
   await act(async () => fireEvent.press(screen.getByText('alcoholLoggingInfo.understood')));
-  expect(await AsyncStorage.getItem('alcoholLoggingInfoSeen')).toBe('true');
+  expect(await AsyncStorage.getItem('alcoholLoggingInfoHidden')).toBe('true');
   screen.unmount();
-  const next = render(<DrinkLoggingInfoModal requestKey={1} kind="alcohol" />);
+  const next = render(<LifeStyleLoggingInfoModal requestKey={1} kind="alcohol" />);
   await finishOpening();
   expect(next.queryByTestId('coffee-info')).toBeNull();
+});
+
+it('shows the large meal popup and stores its own opt-out', async () => {
+  await AsyncStorage.setItem('caffeineLoggingInfoHidden', 'true');
+  await AsyncStorage.setItem('alcoholLoggingInfoHidden', 'true');
+  const screen = render(<LifeStyleLoggingInfoModal requestKey={0} kind="largeMeal" />);
+  await finishOpening();
+  expect(screen.queryByTestId('coffee-info')).toBeNull();
+  screen.rerender(<LifeStyleLoggingInfoModal requestKey={1} kind="largeMeal" />);
+  await finishOpening();
+  expect(screen.getByText('largeMealLoggingInfo.title')).toBeTruthy();
+  expect(screen.getByText('common:lifeStyle.items.largeMealBeforeSleep.name')).toBeTruthy();
+  expect(screen.getByText('largeMealLoggingInfo.beforeSleep')).toBeTruthy();
+  fireEvent.press(screen.getByRole('checkbox', { name: 'lifeStyleLoggingInfo.dontShowAgain' }));
+  await act(async () => fireEvent.press(screen.getByText('largeMealLoggingInfo.understood')));
+  expect(await AsyncStorage.getItem('largeMealLoggingInfoHidden')).toBe('true');
+  screen.rerender(<LifeStyleLoggingInfoModal requestKey={2} kind="largeMeal" />);
+  await finishOpening();
+  expect(screen.queryByTestId('coffee-info')).toBeNull();
 });

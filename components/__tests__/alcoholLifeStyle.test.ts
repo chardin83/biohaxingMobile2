@@ -12,7 +12,7 @@ it.each(['red_wine', 'white_wine', 'beer', 'spirits', 'oak_aged_spirits'] as con
     alcohol: { value: true, source: 'journal' }, alcoholBeforeSleep: { value: true, source: 'journal' },
   });
 });
-it.each([[18, 59, false], [19, 0, false], [19, 1, true], [22, 59, true]] as const)('uses a four hour window at %s:%s', (hours, minutes, expected) => {
+it.each([[18, 59, false], [19, 0, false], [19, 1, true], [22, 59, true], [23, 30, true], [2, 59, true], [3, 0, false]] as const)('uses a four hour window at %s:%s', (hours, minutes, expected) => {
   const day = syncAlcoholLifeStyle({}, { [date]: [drinkAt(hours, minutes)] }, '23:00')[date];
   expect(day.alcohol?.value).toBe(true);
   expect(Boolean(day.alcoholBeforeSleep)).toBe(expected);

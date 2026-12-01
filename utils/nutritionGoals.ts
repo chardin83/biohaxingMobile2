@@ -1,4 +1,4 @@
-import type { NutritionDistribution } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { NutritionDistribution, UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
 
 import { fromDateKey, getAge } from './dateUtils';
 
@@ -21,6 +21,11 @@ export const MACROS = [
   { key: 'carbohydrates', icon: 'carbs', caloriesPerGram: 4, color: '#E6AE54' },
   { key: 'fat', icon: 'fat', caloriesPerGram: 9, color: '#A58AE6' },
 ] as const;
+
+export function getCalorieGoal(goals: UserProfile['nutritionGoals']): number {
+  return goals ? MACROS.reduce((total, macro) => total + goals[macro.key] * macro.caloriesPerGram, 0) : 0;
+}
+
 export const DISTRIBUTIONS = {
   balanced: { protein: 15, carbohydrates: 55, fat: 30 },
   lowCarb: { protein: 15, carbohydrates: 20, fat: 65 },

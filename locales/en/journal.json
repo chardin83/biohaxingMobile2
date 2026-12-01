@@ -5,7 +5,7 @@
   "alcoholLoggingInfo": {
     "title": "Alcohol in your lifestyle log",
     "description": "When you log an alcoholic drink in the journal, alcohol consumption is also recorded in your lifestyle log.",
-    "beforeSleep": "Marked if you consume alcohol less than four hours before your planned bedtime of {{bedtime}}. This uses the time you enter for the drink.",
+    "beforeSleep": "Marked if you consume alcohol less than four hours before or after your planned bedtime of {{bedtime}}. This uses the time you enter for the drink.",
     "updates": "Changing the time or deleting the drink updates the automatic tags.",
     "changeBedtime": "Change bedtime",
     "understood": "I understand",
@@ -16,11 +16,32 @@
     "title": "Caffeine in your lifestyle log",
     "description": "When you log a caffeinated drink in the journal, your caffeine intake is also recorded in your lifestyle log.",
     "intake": "Automatically marked for the day when you log a caffeinated drink, such as coffee, tea or an energy drink.",
-    "beforeSleep": "Marked if you consume caffeine less than eight hours before your planned bedtime, which is {{bedtime}}. This uses the time you enter for the drink.",
+    "beforeSleep": "Marked if you consume caffeine less than eight hours before or after your planned bedtime, which is {{bedtime}}. This uses the time you enter for the drink.",
     "updates": "Changing the time or deleting the drink updates the automatic tags.",
     "changeBedtime": "Change bedtime",
     "understood": "I understand",
     "saveError": "Could not save the confirmation. Please try again."
+  },
+  "lifeStyleLoggingInfo": {
+    "dontShowAgain": "Don't show again"
+  },
+  "intenseExerciseLoggingInfo": {
+    "title": "Intense exercise in your lifestyle log",
+    "description": "The workout was automatically marked in your lifestyle log.",
+    "beforeSleep": "An intense or high-intensity workout is marked if it ends within four hours before or after your bedtime ({{bedtime}}).",
+    "updates": "Editing the time or intensity, or deleting the workout, updates the automatic entry.",
+    "changeBedtime": "Change bedtime",
+    "understood": "Got it",
+    "saveError": "Could not save your choice. Please try again."
+  },
+  "largeMealLoggingInfo": {
+    "title": "Large meal in your lifestyle log",
+    "description": "The meal was automatically marked in your lifestyle log.",
+    "beforeSleep": "The meal started within three hours before or after your bedtime ({{bedtime}}) and accounted for more than 30% of your daily calorie goal. Food and drinks within one hour of the start of the meal count toward the total.",
+    "updates": "Changes to your food log update the automatic entry.",
+    "changeBedtime": "Change bedtime",
+    "understood": "Got it",
+    "saveError": "Could not save your acknowledgement. Please try again."
   },
   "nutritionLogger": {
     "aiUpdatedLegend": "The star icon indicates that the value has been added or updated by AI.",

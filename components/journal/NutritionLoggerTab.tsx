@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { willLogLargeMealForEntry } from '@/app/context/storage/lifeStyle/largeMealLifeStyle';
 import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/app/context/storage/nutrition/nutritionTypes';
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
@@ -25,6 +26,7 @@ import { hasCaffeine } from '@/utils/drinkCaffeine';
 import { type FoodKey, getFoodProduct, getMealProduct } from '@/utils/foodProduct';
 import { getMealsMissingGoalData } from '@/utils/mealsMissingGoalData';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
+import { getCalorieGoal } from '@/utils/nutritionGoals';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 import { getTipProteinGoal } from '@/utils/resolveNutritionTip';
@@ -44,13 +46,12 @@ import PremiumBottomSheet, { type PremiumBottomSheetRef } from '../ui/PremiumBot
 import AnalysisStatus from './AnalysisStatus';
 import BarcodeInfoBottomSheet from './BarcodeInfoBottomSheet';
 import BarcodeScannerBottomSheet from './BarcodeScannerBottomSheet';
-import CaffeineLoggingInfoModal from './CaffeineLoggingInfoModal';
-import DrinkLoggingInfoModal from './DrinkLoggingInfoModal';
 import DrinkPickerBottomSheet from './DrinkPickerBottomSheet';
 import EntryEditBottomSheet from './EntryEditBottomSheet';
 import FoodIdentificationModal from './FoodIdentificationModal';
 import FoodPickerBottomSheet from './FoodPickerBottomSheet';
 import { useJournalHeaderAction } from './JournalHeaderAction';
+import LifeStyleLoggingInfoModal from './LifeStyleLoggingInfoModal';
 import { LoggedDrinksSection } from './LoggedDrinksSection';
 import { LoggedMealsSection } from './LoggedMealsSection';
 import MacroGoalsCard from './MacroGoalsCard';
@@ -118,6 +119,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
     plans,
     archivedPlans,
     dailyNutritionTracking,
+    lifeStyleLog,
     addNutritionEntry,
     updateNutritionEntry,
     removeNutritionEntry,
@@ -144,6 +146,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
   } | null>(null);
   const [alcoholInfoRequest, setAlcoholInfoRequest] = useState(0);
   const [caffeineInfoRequest, setCaffeineInfoRequest] = useState(0);
+  const [largeMealInfoRequest, setLargeMealInfoRequest] = useState(0);
   const loggedMeals = summary?.entries.filter(entry => entry.type !== 'drink') ?? [];
   const { fulfilledTipsSectionYRef, periodSectionYRef, nutritionPlanTipProgressByPeriod, getCompletionAnimValue, tipRowLocalYByKeyRef, tipRowPeriodByKeyRef } =
     useNutritionTipCompletion({ selectedDate, weekStartKey, onTipCompleted, preview });
@@ -178,7 +181,17 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
     copiedSignalsRef.current = null;
     if (signals) addWeeklyTrackingContribution(entry.id, selectedDate, signals);
   };
-  const handleSaveBarcodeProduct = useSaveNutritionProduct({ selectedDate, onFoodSaved: handleNutritionEntrySaved });
+  const requestLargeMealInfo = (entry: NutritionEntry) => {
+    const calorieGoal = getCalorieGoal(userProfile.nutritionGoals);
+    if (willLogLargeMealForEntry(lifeStyleLog, dailyNutritionTracking, { date: selectedDate, entry }, calorieGoal, userProfile.bedtime)) {
+      setLargeMealInfoRequest(current => current + 1);
+    }
+  };
+  const handleSaveBarcodeProduct = useSaveNutritionProduct({
+    selectedDate,
+    onFoodSaved: handleNutritionEntrySaved,
+    onEntryAdded: requestLargeMealInfo,
+  });
   const clearSelectedNutrition = useCallback(() => {
     setSelectedNutrition(null);
     setSelectedNutritionEntryId(null);
@@ -405,31 +418,27 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
 
     const name = editingEntry.name.trim();
     if (!name) return;
+    const recordedAt = toRecordedAt(selectedDate, editingEntry.recordedAt);
+    const nutritionEntries = dailyNutritionTracking[selectedDate]?.entries;
+    const saveNutritionEdit = (entry: NutritionEntry) => {
+      updateNutritionEntry(selectedDate, entry.id, { name, recordedAt });
+      if (Date.parse(entry.recordedAt) !== Date.parse(recordedAt)) {
+        requestLargeMealInfo({ ...entry, name, recordedAt });
+      }
+      if (entry.id === selectedNutritionEntryId) {
+        setSelectedNutrition(prev => (prev ? { ...prev, name, recordedAt } : prev));
+        setSelectedNutritionName(name);
+      }
+    };
+
     if (editingEntry.kind === 'meal') {
-      const mealName = name;
-      updateNutritionEntry(selectedDate, editingEntry.id, {
-        name: mealName,
-        recordedAt: toRecordedAt(selectedDate, editingEntry.recordedAt),
-      });
-      if (editingEntry.id === selectedNutritionEntryId) {
-        setSelectedNutrition(prev => (prev ? { ...prev, mealName } : prev));
-      }
+      const entry = nutritionEntries?.find(item => item.id === editingEntry.id);
+      if (entry) saveNutritionEdit(entry);
     } else {
-      if (!name) return;
-      updateDrinkEntry(selectedDate, editingEntry.id, {
-        name,
-        recordedAt: toRecordedAt(selectedDate, editingEntry.recordedAt),
-      });
+      updateDrinkEntry(selectedDate, editingEntry.id, { name, recordedAt });
       const drink = dailyDrinkTracking[selectedDate]?.find(entry => entry.id === editingEntry.id);
-      const nutritionEntry = dailyNutritionTracking[selectedDate]?.entries.find(entry => entry.id === drink?.nutritionEntryId);
-      if (nutritionEntry?.type === 'drink') {
-        const recordedAt = toRecordedAt(selectedDate, editingEntry.recordedAt);
-        updateNutritionEntry(selectedDate, nutritionEntry.id, { name, recordedAt });
-        if (nutritionEntry.id === selectedNutritionEntryId) {
-          setSelectedNutrition(prev => (prev ? { ...prev, name, recordedAt } : prev));
-          setSelectedNutritionName(name);
-        }
-      }
+      const nutritionEntry = nutritionEntries?.find(entry => entry.id === drink?.nutritionEntryId);
+      if (nutritionEntry?.type === 'drink') saveNutritionEdit(nutritionEntry);
     }
 
     setEditingEntry(null);
@@ -505,6 +514,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
     });
 
     const nutritionEntryId = newEntry.id;
+    requestLargeMealInfo(newEntry);
     if (barcodeContext?.productType === 'drink') {
       const product = barcodeContext.product;
       addDrinkEntry(selectedDate, {
@@ -910,8 +920,9 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
           ref={productAmountBottomSheetRef}
           onSave={handleSaveProductAmount}
         />
-        <CaffeineLoggingInfoModal requestKey={caffeineInfoRequest} />
-        <DrinkLoggingInfoModal requestKey={alcoholInfoRequest} kind="alcohol" />
+        <LifeStyleLoggingInfoModal requestKey={caffeineInfoRequest} kind="caffeine" />
+        <LifeStyleLoggingInfoModal requestKey={alcoholInfoRequest} kind="alcohol" />
+        <LifeStyleLoggingInfoModal requestKey={largeMealInfoRequest} kind="largeMeal" />
         <BarcodeInfoBottomSheet
           ref={barcodeInfoBottomSheetRef}
           onContinue={() => {

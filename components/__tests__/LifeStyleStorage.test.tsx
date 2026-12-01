@@ -2,11 +2,120 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useLifeStyleStorage } from '@/app/context/storage/lifeStyle/useLifeStyleStorage';
+import { willLogLargeMealForEntry } from '@/app/context/storage/lifeStyle/largeMealLifeStyle';
+import { addNutritionEntryToTracking } from '@/app/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
 import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
 import { toDateKey } from '@/utils/dateUtils';
 
 const date = '2026-10-15';
 beforeEach(async () => { await AsyncStorage.clear(); });
+
+function nutritionAt(mealDate: string, entries: { time: string; calories: number; type: NutritionEntry['type'] }[]) {
+  return entries.reduce<DailyNutritionTracking>(
+    (tracking, { time, calories, type }, index) => addNutritionEntryToTracking(tracking, mealDate, {
+      id: String(index), type, name: type, recordedAt: new Date(`${mealDate}T${time}:00`).toISOString(),
+      calories, protein: 0, carbohydrates: 0, fat: 0, fiber: 0,
+    }),
+    {}
+  );
+}
+
+it('requests the popup only when the added entry belongs to a qualifying late meal', () => {
+  const tracking = nutritionAt(date, [{ time: '20:00', calories: 500, type: 'meal' }]);
+  const dessert = { ...nutritionAt(date, [{ time: '20:45', calories: 150, type: 'food' }])[date].entries[0], id: 'dessert' };
+  expect(willLogLargeMealForEntry({}, tracking, { date, entry: dessert }, 2000, '23:00')).toBe(true);
+
+  const later = { ...dessert, recordedAt: new Date(`${date}T21:01:00`).toISOString() };
+  expect(willLogLargeMealForEntry({}, tracking, { date, entry: later }, 2000, '23:00')).toBe(false);
+  expect(willLogLargeMealForEntry({}, tracking, { date, entry: dessert }, 2000, '23:30')).toBe(false);
+
+  const manualNo = { [date]: { largeMealBeforeSleep: { value: false, recordedAt: dessert.recordedAt } } };
+  expect(willLogLargeMealForEntry(manualNo, tracking, { date, entry: dessert }, 2000, '23:00')).toBe(false);
+});
+
+it('checks an edited meal at its new time without counting its old entry', () => {
+  const earlier = nutritionAt(date, [{ time: '18:00', calories: 650, type: 'meal' }]);
+  const moved = { ...earlier[date].entries[0], recordedAt: new Date(`${date}T21:00:00`).toISOString() };
+  expect(willLogLargeMealForEntry({}, earlier, { date, entry: moved }, 2000, '23:00')).toBe(true);
+  expect(willLogLargeMealForEntry({}, earlier, { date, entry: moved }, 2000, '17:59')).toBe(false);
+
+  const smallMeal = nutritionAt(date, [{ time: '20:00', calories: 350, type: 'meal' }]);
+  const movedSmallMeal = { ...smallMeal[date].entries[0], recordedAt: new Date(`${date}T20:30:00`).toISOString() };
+  expect(willLogLargeMealForEntry({}, smallMeal, { date, entry: movedSmallMeal }, 2000, '23:00')).toBe(false);
+});
+
+it('logs a late meal when dessert brings it over 30% and clears the automatic tag when dessert is removed', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const dinner = { time: '20:00', calories: 550, type: 'meal' as const };
+  const dessert = { time: '21:00', calories: 30, type: 'food' as const };
+  const drink = { time: '20:00', calories: 30, type: 'drink' as const };
+  await act(async () => {
+    await result.current.syncLargeMealTag(nutritionAt(date, [dessert, drink, dinner]), 2000, '23:00');
+  });
+  expect(result.current.lifeStyleLog[date].largeMealBeforeSleep).toMatchObject({ value: true, source: 'journal' });
+  expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${date}`))!).largeMealBeforeSleep.value).toBe(true);
+
+  await act(async () => {
+    await result.current.syncLargeMealTag(nutritionAt(date, [drink, dinner]), 2000, '23:00');
+  });
+  expect(result.current.lifeStyleLog[date]).toBeUndefined();
+});
+
+it('uses a strict calorie threshold and one hour from the first item', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const dinner = { time: '20:00', calories: 500, type: 'meal' as const };
+  await act(async () => {
+    await result.current.syncLargeMealTag(nutritionAt(date, [
+      dinner,
+      { time: '20:45', calories: 100, type: 'food' },
+      { time: '21:15', calories: 100, type: 'food' },
+    ]), 2000, '23:00');
+  });
+  expect(result.current.lifeStyleLog[date]).toBeUndefined();
+
+  await act(async () => {
+    await result.current.syncLargeMealTag(nutritionAt(date, [
+      { ...dinner, time: '19:59', calories: 700 },
+      { time: '20:15', calories: 100, type: 'food' },
+    ]), 2000, '23:00');
+  });
+  expect(result.current.lifeStyleLog[date]).toBeUndefined();
+});
+
+it('counts dessert across midnight and preserves a manual lifestyle answer', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  const tracking = {
+    ...nutritionAt(date, [{ time: '23:40', calories: 500, type: 'meal' }]),
+    ...nutritionAt('2026-10-16', [{ time: '00:20', calories: 150, type: 'food' }]),
+  };
+  await act(async () => {
+    await result.current.syncLargeMealTag(tracking, 2000, '01:00');
+  });
+  expect(result.current.lifeStyleLog[date]?.largeMealBeforeSleep?.value).toBe(true);
+  expect(result.current.lifeStyleLog['2026-10-16']).toBeUndefined();
+  await act(async () => {
+    await result.current.logLifeStyleEntry(date, 'largeMealBeforeSleep', false);
+    await result.current.syncLargeMealTag(tracking, 2000, '01:00');
+  });
+  expect(result.current.lifeStyleLog[date]?.largeMealBeforeSleep?.value).toBe(false);
+});
+
+it('logs a large meal after bedtime across midnight on the day it was eaten', async () => {
+  const { result } = renderHook(useLifeStyleStorage);
+  await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
+  await act(async () => {
+    await result.current.syncLargeMealTag(nutritionAt(date, [{ time: '02:00', calories: 650, type: 'meal' }]), 2000, '23:00');
+  });
+  expect(result.current.lifeStyleLog[date]?.largeMealBeforeSleep?.value).toBe(true);
+  await act(async () => {
+    await result.current.syncLargeMealTag(nutritionAt(date, [{ time: '02:01', calories: 650, type: 'meal' }]), 2000, '23:00');
+  });
+  expect(result.current.lifeStyleLog[date]?.largeMealBeforeSleep).toBeUndefined();
+});
 
 it('persists the bedtime tag when coffee is moved from morning to evening', async () => {
   const { result } = renderHook(useLifeStyleStorage);
@@ -98,7 +207,7 @@ it('skips previously synced exercise and updates today only for a newer sample',
   await act(async () => { await result.current.syncExerciseBeforeSleep(newerSamples); });
 
   expect(result.current.lifeStyleLog[toDateKey(yesterday)].intenseExerciseBeforeSleep?.value).toBe(true);
-  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
+  expect(result.current.lifeStyleLog[today]?.intenseExerciseBeforeSleep).toBeUndefined();
 });
 
 it('recalculates today’s wearable answer from its saved timestamp when bedtime changes', async () => {
@@ -118,9 +227,12 @@ it('recalculates today’s wearable answer from its saved timestamp when bedtime
     ]);
     await result.current.updateExerciseBeforeSleep('23:00', {});
   });
-  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
+  expect(result.current.lifeStyleLog[today]?.intenseExerciseBeforeSleep).toBeUndefined();
   expect(result.current.lifeStyleLog[yesterdayKey].intenseExerciseBeforeSleep?.value).toBe(true);
   expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${today}`))!).intenseExerciseBeforeSleep.value).toBe(false);
+
+  await act(async () => { await result.current.updateExerciseBeforeSleep('22:00', {}); });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(true);
 
   await act(async () => {
     await result.current.logLifeStyleEntry(today, 'intenseExerciseBeforeSleep', false);
@@ -129,7 +241,7 @@ it('recalculates today’s wearable answer from its saved timestamp when bedtime
   expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(false);
 });
 
-it('counts manual intense and high intensity sessions and restores the wearable answer after edits', async () => {
+it('removes the automatic exercise answer after the qualifying workout is removed or downgraded', async () => {
   const { result } = renderHook(useLifeStyleStorage);
   await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
   const end = new Date();
@@ -142,7 +254,7 @@ it('counts manual intense and high intensity sessions and restores the wearable 
   };
 
   await act(async () => {
-    await result.current.syncExerciseBeforeSleep([{ date: today, value: false, recordedAt: new Date(end.getTime() + 4 * 3_600_000).toISOString() }]);
+    await result.current.syncExerciseBeforeSleep([{ date: today, value: false, recordedAt: new Date(end.getTime() - 7 * 3_600_000).toISOString() }]);
     await result.current.updateExerciseBeforeSleep('22:00', { [today]: [training] });
   });
   expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep).toMatchObject({ source: 'training', value: true });
@@ -153,9 +265,16 @@ it('counts manual intense and high intensity sessions and restores the wearable 
   expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(true);
 
   await act(async () => {
+    await result.current.logLifeStyleEntry(today, 'dimmedLights', true);
+    await result.current.updateExerciseBeforeSleep('22:00', {});
+  });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep).toBeUndefined();
+  expect(result.current.lifeStyleLog[today].dimmedLights?.value).toBe(true);
+  await act(async () => {
+    await result.current.updateExerciseBeforeSleep('22:00', { [today]: [training] });
     await result.current.updateExerciseBeforeSleep('22:00', { [today]: [{ ...training, intensity: 'moderate' }] });
   });
-  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep).toMatchObject({ source: 'wearable', value: false });
+  expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep).toBeUndefined();
 });
 
 it('distinguishes No from an unanswered item and can remove entries and clear the log', async () => {

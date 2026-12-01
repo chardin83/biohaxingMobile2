@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { useStorage } from '@/app/context/StorageContext';
-import { MACROS } from '@/utils/nutritionGoals';
+import { getCalorieGoal, MACROS } from '@/utils/nutritionGoals';
 
 import { Collapsible } from '../Collapsible';
 import { ThemedText } from '../ThemedText';
@@ -35,7 +35,7 @@ export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: Dail
   const [error, setError] = useState(false);
   const tracking = userProfile.trackMacros !== false;
   const goals = userProfile.nutritionGoals;
-  const totalCalories = goals ? MACROS.reduce((total, macro) => total + goals[macro.key] * macro.caloriesPerGram, 0) : 0;
+  const totalCalories = getCalorieGoal(goals);
   const consumedCalories = Math.round(totals.calories ?? 0);
   const formatGrams = (value: number) => Math.round(value * 10) / 10;
   let chartOffset = 0;

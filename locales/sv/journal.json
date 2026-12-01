@@ -5,7 +5,7 @@
   "alcoholLoggingInfo": {
     "title": "Alkohol i din livsstilslogg",
     "description": "När du loggar en alkoholhaltig dryck i journalen registreras alkoholintaget även i din livsstilslogg.",
-    "beforeSleep": "Markeras om du intar alkohol mindre än fyra timmar före din planerade läggtid, som är {{bedtime}}. Det avgörs av den tid du anger för drycken.",
+    "beforeSleep": "Markeras om du intar alkohol mindre än fyra timmar före eller efter din planerade läggtid, som är {{bedtime}}. Det avgörs av den tid du anger för drycken.",
     "updates": "Ändrar du tiden eller tar bort drycken uppdateras de automatiska taggarna.",
     "changeBedtime": "Ändra läggtid",
     "understood": "Jag har förstått",
@@ -16,8 +16,29 @@
     "title": "Koffein i din livsstilslogg",
     "description": "När du loggar en koffeinhaltig dryck i journalen registreras koffeinintaget även i din livsstilslogg.",
     "intake": "Markeras automatiskt för dagen när du loggar en koffeinhaltig dryck, till exempel kaffe, te eller energidryck.",
-    "beforeSleep": "Markeras om du intar koffein mindre än åtta timmar före din planerade läggtid, som är {{bedtime}}. Det avgörs av den tid du anger för drycken.",
+    "beforeSleep": "Markeras om du intar koffein mindre än åtta timmar före eller efter din planerade läggtid, som är {{bedtime}}. Det avgörs av den tid du anger för drycken.",
     "updates": "Ändrar du tiden eller tar bort drycken uppdateras de automatiska taggarna.",
+    "changeBedtime": "Ändra läggtid",
+    "understood": "Jag har förstått",
+    "saveError": "Kunde inte spara bekräftelsen. Försök igen."
+  },
+  "lifeStyleLoggingInfo": {
+    "dontShowAgain": "Visa inte igen"
+  },
+  "intenseExerciseLoggingInfo": {
+    "title": "Intensiv träning i din livsstilslogg",
+    "description": "Passet markerades automatiskt i din livsstilslogg.",
+    "beforeSleep": "Ett intensivt eller högintensivt pass markeras om det slutar inom fyra timmar före eller efter din läggtid ({{bedtime}}).",
+    "updates": "Om du ändrar tiden eller intensiteten, eller tar bort passet, uppdateras den automatiska markeringen.",
+    "changeBedtime": "Ändra läggtid",
+    "understood": "Jag har förstått",
+    "saveError": "Kunde inte spara valet. Försök igen."
+  },
+  "largeMealLoggingInfo": {
+    "title": "Stor måltid i din livsstilslogg",
+    "description": "Måltiden markerades automatiskt i din livsstilslogg.",
+    "beforeSleep": "Måltiden började inom tre timmar före eller efter din läggtid ({{bedtime}}) och stod för mer än 30 % av ditt dagsmål för kalorier. Mat och dryck inom en timme från måltidens start räknas in.",
+    "updates": "Ändringar i matloggen uppdaterar den automatiska markeringen.",
     "changeBedtime": "Ändra läggtid",
     "understood": "Jag har förstått",
     "saveError": "Kunde inte spara bekräftelsen. Försök igen."

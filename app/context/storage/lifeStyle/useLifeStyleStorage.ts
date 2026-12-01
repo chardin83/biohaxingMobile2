@@ -5,12 +5,14 @@ import type { ClockTime } from '@/types/ClockTime';
 import { toDateKey } from '@/utils/dateUtils';
 
 import type { DailyDrinkTracking } from '../drinks/drinkTypes';
+import type { DailyNutritionTracking } from '../nutrition/nutritionTypes';
 import type { DailyTrainingTracking } from '../training/trainingTypes';
 import { syncAlcoholLifeStyle } from './alcoholLifeStyle';
 import { syncCaffeineLifeStyle } from './caffeineLifeStyle';
+import { syncLargeMealLifeStyle } from './largeMealLifeStyle';
 import { clearLifeStyleStorage, getLifeStyleLog, saveLifeStyleDay } from './lifeStyleStorage';
 import type { LifeStyleLog, SyncedExerciseBeforeSleep } from './lifeStyleTypes';
-import { getWearableExerciseAnswer, mergeExerciseAnswers, updateExerciseBeforeSleepForDay } from './trainingLifeStyle';
+import { getVisibleLifeStyleLog, getWearableExerciseAnswer, mergeExerciseAnswers, updateExerciseBeforeSleepForDay } from './trainingLifeStyle';
 
 export type LifeStyleStorageValue = {
   lifeStyleLog: LifeStyleLog;
@@ -35,7 +37,7 @@ export function useLifeStyleStorage() {
   }, []);
   const publish = useCallback((log: LifeStyleLog) => {
     current.current = log;
-    setLifeStyleLog(log);
+    setLifeStyleLog(getVisibleLifeStyleLog(log));
     setError(undefined);
   }, []);
 
@@ -140,6 +142,10 @@ export function useLifeStyleStorage() {
     return saveChangedDays(next);
   }), [enqueue, saveChangedDays]);
 
+  const syncLargeMealTag = useCallback((nutrition: DailyNutritionTracking, calorieGoal: number, bedtime?: ClockTime) =>
+    enqueue(() => saveChangedDays(syncLargeMealLifeStyle(current.current, nutrition, calorieGoal, bedtime))),
+  [enqueue, saveChangedDays]);
+
   return useMemo(
     () => ({
       lifeStyleLog,
@@ -151,7 +157,8 @@ export function useLifeStyleStorage() {
       removeLifeStyleEntry: removeEntry,
       clearLifeStyleLog: clearLog,
       syncDrinkTags,
+      syncLargeMealTag,
     }),
-    [lifeStyleLog, isLoading, error, logEntry, syncExerciseBeforeSleep, updateExerciseBeforeSleep, removeEntry, clearLog, syncDrinkTags]
+    [lifeStyleLog, isLoading, error, logEntry, syncExerciseBeforeSleep, updateExerciseBeforeSleep, removeEntry, clearLog, syncDrinkTags, syncLargeMealTag]
   );
 }

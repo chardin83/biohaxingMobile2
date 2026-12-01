@@ -33,9 +33,9 @@
       },
       "caffeineBeforeSleep": {
         "name": "Koffein nära läggdags",
-        "description": "Den här faktorn visar om du drack något med koffein mindre än åtta timmar före läggdags.",
+        "description": "Den här faktorn visar om du drack något med koffein mindre än åtta timmar före eller efter din inställda läggtid.",
         "loggingReason": "Koffein kan påverka sömnen flera timmar efter intag. I ett kontrollerat försök störde en hög dos sömnen mer ju närmare läggdags den togs.",
-        "shortName": "Koffein före sömn"
+        "shortName": "Koffein nära läggdags"
       },
       "caffeine": {
         "name": "Koffein",
@@ -51,15 +51,21 @@
       },
       "alcoholBeforeSleep": {
         "name": "Alkohol nära läggdags",
-        "description": "Den här faktorn visar om du drack alkohol mindre än fyra timmar före läggdags.",
+        "description": "Den här faktorn visar om du drack alkohol mindre än fyra timmar före eller efter din inställda läggtid.",
         "loggingReason": "Alkohol före läggdags kan fördröja den första REM-perioden. I en laboratoriestudie minskade också mängden REM-sömn, särskilt tidigt på natten.",
-        "shortName": "Alkohol före sömn"
+        "shortName": "Alkohol nära läggdags"
       },
       "intenseExerciseBeforeSleep": {
-        "name": "Intensiv träning inom fyra timmar före läggdags",
-        "description": "Den här faktorn gäller intensiv eller högintensiv träning under de fyra timmarna före din inställda läggtid. Manuellt loggade pass bedöms utifrån när de slutade.",
+        "name": "Intensiv träning inom fyra timmar från läggdags",
+        "description": "Den här faktorn gäller intensiv eller högintensiv träning inom fyra timmar före eller efter din inställda läggtid. Manuellt loggade pass bedöms utifrån när de slutade.",
         "loggingReason": "I en stor studie med aktivitetsmätare hängde hård träning nära läggdags ihop med senare insomning och kortare sömn. Sambandet var tydligare när passen var hårdare och låg närmare läggdags.",
-        "shortName": "Intensiv träning före sömn"
+        "shortName": "Intensiv träning nära läggdags"
+      },
+      "largeMealBeforeSleep": {
+        "name": "Stor måltid inom tre timmar från läggdags",
+        "description": "Loggas automatiskt när en måltid börjar inom tre timmar före eller efter din inställda läggtid och innehåller mer än 30 % av dagens kalorimål. Mat och dryck som loggas inom en timme från måltidens start, till exempel en efterrätt, räknas in.",
+        "loggingReason": "I ett kontrollerat försök sov deltagarna kortare och vaknade mer under natten när de åt middag en timme före läggdags jämfört med fem timmar före. En annan studie fann inga tydliga skillnader i sömnen. Loggen hjälper dig att se hur tidpunkten hänger ihop med din egen sömn.",
+        "shortName": "Stor måltid nära läggdags"
       }
     },
     "aboutFactor": "Om {{factor}}",

@@ -6,7 +6,7 @@ import { loadDeletedTrainingKeys, workoutToTrainingEntry } from '@/app/context/s
 import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
 import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
 import { toDateKey } from '@/utils/dateUtils';
-import { isExerciseWithinFourHoursBeforeBedtime } from '@/utils/sleepTimeUtils';
+import { isExerciseWithinFourHoursOfBedtime } from '@/utils/sleepTimeUtils';
 
 import { prioritizeSyncedMetrics } from './metricSourcePriority';
 import { reconcileSyncedMetrics } from './reconcileSyncedMetrics';
@@ -329,7 +329,7 @@ export async function syncWearableMetricsToStorage(
     if (bedtime) {
       const records = activity.flatMap(({ date, lastIntenseExerciseAt }) => {
         if (!lastIntenseExerciseAt) return [];
-        const value = isExerciseWithinFourHoursBeforeBedtime(lastIntenseExerciseAt, bedtime);
+        const value = isExerciseWithinFourHoursOfBedtime(lastIntenseExerciseAt, bedtime);
         return value === undefined ? [] : [{ date, value, recordedAt: lastIntenseExerciseAt }];
       });
       if (records.length > 0) await syncExerciseBeforeSleep(records);

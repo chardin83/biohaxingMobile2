@@ -3,15 +3,26 @@ import type { ClockTime } from '@/types/ClockTime';
 
 export const DEFAULT_BEDTIME: ClockTime = '23:00';
 
-export function isExerciseWithinFourHoursBeforeBedtime(recordedAt: string, bedtime: ClockTime): boolean | undefined {
-  const exerciseAt = new Date(recordedAt);
+export function getHoursFromBedtime(recordedAt: string, bedtime: ClockTime): number {
+  if (typeof bedtime !== 'string') return Number.NaN;
+
+  const eventAt = new Date(recordedAt);
   const [hours, minutes] = bedtime.split(':').map(Number);
-  const bedtimeAt = new Date(exerciseAt);
+  if (!Number.isInteger(hours) || hours < 0 || hours > 23 || !Number.isInteger(minutes) || minutes < 0 || minutes > 59) return Number.NaN;
+
+  const bedtimeAt = new Date(eventAt);
   bedtimeAt.setHours(hours, minutes, 0, 0);
-  if (!Number.isFinite(bedtimeAt.getTime())) return undefined;
-  if (bedtimeAt < exerciseAt) bedtimeAt.setDate(bedtimeAt.getDate() + 1);
-  const millisecondsUntilBedtime = bedtimeAt.getTime() - exerciseAt.getTime();
-  return millisecondsUntilBedtime > 0 && millisecondsUntilBedtime <= 4 * 60 * 60 * 1000;
+  const sameDayDifference = bedtimeAt.getTime() - eventAt.getTime();
+  const adjacentBedtime = new Date(eventAt);
+  adjacentBedtime.setDate(eventAt.getDate() + (sameDayDifference < 0 ? 1 : -1));
+  adjacentBedtime.setHours(hours, minutes, 0, 0);
+  const adjacentDayDifference = adjacentBedtime.getTime() - eventAt.getTime();
+  return Math.min(Math.abs(sameDayDifference), Math.abs(adjacentDayDifference)) / 3_600_000;
+}
+
+export function isExerciseWithinFourHoursOfBedtime(recordedAt: string, bedtime: ClockTime): boolean | undefined {
+  const hoursFromBedtime = getHoursFromBedtime(recordedAt, bedtime);
+  return Number.isFinite(hoursFromBedtime) ? hoursFromBedtime <= 4 : undefined;
 }
 
 /**

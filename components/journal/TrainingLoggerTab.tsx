@@ -3,11 +3,13 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
+import { isIntenseTraining } from '@/app/context/storage/lifeStyle/trainingLifeStyle';
 import { isImportedTraining } from '@/app/context/storage/training/trainingImport';
 import { useStorage } from '@/app/context/StorageContext';
 import { type TrainingActivityType, type TrainingIntensity } from '@/types/training';
 import { DEFAULT_TRAINING_ACTIVITY, TRAINING_ACTIVITY_OPTIONS } from '@/types/trainingActivityOptions';
 import { TRAINING_INTENSITY_OPTIONS } from '@/types/trainingIntensityOptions';
+import { isExerciseWithinFourHoursOfBedtime } from '@/utils/sleepTimeUtils';
 
 import { LoggedTrainingSection } from '../LoggedTrainingSection';
 import { ThemedText } from '../ThemedText';
@@ -21,6 +23,7 @@ import TextInput from '../ui/inputs/TextInput';
 import { SaveCancelButtons } from '../ui/SaveCancelButtons';
 import { DailyTrainingSummary } from './DailyTrainingSummary';
 import { useJournalHeaderAction, useRevealJournalContent } from './JournalHeaderAction';
+import LifeStyleLoggingInfoModal from './LifeStyleLoggingInfoModal';
 import { TrainingPlanTargetsSection } from './TrainingPlanTargetsSection';
 
 type TrainingLoggerTabProps = {
@@ -30,7 +33,10 @@ type TrainingLoggerTabProps = {
 export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDate }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { dailyTrainingTracking, addTrainingEntry, updateTrainingEntry, removeTrainingEntry } = useStorage();
+  const { dailyTrainingTracking, addTrainingEntry, updateTrainingEntry, removeTrainingEntry, lifeStyleLog, userProfile } = useStorage();
+  const bedtime = userProfile.bedtime;
+  const exerciseAnswer = lifeStyleLog[selectedDate]?.intenseExerciseBeforeSleep;
+  const manuallyAnswered = exerciseAnswer !== undefined && exerciseAnswer.source === undefined;
 
   const [selectedTrainingType, setSelectedTrainingType] = useState<TrainingActivityType>(DEFAULT_TRAINING_ACTIVITY);
   const [durationMinutes, setDurationMinutes] = useState('');
@@ -42,6 +48,7 @@ export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDa
   const [trainingFormError, setTrainingFormError] = useState<string | null>(null);
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [exerciseInfoRequest, setExerciseInfoRequest] = useState(0);
 
   const trainingOptions = useMemo(
     () =>
@@ -134,8 +141,12 @@ export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDa
     }
 
     resetForm();
+    if (bedtime && !manuallyAnswered && isIntenseTraining(intensity) && isExerciseWithinFourHoursOfBedtime(values.endTime, bedtime)) {
+      setExerciseInfoRequest(current => current + 1);
+    }
   }, [
     addTrainingEntry,
+    bedtime,
     distanceKm,
     durationIsValid,
     intensityIsValid,
@@ -144,6 +155,7 @@ export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDa
     parsedDuration,
     editingEntryId,
     intensity,
+    manuallyAnswered,
     resetForm,
     selectedDate,
     selectedTrainingType,
@@ -327,6 +339,7 @@ export const TrainingLoggerTab: React.FC<TrainingLoggerTabProps> = ({ selectedDa
       )}
 
       <TrainingPlanTargetsSection selectedDate={selectedDate} />
+      <LifeStyleLoggingInfoModal requestKey={exerciseInfoRequest} kind="intenseExercise" />
     </View>
   );
 };

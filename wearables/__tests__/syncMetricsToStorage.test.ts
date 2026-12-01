@@ -146,7 +146,7 @@ it('blocks only the deleted original record while preserving another source at t
   expect(upsert.mock.calls[0][0]).toEqual([expect.objectContaining({ sourceId: 'app-b', sourceRecordId: 'keep' })]);
 });
 
-it('syncs exercise before bedtime as lifestyle answers using the configured bedtime', async () => {
+it('syncs exercise before and after the configured bedtime as lifestyle answers', async () => {
   const adapter = createAdapter([]);
   const beforeBedtime = new Date(2026, 9, 20, 18, 0).toISOString();
   const afterBedtime = new Date(2026, 9, 21, 22, 30).toISOString();
@@ -166,7 +166,7 @@ it('syncs exercise before bedtime as lifestyle answers using the configured bedt
 
   expect(syncLifestyle).toHaveBeenCalledWith([
     { date: '2026-10-20', value: true, recordedAt: beforeBedtime },
-    { date: '2026-10-21', value: false, recordedAt: afterBedtime },
+    { date: '2026-10-21', value: true, recordedAt: afterBedtime },
     { date: '2026-10-24', value: false, recordedAt: tooEarly },
   ]);
   expect(upsertMetrics.mock.calls[0][0]).toEqual([]);

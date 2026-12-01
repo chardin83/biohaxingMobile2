@@ -33,9 +33,9 @@
       },
       "caffeineBeforeSleep": {
         "name": "Caffeine close to bedtime",
-        "description": "This factor shows whether you had a caffeinated drink less than eight hours before bedtime.",
+        "description": "This factor shows whether you had a caffeinated drink less than eight hours before or after your configured bedtime.",
         "loggingReason": "Caffeine can affect sleep several hours after consumption. In a controlled trial, a high dose disrupted sleep more when taken closer to bedtime.",
-        "shortName": "Caffeine before bed"
+        "shortName": "Caffeine near bedtime"
       },
       "caffeine": {
         "name": "Caffeine",
@@ -51,15 +51,21 @@
       },
       "alcoholBeforeSleep": {
         "name": "Alcohol close to bedtime",
-        "description": "This factor shows whether you drank alcohol less than four hours before bedtime.",
+        "description": "This factor shows whether you drank alcohol less than four hours before or after your configured bedtime.",
         "loggingReason": "Alcohol before bed can delay the first REM period. In a lab study, it also reduced REM sleep, particularly early in the night.",
-        "shortName": "Alcohol before bed"
+        "shortName": "Alcohol near bedtime"
       },
       "intenseExerciseBeforeSleep": {
         "name": "Intense exercise within four hours of bedtime",
-        "description": "This factor covers vigorous or high-intensity exercise in the four hours before your configured bedtime. Manually logged workouts are assessed using their end time.",
+        "description": "This factor covers vigorous or high-intensity exercise within four hours before or after your configured bedtime. Manually logged workouts are assessed using their end time.",
         "loggingReason": "In a large study using activity trackers, strenuous exercise close to bedtime was linked to later sleep onset and shorter sleep. The association was stronger for harder workouts closer to bedtime.",
-        "shortName": "Intense exercise before bed"
+        "shortName": "Intense exercise near bedtime"
+      },
+      "largeMealBeforeSleep": {
+        "name": "Large meal within three hours of bedtime",
+        "description": "Logged automatically when a meal starts within three hours before or after your configured bedtime and contains more than 30% of your daily calorie goal. Food and drinks logged within one hour of the meal’s start, such as dessert, count toward the total.",
+        "loggingReason": "In one controlled trial, participants slept less and spent more time awake during the night when they ate dinner one hour before bed compared with five hours before. Another study found no clear differences in sleep. The log helps you see how meal timing relates to your own sleep.",
+        "shortName": "Large meal near bedtime"
       }
     },
     "aboutFactor": "About {{factor}}",
