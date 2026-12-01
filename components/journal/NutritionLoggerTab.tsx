@@ -26,7 +26,7 @@ import { hasCaffeine } from '@/utils/drinkCaffeine';
 import { type FoodKey, getFoodProduct, getMealProduct } from '@/utils/foodProduct';
 import { getMealsMissingGoalData } from '@/utils/mealsMissingGoalData';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
-import { getCalorieGoal } from '@/utils/nutritionGoals';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 import { getTipProteinGoal } from '@/utils/resolveNutritionTip';
@@ -115,6 +115,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
 }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { getCalorieGoal } = useMacros();
   const {
     plans,
     archivedPlans,

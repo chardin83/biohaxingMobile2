@@ -5,6 +5,12 @@ const tintColorDark = '#00FFFF'; // anpassad till din accentfärg
 
 export const goldenGlowButtonFallback = 'rgba(255,180,80,1)';
 
+const macroColors = {
+  protein: '#6C9EFF',
+  carbohydrates: '#E6AE54',
+  fat: '#A58AE6',
+} as const;
+
 export const lifeStyleChartColors = {
   marker: '#afa2ff',
   highlight: '#c4b5fd',
@@ -180,6 +186,7 @@ export const Colors = {
     },
     cardBackground: 'rgba(252, 239, 225, 0.6)', // Transparent card bakgrund
     chartTooltipBackground: 'rgba(252, 239, 225, 0.95)',
+    macros: macroColors,
     lifeStyleNotice: {
       backgroundColor: lifeStyleChartColors.selectedRow,
       borderColor: lifeStyleChartColors.marker,
@@ -401,6 +408,7 @@ export const Colors = {
     },
     cardBackground: 'rgba(255,255,255,0.06)', // Transparent card bakgrund
     chartTooltipBackground: 'rgba(255,255,255,0.16)',
+    macros: macroColors,
     lifeStyleNotice: {
       backgroundColor: 'rgba(196, 181, 253, 0.06)',
       borderColor: 'rgba(198, 154, 244, 0.72)',

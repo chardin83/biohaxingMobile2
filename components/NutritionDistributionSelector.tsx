@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import type { NutritionDistribution } from '@/app/context/storage/userProfile/userProfileTypes';
-import { DISTRIBUTION_CHOICES, distributionForAge, MACROS } from '@/utils/nutritionGoals';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 
 import { ThemedText } from './ThemedText';
 import { IconSymbol } from './ui/IconSymbol';
@@ -23,9 +23,10 @@ export default function NutritionDistributionSelector({
 }>) {
   const { t } = useTranslation('common');
   const { colors } = useTheme();
+  const { macros, distributionChoices, distributionForAge } = useMacros();
   return (
     <SettingsCard>
-      {DISTRIBUTION_CHOICES.map((choice, index) => {
+      {distributionChoices.map((choice, index) => {
         const title = t(`nutritionGoals.distributions.${choice}`);
         const percentages = choice === 'custom' ? undefined : distributionForAge(choice, birthDate);
         const description = choice === 'custom' ? t('nutritionGoals.customDescription') : t('nutritionGoals.distributionRatio', percentages);
@@ -37,7 +38,7 @@ export default function NutritionDistributionSelector({
             disabled={disabled}
             style={[
               styles.distributionOption,
-              index < DISTRIBUTION_CHOICES.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderLight },
+              index < distributionChoices.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderLight },
             ]}
             onPress={() => onChange(choice)}
           >
@@ -50,7 +51,7 @@ export default function NutritionDistributionSelector({
               )}
               {choice !== 'custom' && (
                 <View style={styles.distributionMacros}>
-                  {MACROS.map(macro => (
+                  {macros.map(macro => (
                     <View key={macro.key} style={styles.distributionMacro}>
                       <IconSymbol name={macro.icon} size={16} color={macro.color} />
                       <View style={styles.distributionValue}>

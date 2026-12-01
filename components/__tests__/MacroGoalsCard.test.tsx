@@ -10,7 +10,7 @@ const mockUpdate = jest.fn();
 const mockPush = jest.fn();
 jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ userProfile: mockProfile, updateUserProfile: mockUpdate }) }));
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/AppButton', () => ({ title, onPress }: { title: string; onPress: () => void }) => {

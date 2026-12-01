@@ -6,6 +6,11 @@ import { Message } from '../app/domain/Message';
 import { SupplementPlan } from '../app/domain/SupplementPlan';
 import { askGPT, buildSystemPrompt } from '../services/gptServices';
 
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useTheme: () => jest.requireActual('@/app/theme/AppTheme').MyLightTheme,
+}));
+
 // Mock fetch for testing service integration
 global.fetch = jest.fn();
 

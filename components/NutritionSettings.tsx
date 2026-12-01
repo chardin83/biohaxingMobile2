@@ -20,7 +20,7 @@ import DiscreetButton from '@/components/ui/DiscreetButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PencilEditButton from '@/components/ui/PencilEditButton';
 import SettingsCard from '@/components/ui/SettingsCard';
-import { distributionForAge, goalsForDistribution, MACROS, minimumProteinGoal } from '@/utils/nutritionGoals';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 
 const RADIUS = 46;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -61,6 +61,7 @@ export default function NutritionSettings({
   saveProfileUpdates,
 }: Readonly<NutritionSettingsProps>) {
   const { colors } = useTheme();
+  const { macros, distributionForAge, goalsForDistribution, minimumProteinGoal } = useMacros();
   const { t } = useTranslation('common');
   const { userProfile, updateUserProfile } = useStorage();
   const minimumProtein = minimumProteinGoal(userProfile.weightKg, userProfile.birthDate);
@@ -90,10 +91,10 @@ export default function NutritionSettings({
   const displayedDistribution = editing ? draftDistribution : distribution;
   const displayedGoals = editing ? draft : goals;
   const presetPercentages = displayedDistribution === 'custom' ? undefined : distributionForAge(displayedDistribution, userProfile.birthDate);
-  const hasGoals = MACROS.some(macro => displayedGoals[macro.key] !== undefined);
-  const totalEnergy = MACROS.reduce((total, macro) => total + (displayedGoals[macro.key] ?? 0) * macro.caloriesPerGram, 0);
-  const canSave = MACROS.every(macro => Number.isFinite(draft[macro.key])) && totalEnergy > 0;
-  const hasUnsavedChanges = editing && (draftDistribution !== distribution || MACROS.some(macro => draft[macro.key] !== goals[macro.key]));
+  const hasGoals = macros.some(macro => displayedGoals[macro.key] !== undefined);
+  const totalEnergy = macros.reduce((total, macro) => total + (displayedGoals[macro.key] ?? 0) * macro.caloriesPerGram, 0);
+  const canSave = macros.every(macro => Number.isFinite(draft[macro.key])) && totalEnergy > 0;
+  const hasUnsavedChanges = editing && (draftDistribution !== distribution || macros.some(macro => draft[macro.key] !== goals[macro.key]));
   const goBack = onBack;
   const handleBack = () => {
     if (saving) return;
@@ -196,7 +197,7 @@ export default function NutritionSettings({
       </ThemedText>
       <SettingsCard style={styles.card}>
         <View style={styles.charts}>
-          {MACROS.map(macro => {
+          {macros.map(macro => {
             const grams = displayedGoals[macro.key];
             const macroLabel = t(`nutritionGoals.${macro.key}`);
             const gramsLabel = grams === undefined ? '–' : `${grams} g`;
@@ -328,7 +329,7 @@ export default function NutritionSettings({
       </SettingsCard>
       {editing && draftDistribution === 'custom' && (
         <SettingsCard style={styles.editor}>
-          {MACROS.map(macro => (
+          {macros.map(macro => (
             <View key={macro.key} style={styles.editRow}>
               <View style={styles.iconLabelRow}>
                 <IconSymbol name={macro.icon} size={20} color={macro.color} />

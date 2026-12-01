@@ -38,7 +38,7 @@ import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing'
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { VerdictValue } from '@/types/verdict';
 import { buildGlycemicIndexMetrics } from '@/utils/glycemicIndexMetrics';
-import { getCalorieGoal } from '@/utils/nutritionGoals';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 import { buildCalorieMetrics } from '@/utils/nutritionMetrics';
 import {
   buildActiveMinutesMetrics,
@@ -756,6 +756,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
   }, [setDailyDrinkTracking]);
 
   const { syncDrinkTags, syncLargeMealTag, updateExerciseBeforeSleep, lifeStyleLoading, lifeStyleError } = lifeStyle;
+  const { getCalorieGoal } = useMacros();
   const calorieGoal = getCalorieGoal(userProfileState.nutritionGoals);
   useEffect(() => {
     if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError) return;

@@ -4,13 +4,13 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { useMacros } from '@/hooks/nutrition/useMacros';
 import { useStorage } from '@/app/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import Container, { type ContainerScrollRef } from '@/components/ui/Container';
 import SettingsCard from '@/components/ui/SettingsCard';
 import { ClockTime } from '@/types/ClockTime';
 import { formatClockTime } from '@/utils/dateUtils';
-import { MACROS } from '@/utils/nutritionGoals';
 import { DEFAULT_BEDTIME } from '@/utils/sleepTimeUtils';
 
 import NumberStepper from './NumberStepper';
@@ -40,11 +40,12 @@ export default function PersonSettings() {
   const bedtimeRef = React.useRef<View>(null);
   const { t, i18n } = useTranslation('common');
   const { colors } = useTheme();
+  const { macros } = useMacros();
   const { userProfile, updateUserProfile } = useStorage();
   const [maxHeartRate, setMaxHeartRate] = React.useState(195);
   const [bedtime, setBedtime] = React.useState<Date>(() => timeStringToDate(DEFAULT_BEDTIME));
   const nutritionGoals = userProfile.nutritionGoals;
-  const nutritionEnergy = nutritionGoals ? MACROS.reduce((sum, macro) => sum + nutritionGoals[macro.key] * macro.caloriesPerGram, 0) : 0;
+  const nutritionEnergy = nutritionGoals ? macros.reduce((sum, macro) => sum + nutritionGoals[macro.key] * macro.caloriesPerGram, 0) : 0;
   const distribution = userProfile.nutritionDistribution ?? (nutritionGoals ? 'custom' : 'balanced');
   const distributionLabel = t(distribution === 'custom' ? 'privacy.person.manualNutritionGoals' : `nutritionGoals.distributions.${distribution}`);
 
@@ -98,7 +99,7 @@ export default function PersonSettings() {
             subtitle: distributionLabel,
             subtitleContent: nutritionGoals ? (
               <View style={styles.macroSummary}>
-                {MACROS.map(macro => {
+                {macros.map(macro => {
                   const macroLabel = t(`nutritionGoals.${macro.key}`);
                   return (
                     <View key={macro.key} style={styles.macroValue} accessible accessibilityLabel={`${macroLabel} ${nutritionGoals[macro.key]} g`}>

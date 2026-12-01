@@ -1,11 +1,11 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import NutritionPage from '@/app/(stack)/settings/nutrition';
 import NutritionDistributionStep from '@/components/NutritionDistributionStep';
 import NutritionEnergySummary from '@/components/NutritionEnergySummary';
 import { calculateEnergyNeeds } from '@/utils/energyNeeds';
-import { goalsForDistribution } from '@/utils/nutritionGoals';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 
 const mockUpdateProfile = jest.fn();
 const mockDismissTo = jest.fn();
@@ -18,7 +18,7 @@ jest.mock('@/app/context/StorageContext', () => ({
 }));
 jest.mock('expo-router', () => ({ router: { dismissTo: (...args: unknown[]) => mockDismissTo(...args), push: (...args: unknown[]) => mockPush(...args), replace: (...args: unknown[]) => mockReplace(...args) } }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }), useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }), useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]) }));
 jest.mock('@/components/NutritionPersonalDetails', () => () => {
   const { Text } = require('react-native');
   return <Text>guide</Text>;
@@ -82,13 +82,14 @@ describe('nutrition guide completion', () => {
   });
 
   it('recalculates and saves balanced macros after the age changes while the guide is mounted', async () => {
+    const { result } = renderHook(useMacros);
     const profile = { weightKg: 70, heightCm: 170, biologicalSex: 'female' as const, activityPal: 1.6, nutritionDistribution: 'balanced' as const, nutritionGoals: { protein: 75, carbohydrates: 275, fat: 67 } };
     mockProfile = { ...profile, birthDate: '1990-01-01' };
     const screen = render(<NutritionDistributionStep />);
     const seniorProfile = { ...profile, birthDate: '1950-01-01' };
     mockProfile = seniorProfile;
     screen.rerender(<NutritionDistributionStep />);
-    const expected = goalsForDistribution('balanced', calculateEnergyNeeds(seniorProfile)!.total, seniorProfile.weightKg, seniorProfile.birthDate);
+    const expected = result.current.goalsForDistribution('balanced', calculateEnergyNeeds(seniorProfile)!.total, seniorProfile.weightKg, seniorProfile.birthDate);
     expect(screen.getByText(String(expected.protein))).toBeTruthy();
     fireEvent.press(screen.getByText('onboarding.finish'));
     await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith({ nutritionGoals: expected, nutritionDistribution: 'balanced', nutritionEnergySource: 'henry', nutritionGuideCompleted: true }));

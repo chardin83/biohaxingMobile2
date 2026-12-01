@@ -6,6 +6,11 @@ import { useWearable } from '@/wearables/wearableProvider';
 
 import { StorageProvider, useStorage } from '../StorageContext';
 
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useTheme: () => jest.requireActual('@/app/theme/AppTheme').MyLightTheme,
+}));
+
 jest.mock('@/wearables/wearableProvider', () => ({
   useWearable: jest.fn(() => ({ isSyncing: false, hasCompletedInitialSync: true })),
 }));

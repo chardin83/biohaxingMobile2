@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { useStorage } from '@/app/context/StorageContext';
-import { getCalorieGoal, MACROS } from '@/utils/nutritionGoals';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 
 import { Collapsible } from '../Collapsible';
 import { ThemedText } from '../ThemedText';
@@ -25,6 +25,7 @@ type DailyTotals = Partial<Record<'calories' | 'protein' | 'carbohydrates' | 'fa
 export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: DailyTotals }>) {
   const { t } = useTranslation('common');
   const { colors } = useTheme();
+  const { macros, getCalorieGoal } = useMacros();
   const { userProfile, updateUserProfile } = useStorage();
   const focus = useContext(JournalGoalFocusContext);
   const [expanded, setExpanded] = useState(false);
@@ -70,7 +71,7 @@ export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: Dail
           >
             <Svg width={CHART_SIZE} height={CHART_SIZE} viewBox="0 0 104 104">
               <Circle cx={52} cy={52} r={CHART_RADIUS} stroke={colors.border} strokeWidth={8} fill="none" />
-              {MACROS.map(macro => {
+              {macros.map(macro => {
                 const targetLength = totalCalories > 0 ? ((goals[macro.key] * macro.caloriesPerGram) / totalCalories) * CHART_CIRCUMFERENCE : 0;
                 const progress = goals[macro.key] > 0 ? Math.min(Math.max((totals[macro.key] ?? 0) / goals[macro.key], 0), 1) : 0;
                 const length = targetLength * progress;
@@ -103,7 +104,7 @@ export default function MacroGoalsCard({ totals = {} }: Readonly<{ totals?: Dail
           </ThemedText>
         </View>
         <View style={styles.macros}>
-          {MACROS.map(macro => (
+          {macros.map(macro => (
             <View key={macro.key} style={styles.macro}>
               <IconSymbol name={macro.icon} size={20} color={macro.color} />
               <ThemedText type="caption" style={styles.label}>
