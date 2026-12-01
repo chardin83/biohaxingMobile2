@@ -24,9 +24,9 @@ jest.mock('@/app/context/StorageContext', () => ({
 jest.mock('@/app/context/SessionStorage', () => ({ useSession: () => ({ forceOpenPopup: mockForceOpenPopup, setForceOpenPopup: jest.fn() }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/AISharingControls', () => ({ showRequiredErrors, onRequiredFieldLayout }: any) => {
-  const React = require('react');
+  const { useEffect } = require('react');
   const { Text } = require('react-native');
-  React.useEffect(() => {
+  useEffect(() => {
     onRequiredFieldLayout?.('healthPlan', 100);
     onRequiredFieldLayout?.('interests', 400);
     onRequiredFieldLayout?.('age', 900);

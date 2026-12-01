@@ -1,7 +1,7 @@
-import { getWeightedGlycemicIndex, normalizeGlycemicIndex } from '../glycemicIndex';
-import { scaleNutritionComposition } from '../nutritionComposition';
 import { extractStructuredAnalysis } from '../analyzeNutrition';
 import { buildBarcodeEnrichmentInput, getAiEstimatedBarcodeNutrients } from '../barcodeAnalysis';
+import { getWeightedGlycemicIndex, normalizeGlycemicIndex } from '../glycemicIndex';
+import { scaleNutritionComposition } from '../nutritionComposition';
 
 const nutrition = { name: 'Food', calories: 100, protein: 2, carbohydrates: 20, fat: 1, fiber: 3, glycemicIndex: 45 };
 
@@ -31,11 +31,17 @@ it('passes barcode GI without portion scaling and marks only missing GI as estim
 
 it('calculates coverage by carbohydrate amount, preserving missing versus genuine zero GI', () => {
   const { getGlycemicIndexSummary } = require('../glycemicIndex');
-  expect(getGlycemicIndexSummary([{ carbohydrates: 20, glycemicIndex: 50 }, { carbohydrates: 80 }, { carbohydrates: 0 }])).toMatchObject({ glycemicIndex: 50, coverage: 20 });
+  expect(getGlycemicIndexSummary([{ carbohydrates: 20, glycemicIndex: 50 }, { carbohydrates: 80 }, { carbohydrates: 0 }])).toMatchObject({
+    glycemicIndex: 50,
+    coverage: 20,
+  });
   expect(getGlycemicIndexSummary([{ carbohydrates: 20 }])).toMatchObject({ glycemicIndex: undefined, coverage: 0 });
   expect(getGlycemicIndexSummary([{ carbohydrates: 0 }])).toMatchObject({ glycemicIndex: undefined, coverage: undefined });
   expect(getGlycemicIndexSummary([{ carbohydrates: 20, glycemicIndex: 0 }])).toMatchObject({ glycemicIndex: 0, coverage: 100 });
-  expect(getGlycemicIndexSummary([{ carbohydrates: NaN, glycemicIndex: 50 }, { carbohydrates: -1 }, { carbohydrates: 20, glycemicIndex: -2 }])).toMatchObject({ glycemicIndex: undefined, coverage: 0 });
+  expect(getGlycemicIndexSummary([{ carbohydrates: NaN, glycemicIndex: 50 }, { carbohydrates: -1 }, { carbohydrates: 20, glycemicIndex: -2 }])).toMatchObject({
+    glycemicIndex: undefined,
+    coverage: 0,
+  });
 });
 
 it('includes days without any GI in period coverage, excluding outside and future dates', () => {

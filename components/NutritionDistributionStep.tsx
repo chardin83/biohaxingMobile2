@@ -9,8 +9,8 @@ import { useStorage } from '@/app/context/StorageContext';
 import AppButton from '@/components/ui/AppButton';
 import SettingsCard from '@/components/ui/SettingsCard';
 import StepsContainer from '@/components/ui/StepsContainer';
-import { calculateEnergyNeeds } from '@/utils/energyNeeds';
 import { useMacros } from '@/hooks/nutrition/useMacros';
+import { calculateEnergyNeeds } from '@/utils/energyNeeds';
 
 import NumberStepper from './NumberStepper';
 import NutritionDistributionSelector from './NutritionDistributionSelector';

@@ -3,17 +3,22 @@ import type { ImageSourcePropType } from 'react-native';
 import type { MealEntry } from '@/app/context/storage/nutrition/nutritionTypes';
 import englishFood from '@/locales/en/food.json';
 import swedishFood from '@/locales/sv/food.json';
-import type { CookingMethod } from '@/types/nutrition/foodCatalogTypes';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
+import type { CookingMethod } from '@/types/nutrition/foodCatalogTypes';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES, type FoodNutrientProfile } from '@/types/nutrition/foodProfiles';
 
 export type FoodKey = keyof typeof FOOD_NUTRIENT_PROFILES;
 
 export const FOOD_KEYS = Object.keys(FOOD_NUTRIENT_PROFILES) as FoodKey[];
 
-const normalizeFoodName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const normalizeFoodName = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 
-const preparationPrefix = /^(?:(?:kokt|cooked|boiled) (?:och kyl[dt]|and cooled)|rå[at]?|raw|kokt|boiled|ångad|steamed|sjuden|simmered|stekt|fried|ugnsstekt|roasted|broiled|torkad|dried|konserverad|canned|fermenterad|fermented) /;
+const preparationPrefix =
+  /^(?:(?:kokt|cooked|boiled) (?:och kyl[dt]|and cooled)|rå[at]?|raw|kokt|boiled|ångad|steamed|sjuden|simmered|stekt|fried|ugnsstekt|roasted|broiled|torkad|dried|konserverad|canned|fermenterad|fermented) /;
 const coolingSuffix = / (?:kokt och kyl[dt]|cooked and cooled)$/;
 const catalogIdentity = (name: string) => normalizeFoodName(name).replace(preparationPrefix, '').replace(coolingSuffix, '');
 
@@ -21,10 +26,14 @@ export function findCatalogFoodCandidates(name: string): FoodKey[] {
   const identity = catalogIdentity(name);
   if (!identity) return [];
 
-  return FOOD_KEYS.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation && [englishFood.foods, swedishFood.foods].some(foods => {
-    const label = (foods as Partial<Record<FoodKey, { name: string }>>)[key]?.name;
-    return label && catalogIdentity(label) === identity;
-  }));
+  return FOOD_KEYS.filter(
+    key =>
+      FOOD_NUTRIENT_PROFILES[key].preparation &&
+      [englishFood.foods, swedishFood.foods].some(foods => {
+        const label = (foods as Partial<Record<FoodKey, { name: string }>>)[key]?.name;
+        return label && catalogIdentity(label) === identity;
+      })
+  );
 }
 
 export function findCatalogFoodKey(name: string, method: CookingMethod, cooled: boolean): FoodKey | undefined {
@@ -40,23 +49,33 @@ export function getBarcodeFoodImage(product: BarcodeProduct): ImageSourcePropTyp
   const foodName = brand && name.startsWith(brand + ' ') ? name.slice(brand.length + 1) : name;
 
   const compactName = foodName.replaceAll(' ', '');
-  const matches = FOOD_KEYS.filter(key => FOOD_IMAGES[key] && [englishFood.foods, swedishFood.foods].some(foods => {
-    const label = (foods as Record<string, { name: string }>)[key]?.name;
-    if (!label) return false;
-    const qualifierStart = label.lastIndexOf('(');
-    const hasTrailingQualifier = qualifierStart >= 0 && label.endsWith(')') && label.indexOf(')', qualifierStart) === label.length - 1;
-    const baseLabel = hasTrailingQualifier ? label.slice(0, qualifierStart) : label;
-    return [baseLabel, baseLabel.split(',')[0]].some(candidate =>
-      normalizeFoodName(candidate).replaceAll(' ', '') === compactName
-    );
-  }));
+  const matches = FOOD_KEYS.filter(
+    key =>
+      FOOD_IMAGES[key] &&
+      [englishFood.foods, swedishFood.foods].some(foods => {
+        const label = (foods as Record<string, { name: string }>)[key]?.name;
+        if (!label) return false;
+        const qualifierStart = label.lastIndexOf('(');
+        const hasTrailingQualifier = qualifierStart >= 0 && label.endsWith(')') && label.indexOf(')', qualifierStart) === label.length - 1;
+        const baseLabel = hasTrailingQualifier ? label.slice(0, qualifierStart) : label;
+        return [baseLabel, baseLabel.split(',')[0]].some(candidate => normalizeFoodName(candidate).replaceAll(' ', '') === compactName);
+      })
+  );
   if (matches.length === 1) return FOOD_IMAGES[matches[0]];
 
   return undefined;
 }
 
 export const getFoodProduct = (key: FoodKey, name: string): BarcodeProduct => {
-  const { defaultServings, vegetableColor, plantName, catalogTrackingCounts, catalogTrackingGrams, preparation: _preparation, ...composition } = FOOD_NUTRIENT_PROFILES[key] as FoodNutrientProfile;
+  const {
+    defaultServings,
+    vegetableColor,
+    plantName,
+    catalogTrackingCounts,
+    catalogTrackingGrams,
+    preparation: _preparation,
+    ...composition
+  } = FOOD_NUTRIENT_PROFILES[key] as FoodNutrientProfile;
   delete composition.sulfurRichVegetable;
 
   return {

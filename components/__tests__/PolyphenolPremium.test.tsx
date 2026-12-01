@@ -1,8 +1,9 @@
-jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => 0 }));
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import NutritionBreakdown from '../NutritionBreakdown';
+
+jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => 0 }));
 
 let mockPremium = false;
 jest.mock('@/constants/Premium', () => ({

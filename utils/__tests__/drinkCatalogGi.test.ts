@@ -1,4 +1,5 @@
 import { DRINK_TYPES, getDrinkNutritionData, getDrinkProduct } from '@/locales/drinkCatalog';
+
 import { hasCaffeine } from '../drinkCaffeine';
 import { getGlycemicIndexSummary } from '../glycemicIndex';
 

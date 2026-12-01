@@ -1,22 +1,32 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { useLifeStyleStorage } from '@/app/context/storage/lifeStyle/useLifeStyleStorage';
 import { willLogLargeMealForEntry } from '@/app/context/storage/lifeStyle/largeMealLifeStyle';
+import { useLifeStyleStorage } from '@/app/context/storage/lifeStyle/useLifeStyleStorage';
 import { addNutritionEntryToTracking } from '@/app/context/storage/nutrition/nutritionStorage';
 import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
 import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
 import { toDateKey } from '@/utils/dateUtils';
 
 const date = '2026-10-15';
-beforeEach(async () => { await AsyncStorage.clear(); });
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
 
 function nutritionAt(mealDate: string, entries: { time: string; calories: number; type: NutritionEntry['type'] }[]) {
   return entries.reduce<DailyNutritionTracking>(
-    (tracking, { time, calories, type }, index) => addNutritionEntryToTracking(tracking, mealDate, {
-      id: String(index), type, name: type, recordedAt: new Date(`${mealDate}T${time}:00`).toISOString(),
-      calories, protein: 0, carbohydrates: 0, fat: 0, fiber: 0,
-    }),
+    (tracking, { time, calories, type }, index) =>
+      addNutritionEntryToTracking(tracking, mealDate, {
+        id: String(index),
+        type,
+        name: type,
+        recordedAt: new Date(`${mealDate}T${time}:00`).toISOString(),
+        calories,
+        protein: 0,
+        carbohydrates: 0,
+        fat: 0,
+        fiber: 0,
+      }),
     {}
   );
 }
@@ -68,19 +78,23 @@ it('uses a strict calorie threshold and one hour from the first item', async () 
   await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
   const dinner = { time: '20:00', calories: 500, type: 'meal' as const };
   await act(async () => {
-    await result.current.syncLargeMealTag(nutritionAt(date, [
-      dinner,
-      { time: '20:45', calories: 100, type: 'food' },
-      { time: '21:15', calories: 100, type: 'food' },
-    ]), 2000, '23:00');
+    await result.current.syncLargeMealTag(
+      nutritionAt(date, [dinner, { time: '20:45', calories: 100, type: 'food' }, { time: '21:15', calories: 100, type: 'food' }]),
+      2000,
+      '23:00'
+    );
   });
   expect(result.current.lifeStyleLog[date]).toBeUndefined();
 
   await act(async () => {
-    await result.current.syncLargeMealTag(nutritionAt(date, [
-      { ...dinner, time: '19:59', calories: 700 },
-      { time: '20:15', calories: 100, type: 'food' },
-    ]), 2000, '23:00');
+    await result.current.syncLargeMealTag(
+      nutritionAt(date, [
+        { ...dinner, time: '19:59', calories: 700 },
+        { time: '20:15', calories: 100, type: 'food' },
+      ]),
+      2000,
+      '23:00'
+    );
   });
   expect(result.current.lifeStyleLog[date]).toBeUndefined();
 });
@@ -121,10 +135,14 @@ it('persists the bedtime tag when coffee is moved from morning to evening', asyn
   const { result } = renderHook(useLifeStyleStorage);
   await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
   const coffee = { id: 'coffee', type: 'coffee' as const, name: 'Coffee', source: 'manual' as const, recordedAt: new Date(2026, 9, 15, 8).toISOString() };
-  await act(async () => { await result.current.syncDrinkTags({ [date]: [coffee] }, '23:00'); });
+  await act(async () => {
+    await result.current.syncDrinkTags({ [date]: [coffee] }, '23:00');
+  });
   expect(result.current.lifeStyleLog[date].caffeineBeforeSleep).toBeUndefined();
   const eveningCoffee = { ...coffee, recordedAt: new Date(2026, 9, 15, 20, 51).toISOString() };
-  await act(async () => { await result.current.syncDrinkTags({ [date]: [eveningCoffee] }); });
+  await act(async () => {
+    await result.current.syncDrinkTags({ [date]: [eveningCoffee] });
+  });
   expect(result.current.lifeStyleLog[date].caffeineBeforeSleep?.value).toBe(true);
   expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${date}`))!).caffeineBeforeSleep.value).toBe(true);
 });
@@ -133,11 +151,16 @@ it('persists automatic coffee tags and removes them when the drink is deleted', 
   const { result } = renderHook(useLifeStyleStorage);
   await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
   await act(async () => {
-    await result.current.syncDrinkTags({ [date]: [{ id: 'coffee', type: 'coffee', name: 'Coffee', source: 'manual', recordedAt: new Date(2026, 9, 15, 18).toISOString() }] }, '22:00');
+    await result.current.syncDrinkTags(
+      { [date]: [{ id: 'coffee', type: 'coffee', name: 'Coffee', source: 'manual', recordedAt: new Date(2026, 9, 15, 18).toISOString() }] },
+      '22:00'
+    );
   });
   expect(result.current.lifeStyleLog[date].caffeineBeforeSleep?.value).toBe(true);
   expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${date}`))!).caffeine.value).toBe(true);
-  await act(async () => { await result.current.syncDrinkTags({}, '22:00'); });
+  await act(async () => {
+    await result.current.syncDrinkTags({}, '22:00');
+  });
   expect(result.current.lifeStyleLog[date]).toBeUndefined();
   expect(await AsyncStorage.getItem(`lifeStyleLog:${date}`)).toBeNull();
 });
@@ -166,9 +189,14 @@ it('persists synced exercise answers and preserves a manual correction on later 
   const now = new Date();
   const today = toDateKey(now);
   const entry = { date: today, value: true, recordedAt: now.toISOString() };
-  await act(async () => { await result.current.syncExerciseBeforeSleep([entry]); });
-  expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${today}`))!).intenseExerciseBeforeSleep)
-    .toEqual({ value: true, recordedAt: entry.recordedAt, source: 'wearable' });
+  await act(async () => {
+    await result.current.syncExerciseBeforeSleep([entry]);
+  });
+  expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${today}`))!).intenseExerciseBeforeSleep).toEqual({
+    value: true,
+    recordedAt: entry.recordedAt,
+    source: 'wearable',
+  });
 
   await act(async () => {
     await result.current.logLifeStyleEntry(today, 'intenseExerciseBeforeSleep', false);
@@ -204,7 +232,9 @@ it('skips previously synced exercise and updates today only for a newer sample',
     value: false,
     recordedAt: new Date(Date.parse(entry.recordedAt) + 60_000).toISOString(),
   }));
-  await act(async () => { await result.current.syncExerciseBeforeSleep(newerSamples); });
+  await act(async () => {
+    await result.current.syncExerciseBeforeSleep(newerSamples);
+  });
 
   expect(result.current.lifeStyleLog[toDateKey(yesterday)].intenseExerciseBeforeSleep?.value).toBe(true);
   expect(result.current.lifeStyleLog[today]?.intenseExerciseBeforeSleep).toBeUndefined();
@@ -231,7 +261,9 @@ it('recalculates today’s wearable answer from its saved timestamp when bedtime
   expect(result.current.lifeStyleLog[yesterdayKey].intenseExerciseBeforeSleep?.value).toBe(true);
   expect(JSON.parse((await AsyncStorage.getItem(`lifeStyleLog:${today}`))!).intenseExerciseBeforeSleep.value).toBe(false);
 
-  await act(async () => { await result.current.updateExerciseBeforeSleep('22:00', {}); });
+  await act(async () => {
+    await result.current.updateExerciseBeforeSleep('22:00', {});
+  });
   expect(result.current.lifeStyleLog[today].intenseExerciseBeforeSleep?.value).toBe(true);
 
   await act(async () => {
@@ -249,8 +281,13 @@ it('removes the automatic exercise answer after the qualifying workout is remove
   const today = toDateKey(end);
   const recordedAt = end.toISOString();
   const training: TrainingLogEntry = {
-    id: 'workout', date: today, activityType: 'gym', durationMinutes: 30,
-    createdAt: recordedAt, endTime: recordedAt, intensity: 'intense',
+    id: 'workout',
+    date: today,
+    activityType: 'gym',
+    durationMinutes: 30,
+    createdAt: recordedAt,
+    endTime: recordedAt,
+    intensity: 'intense',
   };
 
   await act(async () => {
@@ -280,10 +317,14 @@ it('removes the automatic exercise answer after the qualifying workout is remove
 it('distinguishes No from an unanswered item and can remove entries and clear the log', async () => {
   const { result } = renderHook(useLifeStyleStorage);
   await waitFor(() => expect(result.current.lifeStyleLoading).toBe(false));
-  await act(async () => { await result.current.logLifeStyleEntry(date, 'dimmedLights', false); });
+  await act(async () => {
+    await result.current.logLifeStyleEntry(date, 'dimmedLights', false);
+  });
   expect(result.current.lifeStyleLog[date].dimmedLights?.value).toBe(false);
   expect(result.current.lifeStyleLog[date].calmActivity).toBeUndefined();
-  await act(async () => { await result.current.removeLifeStyleEntry(date, 'dimmedLights'); });
+  await act(async () => {
+    await result.current.removeLifeStyleEntry(date, 'dimmedLights');
+  });
   expect(result.current.lifeStyleLog[date]).toBeUndefined();
   expect(await AsyncStorage.getItem('lifeStyleLog:' + date)).toBeNull();
   await act(async () => {
@@ -303,6 +344,8 @@ it('does not publish failed writes and allows retrying without losing other entr
   });
   expect(result.current.lifeStyleLog).toEqual({});
   failingWrite.mockRestore();
-  await act(async () => { await result.current.logLifeStyleEntry(date, 'dimmedLights', false); });
+  await act(async () => {
+    await result.current.logLifeStyleEntry(date, 'dimmedLights', false);
+  });
   expect(result.current.lifeStyleLog[date].dimmedLights?.value).toBe(false);
 });

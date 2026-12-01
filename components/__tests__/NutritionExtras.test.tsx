@@ -1,9 +1,10 @@
-let mockTrialsRemaining = 3;
-jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => mockTrialsRemaining }));
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
 import NutritionBreakdown from '../NutritionBreakdown';
+
+let mockTrialsRemaining = 3;
+jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => mockTrialsRemaining }));
 
 let mockPremium = false;
 jest.mock('@/constants/Premium', () => ({

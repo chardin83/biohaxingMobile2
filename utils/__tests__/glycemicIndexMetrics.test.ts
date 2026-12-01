@@ -1,13 +1,26 @@
 import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+
 import { buildGlycemicIndexMetrics } from '../glycemicIndexMetrics';
 
 const food = (carbohydrates: number, glycemicIndex?: number): NutritionEntry => ({
-  id: 'food', name: 'Food', type: 'food', recordedAt: '2026-10-23T12:00:00',
-  calories: 100, protein: 0, fat: 0, fiber: 0, carbohydrates, glycemicIndex,
+  id: 'food',
+  name: 'Food',
+  type: 'food',
+  recordedAt: '2026-10-23T12:00:00',
+  calories: 100,
+  protein: 0,
+  fat: 0,
+  fiber: 0,
+  carbohydrates,
+  glycemicIndex,
 });
 const tracking = (entries: NutritionEntry[]): DailyNutritionTracking => ({
-  '2026-10-23': { date: '2026-10-23', entries, totals: { calories: 0, protein: 0, fat: 0, fiber: 0, carbohydrates: 0, glycemicIndex: 999 },
-    goalsMet: { calories: false, protein: false, fat: false, fiber: false, carbohydrates: false } },
+  '2026-10-23': {
+    date: '2026-10-23',
+    entries,
+    totals: { calories: 0, protein: 0, fat: 0, fiber: 0, carbohydrates: 0, glycemicIndex: 999 },
+    goalsMet: { calories: false, protein: false, fat: false, fiber: false, carbohydrates: false },
+  },
 });
 
 it('derives daily GI from logged entries, excluding unknown GI and zero-carb entries', () => {

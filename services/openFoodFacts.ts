@@ -4,10 +4,10 @@ import type { ImageSourcePropType } from 'react-native';
 import type { MineralType } from '@/constants/minerals';
 import type { PolyphenolType } from '@/constants/polyphenols';
 import type { VitaminType } from '@/constants/vitamins';
-import type { FoodKey } from '@/types/nutrition/foodProfiles';
-import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import type { FoodServing } from '@/types/nutrition/foodCatalogTypes';
 import type { FoodColor } from '@/types/nutrition/foodColor';
+import type { FoodKey } from '@/types/nutrition/foodProfiles';
+import type { IdentifiedFood } from '@/types/nutrition/nutritionAnalysis';
 import type { NutritionComposition, SaltIngredient } from '@/types/nutrition/nutritionProfile';
 import { getDefaultProductAmount } from '@/utils/barcodeQuantity';
 import { normalizeGlycemicIndex } from '@/utils/glycemicIndex';
@@ -174,9 +174,7 @@ const SALT_INGREDIENT_PATTERNS: Record<SaltIngredient, RegExp> = {
 
 function getSaltIngredients(ingredientsText: string): SaltIngredient[] | undefined {
   const text = ingredientsText.replace(/\b(?:non[- ]iodi[sz]ed|unjoderat|ojoderat|icke[- ]joderat) salt\b/gi, '');
-  const matches = (Object.keys(SALT_INGREDIENT_PATTERNS) as SaltIngredient[]).filter(key =>
-    SALT_INGREDIENT_PATTERNS[key].test(text)
-  );
+  const matches = (Object.keys(SALT_INGREDIENT_PATTERNS) as SaltIngredient[]).filter(key => SALT_INGREDIENT_PATTERNS[key].test(text));
   return matches.length ? matches : undefined;
 }
 
@@ -278,7 +276,7 @@ const fetchProductByBarcode = async (normalizedBarcode: string): Promise<Barcode
     const percent = milk?.percent;
     if (typeof percent === 'number' && percent > 0 && percent <= 100) {
       // Approximate mass fraction as volume fraction for liquid milk drinks.
-      result.milkAmountMl = getDefaultProductAmount(result) * percent / 100;
+      result.milkAmountMl = (getDefaultProductAmount(result) * percent) / 100;
     }
   }
 

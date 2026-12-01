@@ -1,5 +1,5 @@
-import { Alert } from 'react-native';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 import { NutritionAnalyze } from '@/services/gptServices';
 import { refundFreePhotoAnalysis, reserveFreePhotoAnalysis } from '@/services/nutrition/photoAnalysisQuota';
@@ -60,7 +60,9 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
     ])
   );
   expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
-  expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'identify', confirmedFoods: undefined, uri: file.uri, ingredientListUri: label.uri }));
+  expect(NutritionAnalyze).toHaveBeenLastCalledWith(
+    expect.objectContaining({ stage: 'identify', confirmedFoods: undefined, uri: file.uri, ingredientListUri: label.uri })
+  );
   expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
   expect(extractAndValidateNutritionAnalysis).not.toHaveBeenCalled();
   act(() =>
@@ -277,7 +279,8 @@ test('reviews a single catalog drink without requesting a second analysis', asyn
 test('reviews a catalog drink alongside food and adds its nutrition after analyzing only the food', async () => {
   const food = { name: 'Smörgås', amount: 120, unit: 'g' as const };
   const drink = { type: 'juice' as const, name: 'Apelsinjuice', amountMl: 200, confidence: 'high' as const };
-  jest.mocked(NutritionAnalyze)
+  jest
+    .mocked(NutritionAnalyze)
     .mockResolvedValueOnce({
       type: 'identification',
       mealName: 'Frukost',
@@ -288,7 +291,7 @@ test('reviews a catalog drink alongside food and adds its nutrition after analyz
   jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
     analysis: { name: 'Frukost', calories: 300, protein: 10, carbohydrates: 40, fat: 10, fiber: 4 },
     mealWeeklyTrackingSignals: {},
-    evidence: null,
+    evidence: { sources: [], inferred: [], confidence: 'medium' },
     aiResponseDescription: '',
     evidenceMessage: '',
   });
@@ -308,7 +311,9 @@ test('reviews a catalog drink alongside food and adds its nutrition after analyz
 test('uses the catalog for matched broccoli and skips the second AI request', async () => {
   const broccoli = { name: 'Broccoli', amount: 100, unit: 'g' as const, catalogFoodKey: 'boiledBroccoli' as const };
   jest.mocked(NutritionAnalyze).mockResolvedValueOnce({
-    type: 'identification', mealName: 'Broccoli', detectedFoods: [broccoli],
+    type: 'identification',
+    mealName: 'Broccoli',
+    detectedFoods: [broccoli],
   });
   const { result } = renderHook(() => useNutritionAnalysis(params));
   act(() => result.current.handleAnalyzePackaging(file, '', null));
@@ -323,12 +328,16 @@ test('uses the catalog for matched broccoli and skips the second AI request', as
 test('sends only unmatched ingredients and adds matched broccoli once', async () => {
   const broccoli = { name: 'Broccoli', amount: 100, unit: 'g' as const, catalogFoodKey: 'boiledBroccoli' as const };
   const sauce = { name: 'Sås', amount: 50, unit: 'g' as const };
-  jest.mocked(NutritionAnalyze)
+  jest
+    .mocked(NutritionAnalyze)
     .mockResolvedValueOnce({ type: 'identification', mealName: 'Broccoli med sås', detectedFoods: [broccoli, sauce] })
     .mockResolvedValueOnce({ type: 'nutrition', analyzedFoods: [sauce] });
   jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
     analysis: { name: 'Broccoli med sås', calories: 100, protein: 2, carbohydrates: 10, fat: 6, fiber: 0 },
-    mealWeeklyTrackingSignals: {}, evidence: null, aiResponseDescription: '', evidenceMessage: '',
+    mealWeeklyTrackingSignals: {},
+    evidence: { sources: [], inferred: [], confidence: 'medium' },
+    aiResponseDescription: '',
+    evidenceMessage: '',
   });
   const { result } = renderHook(() => useNutritionAnalysis(params));
   act(() => result.current.handleAnalyzePackaging(file, '', null));
@@ -340,15 +349,20 @@ test('sends only unmatched ingredients and adds matched broccoli once', async ()
   expect(result.current.pendingAnalysisReview?.analyzedFoods).toEqual([broccoli, sauce]);
 });
 
-
 test('matches an exact catalog name and preparation even at medium identification confidence', async () => {
   const food = { name: 'Röd paprika', amount: 100, unit: 'g' as const, cookingMethod: 'raw' as const, identificationConfidence: 'medium' as const };
   jest.mocked(NutritionAnalyze).mockResolvedValueOnce({
-    type: 'identification', mealName: 'Paprika', detectedFoods: [food],
+    type: 'identification',
+    mealName: 'Paprika',
+    detectedFoods: [food],
   });
   const { result } = renderHook(() => useNutritionAnalysis(params));
   act(() => result.current.handleAnalyzePackaging(file, '', null));
-  await waitFor(() => expect(result.current.foodReviewFoods).toEqual([{ ...food, catalogFoodKey: 'redBellPepper', preparation: 'journal:nutritionLogger.foodIdentification.cookingMethods.raw' }]));
+  await waitFor(() =>
+    expect(result.current.foodReviewFoods).toEqual([
+      { ...food, catalogFoodKey: 'redBellPepper', preparation: 'journal:nutritionLogger.foodIdentification.cookingMethods.raw' },
+    ])
+  );
 });
 
 test('rechecks only missing copy targets using saved ingredients without a photo', async () => {
@@ -360,17 +374,26 @@ test('rechecks only missing copy targets using saved ingredients without a photo
   jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
     analysis: { ...analysis, calories: 99 },
     mealWeeklyTrackingSignals: { pectin_rich_fruit_grams: 75, other: 99 },
-    evidence: null, aiResponseDescription: '', evidenceMessage: '',
+    evidence: { sources: [], inferred: [], confidence: 'medium' },
+    aiResponseDescription: '',
+    evidenceMessage: '',
   });
 
-  const { result } = renderHook(() => useNutritionAnalysis({
-    ...params, trackingTargets: [target, otherTarget],
-  }));
+  const { result } = renderHook(() =>
+    useNutritionAnalysis({
+      ...params,
+      trackingTargets: [target, otherTarget],
+    })
+  );
   act(() => result.current.handleAnalyzeCopiedMeal(foods, analysis, { other: 1 }, new Set([target.key])));
   await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
-  expect(NutritionAnalyze).toHaveBeenCalledWith(expect.objectContaining({
-    stage: 'analyze', confirmedFoods: foods, trackingTargets: [target],
-  }));
+  expect(NutritionAnalyze).toHaveBeenCalledWith(
+    expect.objectContaining({
+      stage: 'analyze',
+      confirmedFoods: foods,
+      trackingTargets: [target],
+    })
+  );
   expect(result.current.pendingAnalysisReview?.analysis).toEqual(analysis);
   expect(result.current.pendingAnalysisReview?.weeklyTrackingSignals).toEqual({ other: 1, pectin_rich_fruit_grams: 75 });
 });

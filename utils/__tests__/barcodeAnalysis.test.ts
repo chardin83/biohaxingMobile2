@@ -1,4 +1,4 @@
-import { buildBarcodeEnrichmentInput, getAiEstimatedBarcodeNutrients, getAiEstimatedBarcodeMicronutrients } from '../barcodeAnalysis';
+import { buildBarcodeEnrichmentInput, getAiEstimatedBarcodeMicronutrients, getAiEstimatedBarcodeNutrients } from '../barcodeAnalysis';
 
 test('sends declared zero values, leaves missing nutrients absent, and uses ml for drinks', () => {
   const result = buildBarcodeEnrichmentInput({

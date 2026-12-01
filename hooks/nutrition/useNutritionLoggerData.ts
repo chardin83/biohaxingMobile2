@@ -1,15 +1,14 @@
-import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { NutritionData, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
 import { getRecentMeals } from '@/app/context/storage/nutrition/nutritionStorage';
+import type { NutritionData, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
 import { useStorage } from '@/app/context/StorageContext';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import type { MicrobiomeSupportEntry } from '@/types/microbiome';
 import type { ConfidenceLevel } from '@/utils/analyzeNutrition';
 import { parseNumberValue } from '@/utils/analyzeNutrition';
-
+import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 
 const sumTypedTotals = (
   entries: NutritionEntry[],
@@ -106,9 +105,7 @@ export const useNutritionLoggerData = (selectedDate: string) => {
     const entries = summary?.entries ?? [];
     const gi = getGlycemicIndexSummary(entries);
     const sumCompleteGrams = (key: 'sugarsGrams' | 'addedSugarGrams' | 'saltGrams') =>
-      entries.length > 0 && entries.every(entry => entry[key] !== undefined)
-        ? entries.reduce((sum, entry) => sum + (entry[key] ?? 0), 0)
-        : undefined;
+      entries.length > 0 && entries.every(entry => entry[key] !== undefined) ? entries.reduce((sum, entry) => sum + (entry[key] ?? 0), 0) : undefined;
     return {
       name: t('journal:nutritionLogger.dailySummary'),
       glycemicIndex: gi.glycemicIndex,
@@ -124,7 +121,9 @@ export const useNutritionLoggerData = (selectedDate: string) => {
       fat: summary?.totals.fat,
       fiber: summary?.totals.fiber,
       alcoholGrams: entries.some(entry => entry.alcoholGrams !== undefined) ? entries.reduce((sum, entry) => sum + (entry.alcoholGrams ?? 0), 0) : undefined,
-      caffeineMg: entries.some(entry => entry.caffeineMg !== undefined) ? entries.reduce((sum, entry) => sum + Math.round(entry.caffeineMg ?? 0), 0) : undefined,
+      caffeineMg: entries.some(entry => entry.caffeineMg !== undefined)
+        ? entries.reduce((sum, entry) => sum + Math.round(entry.caffeineMg ?? 0), 0)
+        : undefined,
       spermidineMg: entries.some(entry => entry.spermidineMg !== undefined) ? entries.reduce((sum, entry) => sum + (entry.spermidineMg ?? 0), 0) : undefined,
       ergothioneineMg: entries.some(entry => entry.ergothioneineMg !== undefined)
         ? entries.reduce((sum, entry) => sum + (entry.ergothioneineMg ?? 0), 0)

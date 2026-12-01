@@ -7,10 +7,10 @@ import { getProductByBarcode } from '@/services/openFoodFacts';
 import BarcodeScannerBottomSheet from '../journal/BarcodeScannerBottomSheet';
 
 jest.mock('@gorhom/bottom-sheet', () => {
-  const React = require('react');
+  const { forwardRef } = require('react');
   const { View, ScrollView, TextInput } = require('react-native');
   return {
-    BottomSheetModal: React.forwardRef(({ children, ...props }: any, ref: any) => <View {...props}>{children}</View>),
+    BottomSheetModal: forwardRef(({ children, ...props }: any, _ref: any) => <View {...props}>{children}</View>),
     BottomSheetBackdrop: View,
     BottomSheetScrollView: ScrollView,
     BottomSheetTextInput: TextInput,

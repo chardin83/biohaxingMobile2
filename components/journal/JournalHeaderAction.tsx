@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
+import { createContext, type ReactNode, useContext, useLayoutEffect } from 'react';
 
 export const JournalHeaderActionContext = createContext<{ setAction: (action: ReactNode) => void; revealContent?: () => void } | null>(null);
 

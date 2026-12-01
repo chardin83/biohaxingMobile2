@@ -4,8 +4,8 @@ import React from 'react';
 import NutritionPage from '@/app/(stack)/settings/nutrition';
 import NutritionDistributionStep from '@/components/NutritionDistributionStep';
 import NutritionEnergySummary from '@/components/NutritionEnergySummary';
-import { calculateEnergyNeeds } from '@/utils/energyNeeds';
 import { useMacros } from '@/hooks/nutrition/useMacros';
+import { calculateEnergyNeeds } from '@/utils/energyNeeds';
 
 const mockUpdateProfile = jest.fn();
 const mockDismissTo = jest.fn();
@@ -16,31 +16,48 @@ let mockProfile = {};
 jest.mock('@/app/context/StorageContext', () => ({
   useStorage: () => ({ userProfile: mockProfile, updateUserProfile: mockUpdateProfile }),
 }));
-jest.mock('expo-router', () => ({ router: { dismissTo: (...args: unknown[]) => mockDismissTo(...args), push: (...args: unknown[]) => mockPush(...args), replace: (...args: unknown[]) => mockReplace(...args) } }));
+jest.mock('expo-router', () => ({
+  router: {
+    dismissTo: (...args: unknown[]) => mockDismissTo(...args),
+    push: (...args: unknown[]) => mockPush(...args),
+    replace: (...args: unknown[]) => mockReplace(...args),
+  },
+}));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }), useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]) }));
+jest.mock('@react-navigation/native', () => ({
+  useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }),
+  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
+}));
 jest.mock('@/components/NutritionPersonalDetails', () => () => {
   const { Text } = require('react-native');
   return <Text>guide</Text>;
 });
 jest.mock('@/components/PersonalDetailsSettings', () => ({ errors }: { errors?: Record<string, string | undefined> }) => {
   const { View, Text } = require('react-native');
-  return <View>{Object.entries(errors ?? {}).map(([key, error]) => error ? <Text key={key}>{`${key}: ${error}`}</Text> : null)}</View>;
+  return <View>{Object.entries(errors ?? {}).map(([key, error]) => (error ? <Text key={key}>{`${key}: ${error}`}</Text> : null))}</View>;
 });
 jest.mock('@/components/NutritionSettings', () => () => {
   const { Text } = require('react-native');
   return <Text>goals</Text>;
 });
-jest.mock('@/components/ui/Container', () => ({ children, footer, onBackPress }: { children: React.ReactNode; footer: React.ReactNode; onBackPress?: () => void }) => {
-  const { View, Pressable, Text } = require('react-native');
-  return (
-    <View>
-      {onBackPress && <Pressable onPress={onBackPress}><Text>back</Text></Pressable>}
-      {children}
-      {footer}
-    </View>
-  );
-});
+jest.mock(
+  '@/components/ui/Container',
+  () =>
+    ({ children, footer, onBackPress }: { children: React.ReactNode; footer: React.ReactNode; onBackPress?: () => void }) => {
+      const { View, Pressable, Text } = require('react-native');
+      return (
+        <View>
+          {onBackPress && (
+            <Pressable onPress={onBackPress}>
+              <Text>back</Text>
+            </Pressable>
+          )}
+          {children}
+          {footer}
+        </View>
+      );
+    }
+);
 jest.mock('@/components/ui/AppButton', () => ({ title, onPress, disabled }: { title: string; onPress: () => void; disabled: boolean }) => {
   const { Pressable, Text } = require('react-native');
   return (
@@ -83,16 +100,35 @@ describe('nutrition guide completion', () => {
 
   it('recalculates and saves balanced macros after the age changes while the guide is mounted', async () => {
     const { result } = renderHook(useMacros);
-    const profile = { weightKg: 70, heightCm: 170, biologicalSex: 'female' as const, activityPal: 1.6, nutritionDistribution: 'balanced' as const, nutritionGoals: { protein: 75, carbohydrates: 275, fat: 67 } };
+    const profile = {
+      weightKg: 70,
+      heightCm: 170,
+      biologicalSex: 'female' as const,
+      activityPal: 1.6,
+      nutritionDistribution: 'balanced' as const,
+      nutritionGoals: { protein: 75, carbohydrates: 275, fat: 67 },
+    };
     mockProfile = { ...profile, birthDate: '1990-01-01' };
     const screen = render(<NutritionDistributionStep />);
     const seniorProfile = { ...profile, birthDate: '1950-01-01' };
     mockProfile = seniorProfile;
     screen.rerender(<NutritionDistributionStep />);
-    const expected = result.current.goalsForDistribution('balanced', calculateEnergyNeeds(seniorProfile)!.total, seniorProfile.weightKg, seniorProfile.birthDate);
+    const expected = result.current.goalsForDistribution(
+      'balanced',
+      calculateEnergyNeeds(seniorProfile)!.total,
+      seniorProfile.weightKg,
+      seniorProfile.birthDate
+    );
     expect(screen.getByText(String(expected.protein))).toBeTruthy();
     fireEvent.press(screen.getByText('onboarding.finish'));
-    await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith({ nutritionGoals: expected, nutritionDistribution: 'balanced', nutritionEnergySource: 'henry', nutritionGuideCompleted: true }));
+    await waitFor(() =>
+      expect(mockUpdateProfile).toHaveBeenCalledWith({
+        nutritionGoals: expected,
+        nutritionDistribution: 'balanced',
+        nutritionEnergySource: 'henry',
+        nutritionGuideCompleted: true,
+      })
+    );
   });
 
   it('stays in the guide and shows an error if saving fails', async () => {
@@ -200,7 +236,12 @@ describe('nutrition guide completion', () => {
 
   it('expands the energy card and saves a new energy target while retaining balanced distribution', async () => {
     const Settings = jest.requireActual('@/components/NutritionSettings').default;
-    mockProfile = { nutritionGuideCompleted: true, nutritionDistribution: 'balanced', nutritionEnergySource: 'henry', nutritionGoals: { protein: 75, carbohydrates: 275, fat: 67 } };
+    mockProfile = {
+      nutritionGuideCompleted: true,
+      nutritionDistribution: 'balanced',
+      nutritionEnergySource: 'henry',
+      nutritionGoals: { protein: 75, carbohydrates: 275, fat: 67 },
+    };
     const screen = render(<Settings />);
     expect(screen.getByText('nutritionGoals.energySource.henry')).toBeTruthy();
     expect(screen.queryByLabelText('nutritionGoals.totalEnergy')).toBeNull();
@@ -208,7 +249,9 @@ describe('nutrition guide completion', () => {
     fireEvent.changeText(screen.getByLabelText('nutritionGoals.totalEnergy'), '2600');
     expect(screen.getByText('nutritionGoals.energySource.custom')).toBeTruthy();
     fireEvent.press(screen.getByText('general.save'));
-    await waitFor(() => expect(mockUpdateProfile).toHaveBeenCalledWith(expect.objectContaining({ nutritionDistribution: 'balanced', nutritionGoals: expect.any(Object) })));
+    await waitFor(() =>
+      expect(mockUpdateProfile).toHaveBeenCalledWith(expect.objectContaining({ nutritionDistribution: 'balanced', nutritionGoals: expect.any(Object) }))
+    );
     expect(mockUpdateProfile.mock.calls[0][0].nutritionGoals.protein).toBeGreaterThan(75);
     expect(mockUpdateProfile.mock.calls[0][0].nutritionEnergySource).toBe('custom');
   });
@@ -278,7 +321,9 @@ describe('nutrition guide completion', () => {
 });
 
 describe('personal details without macro tracking', () => {
-  beforeEach(() => { jest.clearAllMocks(); });
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
   it('requires only age when not tracking macros', () => {
     const Details = jest.requireActual('@/components/NutritionPersonalDetails').default;
     mockProfile = { birthDate: '1990-01-01' };
@@ -288,10 +333,7 @@ describe('personal details without macro tracking', () => {
     expect(next).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('nutritionGoals.manualTitle')).toBeNull();
   });
-  it.each([
-    { biologicalSex: 'female' },
-    {},
-  ])('does not proceed with incomplete required profile: %j', profile => {
+  it.each([{ biologicalSex: 'female' }, {}])('does not proceed with incomplete required profile: %j', profile => {
     const Details = jest.requireActual('@/components/NutritionPersonalDetails').default;
     mockProfile = profile;
     const next = jest.fn();

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { logAsyncStorage } from '../logAsyncStorage';
 
 const options = { include: ['nutritionXpClaims', 'dailyHabitTracking'], exclude: [], keysOnly: false, date: '2026-10-24' };
@@ -6,11 +7,14 @@ let log: jest.SpyInstance;
 beforeEach(async () => {
   await AsyncStorage.clear();
   log = jest.spyOn(console, 'log').mockImplementation(() => undefined);
-  await AsyncStorage.setItem('nutritionXpClaims', JSON.stringify({
-    'gi|daily|2026-10-24': { tipId: 'gi', period: 'daily', periodKey: '2026-10-24', targets: [{ isMet: true }] },
-    'old|daily|2026-10-23': { tipId: 'old', period: 'daily', periodKey: '2026-10-23' },
-    'weekly|weekly|2026-10-19': { tipId: 'weekly', period: 'weekly', periodKey: '2026-10-19' },
-  }));
+  await AsyncStorage.setItem(
+    'nutritionXpClaims',
+    JSON.stringify({
+      'gi|daily|2026-10-24': { tipId: 'gi', period: 'daily', periodKey: '2026-10-24', targets: [{ isMet: true }] },
+      'old|daily|2026-10-23': { tipId: 'old', period: 'daily', periodKey: '2026-10-23' },
+      'weekly|weekly|2026-10-19': { tipId: 'weekly', period: 'weekly', periodKey: '2026-10-19' },
+    })
+  );
   await AsyncStorage.setItem('dailyHabitTracking:2026-10-24', JSON.stringify({ glycemic_index_review: { isFulfilled: true } }));
   await AsyncStorage.setItem('dailyHabitTracking:2026-10-23', '{}');
 });

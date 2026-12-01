@@ -1,4 +1,5 @@
 import { DEFAULT_PROFILE_SHARING } from '@/types/aiSharing';
+
 import { getPlanProfile, getSharedPlanProfile, isTipAgeEligible } from '../planProfile';
 
 const today = new Date(2026, 9, 25);

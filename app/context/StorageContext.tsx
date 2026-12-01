@@ -26,6 +26,7 @@ import {
 } from '@/app/context/storage/plans/planTypes';
 import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
 import { isMaxXpPreviewEnabled, levels, XP_FOR_VERDICT, XP_PER_CHAT_MESSAGE, type XpSource } from '@/constants/XP';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 import { MetricId, metrics as metricDefinitions } from '@/locales/metrics';
 import { countNewAutomaticHabitGoals, getAutomaticHabitGoalKeys } from '@/services/targetProgress/automaticHabitSummary';
 import { getCurrentNutritionCompletions, getNutritionInputSignature } from '@/services/targetProgress/completedNutritionProgress';
@@ -38,7 +39,6 @@ import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing'
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { VerdictValue } from '@/types/verdict';
 import { buildGlycemicIndexMetrics } from '@/utils/glycemicIndexMetrics';
-import { useMacros } from '@/hooks/nutrition/useMacros';
 import { buildCalorieMetrics } from '@/utils/nutritionMetrics';
 import {
   buildActiveMinutesMetrics,
@@ -139,7 +139,11 @@ interface StorageContextType extends LifeStyleStorageValue {
   setPlans: (plans: PlansByCategory | ((prev: PlansByCategory) => PlansByCategory)) => void;
   addPlanTip: (tip: PlanTipInput) => PlanTipEntry;
   addSupplementPlan: (plan: SupplementPlanInput) => SupplementPlan;
-  saveSupplementToPlan: (selectedPlan: SupplementPlan | SupplementPlanInput, supplement: SupplementPlanEntry, isEditingSupplement: boolean) => Promise<SupplementPlan | null>;
+  saveSupplementToPlan: (
+    selectedPlan: SupplementPlan | SupplementPlanInput,
+    supplement: SupplementPlanEntry,
+    isEditingSupplement: boolean
+  ) => Promise<SupplementPlan | null>;
   archivedPlans: ArchivedPlansByCategory;
   clearArchivedPlans: () => Promise<void>;
   archivePlan: (category: Exclude<keyof ArchivedPlansByCategory, 'supplements'>, planId: string) => Promise<unknown>;
@@ -487,43 +491,56 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     updatePlans(update).catch(() => {});
   }, []);
 
-  const addPlanTip = useCallback((tip: PlanTipInput): PlanTipEntry => {
-    const nextEntry: PlanTipEntry = {
-      ...tip,
-      id: Crypto.randomUUID(),
-    };
-    setPlans(prev => {
-      const entries = prev[tip.planCategory];
-      if (entries.some(entry => entry.tipId === tip.tipId)) return prev;
-      return { ...prev, [tip.planCategory]: [...entries, nextEntry] };
-    });
-    return nextEntry;
-  }, [setPlans]);
+  const addPlanTip = useCallback(
+    (tip: PlanTipInput): PlanTipEntry => {
+      const nextEntry: PlanTipEntry = {
+        ...tip,
+        id: Crypto.randomUUID(),
+      };
+      setPlans(prev => {
+        const entries = prev[tip.planCategory];
+        if (entries.some(entry => entry.tipId === tip.tipId)) return prev;
+        return { ...prev, [tip.planCategory]: [...entries, nextEntry] };
+      });
+      return nextEntry;
+    },
+    [setPlans]
+  );
 
-  const addSupplementPlan = useCallback((plan: SupplementPlanInput): SupplementPlan => {
-    const nextPlan: SupplementPlan = {
-      ...plan,
-      id: Crypto.randomUUID(),
-    };
-    setPlans(prev => ({ ...prev, supplements: [...prev.supplements, nextPlan] }));
-    return nextPlan;
-  }, [setPlans]);
+  const addSupplementPlan = useCallback(
+    (plan: SupplementPlanInput): SupplementPlan => {
+      const nextPlan: SupplementPlan = {
+        ...plan,
+        id: Crypto.randomUUID(),
+      };
+      setPlans(prev => ({ ...prev, supplements: [...prev.supplements, nextPlan] }));
+      return nextPlan;
+    },
+    [setPlans]
+  );
 
-  const saveSupplementToPlan = useCallback(async (selectedPlan: SupplementPlan | SupplementPlanInput, supplement: SupplementPlanEntry, isEditingSupplement: boolean): Promise<SupplementPlan | null> => {
-    try {
-      return await saveSupplementToPlanStore(selectedPlan, supplement, isEditingSupplement);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Kunde inte spara tillskottet.';
+  const saveSupplementToPlan = useCallback(
+    async (
+      selectedPlan: SupplementPlan | SupplementPlanInput,
+      supplement: SupplementPlanEntry,
+      isEditingSupplement: boolean
+    ): Promise<SupplementPlan | null> => {
+      try {
+        return await saveSupplementToPlanStore(selectedPlan, supplement, isEditingSupplement);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Kunde inte spara tillskottet.';
 
-      setErrorMessage(message);
+        setErrorMessage(message);
 
-      setTimeout(() => {
-        setErrorMessage(null);
-      }, 5000);
+        setTimeout(() => {
+          setErrorMessage(null);
+        }, 5000);
 
-      return null;
-    }
-  }, []);
+        return null;
+      }
+    },
+    []
+  );
 
   /*
    * Supplements
@@ -766,12 +783,29 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
   useEffect(() => {
     if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError) return;
     syncLargeMealTag(dailyNutritionTrackingState, calorieGoal, userProfileState.bedtime).catch(console.error);
-  }, [isInitialized, userProfileInitialized, lifeStyleLoading, lifeStyleError, syncLargeMealTag, dailyNutritionTrackingState, calorieGoal, userProfileState.bedtime]);
+  }, [
+    isInitialized,
+    userProfileInitialized,
+    lifeStyleLoading,
+    lifeStyleError,
+    syncLargeMealTag,
+    dailyNutritionTrackingState,
+    calorieGoal,
+    userProfileState.bedtime,
+  ]);
 
   useEffect(() => {
     if (!isInitialized || !userProfileInitialized || lifeStyleLoading || lifeStyleError || !userProfileState.bedtime) return;
     updateExerciseBeforeSleep(userProfileState.bedtime, dailyTrainingTrackingState).catch(console.error);
-  }, [isInitialized, userProfileInitialized, lifeStyleLoading, lifeStyleError, updateExerciseBeforeSleep, userProfileState.bedtime, dailyTrainingTrackingState]);
+  }, [
+    isInitialized,
+    userProfileInitialized,
+    lifeStyleLoading,
+    lifeStyleError,
+    updateExerciseBeforeSleep,
+    userProfileState.bedtime,
+    dailyTrainingTrackingState,
+  ]);
 
   /*
    * Training
@@ -843,17 +877,20 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     [setDailyTrainingTracking]
   );
 
-  const clearDailyTrainingTracking = useCallback(async ({ resetDeletionHistory = false } = {}) => {
-    if (resetDeletionHistory) await clearDeletedTrainingKeys();
-    setDailyTrainingTracking(previous => {
-      if (!resetDeletionHistory) {
-        Object.values(previous)
-          .flat()
-          .forEach(entry => rememberDeletedTraining(entry).catch(console.error));
-      }
-      return Object.fromEntries(Object.keys(previous).map(date => [date, []]));
-    });
-  }, [setDailyTrainingTracking]);
+  const clearDailyTrainingTracking = useCallback(
+    async ({ resetDeletionHistory = false } = {}) => {
+      if (resetDeletionHistory) await clearDeletedTrainingKeys();
+      setDailyTrainingTracking(previous => {
+        if (!resetDeletionHistory) {
+          Object.values(previous)
+            .flat()
+            .forEach(entry => rememberDeletedTraining(entry).catch(console.error));
+        }
+        return Object.fromEntries(Object.keys(previous).map(date => [date, []]));
+      });
+    },
+    [setDailyTrainingTracking]
+  );
 
   /*
    * Habits
@@ -1020,10 +1057,13 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     [combinedMetricEntries]
   );
 
-  const clearMetricEntries = useCallback(async ({ resetDeletionHistory = false } = {}) => {
-    if (resetDeletionHistory) await clearDeletedMetricKeys();
-    setMetricEntries([], resetDeletionHistory ? 'reset' : 'edit');
-  }, [setMetricEntries]);
+  const clearMetricEntries = useCallback(
+    async ({ resetDeletionHistory = false } = {}) => {
+      if (resetDeletionHistory) await clearDeletedMetricKeys();
+      setMetricEntries([], resetDeletionHistory ? 'reset' : 'edit');
+    },
+    [setMetricEntries]
+  );
 
   /*
    * XP

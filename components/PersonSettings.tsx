@@ -4,11 +4,11 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useMacros } from '@/hooks/nutrition/useMacros';
 import { useStorage } from '@/app/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import Container, { type ContainerScrollRef } from '@/components/ui/Container';
 import SettingsCard from '@/components/ui/SettingsCard';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 import { ClockTime } from '@/types/ClockTime';
 import { formatClockTime } from '@/utils/dateUtils';
 import { DEFAULT_BEDTIME } from '@/utils/sleepTimeUtils';

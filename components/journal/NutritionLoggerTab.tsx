@@ -10,6 +10,7 @@ import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContrib
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
 import { PREMIUM } from '@/constants/Premium';
+import { useMacros } from '@/hooks/nutrition/useMacros';
 import { useNutritionAnalysis } from '@/hooks/nutrition/useNutritionAnalysis';
 import { useNutritionLoggerData } from '@/hooks/nutrition/useNutritionLoggerData';
 import { useNutritionTipCompletion } from '@/hooks/nutrition/useNutritionTipCompletion';
@@ -26,7 +27,6 @@ import { hasCaffeine } from '@/utils/drinkCaffeine';
 import { type FoodKey, getFoodProduct, getMealProduct } from '@/utils/foodProduct';
 import { getMealsMissingGoalData } from '@/utils/mealsMissingGoalData';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
-import { useMacros } from '@/hooks/nutrition/useMacros';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 import { getTipProteinGoal } from '@/utils/resolveNutritionTip';

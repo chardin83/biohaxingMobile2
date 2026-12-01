@@ -20,8 +20,8 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock('@/hooks/useWearableStorageSync', () => ({ useWearableStorageSync: () => ({ sync: jest.fn(), isSyncing: false }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 20, bottom: 20, left: 0, right: 0 }) }));
 jest.mock('@/components/BackButton', () => () => {
-  const { Text } = require('react-native');
-  return <Text>Back</Text>;
+  const { Text: BackButtonText } = require('react-native');
+  return <BackButtonText>Back</BackButtonText>;
 });
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/components/ui/XPBadge', () => () => null);

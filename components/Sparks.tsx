@@ -1,6 +1,6 @@
 import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 // Only varies decorative sparks; never used for security-sensitive values.
 const randomForAnimation = () => Math.random(); // NOSONAR: Non-security animation randomness is safe here.

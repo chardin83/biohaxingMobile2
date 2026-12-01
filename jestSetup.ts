@@ -12,7 +12,7 @@ jest.mock('react-native-popup-menu', () => {
     MenuProvider: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
     Menu: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
     MenuOptions: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
-    MenuOption: ({ children, onSelect }: any) => React.createElement(React.Fragment, null, children),
+    MenuOption: ({ children }: any) => React.createElement(React.Fragment, null, children),
     MenuTrigger: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
   };
 });

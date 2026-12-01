@@ -6,16 +6,15 @@ export function useFreePhotoAnalysesRemaining(): number | null {
   const [remaining, setRemaining] = useState<number | null>(null);
   useEffect(() => {
     let active = true;
-    const refresh = () =>
+    const refresh = () => {
       getFreePhotoAnalysesRemaining()
         .then(value => {
           if (active) setRemaining(value);
         })
         .catch(console.error);
-    const unsubscribe = subscribePhotoAnalysisQuota(() => {
-      void refresh();
-    });
-    void refresh();
+    };
+    const unsubscribe = subscribePhotoAnalysisQuota(refresh);
+    refresh();
     return () => {
       active = false;
       unsubscribe();

@@ -3,8 +3,8 @@ import i18next from 'i18next';
 import React from 'react';
 import { Platform } from 'react-native';
 
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
 import { EMPTY_PLANS, type PlansByCategory, type PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
 import { useStorage } from '@/app/context/StorageContext';
 import { DashboardSyncSummary } from '@/components/DashboardSyncSummary';
 import common from '@/locales/sv/common.json';

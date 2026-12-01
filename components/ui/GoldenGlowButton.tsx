@@ -42,15 +42,16 @@ export const GoldenGlowButton: React.FC<GoldenGlowButtonProps> = ({
   const gold = colors.goldenGlowButtonGlow;
   const bg = colors.goldenGlowButtonBackground;
   const filledColors = colors.goldenGlowButtonFilled;
+  const isDisabled = disabled || loading;
 
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled || loading}
-      style={[styles.wrap, style, (disabled || loading) && styles.disabled]}
+      disabled={isDisabled}
+      style={[styles.wrap, style, isDisabled && styles.disabled]}
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityRole={accessibilityRole}
-      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       accessibilityHint={accessibilityHint}
       accessible={true}
     >
@@ -68,25 +69,11 @@ export const GoldenGlowButton: React.FC<GoldenGlowButtonProps> = ({
           {!loading && <IconSymbol name="chevron.right" size={22} color={filledColors.text} />}
         </LinearGradient>
       ) : (
-        <View
-          style={[
-            styles.glowWrap,
-            Platform.OS === 'ios'
-              ? [
-                  styles.iosShadow,
-                  {
-                    shadowColor: gold,
-                    shadowOpacity: dark ? 0.2 : 0.6,
-                    shadowRadius: dark ? 24 : 18,
-                  },
-                ]
-              : styles.androidElevation,
-          ]}
-        >
+        <View style={[styles.glowWrap, getGlowShadowStyle(gold, dark)]}>
           <View style={[styles.frame, { borderRadius }]}>
             {/* Gradient border */}
             <LinearGradient
-              colors={[rgbaFromAny(border, 0.22), rgbaFromAny(border, 0.18), rgbaFromAny(gold, 0.4), rgbaFromAny(gold, 0.65)]}
+              colors={[rgbaFromAny(0.22, border), rgbaFromAny(0.18, border), rgbaFromAny(0.4, gold), rgbaFromAny(0.65, gold)]}
               locations={[0, 0.45, 0.78, 1]}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
@@ -102,7 +89,7 @@ export const GoldenGlowButton: React.FC<GoldenGlowButtonProps> = ({
                     StyleSheet.absoluteFill,
                     {
                       borderRadius: borderRadius - thickness,
-                      backgroundColor: rgbaFromAny(bg, 0.72),
+                      backgroundColor: rgbaFromAny(0.72, bg),
                     },
                   ]}
                 />
@@ -123,8 +110,20 @@ export const GoldenGlowButton: React.FC<GoldenGlowButtonProps> = ({
   );
 };
 
-// ---- helpers ----
-function rgbaFromAny(color: string = goldenGlowButtonFallback, alpha: number) {
+function getGlowShadowStyle(shadowColor: string, dark: boolean): StyleProp<ViewStyle> {
+  if (Platform.OS !== 'ios') return styles.androidElevation;
+
+  return [
+    styles.iosShadow,
+    {
+      shadowColor,
+      shadowOpacity: dark ? 0.2 : 0.6,
+      shadowRadius: dark ? 24 : 18,
+    },
+  ];
+}
+
+function rgbaFromAny(alpha: number, color: string = goldenGlowButtonFallback) {
   if (color.startsWith('rgba')) {
     return color.replace(/,\s*[\d.]+\s*\)$/, `, ${alpha})`);
   }

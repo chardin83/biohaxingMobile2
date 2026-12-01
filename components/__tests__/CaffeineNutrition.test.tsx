@@ -1,4 +1,3 @@
-jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => 0 }));
 import { fireEvent, render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
@@ -9,6 +8,8 @@ import { useNutritionLoggerData } from '@/hooks/nutrition/useNutritionLoggerData
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
 import { extractStructuredAnalysis } from '@/utils/analyzeNutrition';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
+
+jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => 0 }));
 
 let mockTracking: DailyNutritionTracking = {};
 jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ dailyNutritionTracking: mockTracking, dailyDrinkTracking: {} }) }));
@@ -28,21 +29,38 @@ jest.mock('@/components/ui/BottomSheetDesign', () => ({ useBottomSheetDesign: ()
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: () => null }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { value?: unknown }) => {
-  if (key.endsWith('.alcoholLabel')) return 'Alkohol';
-  if (key.endsWith('.alcoholGrams')) return `${options?.value} g`;
-  if (key.endsWith('.alcoholStandardDrinks')) return `${options?.value}`;
-  if (key.endsWith('.alcoholAmount')) return `Alkohol: ${options?.value} g`;
-  if (key.endsWith('.caffeineAmount')) return `Koffein: ${options?.value} mg`;
-  if (key.endsWith('.polyphenols')) return `Polyfenoler: ${options?.value} mg`;
-  return key;
-} }) }));
+jest.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { value?: unknown }) => {
+      if (key.endsWith('.alcoholLabel')) return 'Alkohol';
+      if (key.endsWith('.alcoholGrams')) return `${options?.value} g`;
+      if (key.endsWith('.alcoholStandardDrinks')) return `${options?.value}`;
+      if (key.endsWith('.alcoholAmount')) return `Alkohol: ${options?.value} g`;
+      if (key.endsWith('.caffeineAmount')) return `Koffein: ${options?.value} mg`;
+      if (key.endsWith('.polyphenols')) return `Polyfenoler: ${options?.value} mg`;
+      return key;
+    },
+  }),
+}));
 
 const date = '2026-10-16';
-const food: NutritionEntry = { id: 'food', type: 'food', name: 'Chocolate', recordedAt: '2026-10-16T12:00:00Z', calories: 100, protein: 1, carbohydrates: 10, fat: 5, fiber: 1, caffeineMg: 20 };
+const food: NutritionEntry = {
+  id: 'food',
+  type: 'food',
+  name: 'Chocolate',
+  recordedAt: '2026-10-16T12:00:00Z',
+  calories: 100,
+  protein: 1,
+  carbohydrates: 10,
+  fat: 5,
+  fiber: 1,
+  caffeineMg: 20,
+};
 const drink: NutritionEntry = { id: 'drink', type: 'drink', recordedAt: '2026-10-16T12:00:00Z', ...getDrinkNutritionData('coffee', 'Coffee', 200) };
 
-beforeEach(() => { mockTracking = {}; });
+beforeEach(() => {
+  mockTracking = {};
+});
 
 it('scales caffeine in food and drink portions', () => {
   expect(scaleNutritionComposition(food, 0.5).caffeineMg).toBe(10);
