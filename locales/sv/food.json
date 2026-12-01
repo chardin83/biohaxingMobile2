@@ -1,4 +1,6 @@
 {
+  "preparationNamePrefixes": ["kokt och kyld", "kokt och kylt", "rå", "råa", "råt", "kokt", "ångad", "sjuden", "stekt", "ugnsstekt", "grillad", "torkad", "konserverad", "fermenterad"],
+  "preparationNameSuffixes": ["kokt och kyld", "kokt och kylt"],
   "servingSizes": {
     "oneTablespoon": "1 msk",
     "twoTablespoons": "2 msk",
@@ -51,7 +53,7 @@
       "name": "Avokado"
     },
     "beef": {
-      "name": "Nötkött"
+      "name": "Grillad biff"
     },
     "beets": {
       "name": "Rödbetor"

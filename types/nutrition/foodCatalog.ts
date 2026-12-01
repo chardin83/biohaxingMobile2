@@ -723,13 +723,13 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "proline": 225
     }
   },
-  // USDA NDB 23568: Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled
+  // USDA NDB 23278: Beef, loin, top sirloin cap steak, boneless, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, grilled
   beef: {
     "preparation": "broiled",
-    "calories": 250,
-    "protein": 25.9,
-    "fat": 15.4,
-    "carbohydrates": 0,
+    "calories": 242,
+    "protein": 26,
+    "fat": 15,
+    "carbohydrates": 0.8,
     "sugarsGrams": 0,
     "fiber": 0,
     "caffeineMg": 0,
@@ -738,47 +738,43 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "fiber_total": 0
     },
     "mineralsByType": {
-      "calcium": 18,
-      "iron": 2.6,
-      "magnesium": 21,
-      "phosphorus": 198,
-      "potassium": 318,
-      "sodium": 72,
-      "zinc": 6.31,
-      "copper": 0.085,
-      "manganese": 0.012,
-      "selenium": 0.0215
+      "calcium": 7,
+      "iron": 3.16,
+      "magnesium": 26,
+      "phosphorus": 226,
+      "potassium": 361,
+      "sodium": 89,
+      "zinc": 9.99,
+      "copper": 0.159,
+      "selenium": 0.0356
     },
     "vitaminsByType": {
-      "vitamin_a": 0.003,
+      "vitamin_a": 0.007,
       "vitamin_c": 0,
-      "vitamin_d": 0,
-      "vitamin_e": 0.12,
-      "vitamin_k": 0.0012,
-      "vitamin_b1": 0.046,
-      "vitamin_b2": 0.176,
-      "vitamin_b3": 5.38,
-      "vitamin_b5": 0.658,
-      "vitamin_b6": 0.382,
-      "vitamin_b9": 0.009,
-      "vitamin_b12": 0.00264
+      "vitamin_d": 0.0002,
+      "vitamin_k": 0.0016,
+      "vitamin_b1": 0.074,
+      "vitamin_b2": 0.26,
+      "vitamin_b3": 3.92,
+      "vitamin_b6": 0.396,
+      "vitamin_b9": 0.006,
+      "vitamin_b12": 0.00277
     },
     "aminoAcidsByType": {
-      "tryptophan": 94,
-      "threonine": 720,
-      "isoleucine": 822,
-      "leucine": 1450,
-      "lysine": 1540,
-      "methionine": 478,
-      "cysteine": 191,
-      "phenylalanine": 725,
-      "tyrosine": 572,
-      "valine": 914,
-      "arginine": 1210,
-      "histidine": 604,
-      "glycine": 1260,
-      "proline": 948,
-      "tmg": 8.5
+      "tryptophan": 291,
+      "threonine": 1220,
+      "isoleucine": 1210,
+      "leucine": 2240,
+      "lysine": 2490,
+      "methionine": 703,
+      "cysteine": 265,
+      "phenylalanine": 1040,
+      "tyrosine": 969,
+      "valine": 1300,
+      "arginine": 1770,
+      "histidine": 974,
+      "glycine": 1280,
+      "proline": 1170
     }
   },
   // USDA NDB 16057: Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt
@@ -3375,9 +3371,9 @@ export const USDA_FOOD_SOURCES = {
     "description": "Mollusks, oyster, eastern, wild, raw"
   },
   "beef": {
-    "ndbNumber": 23568,
-    "fdcId": 174032,
-    "description": "Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled"
+    "ndbNumber": 23278,
+    "fdcId": 173061,
+    "description": "Beef, loin, top sirloin cap steak, boneless, separable lean and fat, trimmed to 1/8\" fat, all grades, cooked, grilled"
   },
   "chickpeas": {
     "ndbNumber": 16057,

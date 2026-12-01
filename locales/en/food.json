@@ -1,4 +1,6 @@
 {
+  "preparationNamePrefixes": ["cooked and cooled", "boiled and cooled", "raw", "boiled", "steamed", "simmered", "fried", "roasted", "broiled", "grilled", "dried", "canned", "fermented"],
+  "preparationNameSuffixes": ["cooked and cooled"],
   "servingSizes": {
     "oneTablespoon": "1 tbsp",
     "twoTablespoons": "2 tbsp",
@@ -51,7 +53,7 @@
       "name": "Avocado"
     },
     "beef": {
-      "name": "Beef"
+      "name": "Grilled steak"
     },
     "beets": {
       "name": "Beets"

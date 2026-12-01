@@ -63,6 +63,8 @@ const usdaPreparations = ['raw', 'boiled', 'simmered', 'roasted', 'broiled', 'fr
 function getUsdaPreparation(description) {
   const qualifiers = description?.toLowerCase().split(',').map(part => part.trim()) ?? [];
   if (qualifiers.includes('dry')) return 'dried';
+  // The app and food identification API use one code for direct-heat grilling and broiling.
+  if (qualifiers.includes('grilled')) return 'broiled';
   return usdaPreparations.find(preparation => qualifiers.some(part => part === preparation || part.startsWith(`${preparation} `)));
 }
 

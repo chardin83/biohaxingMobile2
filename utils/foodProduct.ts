@@ -17,10 +17,20 @@ const normalizeFoodName = (name: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-const preparationPrefix =
-  /^(?:(?:kokt|cooked|boiled) (?:och kyl[dt]|and cooled)|rå[at]?|raw|kokt|boiled|ångad|steamed|sjuden|simmered|stekt|fried|ugnsstekt|roasted|broiled|torkad|dried|konserverad|canned|fermenterad|fermented) /;
-const coolingSuffix = / (?:kokt och kyl[dt]|cooked and cooled)$/;
-const catalogIdentity = (name: string) => normalizeFoodName(name).replace(preparationPrefix, '').replace(coolingSuffix, '');
+const foodLocales = [englishFood, swedishFood];
+const preparationPrefixes = foodLocales
+  .flatMap(locale => locale.preparationNamePrefixes)
+  .sort((a, b) => b.length - a.length)
+  .map(prefix => prefix + ' ');
+const preparationSuffixes = foodLocales.flatMap(locale => locale.preparationNameSuffixes.map(suffix => ' ' + suffix));
+
+const catalogIdentity = (name: string) => {
+  const normalized = normalizeFoodName(name);
+  const prefix = preparationPrefixes.find(candidate => normalized.startsWith(candidate));
+  const base = prefix ? normalized.slice(prefix.length) : normalized;
+  const suffix = preparationSuffixes.find(candidate => base.endsWith(candidate));
+  return suffix ? base.slice(0, -suffix.length) : base;
+};
 
 export function findCatalogFoodCandidates(name: string): FoodKey[] {
   const identity = catalogIdentity(name);
@@ -29,7 +39,7 @@ export function findCatalogFoodCandidates(name: string): FoodKey[] {
   return FOOD_KEYS.filter(
     key =>
       FOOD_NUTRIENT_PROFILES[key].preparation &&
-      [englishFood.foods, swedishFood.foods].some(foods => {
+      foodLocales.some(({ foods }) => {
         const label = (foods as Partial<Record<FoodKey, { name: string }>>)[key]?.name;
         return label && catalogIdentity(label) === identity;
       })
@@ -52,7 +62,7 @@ export function getBarcodeFoodImage(product: BarcodeProduct): ImageSourcePropTyp
   const matches = FOOD_KEYS.filter(
     key =>
       FOOD_IMAGES[key] &&
-      [englishFood.foods, swedishFood.foods].some(foods => {
+      foodLocales.some(({ foods }) => {
         const label = (foods as Record<string, { name: string }>)[key]?.name;
         if (!label) return false;
         const qualifierStart = label.lastIndexOf('(');
@@ -73,9 +83,9 @@ export const getFoodProduct = (key: FoodKey, name: string): BarcodeProduct => {
     plantName,
     catalogTrackingCounts,
     catalogTrackingGrams,
-    preparation: _preparation,
     ...composition
   } = FOOD_NUTRIENT_PROFILES[key] as FoodNutrientProfile;
+  delete composition.preparation;
   delete composition.sulfurRichVegetable;
 
   return {

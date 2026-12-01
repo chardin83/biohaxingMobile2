@@ -67,7 +67,7 @@
       "groups": {"ai": "Calculated with AI ({{count}})", "review": "Review preparation ({{count}})", "catalog": "From the food catalog"},
       "catalogMatch": "Matched with {{food}}",
       "availablePreparations": "Available as {{preparations}}",
-      "cookingMethods": {"unknown": "Unknown", "raw": "Raw", "cooked": "Cooked", "boiled": "Boiled", "steamed": "Steamed", "simmered": "Simmered", "fried": "Fried", "roasted": "Roasted", "broiled": "Broiled", "dried": "Dried", "canned": "Canned", "fermented": "Fermented", "cooked_cooled": "Cooked and cooled"},
+      "cookingMethods": {"unknown": "Unknown", "raw": "Raw", "cooked": "Cooked", "boiled": "Boiled", "steamed": "Steamed", "simmered": "Simmered", "fried": "Fried", "roasted": "Roasted", "broiled": "Grilled / broiled", "dried": "Dried", "canned": "Canned", "fermented": "Fermented", "cooked_cooled": "Cooked and cooled"},
       "cooledAfterCooking": "Cooled after cooking",
       "cooling": {"null": "Unknown", "true": "Yes", "false": "No"},
       "milliliters": "Amount (ml)",

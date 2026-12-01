@@ -67,7 +67,7 @@
       "groups": {"ai": "Beräknas med AI ({{count}})", "review": "Granska tillagning ({{count}})", "catalog": "Från matkatalogen"},
       "catalogMatch": "Matchad med {{food}}",
       "availablePreparations": "Finns som {{preparations}}",
-      "cookingMethods": {"unknown": "Okänd", "raw": "Rå", "cooked": "Tillagad", "boiled": "Kokt", "steamed": "Ångad", "simmered": "Sjuden", "fried": "Stekt", "roasted": "Ugnsstekt", "broiled": "Grillad med övervärme", "dried": "Torkad", "canned": "Konserverad", "fermented": "Fermenterad", "cooked_cooled": "Kokt och kyld"},
+      "cookingMethods": {"unknown": "Okänd", "raw": "Rå", "cooked": "Tillagad", "boiled": "Kokt", "steamed": "Ångad", "simmered": "Sjuden", "fried": "Stekt", "roasted": "Ugnsstekt", "broiled": "Grillad", "dried": "Torkad", "canned": "Konserverad", "fermented": "Fermenterad", "cooked_cooled": "Kokt och kyld"},
       "cooledAfterCooking": "Kyld efter tillagning",
       "cooling": {"null": "Okänt", "true": "Ja", "false": "Nej"},
       "milliliters": "Mängd (ml)",

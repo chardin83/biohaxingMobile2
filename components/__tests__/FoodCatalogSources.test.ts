@@ -167,6 +167,14 @@ it('exposes preparation on catalog profiles without assuming it for unspecified 
   expect(FOOD_NUTRIENT_PROFILES.almonds.preparation).toBeUndefined();
 });
 
+it('matches grilled steak to the USDA whole-cut beef profile', () => {
+  expect(USDA_FOOD_SOURCES.beef.ndbNumber).toBe(23278);
+  expect(findCatalogFoodKey('Grillad biff', 'broiled', false)).toBe('beef');
+  expect(findCatalogFoodKey('Steak', 'broiled', false)).toBe('beef');
+  expect(findCatalogFoodKey('Biff', 'fried', false)).toBeUndefined();
+  expect(findCatalogFoodKey('Nötfärsbiff', 'broiled', false)).toBeUndefined();
+});
+
 it('rematches broccoli using the corrected preparation', () => {
   expect(findCatalogFoodKey('Broccoli', 'boiled', false)).toBe('boiledBroccoli');
   expect(findCatalogFoodKey('Broccoli', 'boiled', true)).toBe('boiledBroccoli');
