@@ -12,7 +12,7 @@ import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 
 const sumTypedTotals = (
   entries: NutritionEntry[],
-  key: 'fiberByType' | 'fiberSubtypeTotals' | 'polyphenolByType' | 'mineralsByType' | 'vitaminsByType' | 'aminoAcidsByType'
+  key: 'fiberByType' | 'fiberSubtypeTotals' | 'polyphenolByType' | 'mineralsByType' | 'vitaminsByType' | 'vitaminLikeByType' | 'aminoAcidsByType'
 ) =>
   entries.reduce(
     (acc, entry) => {
@@ -134,6 +134,7 @@ export const useNutritionLoggerData = (selectedDate: string) => {
       mineralsByType: sumTypedTotals(entries, 'mineralsByType'),
       mineralsConfidenceByType: summary ? mergeMineralConfidenceFromEntries(entries) : {},
       vitaminsByType: sumTypedTotals(entries, 'vitaminsByType'),
+      vitaminLikeByType: sumTypedTotals(entries, 'vitaminLikeByType'),
       aminoAcidsByType: sumTypedTotals(entries, 'aminoAcidsByType'),
       microbiomeSupport: summary ? sumMicrobiomeSupport(entries) : [],
     };

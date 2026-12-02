@@ -94,6 +94,7 @@ export interface NutritionAnalysisResponse {
     caffeineMg?: number;
     spermidineMg?: number;
     ergothioneineMg?: number;
+    coq10Mg?: number;
     alcoholGrams?: number;
 
     nutritionDetails?: {

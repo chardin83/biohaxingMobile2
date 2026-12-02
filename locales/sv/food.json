@@ -187,6 +187,7 @@
     "salmon": {
       "name": "Lax"
     },
+    "mackerel": { "name": "Makrill" },
     "sardines": {
       "name": "Sardiner"
     },
@@ -211,6 +212,7 @@
     "chickenWings": {
       "name": "Kycklingvingar"
     },
+    "boiledSpinach": { "name": "Kokt spenat" },
     "spinach": {
       "name": "Spenat"
     },

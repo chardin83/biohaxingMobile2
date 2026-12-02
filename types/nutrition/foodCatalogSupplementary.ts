@@ -152,6 +152,8 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   beef: {
+    // CoQ10 estimates come from the portions in the CoQ10 tip.
+    vitaminLikeByType: { coq10: 3 * 100 / 120 },
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   chickpeas: {
@@ -405,6 +407,12 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     },
     defaultServings: [{"grams":90,"labelKey":"halfCup"},{"grams":180,"labelKey":"oneCup"},{"grams":360,"labelKey":"twoCups"}]
   },
+  boiledSpinach: {
+    plantName: 'spinach',
+    vegetableColor: 'green',
+    vitaminLikeByType: { coq10: 2 * 100 / 180 },
+    defaultServings: [{ grams: 90, labelKey: 'halfCup' }, { grams: 180, labelKey: 'oneCup' }, { grams: 360, labelKey: 'twoCups' }],
+  },
   eggs: {
     aminoAcidsByType: { glutamine: 1800 },
     vitaminsByType: { vitamin_b7: 0.00002 },
@@ -479,6 +487,8 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":78,"labelKey":"halfCup"},{"grams":156,"labelKey":"oneCup"},{"grams":312,"labelKey":"twoCups"}]
   },
   boiledBroccoli: {
+    // The tip's steamed-broccoli estimate is used for cooked broccoli.
+    vitaminLikeByType: { coq10: 1 * 100 / 150 },
     plantName: 'broccoli',
     vegetableColor: 'green',
     sulfurRichVegetable: true,
@@ -1068,6 +1078,8 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   liver: {
+    // Midpoint of the tip's 10–15 mg per 85 g.
+    vitaminLikeByType: { coq10: 12.5 * 100 / 85 },
     aminoAcidsByType: { glutamine: 2700 },
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
@@ -1184,6 +1196,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":75,"labelKey":"halfCup"},{"grams":150,"labelKey":"oneCup"},{"grams":300,"labelKey":"twoCups"}]
   },
   sardines: {
+    vitaminLikeByType: { coq10: 6 * 100 / 120 },
     catalogTrackingCounts: { fish_meals: 1, fatty_fish_meals: 1 },
     aminoAcidsByType: { glutamine: 3100 },
     mineralsByType: { iodine: 0.035 },
@@ -1196,6 +1209,11 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       },
     ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
+  },
+  mackerel: {
+    catalogTrackingCounts: { fish_meals: 1, fatty_fish_meals: 1 },
+    vitaminLikeByType: { coq10: 6 * 100 / 120 },
+    defaultServings: [{ grams: 60 }, { grams: 120 }, { grams: 240 }],
   },
   sauerkraut: {
     plantName: 'cabbage',

@@ -1,7 +1,9 @@
 import { USDA_FOOD_NUTRIENT_PROFILES, USDA_FOOD_SOURCES } from '@/types/nutrition/foodCatalog';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
+import { addNutritionServings } from '@/utils/addCatalogDrinkNutrition';
 import { findCatalogFoodKey, getBarcodeFoodImage, getFoodProduct } from '@/utils/foodProduct';
+import { scaleNutritionComposition } from '@/utils/nutritionComposition';
 
 it('keeps complementary estimates outside USDA records', () => {
   const allowed = new Set([
@@ -173,6 +175,26 @@ it('matches grilled steak to the USDA whole-cut beef profile', () => {
   expect(findCatalogFoodKey('Steak', 'broiled', false)).toBe('beef');
   expect(findCatalogFoodKey('Biff', 'fried', false)).toBeUndefined();
   expect(findCatalogFoodKey('Nötfärsbiff', 'broiled', false)).toBeUndefined();
+});
+
+it('scales and combines the CoQ10 estimates from the tip portions', () => {
+  const portions = [
+    ['liver', 85, 12.5],
+    ['sardines', 120, 6],
+    ['mackerel', 120, 6],
+    ['beef', 120, 3],
+    ['boiledSpinach', 180, 2],
+    ['boiledBroccoli', 150, 1],
+  ] as const;
+  const servings = portions.map(([key, grams, expected]) => {
+    const composition = getFoodProduct(key, key).composition!;
+    const serving = scaleNutritionComposition(composition, grams / 100);
+    expect(serving.vitaminLikeByType?.coq10).toBeCloseTo(expected);
+    return { ...serving, name: key };
+  });
+  const apple = { ...getFoodProduct('apples', 'Apple').composition!, name: 'Apple' };
+  expect(addNutritionServings(apple, []).vitaminLikeByType).toBeUndefined();
+  expect(addNutritionServings(apple, servings).vitaminLikeByType?.coq10).toBeCloseTo(30.5);
 });
 
 it('rematches broccoli using the corrected preparation', () => {

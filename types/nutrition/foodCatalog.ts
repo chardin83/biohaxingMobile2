@@ -1320,6 +1320,64 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "tmg": 103
     }
   },
+  // USDA NDB 11458: Spinach, cooked, boiled, drained, without salt
+  boiledSpinach: {
+    "preparation": "boiled",
+    "calories": 23,
+    "protein": 2.97,
+    "fat": 0.26,
+    "carbohydrates": 3.75,
+    "sugarsGrams": 0.43,
+    "fiber": 2.4,
+    "caffeineMg": 0,
+    "alcoholGrams": 0,
+    "fiberByType": {
+      "fiber_total": 2.4
+    },
+    "mineralsByType": {
+      "calcium": 136,
+      "iron": 3.57,
+      "magnesium": 87,
+      "phosphorus": 56,
+      "potassium": 466,
+      "sodium": 70,
+      "zinc": 0.76,
+      "copper": 0.174,
+      "manganese": 0.935,
+      "selenium": 0.0015
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.524,
+      "vitamin_c": 9.8,
+      "vitamin_d": 0,
+      "vitamin_e": 2.08,
+      "vitamin_k": 0.494,
+      "vitamin_b1": 0.095,
+      "vitamin_b2": 0.236,
+      "vitamin_b3": 0.49,
+      "vitamin_b5": 0.145,
+      "vitamin_b6": 0.242,
+      "vitamin_b9": 0.146,
+      "vitamin_b12": 0
+    },
+    "aminoAcidsByType": {
+      "tryptophan": 40,
+      "threonine": 127,
+      "isoleucine": 152,
+      "leucine": 231,
+      "lysine": 182,
+      "methionine": 55,
+      "cysteine": 35,
+      "phenylalanine": 134,
+      "tyrosine": 113,
+      "valine": 168,
+      "arginine": 168,
+      "histidine": 66,
+      "glycine": 140,
+      "proline": 116,
+      "tmg": 89
+    }
+  },
   // USDA NDB 1123: Egg, whole, raw, fresh
   eggs: {
     "preparation": "raw",
@@ -2839,6 +2897,57 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "proline": 870
     }
   },
+  // USDA NDB 15047: Fish, mackerel, Atlantic, cooked, dry heat
+  mackerel: {
+    "preparation": "cooked",
+    "calories": 262,
+    "protein": 23.8,
+    "fat": 17.8,
+    "carbohydrates": 0,
+    "fiber": 0,
+    "fiberByType": {
+      "fiber_total": 0
+    },
+    "mineralsByType": {
+      "calcium": 15,
+      "iron": 1.57,
+      "magnesium": 97,
+      "phosphorus": 278,
+      "potassium": 401,
+      "sodium": 83,
+      "zinc": 0.94,
+      "copper": 0.094,
+      "manganese": 0.02,
+      "selenium": 0.0516
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.054,
+      "vitamin_c": 0.4,
+      "vitamin_b1": 0.159,
+      "vitamin_b2": 0.412,
+      "vitamin_b3": 6.85,
+      "vitamin_b5": 0.99,
+      "vitamin_b6": 0.46,
+      "vitamin_b9": 0.002,
+      "vitamin_b12": 0.019
+    },
+    "aminoAcidsByType": {
+      "tryptophan": 267,
+      "threonine": 1040,
+      "isoleucine": 1100,
+      "leucine": 1940,
+      "lysine": 2190,
+      "methionine": 706,
+      "cysteine": 256,
+      "phenylalanine": 931,
+      "tyrosine": 805,
+      "valine": 1230,
+      "arginine": 1430,
+      "histidine": 702,
+      "glycine": 1140,
+      "proline": 843
+    }
+  },
   // USDA NDB 11439: Sauerkraut, canned, solids and liquids
   sauerkraut: {
     "preparation": "canned",
@@ -3425,6 +3534,11 @@ export const USDA_FOOD_SOURCES = {
     "fdcId": 168462,
     "description": "Spinach, raw"
   },
+  "boiledSpinach": {
+    "ndbNumber": 11458,
+    "fdcId": 168463,
+    "description": "Spinach, cooked, boiled, drained, without salt"
+  },
   "eggs": {
     "ndbNumber": 1123,
     "fdcId": 171287,
@@ -3569,6 +3683,11 @@ export const USDA_FOOD_SOURCES = {
     "ndbNumber": 15088,
     "fdcId": 175139,
     "description": "Fish, sardine, Atlantic, canned in oil, drained solids with bone"
+  },
+  "mackerel": {
+    "ndbNumber": 15047,
+    "fdcId": 175120,
+    "description": "Fish, mackerel, Atlantic, cooked, dry heat"
   },
   "sauerkraut": {
     "ndbNumber": 11439,

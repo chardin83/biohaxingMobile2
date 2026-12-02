@@ -455,7 +455,11 @@
     "fitnessAge": "Konditionsålder",
     "yearsYounger": "år yngre",
     "information": {
-      "title": "Förstå dina metrik",
+      "title": "Förstå dina mätvärden",
+      "highBloodPressure": {
+        "title": "Högt blodtryck",
+        "description": "Övertrycket (det första talet) är trycket när hjärtat drar ihop sig. Undertrycket är trycket mellan hjärtslagen. Högt blodtryck, eller hypertoni, ger ofta inga symtom. Om trycket är förhöjt under lång tid ökar risken för stroke, hjärtinfarkt, hjärtsvikt och njursjukdom.\n\nEnstaka värden kan variera. Vid hemmätning, sitt ned och vila i minst fem minuter och använd en överarmsmätare med rätt manschettstorlek. Håll armen i hjärthöjd. Undvik kaffe, nikotin och hård fysisk ansträngning i minst 30 minuter före mätningen. Upprepade värden med ett övertryck på minst 135 eller ett undertryck på minst 85 mmHg hemma bör följas upp med vårdcentralen. På en mottagning används vanligen 140 respektive 90 mmHg som gränser.\n\nRegelbunden fysisk aktivitet, mindre salt och mindre alkohol kan bidra till lägre blodtryck. En del behöver också läkemedel. Vården bedömer behandlingen utifrån blodtrycket och risken för hjärt-kärlsjukdom."
+      },
       "vo2Max": {
         "title": "VO₂ Max",
         "description": "VO₂ max mäter den maximala mängden syre din kropp kan använda under intensiv träning. Det är guldstandarden för kondition. Högre värden indikerar bättre uthållighetskapacitet."

@@ -333,7 +333,7 @@ test('sends only unmatched ingredients and adds matched broccoli once', async ()
     .mockResolvedValueOnce({ type: 'identification', mealName: 'Broccoli med sås', detectedFoods: [broccoli, sauce] })
     .mockResolvedValueOnce({ type: 'nutrition', analyzedFoods: [sauce] });
   jest.mocked(extractAndValidateNutritionAnalysis).mockReturnValue({
-    analysis: { name: 'Broccoli med sås', calories: 100, protein: 2, carbohydrates: 10, fat: 6, fiber: 0 },
+    analysis: { name: 'Broccoli med sås', calories: 100, protein: 2, carbohydrates: 10, fat: 6, fiber: 0, vitaminLikeByType: { coq10: 0.25 } },
     mealWeeklyTrackingSignals: {},
     evidence: { sources: [], inferred: [], confidence: 'medium' },
     aiResponseDescription: '',
@@ -345,6 +345,7 @@ test('sends only unmatched ingredients and adds matched broccoli once', async ()
 
   act(() => result.current.confirmFoods());
   await waitFor(() => expect(result.current.pendingAnalysisReview?.analysis?.calories).toBe(135));
+  expect(result.current.pendingAnalysisReview?.analysis?.vitaminLikeByType?.coq10).toBeCloseTo(0.25 + 100 / 150);
   expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'analyze', confirmedFoods: [sauce] }));
   expect(result.current.pendingAnalysisReview?.analyzedFoods).toEqual([broccoli, sauce]);
 });

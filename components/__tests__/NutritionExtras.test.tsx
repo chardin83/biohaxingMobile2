@@ -17,6 +17,7 @@ jest.mock('@react-navigation/native', () => ({
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
+    i18n: { language: 'sv' },
     t: (key: string, options?: { value?: number }) =>
       key.endsWith('.calories')
         ? `Kalorier: ${options?.value} kcal`
@@ -252,6 +253,7 @@ test.each([
   ['spermidine', 'journal:nutritionLogger.bioactiveCompounds', /spermidineAmount/],
   ['zinc', 'Mineraler', /mineralLabels.zinc.*—/],
   ['vitamin_c', 'Vitaminer', /vitaminLabels.vitamin_c.*—/],
+  ['coq10', 'journal:nutritionLogger.bioactiveCompounds', /coq10Amount/],
   ['lysine', 'journal:nutritionLogger.protein', /aminoAcidLabels.lysine.*—/],
 ] as const)('opens the group for %s and shows its target row', (focusedNutrient, heading, row) => {
   const screen = render(<NutritionBreakdown nutrition={nutrition} keyPrefix="test" existingDataOnly focusedNutrient={focusedNutrient} />);

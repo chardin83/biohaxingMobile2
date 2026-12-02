@@ -565,13 +565,19 @@ const PolyphenolsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAna
   );
 };
 
-const BioactiveCompoundsSection = ({ spermidineMg, ergothioneineMg, focusedNutrient }: Pick<NutritionData, 'spermidineMg' | 'ergothioneineMg'> & { focusedNutrient?: string }) => {
-  const { t } = useTranslation();
+const BioactiveCompoundsSection = ({
+  spermidineMg,
+  ergothioneineMg,
+  coq10Mg,
+  focusedNutrient,
+}: Pick<NutritionData, 'spermidineMg' | 'ergothioneineMg'> & { coq10Mg?: number; focusedNutrient?: string }) => {
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
+  const hasFocusedCompound = ['spermidine', 'ergothioneine', 'coq10'].includes(focusedNutrient ?? '');
 
   return (
     <View style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }]} testID="nutrition-bioactive-compounds">
-      <Collapsible {...collapsibleHeader(t('journal:nutritionLogger.bioactiveCompounds'))} titleType="default" initialCollapsed={focusedNutrient !== 'spermidine' && focusedNutrient !== 'ergothioneine'}>
+      <Collapsible {...collapsibleHeader(t('journal:nutritionLogger.bioactiveCompounds'))} titleType="default" initialCollapsed={!hasFocusedCompound}>
         <View style={[styles.nutrientValue, focusedNutrient === 'spermidine' && focusedRowStyle(colors)]}>
           <NutrientText
             text={t('journal:nutritionLogger.spermidineAmount', {
@@ -583,6 +589,13 @@ const BioactiveCompoundsSection = ({ spermidineMg, ergothioneineMg, focusedNutri
           <NutrientText
             text={t('journal:nutritionLogger.ergothioneineAmount', {
               value: ergothioneineMg === undefined ? '—' : `${formatMilligramValue(ergothioneineMg)} mg`,
+            })}
+          />
+        </View>
+        <View style={[styles.nutrientValue, focusedNutrient === 'coq10' && focusedRowStyle(colors)]}>
+          <NutrientText
+            text={t('journal:nutritionLogger.coq10Amount', {
+              value: coq10Mg === undefined ? '—' : `≈ ${coq10Mg.toLocaleString(i18n.language, { maximumFractionDigits: 3 })} mg`,
             })}
           />
         </View>
@@ -767,6 +780,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
           focusedNutrient={focusedNutrient}
           spermidineMg={nutrition.spermidineMg}
           ergothioneineMg={nutrition.ergothioneineMg}
+          coq10Mg={nutrition.vitaminLikeByType?.coq10}
         />
 
         {showPremiumLink && (

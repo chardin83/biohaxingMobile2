@@ -142,30 +142,35 @@
     }
   },
   "coq10": {
-    "title": "Mitokondrienäring",
-    "description": "Vissa näringsämnen är involverade i mitokondriella processer relaterade till cellulär energiproduktion.",
+    "title": "Coenzyme Q10",
+    "targetDescription": "There is no established daily intake recommendation for CoQ10. The app adds up estimated amounts from the foods and supplements you log.\n\nThe 100 mg reference comes from a 12-week randomized trial in people with mild hypertension. The researchers used 100 mg of CoQ10 per day in supplement form to study inflammatory markers in the blood. The study does not establish a daily requirement or an effective dose for lowering blood pressure.\n\nBagheri Nesami et al. (2015), PMID 26780394.",
+    "description": "Coenzyme Q10 (CoQ10) is a fat-soluble compound your body makes naturally. In mitochondria, CoQ10 carries electrons as part of the process that makes ATP, which cells use for energy. CoQ10 also acts as an antioxidant.\n\nCoQ10 levels in some organs appear to decline with age. In one study comparing tissue samples from people of different ages, levels in the heart, kidneys and liver were highest in early adulthood and lower in older age groups. The study measured how much CoQ10 was present in the tissues. It remains unclear how much of the difference reflects changes in the body's own production and whether older adults benefit from taking supplements because of this decline.\n\nCoQ10 is also found in foods such as oily fish, beef and organ meats. Amounts shown in the app are estimates and can vary by food and preparation.\n\nCoQ10 supplements may interact with warfarin and insulin. If you use either medicine, ask a clinician or pharmacist before starting a supplement.",
     "areas": {
-      "energy": "CoQ10 spelar en kritisk roll i den mitokondriella elektrontransportkedjan, vilket är avgörande för cellulär energiproduktion.",
-      "immuneSupport": "CoQ10 har antioxidantegenskaper som hjälper till att skydda celler från oxidativ stress och stödjer immunsystemets funktion."
+      "energy": "CoQ10 helps mitochondria produce ATP, which cells use for energy.",
+      "immuneSupport": "CoQ10 is part of the body's antioxidant defenses. Whether supplements improve immune function remains unclear.",
+      "cardioFitness": "Heart muscle needs a continuous supply of energy. CoQ10 helps its cells produce ATP.\n\nBlood pressure\nA 2025 review of 45 randomized trials found that systolic blood pressure was about 3 mmHg lower on average with CoQ10 supplementation. The review found no clear overall effect on diastolic blood pressure. Results varied across studies, which included people with different health conditions. The benefit specifically for people with hypertension remains uncertain. Continue taking any prescribed blood pressure medication as directed.\n\nStatins\nStatins can lower CoQ10 levels in the blood. It remains unclear whether changes in CoQ10 levels contribute to muscle pain during statin treatment. Studies of CoQ10 supplements for statin-associated muscle pain have reported mixed results. If you develop muscle symptoms while taking a statin, discuss them with your prescriber before changing your treatment."
     },
-    "analyzePrompt": "Analysera bilden och bestäm mitokondriens behov av stöd.",
+    "analyzePrompt": "Describe which identifiable foods could provide CoQ10. Explain that amounts per serving are estimates. Do not infer a deficiency, blood pressure, or a need for supplements from an image.",
     "nutritionFoods": {
-      "title": "CoQ10-rich foods",
+      "title": "Food sources of CoQ10",
       "items": {
         "liver": {
-          "details": "An 85 g serving of beef liver supplies around 10-15 mg CoQ10."
+          "details": "An 85 g serving of beef liver provides an estimated 10–15 mg of CoQ10."
         },
         "sardines": {
-          "details": "120 g sardines or mackerel delivers roughly 6 mg CoQ10."
+          "details": "A 120 g serving of sardines provides an estimated 6 mg of CoQ10."
+        },
+        "mackerel": {
+          "details": "A 120 g serving of mackerel provides an estimated 6 mg of CoQ10."
         },
         "beef": {
-          "details": "120 g lean beef offers about 3 mg CoQ10."
+          "details": "A 120 g serving of lean beef provides an estimated 3 mg of CoQ10."
         },
         "spinach": {
-          "details": "1 cup cooked spinach (~180 g) provides about 2 mg CoQ10."
+          "details": "One cup of cooked spinach (about 180 g) provides an estimated 2 mg of CoQ10."
         },
         "broccoli": {
-          "details": "1 cup steamed broccoli (~150 g) yields roughly 1 mg CoQ10."
+          "details": "One cup of steamed broccoli (about 150 g) provides an estimated 1 mg of CoQ10."
         }
       }
     }

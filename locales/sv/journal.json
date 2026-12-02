@@ -150,6 +150,7 @@
     },
     "alcoholAmount": "Alkohol: {{value}} g",
     "alcoholStandardDrinks": "{{value}}",
+    "coq10Amount": "CoQ10: {{value}}",
     "bioactiveCompounds": "Bioaktiva ämnen",
     "ergothioneineAmount": "Ergotionein: {{value}}",
     "spermidineAmount": "Spermidin: {{value}}",
@@ -402,6 +403,7 @@
       "dontShowAgain": "Visa inte igen"
     },
     "nutrientLabels": {
+      "coq10": "Koenzym Q10",
       "ergothioneine": "Ergotionein",
       "spermidine": "Spermidin",
       "caffeine": "Koffein"

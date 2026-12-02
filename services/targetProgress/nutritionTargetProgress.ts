@@ -118,6 +118,7 @@ const resolveNutritionValueFromEntries = (entries: NutritionEntry[], trackingKey
   entries.reduce((total, entry) => {
     if (trackingKey === 'spermidine' || trackingKey === 'ergothioneine') return total + getNumericRecordValue(entry, `${trackingKey}Mg`);
     if (trackingKey === 'caffeine') return total + getNumericRecordValue(entry, 'caffeineMg');
+    if (trackingKey === 'coq10') return total + getNumericRecordValue(entry.vitaminLikeByType, trackingKey);
     const sources = [entry.fiberByType, entry.fiberSubtypeTotals, entry.polyphenolByType, entry.mineralsByType, entry.vitaminsByType, entry.aminoAcidsByType];
 
     for (const source of sources) {

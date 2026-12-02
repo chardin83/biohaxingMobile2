@@ -16,6 +16,7 @@ export const FOOD_IMAGES: FoodImageSourceMap = {
   raspberries: require('@/assets/images/food/raspberry.png'),
   pumpkinSeeds: require('@/assets/images/food/pumpkinSeeds.png'),
   spinach: require('@/assets/images/food/spinach.png'),
+  boiledSpinach: require('@/assets/images/food/spinach.png'),
   almonds: require('@/assets/images/food/almonds.png'),
   cashews: require('@/assets/images/food/cashews.png'),
   chickpeas: require('@/assets/images/food/chickpeas.png'),
@@ -53,4 +54,6 @@ export const FOOD_IMAGES: FoodImageSourceMap = {
   chickenWings: require('@/assets/images/food/chickenWings.png'),
   salmon: require('@/assets/images/food/salmon.png'),
   sardines: require('@/assets/images/food/sardines.png'),
+  mackerel: require('@/assets/images/food/mackerel.png'),
+  liver: require('@/assets/images/food/liver.png'),
 };

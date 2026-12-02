@@ -115,29 +115,34 @@
   },
   "coq10": {
     "title": "Koenzym Q10",
-    "description": "Koenzym Q10 (CoQ10) är en viktig förening som spelar en nyckelroll i mitokondriell energiproduktion och fungerar som en kraftfull antioxidant. Det stödjer cellulär hälsa, ökar energinivåerna och skyddar celler från oxidativ skada, vilket bidrar till övergripande vitalitet och immunfunktion.",
+    "targetDescription": "Det finns inget fastställt rekommenderat dagligt intag för CoQ10. Appen summerar de uppskattade mängderna från maten och kosttillskotten du loggar.\n\nReferensvärdet på 100 mg kommer från en 12 veckor lång randomiserad studie på personer med lätt förhöjt blodtryck. Forskarna använde 100 mg CoQ10 per dag i form av kosttillskott för att undersöka inflammationsmarkörer i blodet. Studien fastställer varken ett dagligt behov eller en dos som sänker blodtrycket.\n\nBagheri Nesami et al. (2015), PMID 26780394.",
+    "description": "Koenzym Q10 (CoQ10) är ett fettlösligt ämne som kroppen själv bildar. I mitokondrierna transporterar CoQ10 elektroner i den process som bildar ATP, som cellerna använder som energikälla. CoQ10 fungerar också som antioxidant.\n\nNivåerna av CoQ10 i vissa organ verkar minska med åldern. I en studie som jämförde vävnadsprover från personer i olika åldrar var nivåerna i hjärtat, njurarna och levern högst i tidig vuxenålder och lägre i äldre åldersgrupper. Studien mätte hur mycket CoQ10 som fanns i vävnaderna. Det är fortfarande oklart hur mycket av skillnaden som beror på förändringar i kroppens egen produktion och om äldre har nytta av kosttillskott på grund av de lägre nivåerna.\n\nCoQ10 finns också i livsmedel som fet fisk, nötkött och inälvsmat. Mängderna som visas i appen är uppskattningar och kan variera beroende på råvara och tillagning.\n\nCoQ10 som kosttillskott kan påverka behandlingen med warfarin eller insulin. Om du använder något av dessa läkemedel, fråga vården eller en farmaceut innan du börjar ta tillskottet.",
     "areas": {
-      "energy": "CoQ10 spelar en kritisk roll i den mitokondriella elektrontransportkedjan, vilket är avgörande för cellulär energiproduktion.",
-      "immuneSupport": "CoQ10 har antioxidantegenskaper som hjälper till att skydda celler från oxidativ stress och stödjer immunsystemets funktion."
+      "energy": "CoQ10 hjälper mitokondrierna att bilda ATP, som cellerna använder som energikälla.",
+      "immuneSupport": "CoQ10 ingår i kroppens antioxidantförsvar. Det är fortfarande oklart om kosttillskott förbättrar immunförsvarets funktion.",
+      "cardioFitness": "Hjärtmuskeln behöver en ständig tillförsel av energi. CoQ10 hjälper hjärtmuskelcellerna att bilda ATP.\n\nBlodtryck\nEn forskningsöversikt från 2025 som omfattade 45 randomiserade studier fann att det systoliska blodtrycket (övertrycket) i genomsnitt var ungefär 3 mmHg lägre med CoQ10 som kosttillskott. Forskarna såg ingen tydlig samlad effekt på det diastoliska blodtrycket (undertrycket). Resultaten varierade mellan studierna, som omfattade personer med olika hälsotillstånd. Effekten specifikt hos personer med högt blodtryck är fortfarande osäker. Fortsätt ta eventuella blodtrycksläkemedel enligt ordination.\n\nStatiner\nStatiner kan sänka nivån av CoQ10 i blodet. Det är oklart om förändrade CoQ10-nivåer bidrar till muskelvärk vid statinbehandling. Studier av CoQ10-tillskott mot sådan muskelvärk har gett olika resultat. Om du får muskelbesvär när du tar en statin, prata med den som förskriver läkemedlet innan du ändrar behandlingen."
     },
-    "analyzePrompt": "Analysera bilden och bestäm mitokondriens behov av stöd.",
+    "analyzePrompt": "Beskriv vilka livsmedel som går att identifiera och kan bidra med CoQ10. Förklara att mängderna per portion är uppskattningar. Dra inga slutsatser om brist, blodtryck eller behov av kosttillskott utifrån en bild.",
     "nutritionFoods": {
-      "title": "Livsmedel rika på CoQ10",
+      "title": "Mat som innehåller CoQ10",
       "items": {
         "liver": {
-          "details": "85 g nötlever ger omkring 10-15 mg CoQ10."
+          "details": "En portion nötlever på 85 g ger uppskattningsvis 10–15 mg CoQ10."
         },
         "sardines": {
-          "details": "120 g sardiner eller makrill ger cirka 6 mg CoQ10."
+          "details": "En portion sardiner på 120 g ger uppskattningsvis 6 mg CoQ10."
+        },
+        "mackerel": {
+          "details": "En portion makrill på 120 g ger uppskattningsvis 6 mg CoQ10."
         },
         "beef": {
-          "details": "120 g magert nötkött ger ungefär 3 mg CoQ10."
+          "details": "En portion magert nötkött på 120 g ger uppskattningsvis 3 mg CoQ10."
         },
         "spinach": {
-          "details": "1 kopp kokt spenat (~180 g) ger cirka 2 mg CoQ10."
+          "details": "En portion tillagad spenat på cirka 180 g ger uppskattningsvis 2 mg CoQ10."
         },
         "broccoli": {
-          "details": "1 kopp ångad broccoli (~150 g) ger runt 1 mg CoQ10."
+          "details": "En portion ångkokt broccoli på cirka 150 g ger uppskattningsvis 1 mg CoQ10."
         }
       }
     }

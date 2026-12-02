@@ -39,6 +39,7 @@ export type NutritionComposition = {
   fiberSubtypeTotals?: Partial<Record<FiberSubtype, number>>;
   polyphenolByType?: Partial<Record<PolyphenolType, number>>;
   vitaminsByType?: Partial<Record<VitaminType, number>>;
+  vitaminLikeByType?: Partial<Record<'coq10', number>>; // Milligrams.
   aminoAcidsByType?: Partial<Record<AminoAcidType, number>>;
   mineralsByType?: Partial<Record<MineralType, number>>;
   microbiomeSupport?: MicrobiomeSupportEntry[];

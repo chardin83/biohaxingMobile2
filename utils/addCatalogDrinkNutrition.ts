@@ -34,6 +34,7 @@ export function addNutritionServings(analysis: NutritionData, servings: readonly
     totals.fiberSubtypeTotals = addAmounts(totals.fiberSubtypeTotals, serving.fiberSubtypeTotals);
     totals.aminoAcidsByType = addAmounts(totals.aminoAcidsByType, serving.aminoAcidsByType);
     totals.vitaminsByType = addAmounts(totals.vitaminsByType, serving.vitaminsByType);
+    totals.vitaminLikeByType = addAmounts(totals.vitaminLikeByType, serving.vitaminLikeByType);
     totals.mineralsByType = addAmounts(totals.mineralsByType, serving.mineralsByType);
     totals.polyphenolByType = addAmounts(totals.polyphenolByType, serving.polyphenolByType);
   }

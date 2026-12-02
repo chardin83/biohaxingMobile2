@@ -238,6 +238,10 @@ const getNutritionEntryContributionForTarget = (entry: NutritionEntry, targetTag
     return getTargetValueFromMilligrams(entry.caffeineMg ?? 0, targetUnit);
   }
 
+  if (targetTag === 'coq10') {
+    return getTargetValueFromMilligrams(entry.vitaminLikeByType?.coq10 ?? 0, targetUnit);
+  }
+
   if (isMineralTargetTag(targetTag) && entry.mineralsByType?.[targetTag]) {
     return getTargetValueFromMilligrams(Number(entry.mineralsByType[targetTag]) || 0, targetUnit);
   }
@@ -589,7 +593,10 @@ export default function TipTargetDetailsScreen() {
   }, [isWeeklyTarget, weeklyNutritionTracking, selectedWeekBounds.weekStartKey, selectedDateKey, targetTagParam]);
 
   const { foodAmount, supplementAmount } = useMemo(() => {
-    if ((currentTarget?.trackingKey === 'spermidine' || currentTarget?.trackingKey === 'ergothioneine') && !isWeeklyTarget) {
+    if (
+      !isWeeklyTarget &&
+      (currentTarget?.trackingKey === 'spermidine' || currentTarget?.trackingKey === 'ergothioneine' || currentTarget?.trackingKey === 'coq10')
+    ) {
       const { foodActual, supplementActual } = resolveDailyNutritionTargetDetails({
         target: currentTarget,
         dateKey: selectedDateKey,

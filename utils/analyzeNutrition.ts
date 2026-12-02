@@ -641,6 +641,8 @@ export const extractStructuredAnalysis = (data: any, parsedContent: any): Nutrit
   const bioactiveCandidates = [...candidates, data];
   const spermidineMg = bioactiveCandidates.map(candidate => readBioactiveCompoundMg(candidate, 'spermidine')).find(value => value !== undefined);
   const ergothioneineMg = bioactiveCandidates.map(candidate => readBioactiveCompoundMg(candidate, 'ergothioneine')).find(value => value !== undefined);
+  const coq10Mg = bioactiveCandidates.map(candidate => readBioactiveCompoundMg(candidate, 'coq10')).find(value => value !== undefined);
+  const vitaminLikeByType = coq10Mg === undefined ? undefined : { coq10: coq10Mg };
 
   for (const candidate of candidates) {
     const extracted = extractFromCandidate(candidate);
@@ -651,6 +653,7 @@ export const extractStructuredAnalysis = (data: any, parsedContent: any): Nutrit
         ...extracted,
         spermidineMg,
         ergothioneineMg,
+        vitaminLikeByType,
         glycemicIndex: extracted.glycemicIndex ?? readGlycemicIndex(data) ?? readGlycemicIndex(parsedContent),
         alcoholGrams: alcoholGrams === null ? undefined : Math.max(0, alcoholGrams),
         caffeineMg: caffeineMg === null ? undefined : Math.round(Math.max(0, caffeineMg)),
@@ -660,7 +663,7 @@ export const extractStructuredAnalysis = (data: any, parsedContent: any): Nutrit
 
   if (typeof data?.content === 'string') {
     const extracted = extractFromText(data.content);
-    return extracted ? { ...extracted, spermidineMg, ergothioneineMg } : null;
+    return extracted ? { ...extracted, spermidineMg, ergothioneineMg, vitaminLikeByType } : null;
   }
 
   return null;
@@ -943,6 +946,7 @@ export const extractAndValidateNutritionAnalysis = ({
     (analysis.caffeineMg ?? 0) > 0 ||
     (analysis.spermidineMg ?? 0) > 0 ||
     (analysis.ergothioneineMg ?? 0) > 0 ||
+    (analysis.vitaminLikeByType?.coq10 ?? 0) > 0 ||
     (analysis.alcoholGrams ?? 0) > 0 ||
     hasAnyTypedTotals(typedTotals.fiberByType) ||
     hasAnyTypedTotals(typedTotals.fiberSubtypeTotals) ||

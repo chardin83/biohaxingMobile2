@@ -28,12 +28,17 @@ export default function CardioScreen({ mainGoalId }: Readonly<{ mainGoalId: stri
 
       <WeeklyTrainingCard />
 
-      {/* VO2 Max explanation */}
       <InformationCardLink
         title={t('cardioFitness.information.title')}
         iconName="heart"
         iconColor={colors.area.cardio}
         items={[
+          {
+            key: 'highBloodPressure',
+            iconName: 'bloodPressure',
+            title: t('cardioFitness.information.highBloodPressure.title'),
+            description: t('cardioFitness.information.highBloodPressure.description'),
+          },
           {
             key: 'vo2Max',
             icon: '🫁',
