@@ -12,6 +12,7 @@ import { VitaminType } from '@/constants/vitamins';
 import type { DrinkType } from '@/services/gptServices';
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { PlanCategory } from '@/types/planCategory';
+import type { Reference } from '@/types/reference';
 import { TrainingActivityType } from '@/types/training';
 
 import type { BodyPart } from './bodyParts';
@@ -183,6 +184,12 @@ export type TipNutritionFood = {
   defaultConfidence?: EvidenceConfidence;
 };
 
+type TipTargets = Readonly<{
+  descriptionKey: string;
+  summaryKey?: string;
+  references?: readonly Reference[];
+}>;
+
 type TipBase = {
   id: string;
   minAge?: number; // Ålder i hela år för åldersanpassade tips.
@@ -192,7 +199,6 @@ type TipBase = {
   title: string;
   descriptionKey: string; // Kopplar till översättningsfilen
   supplements?: SupplementReference[];
-  analyzePrompt?: string;
   startPrompt?: string;
   groupIds?: TipGroupId[];
 
@@ -214,8 +220,8 @@ type TipBase = {
     completedTitleKey: string;
     completedDescriptionKey: string;
   };
+  targets?: TipTargets;
   targetIconName?: TipTargetIconName; // Valfri ikon för target-rader i UI
-  targetDescriptionKey?: string;
   noNutritionTarget?: boolean;
   requiresMacroSetup?: boolean;
   requiresCalculatedMacros?: boolean;
@@ -317,6 +323,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'spermidine',
+    targets: { descriptionKey: 'spermidine.targets.description' },
     groupIds: ['bioactive_compounds'],
     level: 1,
     xp: 300,
@@ -326,7 +333,6 @@ const rawTips: Tip[] = [
     ],
     title: 'spermidine.title',
     descriptionKey: 'spermidine.description',
-    targetDescriptionKey: 'spermidine.targetDescription',
     supplements: [{ id: supplementIds.spermidine }],
     planCategory: ['nutrition', 'supplement'],
     timeRule: 'anytime',
@@ -345,13 +351,13 @@ const rawTips: Tip[] = [
   },
   {
     id: 'ergothioneine',
+    targets: { descriptionKey: 'ergothioneine.targets.description' },
     groupIds: ['bioactive_compounds'],
     level: 2,
     xp: 300,
     areas: [{ id: 'longevity', descriptionKey: 'ergothioneine.areas.longevity' }],
     title: 'ergothioneine.title',
     descriptionKey: 'ergothioneine.description',
-    targetDescriptionKey: 'ergothioneine.targetDescription',
     planCategory: ['nutrition'],
     targetPeriod: 'daily',
     targetIconName: 'target',
@@ -487,6 +493,17 @@ const rawTips: Tip[] = [
   },
   {
     id: 'coq10',
+    targets: {
+      descriptionKey: 'coq10.targets.description',
+      summaryKey: 'coq10.targets.summary',
+      references: [
+        { label: 'coq10.targets.references.36130103', url: 'https://pubmed.ncbi.nlm.nih.gov/36130103/' },
+        { label: 'coq10.targets.references.32326664', url: 'https://pubmed.ncbi.nlm.nih.gov/32326664/' },
+        { label: 'coq10.targets.references.26780394', url: 'https://pubmed.ncbi.nlm.nih.gov/26780394/' },
+        { label: 'coq10.targets.references.32498248', url: 'https://pubmed.ncbi.nlm.nih.gov/32498248/' },
+        { label: 'coq10.targets.references.40495903', url: 'https://pubmed.ncbi.nlm.nih.gov/40495903/' },
+      ],
+    },
     level: 7,
     xp: 500,
     areas: [
@@ -496,12 +513,10 @@ const rawTips: Tip[] = [
     ],
     title: 'coq10.title',
     descriptionKey: 'coq10.description',
-    targetDescriptionKey: 'coq10.targetDescription',
     targetIconName: 'target',
     supplements: [{ id: 'coenzymeQ10' }],
     targetPeriod: 'daily',
     nutrientTargets: [{ tag: 'coq10', amount: 100, unit: 'mg', supplementIds: ['coenzymeQ10'] }],
-    analyzePrompt: 'coq10.analyzePrompt',
     trainingRelation: 'anytime',
     preferredDayParts: ['morning', 'midday'],
     timeRule: 'anytime',
@@ -1431,6 +1446,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'profile_macro_goals',
+    targets: { descriptionKey: 'profile_macro_goals.targets.description' },
     minAge: 18,
     level: 1,
     xp: 300,
@@ -1441,7 +1457,6 @@ const rawTips: Tip[] = [
     ],
     title: 'profile_macro_goals.title',
     descriptionKey: 'profile_macro_goals.description',
-    targetDescriptionKey: 'profile_macro_goals.targets.description',
     requiresMacroSetup: true,
     requiresCalculatedMacros: true,
     trainingRelation: 'anytime',
@@ -1458,6 +1473,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'protein_older_adults',
+    targets: { descriptionKey: 'protein_older_adults.targets.description' },
     minAge: 65,
     level: 1,
     xp: 300,
@@ -1468,7 +1484,6 @@ const rawTips: Tip[] = [
     ],
     title: 'protein_older_adults.title',
     descriptionKey: 'protein_older_adults.description',
-    targetDescriptionKey: 'protein_older_adults.targets.description',
     requiresMacroSetup: true,
     trainingRelation: 'anytime',
     preferredDayParts: ['morning', 'midday', 'evening'],
@@ -1482,6 +1497,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'protein_rotation',
+    targets: { descriptionKey: 'protein_rotation.targets.description' },
     groupIds: ['amino_acids'],
     level: 2,
     xp: 300,
@@ -1493,7 +1509,6 @@ const rawTips: Tip[] = [
     ],
     title: 'protein_rotation.title',
     descriptionKey: 'protein_rotation.description',
-    targetDescriptionKey: 'protein_rotation.targets.description',
     veganInfo: 'protein_rotation.veganInfo',
     trainingRelation: 'anytime',
     preferredDayParts: ['morning', 'midday', 'evening'],
@@ -1508,6 +1523,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'resistant_starch_barrier',
+    targets: { descriptionKey: 'resistant_starch_barrier.targets.description' },
     level: 1,
     xp: 300,
     groupIds: ['fiber_microbiome'],
@@ -1517,7 +1533,6 @@ const rawTips: Tip[] = [
     ],
     title: 'resistant_starch_barrier.title',
     descriptionKey: 'resistant_starch_barrier.description',
-    targetDescriptionKey: 'resistant_starch_barrier.targetDescription',
     trainingRelation: 'anytime',
     timeRule: 'anytime',
     planCategory: ['nutrition'],
@@ -1608,6 +1623,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'pectin_fruit_berries',
+    targets: { descriptionKey: 'pectin_fruit_berries.targets.description' },
     level: 1,
     xp: 300,
     groupIds: ['fiber_microbiome'],
@@ -1620,7 +1636,6 @@ const rawTips: Tip[] = [
     planCategory: ['nutrition'],
     targetPeriod: 'daily',
     targetIconName: 'fiber',
-    targetDescriptionKey: 'pectin_fruit_berries.targetDescription',
     trackingTargets: [
       {
         trackingKey: 'pectin_rich_fruit_grams',
@@ -1660,6 +1675,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'oat_barley_beta_glucans_ldl',
+    targets: { descriptionKey: 'oat_barley_beta_glucans_ldl.targets.description' },
     minAge: 18,
     level: 3,
     xp: 500,
@@ -1677,7 +1693,6 @@ const rawTips: Tip[] = [
     ],
     title: 'oat_barley_beta_glucans_ldl.title',
     descriptionKey: 'oat_barley_beta_glucans_ldl.description',
-    targetDescriptionKey: 'oat_barley_beta_glucans_ldl.targetDescription',
     fiberTargets: [{ tag: 'beta_glucans', amount: 3, unit: 'g' }],
     nutritionFoods: [
       { key: 'oats', nutrientTags: ['fiber_gel_forming'], fiberSubtypes: ['beta_glucans'] },
@@ -1692,6 +1707,7 @@ const rawTips: Tip[] = [
   },
   {
     id: 'psyllium_ldl',
+    targets: { descriptionKey: 'psyllium_ldl.targets.description' },
     minAge: 18,
     level: 3,
     xp: 500,
@@ -1709,7 +1725,6 @@ const rawTips: Tip[] = [
     ],
     title: 'psyllium_ldl.title',
     descriptionKey: 'psyllium_ldl.description',
-    targetDescriptionKey: 'psyllium_ldl.targetDescription',
     fiberTargets: [{ tag: 'psyllium', amount: 5.2, unit: 'g' }],
     nutritionFoods: [{ key: 'psylliumHusk', fiberSubtypes: ['psyllium'] }],
   },
@@ -1930,7 +1945,6 @@ const rawTips: Tip[] = [
     ],
     title: 'hiit_vo2max.title',
     descriptionKey: 'hiit_vo2max.description',
-    analyzePrompt: 'hiit_vo2max.analyzePrompt',
     preferredDayParts: ['morning', 'midday'],
     timeRule: 'anytime',
     planCategory: ['training'],
@@ -1949,7 +1963,6 @@ const rawTips: Tip[] = [
     ],
     title: 'running_volume_aerobic.title',
     descriptionKey: 'running_volume_aerobic.description',
-    analyzePrompt: 'running_volume_aerobic.analyzePrompt',
     preferredDayParts: ['morning', 'midday', 'afternoon'],
     timeRule: 'anytime',
     planCategory: ['training'],
@@ -2124,7 +2137,6 @@ const rawTips: Tip[] = [
     ],
     title: 'zone2_mitochondrial_base.title',
     descriptionKey: 'zone2_mitochondrial_base.description',
-    analyzePrompt: 'zone2_mitochondrial_base.analyzePrompt',
     preferredDayParts: ['morning', 'midday', 'afternoon'],
     timeRule: 'anytime',
     planCategory: ['training'],
@@ -2187,7 +2199,6 @@ const rawTips: Tip[] = [
     ],
     title: 'vigorous_exercise_lactate.title',
     descriptionKey: 'vigorous_exercise_lactate.description',
-    analyzePrompt: 'vigorous_exercise_lactate.analyzePrompt',
     preferredDayParts: ['morning', 'midday'],
     timeRule: 'anytime',
     planCategory: ['training'],
@@ -2295,7 +2306,6 @@ const rawTips: Tip[] = [
     supplements: [{ id: 'astaxanthin' }, { id: 'vitaminETocotrienols' }, { id: 'vitaminEMixedTocopherols' }, { id: 'vitaminE' }],
     trainingRelation: 'anytime',
     timeRule: 'anytime',
-    analyzePrompt: 'astaxanthin_recovery_antioxidant.analyzePrompt',
     planCategory: ['supplement'],
     bodyParts: ['skin', 'muscles', 'eye'],
   },

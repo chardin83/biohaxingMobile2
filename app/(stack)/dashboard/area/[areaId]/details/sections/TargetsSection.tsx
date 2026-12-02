@@ -1,16 +1,27 @@
 import { router } from 'expo-router';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import AppCard from '@/components/ui/AppCard';
 import DiscreetButton from '@/components/ui/DiscreetButton';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 import Notice from '@/components/ui/Notice';
 import PremiumLink from '@/components/ui/PremiumLink';
+import ReferencedText from '@/components/ui/ReferencedText';
 import type { Tip } from '@/locales/tips';
-import { getTipMacroGoals, getTipProteinGoal, hasProfileProteinTargets, hasValidProteinGoal, hasValidTargetWeight, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';
+import type { Reference } from '@/types/reference';
+import {
+  getTipMacroGoals,
+  getTipProteinGoal,
+  hasProfileProteinTargets,
+  hasValidProteinGoal,
+  hasValidTargetWeight,
+  hasWeightBasedTargets,
+  resolveNutritionTip,
+} from '@/utils/resolveNutritionTip';
 
 export default function TargetsSection({
   tip,
@@ -18,7 +29,8 @@ export default function TargetsSection({
   t,
   onShowJournal,
   onDiscoverPremium,
-}: Readonly<{ tip?: Tip; colors: any; t: any; onShowJournal?: () => void; onDiscoverPremium?: () => void }>) {
+  onFocusReference,
+}: Readonly<{ tip?: Tip; colors: any; t: any; onShowJournal?: () => void; onDiscoverPremium?: () => void; onFocusReference?: (target: View) => void }>) {
   const { userProfile, plans } = useStorage();
   const weightBased = hasWeightBasedTargets(tip);
   const weightMissing = weightBased && !hasValidTargetWeight(userProfile?.weightKg);
@@ -26,6 +38,9 @@ export default function TargetsSection({
   const macrosDisabled = Boolean(tip?.macroTargets?.length) && userProfile?.trackMacros === false;
   if (!tip) return null;
   const tipId = tip.id;
+  const targetSummary = tip.targets?.summaryKey ? t(`tips:${tip.targets.summaryKey}`, { defaultValue: '' }) : '';
+  const targetDescription = tip.targets ? t(`tips:${tip.targets.descriptionKey}`, { defaultValue: '' }) : '';
+  const targetReferences = tip.targets?.references?.map(({ label, url }) => ({ label: t(`tips:${label}`), url }));
   const trackingUnavailable = (weightMissing || proteinGoalMissing) && plans?.nutrition?.some(plan => plan.tipId === tipId);
   tip = resolveNutritionTip(tip, userProfile?.weightKg, getTipProteinGoal(tip, userProfile), getTipMacroGoals(tip, userProfile));
 
@@ -61,7 +76,7 @@ export default function TargetsSection({
     })),
   ];
 
-  if (!rows.length && !weightMissing && !proteinGoalMissing && !tip.targetDescriptionKey && !tip.noNutritionTarget) return null;
+  if (!rows.length && !weightMissing && !proteinGoalMissing && !targetSummary && !targetDescription && !tip.noNutritionTarget) return null;
 
   const formatValue = (value: number, unit: string) => {
     let decimals = 1;
@@ -91,7 +106,16 @@ export default function TargetsSection({
         <ThemedText type="explainer">{t('common:nutritionTargetSection.weightBased', { weight: userProfile?.weightKg })}</ThemedText>
       )}
       {tip.noNutritionTarget && <ThemedText type="explainer">{t('common:nutritionTargetSection.noNutritionTarget')}</ThemedText>}
-      {tip.targetDescriptionKey && <ThemedText type="explainer">{t(`tips:${tip.targetDescriptionKey}`)}</ThemedText>}
+      <TargetInfo
+        tipId={tipId}
+        summary={targetSummary}
+        description={targetDescription}
+        references={targetReferences}
+        iconColor={colors.infoColor}
+        infoLabel={t('common:nutritionTargetSection.goalInfo')}
+        referencesTitle={t('common:nutritionTargetSection.references')}
+        onFocusReference={onFocusReference}
+      />
       {trackingUnavailable && <Notice variant="warning" message={t('common:nutritionTargetSection.trackingUnavailable')} />}
       {rows.length > 0 && (
         <View style={styles.targets}>
@@ -146,10 +170,12 @@ export default function TargetsSection({
           </ThemedText>
           <DiscreetButton
             title={t('common:nutritionGoals.logger.track')}
-            onPress={() => router.push({
-              pathname: '/(tabs)/journal',
-              params: { openTab: 'meal', focusTipId: 'macro-goals-settings', focusRequestId: String(Date.now()) },
-            })}
+            onPress={() =>
+              router.push({
+                pathname: '/(tabs)/journal',
+                params: { openTab: 'meal', focusTipId: 'macro-goals-settings', focusRequestId: String(Date.now()) },
+              })
+            }
             color={colors.primary}
             rightIcon="chevron.right"
             accessibilityRole="link"
@@ -175,8 +201,65 @@ export default function TargetsSection({
   );
 }
 
+function TargetInfo({
+  tipId,
+  summary,
+  description,
+  references,
+  iconColor,
+  infoLabel,
+  referencesTitle,
+  onFocusReference,
+}: Readonly<{
+  tipId: string;
+  summary: string;
+  description: string;
+  references?: readonly Reference[];
+  iconColor: string;
+  infoLabel: string;
+  referencesTitle: string;
+  onFocusReference?: (target: View) => void;
+}>) {
+  const [openInfoTipId, setOpenInfoTipId] = useState<string>();
+  const hasTargetInfo = Boolean(summary && description);
+  const isTargetInfoOpen = openInfoTipId === tipId;
+  const displayText = summary || description;
+
+  return (
+    <>
+      {Boolean(displayText) && (
+        <View style={styles.targetSummary}>
+          <ThemedText type="explainer" style={styles.targetSummaryText}>
+            {displayText}
+          </ThemedText>
+          {hasTargetInfo && (
+            <Pressable
+              onPress={() => setOpenInfoTipId(isTargetInfoOpen ? undefined : tipId)}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={infoLabel}
+              accessibilityState={{ expanded: isTargetInfoOpen }}
+            >
+              <IconSymbol name="info" size={18} color={iconColor} />
+            </Pressable>
+          )}
+        </View>
+      )}
+      {hasTargetInfo && isTargetInfoOpen && (
+        <Notice variant="info" message={references ? undefined : description}>
+          {references && (
+            <ReferencedText text={description} references={references} referencesTitle={referencesTitle} onFocusReference={onFocusReference} />
+          )}
+        </Notice>
+      )}
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { width: '100%' },
+  targetSummary: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  targetSummaryText: { flexShrink: 1 },
   premiumInfo: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 16, paddingTop: 16, gap: 10 },
   targets: { marginTop: 16, gap: 12 },
   targetRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },

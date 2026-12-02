@@ -115,14 +115,23 @@
   },
   "coq10": {
     "title": "Koenzym Q10",
-    "targetDescription": "Det finns inget fastställt rekommenderat dagligt intag för CoQ10. Appen summerar de uppskattade mängderna från maten och kosttillskotten du loggar.\n\nReferensvärdet på 100 mg kommer från en 12 veckor lång randomiserad studie på personer med lätt förhöjt blodtryck. Forskarna använde 100 mg CoQ10 per dag i form av kosttillskott för att undersöka inflammationsmarkörer i blodet. Studien fastställer varken ett dagligt behov eller en dos som sänker blodtrycket.\n\nBagheri Nesami et al. (2015), PMID 26780394.",
+    "targets": {
+      "summary": "100 mg per dag är appens referensvärde. CoQ10 från loggad mat och loggade tillskott räknas ihop.",
+      "description": "Det finns inget fastställt rekommenderat dagligt intag för CoQ10. Kroppen kan själv producera ämnet.\n\nAppens referensvärde på 100 mg per dag utgår från doser som använts i kliniska studier. Tillskottsdoser på 100–200 mg per dag har bland annat studerats i relation till blodtryck, blodkärlens funktion, inflammation och trötthet (1–4).\n\nEn metaanalys av 26 studier pekade på att 100–200 mg per dag kan sänka det systoliska blodtrycket (övertrycket) hos personer med kardiometabola sjukdomar (1). En senare metaanalys fann också en liten genomsnittlig sänkning av övertrycket (5).\n\nReferensvärdet används för uppföljning i appen. Studierna fastställer varken ett dagligt näringsbehov eller vilken dos som passar en enskild person.",
+      "references": {
+        "36130103": "Zhao et al. (2022), PMID 36130103",
+        "32326664": "Endotelfunktion (2020), PMID 32326664",
+        "32498248": "Mizuno et al. (2020), PMID 32498248",
+        "26780394": "Bagheri Nesami et al. (2015), PMID 26780394",
+        "40495903": "Metaanalys om blodtryck (2025), PMID 40495903"
+      }
+    },
     "description": "Koenzym Q10 (CoQ10) är ett fettlösligt ämne som kroppen själv bildar. I mitokondrierna transporterar CoQ10 elektroner i den process som bildar ATP, som cellerna använder som energikälla. CoQ10 fungerar också som antioxidant.\n\nNivåerna av CoQ10 i vissa organ verkar minska med åldern. I en studie som jämförde vävnadsprover från personer i olika åldrar var nivåerna i hjärtat, njurarna och levern högst i tidig vuxenålder och lägre i äldre åldersgrupper. Studien mätte hur mycket CoQ10 som fanns i vävnaderna. Det är fortfarande oklart hur mycket av skillnaden som beror på förändringar i kroppens egen produktion och om äldre har nytta av kosttillskott på grund av de lägre nivåerna.\n\nCoQ10 finns också i livsmedel som fet fisk, nötkött och inälvsmat. Mängderna som visas i appen är uppskattningar och kan variera beroende på råvara och tillagning.\n\nCoQ10 som kosttillskott kan påverka behandlingen med warfarin eller insulin. Om du använder något av dessa läkemedel, fråga vården eller en farmaceut innan du börjar ta tillskottet.",
     "areas": {
       "energy": "CoQ10 hjälper mitokondrierna att bilda ATP, som cellerna använder som energikälla.",
       "immuneSupport": "CoQ10 ingår i kroppens antioxidantförsvar. Det är fortfarande oklart om kosttillskott förbättrar immunförsvarets funktion.",
       "cardioFitness": "Hjärtmuskeln behöver en ständig tillförsel av energi. CoQ10 hjälper hjärtmuskelcellerna att bilda ATP.\n\nBlodtryck\nEn forskningsöversikt från 2025 som omfattade 45 randomiserade studier fann att det systoliska blodtrycket (övertrycket) i genomsnitt var ungefär 3 mmHg lägre med CoQ10 som kosttillskott. Forskarna såg ingen tydlig samlad effekt på det diastoliska blodtrycket (undertrycket). Resultaten varierade mellan studierna, som omfattade personer med olika hälsotillstånd. Effekten specifikt hos personer med högt blodtryck är fortfarande osäker. Fortsätt ta eventuella blodtrycksläkemedel enligt ordination.\n\nStatiner\nStatiner kan sänka nivån av CoQ10 i blodet. Det är oklart om förändrade CoQ10-nivåer bidrar till muskelvärk vid statinbehandling. Studier av CoQ10-tillskott mot sådan muskelvärk har gett olika resultat. Om du får muskelbesvär när du tar en statin, prata med den som förskriver läkemedlet innan du ändrar behandlingen."
     },
-    "analyzePrompt": "Beskriv vilka livsmedel som går att identifiera och kan bidra med CoQ10. Förklara att mängderna per portion är uppskattningar. Dra inga slutsatser om brist, blodtryck eller behov av kosttillskott utifrån en bild.",
     "nutritionFoods": {
       "title": "Mat som innehåller CoQ10",
       "items": {
@@ -154,8 +163,7 @@
       "energy": "NAD+ är avgörande för de mitokondriella processer som genererar ATP, cellens primära energivaluta.",
       "nervousSystem": "NAD+ stödjer nervsystemet genom att hjälpa till med cellulär reparation och skydda neuroner från oxidativ stress.",
       "immuneSupport": "NAD+ bidrar till immunfunktionen genom att stödja cellulär metabolism och reparationsmekanismer som är viktiga för immunceller."
-    },
-    "analyzePrompt": "Analysera användarens NAD+-nivåer och föreslå strategier för att optimera cellulär energimetabolism."
+    }
   },
   "sleep_timing_circadian": {
     "title": "Sömnrytm och cirkadisk timing",
@@ -605,7 +613,9 @@
         }
       }
     },
-    "targetDescription": "Ät kall pasta, potatis eller ris, eller gröna bananer, tre gånger i veckan. Mat som först har kylts ned och sedan värmts upp igen räknas också. OBS! Vid AI-analys: dubbelkolla att tillagningssättet anges som kallt/nedkylt eller återuppvärmt, och rätta vid behov. Enbart nykokt eller uppvärmd mat utan tidigare nedkylning räknas inte."
+    "targets": {
+      "description": "Ät kall pasta, potatis eller ris, eller gröna bananer, tre gånger i veckan. Mat som först har kylts ned och sedan värmts upp igen räknas också. OBS! Vid AI-analys: dubbelkolla att tillagningssättet anges som kallt/nedkylt eller återuppvärmt, och rätta vid behov. Enbart nykokt eller uppvärmd mat utan tidigare nedkylning räknas inte."
+    }
   },
   "fiber_total_intake": {
     "title": "Öka ditt fiberintag",
@@ -648,7 +658,9 @@
     }
   },
   "pectin_fruit_berries": {
-    "targetDescription": "Ät 150 g pektinrik frukt och bär per dag. Äpple, svarta vinbär och krusbär är exempel. Annan pektinrik frukt som identifieras i en måltid räknas också. Målet gäller vikten på frukten och bären.",
+    "targets": {
+      "description": "Ät 150 g pektinrik frukt och bär per dag. Äpple, svarta vinbär och krusbär är exempel. Annan pektinrik frukt som identifieras i en måltid räknas också. Målet gäller vikten på frukten och bären."
+    },
     "title": "Ät pektinrika frukter och bär",
     "description": "Äpplen, svarta vinbär och krusbär innehåller pektin, en löslig fiber som finns i växternas cellväggar. Prova äppelbitar och osötade svarta vinbär i gröt eller naturell yoghurt. Frysta bär fungerar också.\n\nTarmhälsa. När pektin når tjocktarmen kan tarmbakterier bryta ner det och bilda acetat, en kortkedjig fettsyra. Vissa andra bakterier kan sedan använda acetatet för att bilda butyrat, som är en energikälla för cellerna i tjocktarmens slemhinna. Det här samarbetet kallas korsmatning. Hur mycket acetat och butyrat som bildas varierar med pektinets struktur och vilka bakterier som finns i tarmen (PMID 29909506 och 15182395).\n\nLDL-kolesterol. I en randomiserad överkorsningsstudie på vuxna med lätt förhöjt kolesterol gav två hela äpplen om dagen under åtta veckor lägre LDL än en kontrolldryck med motsvarande socker- och energiinnehåll. Studien undersökte hela äpplen, så effekten kan inte tillskrivas pektin ensamt (PMID 31840162).\n\nBlodsocker. När pektin bildar en gel kan det bromsa upptaget av kolhydrater. EFSA:s bedömning av en mindre blodsockerhöjning efter en måltid gäller 10 g pektin tillsammans med måltiden. Det är mer än vad man kan räkna med från en vanlig portion äpple eller vinbär (EFSA 2010, doi:10.2903/j.efsa.2010.1747).",
     "areas": {
@@ -697,7 +709,9 @@
   "oat_barley_beta_glucans_ldl": {
     "title": "Betaglukaner för lägre LDL",
     "description": "Betaglukaner från havre och korn är lösliga, viskösa fibrer som kan bidra till lägre LDL-kolesterol. De bildar en gel i tarmen och kan minska återupptaget av gallsyror. Levern behöver då använda mer kolesterol för att bilda nya gallsyror. Effekten beror bland annat på dos, viskositet och hur livsmedlet har bearbetats.\n\nMålet är 3 g betaglukaner från havre eller korn per dag, den mängd som ligger bakom europeiska hälsopåståenden om kolesterol. Det är mängden betaglukaner som räknas, inte vikten havregryn eller totalfiber. Forskningsstödet för LDL gäller havre och korn. Betaglukaner från svamp och jäst har annan struktur och kan inte förutsättas ge samma effekt (EFSA, 2010; doi:10.2903/j.efsa.2010.1885).\n\nVälj exempelvis havregryn, havrekli eller kornprodukter. Hur mycket som behövs beror på produktens betaglukaninnehåll; använd deklarerade värden när de finns. Katalogens havrevärde är en uppskattning, och torr havre ska inte förväxlas med samma vikt färdig gröt. Du kan fördela intaget över dagens måltider. Öka gradvis efter tolerans.\n\nDetta är ett kostmål för regelbundet intag, inte en garanti för en viss LDL-sänkning. Effekten behöver följas med blodprov och beror även på resten av kosten.",
-    "targetDescription": "Få i dig 3 g betaglukaner från havre eller korn dagligen. Räkna själva betaglukanmängden, inte totalfiber eller livsmedlets vikt.",
+    "targets": {
+      "description": "Få i dig 3 g betaglukaner från havre eller korn dagligen. Räkna själva betaglukanmängden, inte totalfiber eller livsmedlets vikt."
+    },
     "areas": {
       "longevity": "Havre- och kornbetaglukaner kan sänka LDL, en etablerad riskfaktor för hjärt-kärlsjukdom. Effekten innebär inte att en viss livslängd kan utlovas.",
       "digestiveHealth": "Betaglukaner binder vatten och kan fermenteras av tarmbakterier. Öka intaget gradvis om du lätt får gaser."
@@ -715,7 +729,9 @@
   "psyllium_ldl": {
     "title": "Psyllium för lägre LDL",
     "description": "Psylliumfröskal innehåller vattenbindande, gelbildande fibrer, främst arabinoxylaner. De är inte betaglukaner. Gelen kan minska återupptaget av gallsyror och därmed bidra till lägre LDL-kolesterol.\n\nEn metaanalys av 28 randomiserade studier fann i genomsnitt cirka 0,33 mmol/L lägre LDL vid en mediandos på 10,2 g psyllium per dag. Resultaten varierade mellan studier och personer. Appen följer i stället 5,2 g gelbildande psylliumfibrer per dag. Det motsvarar cirka 10 g torra skal med katalogens uppskattning på 52 procent gelbildande fiber. Det är en omräkning för uppföljning, inte en separat vetenskapligt fastställd fiberdos (2018; PMID 30239559).\n\nBörja med en mindre mängd och öka gradvis efter tolerans. Dosen kan delas upp under dagen. Blanda med tillräcklig vätska, drick direkt enligt produktens anvisningar och svälj aldrig skalen torra. Vid blandprodukter räknas endast mängden psylliumskal, inte hela produktvikten.\n\nPsyllium kan påverka upptaget av läkemedel; följ förpackningens tidsintervall och fråga apotek om du tar mediciner. Använd inte vid sväljsvårigheter eller misstänkt förträngning/tarmstopp utan medicinsk bedömning. Effekten på LDL följs med blodprov och ersätter inte ordinerad behandling.",
-    "targetDescription": "Sikta på 5,2 g gelbildande psylliumfibrer per dag, vilket enligt appens uppskattning motsvarar cirka 10 g torra skal. Om din förpackning anger 1 tsk = 2,5 g skal ger det cirka 1,3 g gelbildande psylliumfibrer med appens schablon. Teskedsvikten varierar – kontrollera förpackningen eller väg mängden och ange gram vid registrering. Börja lägre, öka gradvis och följ produktens anvisningar om vätska och dosering.",
+    "targets": {
+      "description": "Sikta på 5,2 g gelbildande psylliumfibrer per dag, vilket enligt appens uppskattning motsvarar cirka 10 g torra skal. Om din förpackning anger 1 tsk = 2,5 g skal ger det cirka 1,3 g gelbildande psylliumfibrer med appens schablon. Teskedsvikten varierar – kontrollera förpackningen eller väg mängden och ange gram vid registrering. Börja lägre, öka gradvis och följ produktens anvisningar om vätska och dosering."
+    },
     "areas": {
       "longevity": "Psyllium kan ge en måttlig sänkning av LDL. Detta är relevant för hjärt-kärlhälsa, men är inte bevis för förlängd livslängd.",
       "digestiveHealth": "Psyllium håller kvar vatten och kan förbättra avföringens konsistens. Tillräcklig vätska och gradvis upptrappning är viktiga."
@@ -1115,8 +1131,7 @@
       "cardioFitness": "Zon 2 förbättrar aerob kapacitet genom ökad slagvolym, kapillär täthet och effektivare syreleverans till arbetande muskler.",
       "energy": "Regelbunden Zon 2 ökar mitokondriell biogenes, alltså antalet mitokondrier, och förbättrar energiomsättning för mer hållbar energi under både träning och vardag.",
       "longevity": "Att bevara aerob bas och mitokondriell funktion är starkt kopplat till friskare åldrande, högre motståndskraft och bättre långsiktig fysisk kapacitet."
-    },
-    "analyzePrompt": "Analysera användarens träningsmönster och avgör om de får tillräckligt med lågintensiv aerob volym (Zon 2) för mitokondriell utveckling."
+    }
   },
   "fascia_strength_whole_body_variation": {
     "title": "4-5 träningsformer för helkroppens fascia-styrka",
@@ -1142,8 +1157,7 @@
       "cardioFitness": "Högintensiv aktivitet ger en kraftig stimulans av hjärta och cirkulation på kort tid och kan bidra till att bibehålla eller förbättra kondition och hjärt-kärlhälsa.",
       "energy": "När träningsintensiteten ökar stiger produktionen av laktat. Laktat kan transporteras mellan olika vävnader och användas som bränsle, vilket gör det till en viktig del av kroppens energiomsättning under fysisk aktivitet.",
       "mind": "Laktat som bildas under träning kan användas som bränsle av hjärnan och fungerar även som en signalmolekyl. Laktatsignalering har kopplats till BDNF och processer involverade i neuroplasticitet, vilket kan vara en av mekanismerna bakom träningens positiva effekter på hjärnan."
-    },
-    "analyzePrompt": "Analysera användarens nuvarande aktivitetsnivå och kondition och föreslå ett säkert sätt att inkludera korta perioder av högintensiv aktivitet som kan öka laktatproduktionen. Fokusera på hjärt-kärlhälsa, metabol hälsa och hjärnhälsa snarare än idrottsprestation."
+    }
   },
   "coffee_polyphenols_longevity": {
     "title": "Kaffe och polyfenoler för långsiktig hälsa",
@@ -1215,8 +1229,7 @@
       "strength": "Vissa studier visar lägre markörer för muskelskada, men nyttan för träningsvärk, återhämtning och styrkeutveckling är osäker.",
       "energy": "Mitokondrierna omvandlar energi från maten till ATP, som driver bland annat muskelarbete och cellernas underhåll. I det inre mitokondriemembranet bygger elektrontransportkedjan upp en protongradient – en skillnad i laddning och surhetsgrad – som ATP-syntas använder för att bilda ATP. Oxidativ skada på membranets fetter och proteiner kan störa denna process.\n\nAstaxantin är intressant eftersom det i cellstudier har bidragit till att bevara mitokondriernas membranpotential och cellandning under oxidativ stress. Hypotesen är att skydd av membran och enzymer kan hjälpa energiproduktionen att fungera under belastning. Det är däremot inte fastställt att tillskott ökar ATP-produktionen, minskar trötthet eller ger mer vardagsenergi hos människor.",
       "cardioFitness": "Astaxantin studeras för möjlig påverkan på hjärt-kärlhälsa genom oxidativ stress, blodfetter och kärlens funktion. I en mindre randomiserad studie på personer med lätt förhöjda triglycerider sågs lägre triglycerider och högre HDL i vissa dosgrupper. Andra studier har inte visat samma nytta; en ettårig studie på njurtransplanterade fann ingen förbättring av kärlstelhet eller kärlfunktion. Resultaten för blodtryck är också blandade.\n\nHypotesen är att minskad oxidation av blodfetter och påverkan på kärlens innersta cellager, endotelet, kan vara gynnsamt. Det är däremot inte fastställt att tillskott förebygger hjärtinfarkt eller stroke, och det ersätter inte behandling av blodfetter eller blodtryck. Kopplingen gäller främst möjliga riskmarkörer, inte bevisat förbättrad kondition."
-    },
-    "analyzePrompt": "Beskriv evidens och osäkerheter kring astaxantin utifrån användarens återhämtningsfrågor. Skilj människostudier från cell- och djurstudier. Rekommendera inte behandling av autoimmun sjukdom, en dos, en särskild kombination med E-vitamin eller en tidpunkt kring träning som vetenskapligt fastställd. Vid sjukdom, läkemedel, graviditet, amning eller planerad operation hänvisa till individuell bedömning av vården."
+    }
   },
   "intermittent_fasting_12h": {
     "title": "Intermittent fasta 12 timmar",
@@ -1325,7 +1338,9 @@
   "spermidine": {
     "title": "Spermidin",
     "description": "Spermidin är en polyamin, en liten molekyl som kroppen själv bildar och som också finns i maten. Polyaminer hjälper celler att växa och dela sig och samverkar med DNA och RNA. I cell- och djurstudier har spermidin kopplats till autofagi, den process där cellen bryter ned och återvinner delar av sitt innehåll. Forskarna undersöker om detta har betydelse för hur människor åldras.\n\nVetegroddar, sojabönor och vissa svampar, som shiitake, är exempel på livsmedel med spermidin. Lagrad parmesan är också ett exempel. Halten kan variera med sort, tillagning och lagring. Som ungefärliga exempel ger 10 g vetegroddar 3,5 mg, 100 g kokta sojabönor 5,1 mg och 100 g färsk shiitake 5,6 mg.\n\nSamband mellan spermidinrik kost och hälsa i observationsstudier kan också spegla andra skillnader i kost och levnadsvanor. I den randomiserade SmartAge-studien förbättrade ett års tillskott med 0,9 mg spermidin per dag inte studiens primära minnesmått jämfört med placebo. Effekten av tillskott på människors livslängd är fortfarande okänd.",
-    "targetDescription": "Appens uppföljningsmål är 5 mg per dag. Det är ett valt spårningsvärde. När du analyserar en måltid uppskattar AI mängden spermidin utifrån bekräftade ingredienser, portionsvikter och tillagning. För tillskott loggar du mängden spermidin i mg enligt etiketten. Appen summerar mat och loggade tillskott för dagen.",
+    "targets": {
+      "description": "Appens uppföljningsmål är 5 mg per dag. Det är ett valt spårningsvärde. När du analyserar en måltid uppskattar AI mängden spermidin utifrån bekräftade ingredienser, portionsvikter och tillagning. För tillskott loggar du mängden spermidin i mg enligt etiketten. Appen summerar mat och loggade tillskott för dagen."
+    },
     "nutritionFoods": {
       "items": {
         "chanterelles": {
@@ -1356,7 +1371,9 @@
   "ergothioneine": {
     "title": "Ergotionein",
     "description": "Ergotionein är ett svavelhaltigt ämne som bildas av bland annat svampar. Shiitake, ostronskivling och andra matsvampar är källor i kosten. Halten varierar mellan arter och odlingar. I en liten studie på människor kunde forskare mäta upptag av ergotionein efter en måltid med svamp.\n\nI en tolv veckor lång studie på 80 friska kvinnor jämfördes tabletter av en ergotioneinrik ostronskivling med placebo. Efter åtta veckor hade svampgruppen högre hudfukt vid tinningen. Studien gällde ett svamppreparat med 25 mg ergotionein per dag. Hur mycket ergotioneinet i sig bidrog och vilken effekt vanliga svampportioner har är fortfarande oklart.",
-    "targetDescription": "Appens uppföljningsmål är 5 mg per dag från mat. Det är ett valt spårningsvärde. För loggad färsk svamp räknas mängden om efter portionsvikten, och vid måltidsanalys uppskattas mängden från bekräftade ingredienser.",
+    "targets": {
+      "description": "Appens uppföljningsmål är 5 mg per dag från mat. Det är ett valt spårningsvärde. För loggad färsk svamp räknas mängden om efter portionsvikten, och vid måltidsanalys uppskattas mängden från bekräftade ingredienser."
+    },
     "areas": {
       "longevity": "Ergotionein studeras för sina antioxidativa egenskaper och sin möjliga roll vid åldrande. Effekten på människors livslängd är okänd. I en placebokontrollerad studie gav tabletter av ergotioneinrik ostronskivling högre hudfukt vid tinningen efter åtta veckor. Studien gällde hudfukt och testade ett svamppreparat, där ergotioneinets enskilda bidrag är oklart."
     },

@@ -1,8 +1,12 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { createInstance } from 'i18next';
 import React from 'react';
+import { AccessibilityInfo, Linking } from 'react-native';
 
 import TargetsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/TargetsSection';
 import { Colors } from '@/app/theme/Colors';
+import englishTips from '@/locales/en/tips.json';
+import swedishTips from '@/locales/sv/tips.json';
 import { tips } from '@/locales/tips';
 
 const mockPush = jest.fn();
@@ -45,7 +49,14 @@ it.each(['weight', 'proteinGoal'])('warns about a planned goal with missing %s o
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 
-const t = (key: string, options?: { defaultValue?: string }) => {
+const testI18n = createInstance();
+beforeAll(async () => {
+  await testI18n.init({ lng: 'en', fallbackLng: 'en', resources: { en: { tips: englishTips }, sv: { tips: swedishTips } } });
+});
+
+const t = (key: string | string[], options?: { defaultValue?: string; returnObjects?: boolean; lng?: string }) => {
+  if (Array.isArray(key)) return options?.defaultValue ?? key[0];
+  if (key.startsWith('tips:')) return testI18n.t(key, options ?? {});
   if (key === 'journal:nutritionLogger.macroLabels.protein') return 'Totalprotein';
   if (key.endsWith('.methionineCysteine')) return 'Metionin + cystein';
   if (key.endsWith('.phenylalanineTyrosine')) return 'Fenylalanin + tyrosin';
@@ -64,10 +75,75 @@ it.each(['habitTargets', 'activityTargets', 'hydrationTargets', 'fiberTargets'] 
 });
 
 it('does not show an empty goal card', () => {
-  const tip = tips.find(item => !item.targetPeriod && !item.targetDescriptionKey && !item.noNutritionTarget);
+  const tip = tips.find(item => !item.targetPeriod && !item.noNutritionTarget);
   expect(tip).toBeDefined();
   const screen = render(<TargetsSection tip={tip} colors={Colors.light} t={t} />);
   expect(screen.queryByText('common:nutritionTargetSection.title')).toBeNull();
+});
+
+it('shows the CoQ10 explanation and scrolls to the first row in each citation', () => {
+  const tip = tips.find(item => item.id === 'coq10')!;
+  const onFocusReference = jest.fn();
+  jest.useFakeTimers();
+  const accessibilityFocus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+  const screen = render(
+    <TargetsSection tip={tip} colors={Colors.light} t={(key: string, options: object) => t(key, { ...options, lng: 'sv-SE' })} onFocusReference={onFocusReference} />,
+    { createNodeMock: () => ({}) }
+  );
+  expect(screen.getByText(swedishTips.coq10.targets.summary)).toBeTruthy();
+  expect(screen.queryByText(swedishTips.coq10.targets.description)).toBeNull();
+  const label = 'common:nutritionTargetSection.goalInfo';
+  const details = screen.getByRole('button', { name: label, expanded: false });
+  fireEvent.press(details);
+  expect(screen.getByText(swedishTips.coq10.targets.description)).toBeTruthy();
+  for (const citation of ['(1–4)', '(1)', '(5)']) {
+    expect(screen.getByText(citation)).toHaveStyle({ color: Colors.light.primary });
+  }
+  const referencesLabel = 'common:nutritionTargetSection.references';
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
+  fireEvent.press(screen.getByText('(1–4)'));
+  expect(screen.getByRole('button', { name: referencesLabel, expanded: true })).toBeTruthy();
+  expect(screen.getAllByRole('link', { selected: true })).toHaveLength(4);
+  act(() => { jest.advanceTimersByTime(20); });
+  expect(onFocusReference).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByText('(5)'));
+  expect(screen.getByRole('link', { name: /40495903/, selected: true })).toBeTruthy();
+  expect(screen.getAllByRole('link', { selected: true })).toHaveLength(1);
+  act(() => { jest.advanceTimersByTime(20); });
+  expect(onFocusReference).toHaveBeenCalledTimes(2);
+  expect(onFocusReference.mock.calls[0][0]).not.toBe(onFocusReference.mock.calls[1][0]);
+  accessibilityFocus.mockRestore();
+  jest.useRealTimers();
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  try {
+    expect(screen.getAllByRole('link')).toHaveLength(5);
+    for (const number of [1, 2, 3, 4, 5]) {
+      expect(screen.getByText(`${number}.`)).toBeTruthy();
+    }
+    for (const { label: referenceLabel, url } of tip.targets!.references!) {
+      fireEvent.press(screen.getByRole('link', { name: testI18n.t(`tips:${referenceLabel}`, { lng: 'sv' }) }));
+      expect(openURL).toHaveBeenLastCalledWith(url);
+    }
+  } finally {
+    openURL.mockRestore();
+  }
+  fireEvent.press(screen.getByRole('button', { name: referencesLabel, expanded: true }));
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
+  fireEvent.press(screen.getByRole('button', { name: label, expanded: true }));
+  expect(screen.queryByText(swedishTips.coq10.targets.description)).toBeNull();
+  expect(screen.queryAllByRole('link')).toHaveLength(0);
+});
+
+it('uses newly registered languages and i18next fallback for target text', () => {
+  const tip = tips.find(item => item.id === 'coq10')!;
+  const germanText = 'Forschungsbasierter Richtwert';
+  testI18n.addResourceBundle('de', 'tips', { coq10: { targets: { summary: germanText, description: germanText } } });
+  const screen = render(<TargetsSection tip={tip} colors={Colors.light} t={(key: string, options: object) => t(key, { ...options, lng: 'de-DE' })} />);
+  expect(screen.getByText(germanText)).toBeTruthy();
+
+  const proteinTip = tips.find(item => item.id === 'protein_rotation')!;
+  screen.rerender(<TargetsSection tip={proteinTip} colors={Colors.light} t={(key: string, options: object) => t(key, { ...options, lng: 'de-DE' })} />);
+  expect(screen.getByText(englishTips.protein_rotation.targets.description)).toBeTruthy();
 });
 
 it('shows the journal link only when the tip has a plan action', () => {
@@ -100,7 +176,7 @@ it('renders nine weight-based amino acid goals and updates them when weight chan
   expect(screen.getAllByText(/\d+ mg \/ common:nutritionTargetSection.periods.daily/)).toHaveLength(9);
   expect(screen.getByText('Metionin + cystein')).toBeTruthy();
   expect(screen.getByText('Fenylalanin + tyrosin')).toBeTruthy();
-  expect(screen.getByText('tips:protein_rotation.targets.description')).toBeTruthy();
+  expect(screen.getByText(englishTips.protein_rotation.targets.description)).toBeTruthy();
   expect(screen.getByText(/2730 mg/)).toBeTruthy();
   expect(screen.queryByText('common:nutritionTargetSection.enterWeight')).toBeNull();
   mockWeight = 80;

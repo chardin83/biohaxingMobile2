@@ -55,6 +55,9 @@ export default function AreaDetailScreen() {
   const informationRef = React.useRef<InformationSectionRef>(null);
   const containerRef = React.useRef<ContainerScrollRef>(null);
   const criticalThinkingRef = React.useRef<View>(null);
+  const scrollToReference = React.useCallback((target: View) => {
+    containerRef.current?.scrollToElement(target);
+  }, []);
   const { bottom: bottomInset } = useSafeAreaInsets();
   const scrollToCriticalThinking = () => {
     const target = criticalThinkingRef.current;
@@ -487,6 +490,7 @@ export default function AreaDetailScreen() {
         )}
 
         <TargetsSection
+          onFocusReference={scrollToReference}
           onDiscoverPremium={() => premiumSheetRef.current?.present()}
           tip={tip}
           colors={colors}

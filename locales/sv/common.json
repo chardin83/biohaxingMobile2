@@ -693,6 +693,8 @@
     "saveError": "Kunde inte spara målen. Försök igen."
   },
   "nutritionTargetSection": {
+    "goalInfo": "Information om målet",
+    "references": "Referenser",
     "macroSetupRequired": "Slutför dina makroinställningar för att aktivera målet. Tipset använder sedan samma proteinmål som dina makron.",
     "setMacroGoals": "Ställ in makromål",
     "noNutritionTarget": "Det finns inget fastställt näringsmål för detta ämne i appen. Du kan ändå lägga till det som ett preparat i din tillskottsplan.",

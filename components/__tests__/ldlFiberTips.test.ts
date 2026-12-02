@@ -27,7 +27,13 @@ it('replaces the generic gel-fiber tip with two independent daily gram targets',
   expect(normalizeNutritionTargets(psyllium)).toMatchObject([{ trackingKey: 'psyllium', amount: 5.2, unit: 'g', period: 'daily', supplementIds: [] }]);
   for (const tip of [beta, psyllium]) {
     expect(tip.groupIds).toContain('fiber_microbiome');
-    for (const translations of [svTips, enTips]) expect(translations[tip.id as keyof typeof translations]).toMatchObject({ title: expect.any(String), description: expect.any(String), targetDescription: expect.any(String) });
+    for (const translations of [svTips, enTips]) {
+      expect(translations[tip.id as keyof typeof translations]).toMatchObject({
+        title: expect.any(String),
+        description: expect.any(String),
+        targets: { description: expect.any(String) },
+      });
+    }
   }
 });
 

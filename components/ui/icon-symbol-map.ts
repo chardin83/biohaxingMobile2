@@ -10,6 +10,8 @@ type IconDefinition =
   | { sf?: SFSymbol; material?: MaterialIconName; materialCommunity: MaterialCommunityIconName };
 
 export const ICON_SYMBOLS = {
+  externalLink: { sf: 'arrow.up.right.square', material: 'open-in-new' },
+  library: { sf: 'books.vertical', material: 'local-library' },
   'healthCheck': {
     materialCommunity: 'stethoscope',
   },

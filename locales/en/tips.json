@@ -143,14 +143,23 @@
   },
   "coq10": {
     "title": "Coenzyme Q10",
-    "targetDescription": "There is no established daily intake recommendation for CoQ10. The app adds up estimated amounts from the foods and supplements you log.\n\nThe 100 mg reference comes from a 12-week randomized trial in people with mild hypertension. The researchers used 100 mg of CoQ10 per day in supplement form to study inflammatory markers in the blood. The study does not establish a daily requirement or an effective dose for lowering blood pressure.\n\nBagheri Nesami et al. (2015), PMID 26780394.",
+    "targets": {
+      "summary": "The app uses 100 mg per day as a reference and combines CoQ10 from logged food and supplements.",
+      "description": "There is no established recommended daily intake for CoQ10. The body can make it on its own.\n\nThe app’s reference of 100 mg per day is based on doses used in clinical studies. Supplement doses of 100–200 mg per day have been studied in relation to blood pressure, blood vessel function, inflammation, and fatigue (1–4).\n\nA meta-analysis of 26 studies suggested that 100–200 mg per day may lower systolic blood pressure in people with cardiometabolic conditions (1). A later meta-analysis also found a small average reduction in systolic blood pressure (5).\n\nThe app uses this reference for tracking. The studies do not establish a daily nutrient requirement or what dose is appropriate for an individual.",
+      "references": {
+        "36130103": "Zhao et al. (2022), PMID 36130103",
+        "32326664": "Endothelial function (2020), PMID 32326664",
+        "32498248": "Mizuno et al. (2020), PMID 32498248",
+        "26780394": "Bagheri Nesami et al. (2015), PMID 26780394",
+        "40495903": "Blood pressure meta-analysis (2025), PMID 40495903"
+      }
+    },
     "description": "Coenzyme Q10 (CoQ10) is a fat-soluble compound your body makes naturally. In mitochondria, CoQ10 carries electrons as part of the process that makes ATP, which cells use for energy. CoQ10 also acts as an antioxidant.\n\nCoQ10 levels in some organs appear to decline with age. In one study comparing tissue samples from people of different ages, levels in the heart, kidneys and liver were highest in early adulthood and lower in older age groups. The study measured how much CoQ10 was present in the tissues. It remains unclear how much of the difference reflects changes in the body's own production and whether older adults benefit from taking supplements because of this decline.\n\nCoQ10 is also found in foods such as oily fish, beef and organ meats. Amounts shown in the app are estimates and can vary by food and preparation.\n\nCoQ10 supplements may interact with warfarin and insulin. If you use either medicine, ask a clinician or pharmacist before starting a supplement.",
     "areas": {
       "energy": "CoQ10 helps mitochondria produce ATP, which cells use for energy.",
       "immuneSupport": "CoQ10 is part of the body's antioxidant defenses. Whether supplements improve immune function remains unclear.",
       "cardioFitness": "Heart muscle needs a continuous supply of energy. CoQ10 helps its cells produce ATP.\n\nBlood pressure\nA 2025 review of 45 randomized trials found that systolic blood pressure was about 3 mmHg lower on average with CoQ10 supplementation. The review found no clear overall effect on diastolic blood pressure. Results varied across studies, which included people with different health conditions. The benefit specifically for people with hypertension remains uncertain. Continue taking any prescribed blood pressure medication as directed.\n\nStatins\nStatins can lower CoQ10 levels in the blood. It remains unclear whether changes in CoQ10 levels contribute to muscle pain during statin treatment. Studies of CoQ10 supplements for statin-associated muscle pain have reported mixed results. If you develop muscle symptoms while taking a statin, discuss them with your prescriber before changing your treatment."
     },
-    "analyzePrompt": "Describe which identifiable foods could provide CoQ10. Explain that amounts per serving are estimates. Do not infer a deficiency, blood pressure, or a need for supplements from an image.",
     "nutritionFoods": {
       "title": "Food sources of CoQ10",
       "items": {
@@ -182,8 +191,7 @@
       "energy": "NAD+ is essential for the mitochondrial processes that generate ATP, the primary energy currency of the cell.",
       "nervousSystem": "NAD+ supports the nervous system by aiding in cellular repair and protecting neurons from oxidative stress.",
       "immuneSupport": "NAD+ contributes to immune function by supporting cellular metabolism and repair mechanisms vital for immune cells."
-    },
-    "analyzePrompt": "Analyze the user's NAD+ levels and suggest strategies to optimize cellular energy metabolism."
+    }
   },
   "sleep_timing_circadian": {
     "title": "Sleep timing and circadian rhythm",
@@ -708,7 +716,9 @@
         }
       }
     },
-    "targetDescription": "Eat cold pasta, potatoes or rice, or green bananas, three times a week. Food that was cooled and then reheated also counts. Note: during AI analysis, check that preparation is identified as cold/cooled or reheated after cooling, and correct it if needed. Freshly cooked or heated food without earlier cooling does not count."
+    "targets": {
+      "description": "Eat cold pasta, potatoes or rice, or green bananas, three times a week. Food that was cooled and then reheated also counts. Note: during AI analysis, check that preparation is identified as cold/cooled or reheated after cooling, and correct it if needed. Freshly cooked or heated food without earlier cooling does not count."
+    }
   },
   "fiber_total_intake": {
     "title": "Increase your fibre intake",
@@ -751,7 +761,9 @@
     }
   },
   "pectin_fruit_berries": {
-    "targetDescription": "Eat 150 g of pectin-rich fruit and berries per day. Apples, blackcurrants and gooseberries are examples. Other pectin-rich fruit identified in a meal also counts. The goal refers to the weight of the fruit and berries.",
+    "targets": {
+      "description": "Eat 150 g of pectin-rich fruit and berries per day. Apples, blackcurrants and gooseberries are examples. Other pectin-rich fruit identified in a meal also counts. The goal refers to the weight of the fruit and berries."
+    },
     "title": "Eat pectin-rich fruit and berries",
     "description": "Apples, blackcurrants and gooseberries contain pectin, a soluble fibre in plant cell walls. Try chopped apple and unsweetened blackcurrants in porridge or plain yoghurt. Frozen berries work well too.\n\nGut health. When pectin reaches the colon, gut bacteria can break it down and produce acetate, a short-chain fatty acid. Some other bacteria can then use acetate to make butyrate, which provides energy for cells lining the colon. This cooperation is called cross-feeding. The amounts of acetate and butyrate produced vary with the structure of the pectin and the bacteria present in the gut (PMIDs 29909506 and 15182395).\n\nLDL cholesterol. In a randomised crossover trial in adults with mildly elevated cholesterol, eating two whole apples a day for eight weeks lowered LDL compared with a sugar- and energy-matched control drink. The trial studied whole apples, so the effect cannot be attributed to pectin alone (PMID 31840162).\n\nBlood glucose. Pectin can form a gel that slows carbohydrate absorption. EFSA's assessment of a smaller rise in blood glucose after a meal applies to 10 g of pectin consumed with the meal. A typical serving of apple or blackcurrants cannot be assumed to provide that amount (EFSA 2010, doi:10.2903/j.efsa.2010.1747).",
     "areas": {
@@ -800,7 +812,9 @@
   "oat_barley_beta_glucans_ldl": {
     "title": "Beta-glucans for lower LDL",
     "description": "Beta-glucans from oats and barley are soluble, viscous fibers that can help lower LDL cholesterol. They form a gel in the gut and can reduce bile acid reabsorption, increasing the liver’s use of cholesterol to make new bile acids. Effects depend on dose, viscosity and food processing.\n\nThe daily target is 3 g of oat or barley beta-glucans, the amount underlying European cholesterol health claims. This means beta-glucans, not the weight of oats or total fiber. The LDL evidence concerns oats and barley. Mushroom and yeast beta-glucans have a different structure and cannot be assumed to have the same effect (EFSA, 2010; doi:10.2903/j.efsa.2010.1885).\n\nChoose foods such as oats, oat bran or barley products. The amount needed depends on the product’s beta-glucan content; prefer declared values when available. The catalog’s oat value is an estimate, and dry oats must not be confused with the same weight of cooked porridge. Intake can be spread across meals. Increase gradually according to tolerance.\n\nThis target supports regular intake, not a guaranteed LDL reduction. Effects should be assessed with blood tests and also depend on the rest of the diet.",
-    "targetDescription": "Consume 3 g of oat or barley beta-glucans daily. Count beta-glucans themselves, not total fiber or food weight.",
+    "targets": {
+      "description": "Consume 3 g of oat or barley beta-glucans daily. Count beta-glucans themselves, not total fiber or food weight."
+    },
     "areas": {
       "longevity": "Oat and barley beta-glucans can lower LDL, an established cardiovascular risk factor. This does not promise a particular lifespan.",
       "digestiveHealth": "Beta-glucans bind water and can be fermented by gut bacteria. Increase gradually if prone to gas."
@@ -818,7 +832,9 @@
   "psyllium_ldl": {
     "title": "Psyllium for lower LDL",
     "description": "Psyllium husk contains water-binding, gel-forming fibers, predominantly arabinoxylans rather than beta-glucans. The gel can reduce bile acid reabsorption and help lower LDL cholesterol.\n\nA meta-analysis of 28 randomised trials found an average LDL reduction of about 0.33 mmol/L at a median dose of 10.2 g psyllium daily. Results varied between studies and individuals. The app instead tracks 5.2 g gel-forming psyllium fiber daily. This corresponds to about 10 g dry husk using the catalog estimate of 52 percent gel-forming fiber. This is a tracking conversion, not a separately established scientific fiber dose (2018; PMID 30239559).\n\nStart with a smaller amount and increase gradually according to tolerance. Intake can be divided throughout the day. Mix with enough liquid and drink promptly according to product instructions; never swallow the husk dry. For mixtures, count only the psyllium husk fraction rather than the entire product weight.\n\nPsyllium can affect medicine absorption; follow the package’s spacing instructions and ask a pharmacist if taking medicines. Do not use with swallowing difficulties or suspected intestinal narrowing or obstruction without medical assessment. Assess LDL effects through blood tests; this does not replace prescribed treatment.",
-    "targetDescription": "Aim for 5.2 g gel-forming psyllium fiber daily, corresponding to about 10 g dry husk using the app estimate. If your package specifies 1 tsp = 2.5 g husk, this provides about 1.3 g gel-forming psyllium fiber using that estimate. Teaspoon weights vary – check the package or weigh the amount and enter grams when logging. Start lower, increase gradually and follow the product instructions for fluid and dosing.",
+    "targets": {
+      "description": "Aim for 5.2 g gel-forming psyllium fiber daily, corresponding to about 10 g dry husk using the app estimate. If your package specifies 1 tsp = 2.5 g husk, this provides about 1.3 g gel-forming psyllium fiber using that estimate. Teaspoon weights vary – check the package or weigh the amount and enter grams when logging. Start lower, increase gradually and follow the product instructions for fluid and dosing."
+    },
     "areas": {
       "longevity": "Psyllium can moderately reduce LDL, which is relevant to cardiovascular health but does not establish longer lifespan.",
       "digestiveHealth": "Psyllium retains water and can improve stool consistency. Adequate fluid and gradual increases are important."
@@ -1141,8 +1157,7 @@
       "cardioFitness": "Zone 2 improves aerobic capacity through increased stroke volume, higher capillary density, and more efficient oxygen delivery to working muscles.",
       "energy": "Consistent Zone 2 supports mitochondrial biogenesis, meaning the creation of more mitochondria, and improves energy metabolism for more sustainable energy during training and daily life.",
       "longevity": "Maintaining aerobic base and mitochondrial function is strongly linked to healthier aging, higher resilience, and better long-term physical capacity."
-    },
-    "analyzePrompt": "Analyze the user's training pattern and determine whether they have enough low-intensity aerobic volume (Zone 2) to support mitochondrial development."
+    }
   },
   "fascia_strength_whole_body_variation": {
     "title": "4-5 training modalities for whole-body fascia strength",
@@ -1168,8 +1183,7 @@
       "cardioFitness": "Vigorous activity provides a strong stimulus to the heart and circulatory system in a short amount of time and can help maintain or improve cardiorespiratory fitness and cardiovascular health.",
       "energy": "As exercise intensity increases, lactate production rises. Lactate can be transported between tissues and used as fuel, making it an important part of energy metabolism during physical activity.",
       "mind": "Exercise-generated lactate can be used as fuel by the brain and also acts as a signaling molecule. Lactate signaling has been linked to BDNF and processes involved in neuroplasticity, which may be one mechanism through which exercise supports brain health."
-    },
-    "analyzePrompt": "Analyze the user's current activity level and fitness and suggest a safe way to incorporate brief periods of vigorous activity that can increase lactate production. Focus on cardiovascular, metabolic and brain health rather than athletic performance."
+    }
   },
   "coffee_polyphenols_longevity": {
     "title": "Coffee and polyphenols for long-term health",
@@ -1241,8 +1255,7 @@
       "strength": "Some studies report lower markers of muscle damage, but benefits for soreness, recovery, and strength development remain uncertain.",
       "energy": "Mitochondria convert energy from food into ATP, which powers processes including muscle work and cellular maintenance. In the inner mitochondrial membrane, the electron transport chain builds a proton gradient – a difference in electrical charge and acidity – that ATP synthase uses to produce ATP. Oxidative damage to membrane lipids and proteins can disrupt this process.\n\nAstaxanthin is of interest because cell studies have found that it helped preserve mitochondrial membrane potential and respiration under oxidative stress. The hypothesis is that protecting membranes and enzymes may help sustain energy production under stress. However, supplements have not been established to increase ATP production, reduce fatigue, or improve everyday energy in humans.",
       "cardioFitness": "Astaxanthin is being studied for possible effects on cardiovascular health through oxidative stress, blood lipids, and vascular function. A small randomized trial in people with mildly elevated triglycerides found lower triglycerides and higher HDL in some dose groups. Other trials have not shown the same benefit; a one-year trial in kidney transplant recipients found no improvement in arterial stiffness or vascular function. Blood pressure findings are also mixed.\n\nThe hypothesis is that reduced oxidation of blood lipids and effects on the endothelium, the inner lining of blood vessels, may be beneficial. However, supplements have not been established to prevent heart attacks or strokes and do not replace treatment for blood lipids or blood pressure. This connection mainly concerns possible risk markers, not proven improvements in aerobic fitness."
-    },
-    "analyzePrompt": "Describe evidence and uncertainties about astaxanthin in relation to the user’s recovery questions. Distinguish human studies from cell and animal research. Do not present treatment of autoimmune disease, a dose, a particular vitamin E combination, or timing around exercise as scientifically established. Refer disease, medication, pregnancy, breastfeeding, or planned surgery to individualized healthcare assessment."
+    }
   },
   "intermittent_fasting_12h": {
     "title": "Intermittent fasting 12:12",
@@ -1323,7 +1336,9 @@
   "spermidine": {
     "title": "Spermidine",
     "description": "Spermidine is a polyamine, a small molecule the body makes that is also present in food. Polyamines help cells grow and divide and interact with DNA and RNA. Cell and animal studies have linked spermidine to autophagy, the process by which cells break down and recycle some of their contents. Researchers are investigating whether this matters for human aging.\n\nWheat germ, soybeans and some mushrooms, including shiitake, contain spermidine. Aged Parmesan is another example. Levels can vary with variety, preparation and aging. As rough examples, 10 g of wheat germ provides 3.5 mg, 100 g of cooked soybeans provides 5.1 mg, and 100 g of fresh shiitake provides 5.6 mg.\n\nLinks between spermidine-rich diets and health in observational studies may also reflect other differences in diet and lifestyle. In the randomized SmartAge trial, one year of supplementation with 0.9 mg of spermidine per day did not improve the primary memory outcome compared with placebo. The effect of supplementation on human lifespan remains unknown.",
-    "targetDescription": "The app uses 5 mg per day as a tracking benchmark. When you analyze a meal, AI estimates spermidine from confirmed ingredients, portion weights and preparation. For supplements, log the amount of spermidine in mg shown on the label. The app adds food and logged supplements for the day.",
+    "targets": {
+      "description": "The app uses 5 mg per day as a tracking benchmark. When you analyze a meal, AI estimates spermidine from confirmed ingredients, portion weights and preparation. For supplements, log the amount of spermidine in mg shown on the label. The app adds food and logged supplements for the day."
+    },
     "nutritionFoods": {
       "items": {
         "chanterelles": {
@@ -1354,7 +1369,9 @@
   "ergothioneine": {
     "title": "Ergothioneine",
     "description": "Ergothioneine is a sulfur-containing compound produced by fungi and some other organisms. Shiitake, oyster mushrooms and other edible mushrooms are dietary sources. Levels vary by species and growing conditions. A small human study detected uptake of ergothioneine after a meal containing mushrooms.\n\nA 12-week trial in 80 healthy women compared tablets made from an ergothioneine-rich oyster mushroom strain with placebo. After eight weeks, the mushroom group had higher skin moisture at the temple. The trial tested a mushroom preparation providing 25 mg of ergothioneine per day. The contribution of ergothioneine alone and the effect of typical mushroom servings remain uncertain.",
-    "targetDescription": "The app uses 5 mg per day from food as a tracking benchmark. For logged fresh mushrooms, the amount is scaled to the serving weight. Meal analysis estimates the amount from confirmed ingredients.",
+    "targets": {
+      "description": "The app uses 5 mg per day from food as a tracking benchmark. For logged fresh mushrooms, the amount is scaled to the serving weight. Meal analysis estimates the amount from confirmed ingredients."
+    },
     "areas": {
       "longevity": "Ergothioneine is studied for its antioxidant properties and possible role in aging. Its effect on human lifespan is unknown. In a placebo-controlled trial, tablets made from ergothioneine-rich oyster mushrooms increased skin moisture at the temple after eight weeks. The study measured skin moisture and tested a mushroom preparation, so the contribution of ergothioneine alone remains unclear."
     },
