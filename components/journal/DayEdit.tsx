@@ -34,7 +34,7 @@ interface DayEditProps {
 
   preselectedSupplementId?: string;
   revealContent?: () => void;
-  renderLayout?: (tabs: React.ReactNode, content: React.ReactNode) => React.ReactNode;
+  renderLayout?: (tabs: React.ReactNode, content: React.ReactNode, headerAction: React.ReactNode) => React.ReactNode;
 }
 
 const toLocalDateKey = (value: Date): string => {
@@ -178,7 +178,7 @@ const DayEdit: React.FC<DayEditProps> = ({
             type="title3"
             uppercase
             style={{
-              color: activeTab === 'meal' ? colors.text : colors.textTertiary,
+              color: colors.textTertiary,
             }}
           >
             {t('journal:dayEdit.tabMeal')}
@@ -211,7 +211,7 @@ const DayEdit: React.FC<DayEditProps> = ({
             type="title3"
             uppercase
             style={{
-              color: activeTab === 'other' ? colors.text : colors.textTertiary,
+              color: colors.textTertiary,
             }}
           >
             {t('journal:dayEdit.tabOther')}
@@ -244,7 +244,7 @@ const DayEdit: React.FC<DayEditProps> = ({
             type="title3"
             uppercase
             style={{
-              color: activeTab === 'supplements' ? colors.text : colors.textTertiary,
+              color: colors.textTertiary,
             }}
           >
             {t('journal:dayEdit.tabSupplements')}
@@ -277,7 +277,7 @@ const DayEdit: React.FC<DayEditProps> = ({
             type="title3"
             uppercase
             style={{
-              color: activeTab === 'training' ? colors.text : colors.textTertiary,
+              color: colors.textTertiary,
             }}
           >
             {t('journal:dayEdit.tabTraining')}
@@ -342,13 +342,7 @@ const DayEdit: React.FC<DayEditProps> = ({
 
   return (
     <JournalHeaderActionContext.Provider value={headerActions}>
-      {renderLayout(
-        <>
-          {tabs}
-          {headerAction}
-        </>,
-        content
-      )}
+      {renderLayout(tabs, content, headerAction)}
     </JournalHeaderActionContext.Provider>
   );
 };

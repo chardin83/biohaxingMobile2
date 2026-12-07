@@ -9,6 +9,7 @@ import { useStorage } from '@/app/context/StorageContext';
 import DayEdit, { type DayEditTab } from '@/components/journal/DayEdit';
 import { JournalGoalFocusContext } from '@/components/journal/JournalGoalAnchor';
 import { JournalHeaderActionContext } from '@/components/journal/JournalHeaderAction';
+import JournalHeaderAurora from '@/components/journal/JournalHeaderAurora';
 import JournalProgressSummary from '@/components/journal/JournalProgressSummary';
 import JournalComponent from '@/components/JournalComponent';
 import Container, { ContainerScrollRef } from '@/components/ui/Container';
@@ -211,12 +212,12 @@ export default function Journal() {
           reanalyzeTipId={isFocused && selectedDate === initialDate ? params.reanalyzeTipId : undefined}
           reanalyzeRequestId={params.focusRequestId}
           onReanalyzeRequestHandled={clearReanalysisRequest}
-          renderLayout={(tabs, content) => (
+          renderLayout={(tabs, content, headerAction) => (
             <Container
               ref={containerRef}
               background="gradient"
               gradientLocations={colors.gradients?.sunrise?.locations1 as any}
-              contentContainerStyle={{ paddingBottom: Math.max(200, height / 2), paddingHorizontal: JOURNAL_SIDE_PADDING }}
+              contentContainerStyle={[styles.pageContent, { paddingBottom: Math.max(200, height / 2) }]}
               stickyHeaderIndices={[0]}
               removeClippedSubviews={false}
               scrollGesture={scrollGesture}
@@ -231,9 +232,13 @@ export default function Journal() {
                   hasScrolled && { borderBottomColor: colors.border },
                 ]}
               >
-                <JournalComponent onDayPress={handleDayPress} selectedDate={selectedDate} ref={journalRef} />
-                {tabs}
+                <JournalHeaderAurora />
+                <View style={styles.headerContent}>
+                  <JournalComponent onDayPress={handleDayPress} selectedDate={selectedDate} ref={journalRef} />
+                  {tabs}
+                </View>
               </View>
+              {headerAction && <View style={styles.headerAction}>{headerAction}</View>}
               {(['habits', 'training'] as const).map(category => (
                 <JournalProgressSummary
                   key={category}
@@ -263,13 +268,14 @@ export default function Journal() {
 }
 
 const styles = StyleSheet.create({
+  pageContent: { paddingTop: 0, paddingHorizontal: JOURNAL_SIDE_PADDING },
   pager: { overflow: 'hidden' },
   datePreview: { position: 'absolute', top: 0 },
   stickyHeader: {
     marginHorizontal: -JOURNAL_SIDE_PADDING,
-    paddingHorizontal: JOURNAL_SIDE_PADDING + 2,
-    paddingTop: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: 'transparent',
   },
+  headerContent: { paddingHorizontal: JOURNAL_SIDE_PADDING + 2, paddingTop: 48 },
+  headerAction: { paddingHorizontal: 2 },
 });

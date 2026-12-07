@@ -49,6 +49,15 @@ export const levelUpShieldColors = {
 
 const palettes = {
   light: {
+    journalHeader: {
+      backdrop: { top: '#FCFAF5', middle: '#F8FBFC', bottom: '#FFF9F0' },
+      tealGlow: '#61E5CC',
+      blueGlow: '#AAC5FF',
+      tealEdge: '#54CDBC',
+      blueEdge: '#A8C8FE',
+      tealArcStart: { color: '#F8FBFC', opacity: 0.95 },
+      blueArcEnd: { color: '#F8FBFC', opacity: 0.95 },
+    },
     dashboardSync: {
       accent: 'rgba(0,191,174,0.95)',
       text: '#11181C',
@@ -278,6 +287,15 @@ const palettes = {
     checkboxUncheckedBorder: '#CFC8BD', // light
   },
   dark: {
+    journalHeader: {
+      backdrop: { top: '#10182F', middle: '#0D1C33', bottom: '#0B1021' },
+      tealGlow: '#00BFAE',
+      blueGlow: '#5372DD',
+      tealEdge: '#54E4D2',
+      blueEdge: '#859BFF',
+      tealArcStart: { color: '#54E4D2', opacity: 0.18 },
+      blueArcEnd: { color: '#859BFF', opacity: 0.28 },
+    },
     dashboardSync: {
       accent: '#20DDCA',
       text: '#F5FAFC',

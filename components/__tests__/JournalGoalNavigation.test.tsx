@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 
 import Journal from '@/app/(tabs)/journal';
@@ -52,7 +52,7 @@ jest.mock('../journal/DayEdit', () => {
     const focus = mockReact.useContext(require('../journal/JournalGoalAnchor').JournalGoalFocusContext);
     const goal = mockReact.createElement(TouchableOpacity, { onPress: () => focus.onFocus(mockTarget) },
       mockReact.createElement(Text, null, `${selectedDate}|${activeTab}|${focus.tipId}${focus.trackingKey ? `|${focus.trackingKey}` : ''}`));
-    return renderLayout ? renderLayout(null, goal) : goal;
+    return renderLayout ? renderLayout(null, goal, mockReact.createElement(Text, null, 'Logga mat och dryck')) : goal;
   }
   return { __esModule: true, default: MockDayEdit };
 });
@@ -97,6 +97,8 @@ it('does not scroll to a goal on ordinary journal visits', () => {
 it('shows a divider under the sticky tabs only while scrolled', () => {
   const screen = render(<Journal />);
   const header = screen.getByTestId('journal-sticky-header');
+  expect(screen.getByText('Logga mat och dryck')).toBeTruthy();
+  expect(within(header).queryByText('Logga mat och dryck')).toBeNull();
   const scroll = screen.getByTestId('journal-scroll');
   expect(header).toHaveStyle({ borderBottomColor: 'transparent' });
   fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { y: 30 } } });
