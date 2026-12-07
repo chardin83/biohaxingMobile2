@@ -5,14 +5,15 @@ import { AppState, StyleSheet, useWindowDimensions,View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStorage } from '@/app/context/StorageContext';
-import { ThemedText } from '@/components/ThemedText';
 import AppBox from '@/components/ui/AppBox';
 import ReadConfirmation from '@/components/ui/ReadConfirmation';
+import ReferencedText from '@/components/ui/ReferencedText';
+import type { ReferenceText } from '@/types/reference';
 
 export type InformationSectionRef = { checkVisibility: () => void };
-type Props = Readonly<{ tipId: string; descriptionKey: string }>;
+type Props = Readonly<{ tipId: string; description: ReferenceText; onFocusReference?: (target: View) => void }>;
 
-const InformationSection = forwardRef<InformationSectionRef, Props>(({ tipId, descriptionKey }, ref) => {
+const InformationSection = forwardRef<InformationSectionRef, Props>(({ tipId, description, onFocusReference }, ref) => {
   const { t } = useTranslation();
   const { viewedTips, claimTipReadingXP } = useStorage();
   const isRead = viewedTips.find(view => view.tipId === tipId)?.informationRead === true;
@@ -39,7 +40,15 @@ const InformationSection = forwardRef<InformationSectionRef, Props>(({ tipId, de
 
   return (
     <AppBox title={t('common:tipDetails.information')}>
-      <ThemedText type="explainer" style={styles.description}>{t(`tips:${descriptionKey}`)}</ThemedText>
+      <View style={styles.description}>
+        <ReferencedText
+          text={t(`tips:${description.descriptionKey}`)}
+          textType="explainer"
+          references={description.references}
+          referencesTitle={t('common:nutritionTargetSection.references')}
+          onFocusReference={onFocusReference}
+        />
+      </View>
       <View ref={footerRef} collapsable={false} onLayout={checkVisibility}>
         <ReadConfirmation read={isRead} active={visible && focused && active} onConfirm={() => { claimTipReadingXP(tipId, 'information'); }} />
       </View>

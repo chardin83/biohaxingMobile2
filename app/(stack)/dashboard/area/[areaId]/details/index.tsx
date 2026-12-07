@@ -516,7 +516,7 @@ export default function AreaDetailScreen() {
           }
         />
 
-        {tip && <InformationSection key={tip.id} ref={informationRef} tipId={tip.id} descriptionKey={tip.descriptionKey} />}
+        {tip && <InformationSection key={tip.id} ref={informationRef} tipId={tip.id} description={tip.description} onFocusReference={scrollToReference} />}
         <TipGroupSection tip={tip} fromPlan={fromPlan} />
         <AreaRelevanceSection tip={tip} areaId={areaId} />
         <TimingInfoSection tip={tip} />
@@ -526,7 +526,7 @@ export default function AreaDetailScreen() {
               key={tip.id}
               askedQuestions={askedQuestions}
               tipTitle={t(`tips:${tip.title}`)}
-              tipDescription={t(`tips:${tip.descriptionKey}`)}
+              tipDescription={t(`tips:${tip.description.descriptionKey}`)}
               scrollRef={containerRef}
               onQuestionAnswered={questionType => {
                 if (areaId && tipId) incrementTipChat(areaId, tipId, questionType);

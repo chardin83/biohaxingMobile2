@@ -87,7 +87,7 @@ export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDis
                 }
               >
                 <ThemedText type="title3">{t(`tips:${tip.title}`)}</ThemedText>
-                <ThemedText>{t(`tips:${tip.descriptionKey}`)}</ThemedText>
+                <ThemedText>{t(`tips:${tip.description.descriptionKey}`)}</ThemedText>
               </PressableCard>
             ))}
           </>

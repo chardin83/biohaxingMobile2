@@ -25,7 +25,7 @@ jest.mock('@/locales/tips', () => ({
     { id: 'hidden-a', level: 4 },
     { id: 'hidden-b', level: 4 },
     { id: 'hidden-c', level: 5 },
-  ].map(tip => ({ ...tip, title: tip.id, descriptionKey: `${tip.id}.description`, areas: [{ id: 'energy' }] })),
+  ].map(tip => ({ ...tip, title: tip.id, description: { descriptionKey: `${tip.id}.description` }, areas: [{ id: 'energy' }] })),
 }));
 jest.mock('@/locales/bodyParts', () => ({ bodyParts: [] }));
 jest.mock('../ui/Container', () => ({

@@ -81,7 +81,7 @@ export default function MicrobiomeDetailsScreen() {
                   {t(`tips:${tip.title}`)}
                 </ThemedText>
                 <ThemedText type="default">
-                  {t(`tips:${tip.descriptionKey}`)}
+                  {t(`tips:${tip.description.descriptionKey}`)}
                 </ThemedText>
               </PressableCard>
             ))}

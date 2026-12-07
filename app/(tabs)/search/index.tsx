@@ -139,7 +139,7 @@ export default function TipsSearchScreen() {
             t('tips:' + tip.title)
               .toLowerCase()
               .includes(q) ||
-            t('tips:' + tip.descriptionKey)
+            t('tips:' + tip.description.descriptionKey)
               .toLowerCase()
               .includes(q))
       )
@@ -279,7 +279,7 @@ export default function TipsSearchScreen() {
         )}
         {item.minAge !== undefined && <ThemedText type="caption">{t('common:tipsList.minimumAge', { age: item.minAge })}</ThemedText>}
         <ThemedText type="default" style={styles.desc} numberOfLines={2} ellipsizeMode="tail">
-          {t('tips:' + item.descriptionKey)}
+          {t('tips:' + item.description.descriptionKey)}
         </ThemedText>
       </PressableCard>
     );

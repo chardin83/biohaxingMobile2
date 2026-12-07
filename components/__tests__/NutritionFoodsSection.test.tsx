@@ -28,7 +28,7 @@ jest.mock('../ui/InformationCardLink', () => ({
 }));
 
 const tip: Tip = {
-  id: 'example', title: 'example.title', descriptionKey: 'example.description', areas: [],
+  id: 'example', title: 'example.title', description: { descriptionKey: 'example.description' }, areas: [],
   nutritionFoods: [{ key: 'broccoli', detailsKey: 'vegetableInfo' }, { key: 'salmon' }],
 };
 

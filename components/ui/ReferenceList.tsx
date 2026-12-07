@@ -49,9 +49,10 @@ export default function ReferenceList({
         chevronPosition="right"
         leftContent={<IconSymbol name="library" size={18} color={colors.primary} />}
       >
-        {references.map(({ label, url }, index) => {
+        {references.map(({ label, url, authors, year }, index) => {
           const number = index + 1;
           const selected = focusedNumbers?.includes(number) ?? false;
+          const attribution = `${authors} (${year})`;
           return (
             <Pressable
               key={url}
@@ -59,13 +60,16 @@ export default function ReferenceList({
               collapsable={false}
               style={[styles.row, selected && { backgroundColor: colors.primaryVeryWeak, borderColor: colors.primary }]}
               accessibilityRole="link"
-              accessibilityLabel={label}
+              accessibilityLabel={`${attribution}. ${label}`}
               accessibilityState={{ selected }}
               onPress={() => Linking.openURL(url)}
             >
               <ThemedText type="caption">{number}.</ThemedText>
-              <ThemedText type="caption" style={styles.label}>{label}</ThemedText>
-              <IconSymbol name="externalLink" size={16} color={colors.primary} />
+              <View style={styles.label}>
+                <ThemedText type="caption" numberOfLines={1} ellipsizeMode="tail">{label}</ThemedText>
+                <ThemedText type="label" style={styles.attribution}>{attribution}</ThemedText>
+              </View>
+              <IconSymbol name="externalLink" size={16} color={colors.primary} style={styles.externalLink} />
             </Pressable>
           );
         })}
@@ -76,6 +80,8 @@ export default function ReferenceList({
 
 const styles = StyleSheet.create({
   list: { marginTop: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 6, borderRadius: 6, borderWidth: 1, borderColor: 'transparent' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, minHeight: 36, paddingHorizontal: 6, borderRadius: 6, borderWidth: 1, borderColor: 'transparent' },
   label: { flex: 1 },
+  attribution: { fontSize: 12 },
+  externalLink: { alignSelf: 'center' },
 });

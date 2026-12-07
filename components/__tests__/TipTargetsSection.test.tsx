@@ -107,7 +107,7 @@ it('shows the CoQ10 explanation and scrolls to the first row in each citation', 
   act(() => { jest.advanceTimersByTime(20); });
   expect(onFocusReference).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByText('(5)'));
-  expect(screen.getByRole('link', { name: /40495903/, selected: true })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Effects of coenzyme Q10 administration/, selected: true })).toBeTruthy();
   expect(screen.getAllByRole('link', { selected: true })).toHaveLength(1);
   act(() => { jest.advanceTimersByTime(20); });
   expect(onFocusReference).toHaveBeenCalledTimes(2);
@@ -120,8 +120,10 @@ it('shows the CoQ10 explanation and scrolls to the first row in each citation', 
     for (const number of [1, 2, 3, 4, 5]) {
       expect(screen.getByText(`${number}.`)).toBeTruthy();
     }
-    for (const { label: referenceLabel, url } of tip.targets!.references!) {
-      fireEvent.press(screen.getByRole('link', { name: testI18n.t(`tips:${referenceLabel}`, { lng: 'sv' }) }));
+    for (const { label: referenceLabel, url, authors, year } of tip.targets!.references!) {
+      const attribution = `${authors} (${year})`;
+      expect(screen.getByText(attribution)).toBeTruthy();
+      fireEvent.press(screen.getByRole('link', { name: `${attribution}. ${referenceLabel}` }));
       expect(openURL).toHaveBeenLastCalledWith(url);
     }
   } finally {
@@ -163,11 +165,11 @@ it('shows premium information and opens Premium only for AI tracking targets', (
   const onDiscoverPremium = jest.fn();
   const screen = render(<TargetsSection tip={aiTip} colors={Colors.light} t={t} onDiscoverPremium={onDiscoverPremium} />);
   expect(screen.getByText('common:nutritionTargetSection.premiumExplainer')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button'));
+  fireEvent.press(screen.getByRole('button', { name: 'common:premium.premium' }));
   expect(onDiscoverPremium).toHaveBeenCalledTimes(1);
   screen.rerender(<TargetsSection tip={regularTip} colors={Colors.light} t={t} onDiscoverPremium={onDiscoverPremium} />);
   expect(screen.queryByText('common:nutritionTargetSection.premiumExplainer')).toBeNull();
-  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'common:premium.premium' })).toBeNull();
 });
 
 it('renders nine weight-based amino acid goals and updates them when weight changes', () => {

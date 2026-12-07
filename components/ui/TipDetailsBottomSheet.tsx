@@ -45,7 +45,7 @@ export default function TipDetailsBottomSheet({ tipId, onDismiss }: { tipId: str
             <ThemedText type="title2" accessibilityRole="header">
               {t(`tips:${tip.title}`)}
             </ThemedText>
-            <ThemedText>{t(`tips:${tip.descriptionKey}`)}</ThemedText>
+            <ThemedText>{t(`tips:${tip.description.descriptionKey}`)}</ThemedText>
           </>
         )}
         <AppButton title={t('common:general.close')} variant="secondary" onPress={() => sheetRef.current?.dismiss()} />

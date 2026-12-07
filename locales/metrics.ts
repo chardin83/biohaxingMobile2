@@ -629,7 +629,13 @@ export type TipMetricLink = {
 };
 
 export const tipMetricLinks: Record<string, TipMetricLink[]> = {
-  glycemic_index: [{ metricId: 'glycemic_index', kind: 'primary' }],
+  glycemic_index: [
+    { metricId: 'glycemic_index', kind: 'primary' },
+    { metricId: 'hba1c', kind: 'secondary' },
+    { metricId: 'fasting_glucose', kind: 'secondary' },
+    { metricId: 'fasting_insulin', kind: 'secondary' },
+    { metricId: 'triglycerides', kind: 'secondary' },
+  ],
   // --- Intermittent fasting ---
   'intermittent_fasting_12h': [
     { metricId: 'fasting_glucose', kind: 'primary' },
@@ -688,6 +694,13 @@ export const tipMetricLinks: Record<string, TipMetricLink[]> = {
     { metricId: 'resting_hr', kind: 'secondary' },
     { metricId: 'stress', kind: 'subjective' },
   ],
+  'nasal_breathing_nitric_oxide': [
+    { metricId: 'stress', kind: 'subjective' },
+    { metricId: 'hrv_rmssd', kind: 'secondary' },
+    { metricId: 'resting_hr', kind: 'secondary' },
+    { metricId: 'systolic_bp', kind: 'secondary' },
+    { metricId: 'diastolic_bp', kind: 'secondary' },
+  ],
   '4_7_8_breathing': [
     { metricId: 'sleep_quality', kind: 'primary' },
     { metricId: 'sleep_latency', kind: 'secondary' },
@@ -705,11 +718,27 @@ export const tipMetricLinks: Record<string, TipMetricLink[]> = {
     { metricId: 'energy', kind: 'subjective' },
   ],
 
+  'calming_music_waves': [
+    { metricId: 'sleep_quality', kind: 'primary' },
+    { metricId: 'sleep_latency', kind: 'secondary' },
+    { metricId: 'stress', kind: 'subjective' },
+  ],
+  'social_connection_vagal': [
+    { metricId: 'stress', kind: 'subjective' },
+    { metricId: 'energy', kind: 'subjective' },
+    { metricId: 'sleep_quality', kind: 'secondary' },
+  ],
+  'spermidine': [
+    { metricId: 'systolic_bp', kind: 'secondary' },
+    { metricId: 'diastolic_bp', kind: 'secondary' },
+  ],
+
   // --- Hydration ---
   'maintain_hydration': [
     { metricId: 'systolic_bp', kind: 'secondary' },
     { metricId: 'diastolic_bp', kind: 'secondary' },
     { metricId: 'resting_hr', kind: 'secondary' },
+    { metricId: 'weight', kind: 'secondary' },
     { metricId: 'energy', kind: 'subjective' },
   ],
 

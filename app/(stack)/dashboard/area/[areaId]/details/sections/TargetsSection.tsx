@@ -39,8 +39,8 @@ export default function TargetsSection({
   if (!tip) return null;
   const tipId = tip.id;
   const targetSummary = tip.targets?.summaryKey ? t(`tips:${tip.targets.summaryKey}`, { defaultValue: '' }) : '';
-  const targetDescription = tip.targets ? t(`tips:${tip.targets.descriptionKey}`, { defaultValue: '' }) : '';
-  const targetReferences = tip.targets?.references?.map(({ label, url }) => ({ label: t(`tips:${label}`), url }));
+  const targetDescription = tip.targets?.descriptionKey ? t(`tips:${tip.targets.descriptionKey}`, { defaultValue: '' }) : '';
+  const targetReferences = tip.targets?.references;
   const trackingUnavailable = (weightMissing || proteinGoalMissing) && plans?.nutrition?.some(plan => plan.tipId === tipId);
   tip = resolveNutritionTip(tip, userProfile?.weightKg, getTipProteinGoal(tip, userProfile), getTipMacroGoals(tip, userProfile));
 

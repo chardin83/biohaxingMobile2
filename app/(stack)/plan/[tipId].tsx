@@ -89,7 +89,7 @@ export default function PlanDetailsScreen() {
   }, [params.tipId]);
 
   const title = params.title || (tip ? t(`tips:${tip.id}.title`) : t('plan.untitled'));
-  const descriptionText = tip ? t(`tips:${tip.descriptionKey}`) : t('plan.noTipDetails');
+  const descriptionText = tip ? t(`tips:${tip.description.descriptionKey}`) : t('plan.noTipDetails');
 
   const cardData = React.useMemo<CardData | undefined>(() => {
     if (!params.cardData) return undefined;

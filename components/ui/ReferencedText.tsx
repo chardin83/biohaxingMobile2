@@ -9,13 +9,13 @@ import ReferenceList from './ReferenceList';
 
 export default function ReferencedText({
   text,
-  references,
+  references = [],
   referencesTitle,
   textType = 'caption',
   onFocusReference,
 }: Readonly<{
   text: string;
-  references: readonly Reference[];
+  references?: readonly Reference[];
   referencesTitle: string;
   textType?: ThemedTextVariant;
   onFocusReference?: (target: View) => void;
@@ -23,6 +23,8 @@ export default function ReferencedText({
   const { colors } = useTheme();
   const [referencesOpen, setReferencesOpen] = useState(false);
   const [focusedNumbers, setFocusedNumbers] = useState<readonly number[]>([]);
+
+  if (!references.length) return <ThemedText type={textType}>{text}</ThemedText>;
 
   const showCitation = (citation: string) => {
     const ranges = citation.slice(1, -1).split(',').map(part => part.trim().split(/[–-]/).map(Number));

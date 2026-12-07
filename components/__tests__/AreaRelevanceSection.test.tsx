@@ -41,7 +41,7 @@ beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); });
 afterEach(() => jest.useRealTimers());
 
 it('puts the current area first, shows only its subtitle and opens each area information', () => {
-  const tip: Tip = { id: 'example', title: 'example.title', descriptionKey: 'example.description', areas: [
+  const tip: Tip = { id: 'example', title: 'example.title', description: { descriptionKey: 'example.description' }, areas: [
     { id: 'energy', descriptionKey: 'example.areas.energy' },
     { id: 'sleepQuality', descriptionKey: 'example.areas.sleep' },
   ] };
