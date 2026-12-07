@@ -5,7 +5,26 @@ import { XP_FOR_NUTRITION_TIP_DAILY_COMPLETION, XP_FOR_NUTRITION_TIP_WEEKLY_COMP
 import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';
 
+import { getAutomaticHabitGoalKeys } from './automaticHabitSummary';
 import { getTargetDates } from './dateRange';
+
+export function getUnreadHabitCompletionXP(
+  claims: Readonly<Record<string, NutritionXpClaim>>,
+  tracking: DailyHabitTracking,
+  seen: ReadonlySet<string>
+): number {
+  const unreadKeys = getAutomaticHabitGoalKeys(tracking);
+  for (const key of seen) unreadKeys.delete(key);
+  if (!unreadKeys.size) return 0;
+
+  let total = 0;
+  for (const [key, claim] of Object.entries(claims)) {
+    if (!key.startsWith('habit|') || claim.period !== 'daily') continue;
+    const tip = tips.find(candidate => candidate.id === claim.tipId);
+    if (tip?.habitTargets?.some(target => unreadKeys.has(`${claim.periodKey}|${target.trackingKey}`))) total += claim.xp;
+  }
+  return total;
+}
 
 export function getHabitCompletionClaims(
   tracking: DailyHabitTracking,

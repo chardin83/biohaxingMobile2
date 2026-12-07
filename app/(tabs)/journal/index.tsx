@@ -4,15 +4,19 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
+import type { ProgressCategory } from '@/app/context/storage/app/seenProgressStorage';
+import { useStorage } from '@/app/context/StorageContext';
 import DayEdit, { type DayEditTab } from '@/components/journal/DayEdit';
 import { JournalGoalFocusContext } from '@/components/journal/JournalGoalAnchor';
 import { JournalHeaderActionContext } from '@/components/journal/JournalHeaderAction';
+import JournalProgressSummary from '@/components/journal/JournalProgressSummary';
 import JournalComponent from '@/components/JournalComponent';
 import Container, { ContainerScrollRef } from '@/components/ui/Container';
 import { fromDateKey } from '@/utils/dateUtils';
 
 const JOURNAL_SIDE_PADDING = 18;
 const previewHeaderActions = { setAction: () => undefined };
+const progressCategoryByTab: Partial<Record<DayEditTab, ProgressCategory>> = { other: 'habits', training: 'training' };
 
 const toLocalDateKey = (date: Date): string => {
   const year = date.getFullYear();
@@ -31,6 +35,7 @@ export default function Journal() {
     focusTipId?: string;
     reanalyzeTipId?: string;
     focusRequestId?: string;
+    progressRequestId?: string;
   }>();
   const isFocused = useIsFocused();
   const [readyToFocus, setReadyToFocus] = useState(false);
@@ -44,6 +49,10 @@ export default function Journal() {
   const initialDate = params.selectedDate ?? today;
   const [selectedDate, setSelectedDate] = useState<string | null>(initialDate);
   const [activeDayEditTab, setActiveDayEditTab] = useState<DayEditTab>(params.openTab ?? 'meal');
+  const [summaryFocus, setSummaryFocus] = useState<{ tipId: string; trackingKey?: string; date: string; tab: DayEditTab }>();
+  const progressCategory = progressCategoryByTab[activeDayEditTab];
+  const progressEntryRequestId = params.selectedDate === selectedDate && params.openTab === activeDayEditTab ? params.progressRequestId : undefined;
+  const { markProgressSeen } = useStorage();
   const journalRef = useRef<any>(null);
   const containerRef = useRef<ContainerScrollRef>(null);
   const { colors } = useTheme();
@@ -51,6 +60,7 @@ export default function Journal() {
   const [width, setWidth] = useState(0);
   const pageDistance = width + JOURNAL_SIDE_PADDING * 2;
   const [showDatePreviews, setShowDatePreviews] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const offset = useRef(new Animated.Value(0)).current;
   const settlingSwipe = useRef(false);
   useLayoutEffect(() => {
@@ -69,15 +79,26 @@ export default function Journal() {
     },
     [canFocusGoal, focusRequest]
   );
-  const goalFocus = useMemo(
-    () => ({ tipId: canFocusGoal ? params.focusTipId : undefined, requestId: focusRequest, onFocus: handleGoalFocus }),
-    [canFocusGoal, params.focusTipId, focusRequest, handleGoalFocus]
-  );
+  const goalFocus = useMemo(() => {
+    if (isFocused && summaryFocus?.tab === activeDayEditTab && summaryFocus.date === selectedDate) {
+      return {
+        tipId: summaryFocus.tipId,
+        trackingKey: summaryFocus.trackingKey,
+        onFocus: (target: View) => {
+          containerRef.current?.scrollToElement(target);
+          setSummaryFocus(current => (current === summaryFocus ? undefined : current));
+        },
+      };
+    }
+    return { tipId: canFocusGoal ? params.focusTipId : undefined, requestId: focusRequest, onFocus: handleGoalFocus };
+  }, [isFocused, activeDayEditTab, summaryFocus, selectedDate, canFocusGoal, params.focusTipId, focusRequest, handleGoalFocus]);
 
   const revealContent = useCallback(() => containerRef.current?.scrollTo({ y: 0, animated: true }), []);
+  const revealedProgressRequest = useRef<string | undefined>(undefined);
 
   const handleDayPress = (day: string) => {
     setSelectedDate(day);
+    if (progressCategory) markProgressSeen(progressCategory, day).catch(console.error);
   };
 
   const handleTipCompleted = (targetY?: number) => {
@@ -93,13 +114,19 @@ export default function Journal() {
     if (params.selectedDate) {
       setSelectedDate(params.selectedDate);
     }
-  }, [params.selectedDate]);
+  }, [params.selectedDate, params.progressRequestId]);
 
   useEffect(() => {
     if (params.openTab) {
       setActiveDayEditTab(params.openTab);
     }
-  }, [params.openTab]);
+  }, [params.openTab, params.progressRequestId]);
+
+  useEffect(() => {
+    if (!isFocused || !params.progressRequestId || revealedProgressRequest.current === params.progressRequestId) return;
+    revealedProgressRequest.current = params.progressRequestId;
+    revealContent();
+  }, [isFocused, params.progressRequestId, revealContent]);
 
   const adjacentDate = (step: number) => {
     if (!selectedDate) return undefined;
@@ -193,11 +220,33 @@ export default function Journal() {
               stickyHeaderIndices={[0]}
               removeClippedSubviews={false}
               scrollGesture={scrollGesture}
+              onScroll={event => setHasScrolled(event.nativeEvent.contentOffset.y > 0)}
+              scrollEventThrottle={16}
             >
-              <View style={styles.stickyHeader}>
+              <View
+                testID="journal-sticky-header"
+                style={[
+                  styles.stickyHeader,
+                  { backgroundColor: colors.gradients?.sunrise?.colors[0] ?? colors.background },
+                  hasScrolled && { borderBottomColor: colors.border },
+                ]}
+              >
                 <JournalComponent onDayPress={handleDayPress} selectedDate={selectedDate} ref={journalRef} />
                 {tabs}
               </View>
+              {(['habits', 'training'] as const).map(category => (
+                <JournalProgressSummary
+                  key={category}
+                  category={category}
+                  active={category === progressCategory}
+                  journalFocused={isFocused}
+                  selectedDate={selectedDate}
+                  entryRequestId={category === progressCategory ? progressEntryRequestId : undefined}
+                  onSelectDate={handleDayPress}
+                  onCloseOlderDays={revealContent}
+                  onSelectGoal={(tipId, trackingKey) => setSummaryFocus({ tipId, trackingKey, date: selectedDate, tab: activeDayEditTab })}
+                />
+              ))}
               <View style={styles.pager} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
                 <Animated.View style={{ transform: [{ translateX: offset }] }}>
                   {renderDatePreview(previousDate, -pageDistance)}
@@ -216,5 +265,11 @@ export default function Journal() {
 const styles = StyleSheet.create({
   pager: { overflow: 'hidden' },
   datePreview: { position: 'absolute', top: 0 },
-  stickyHeader: { paddingHorizontal: 2, paddingTop: 8 },
+  stickyHeader: {
+    marginHorizontal: -JOURNAL_SIDE_PADDING,
+    paddingHorizontal: JOURNAL_SIDE_PADDING + 2,
+    paddingTop: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'transparent',
+  },
 });

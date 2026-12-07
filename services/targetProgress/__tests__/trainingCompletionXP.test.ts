@@ -1,6 +1,6 @@
 import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
 import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
-import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims } from '@/services/targetProgress/trainingCompletionXP';
+import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims, getTrainingGoalCompletions } from '@/services/targetProgress/trainingCompletionXP';
 
 it('rewards two eligible runs in a week and includes imported training in the sync summary', () => {
   const plan: PlanTipEntry = {
@@ -20,6 +20,12 @@ it('rewards two eligible runs in a week and includes imported training in the sy
   const key = 'training|zone2_slow_running|weekly|2020-01-06';
   expect(getTrainingCompletionClaims(synced, [plan], '2020-01-09')[key]?.xp).toBe(25);
   expect(getImportedTrainingCompletionKeys(synced, [plan])).toEqual([key]);
+  expect(getTrainingGoalCompletions(synced, [plan], '2020-01-09')).toEqual([
+    { key, tipId: plan.tipId, date: '2020-01-09', imported: true },
+  ]);
+  expect(getTrainingGoalCompletions({ ...synced, '2020-01-09': [run('2020-01-09', 'manual')] }, [plan], '2020-01-09')).toEqual([
+    { key, tipId: plan.tipId, date: '2020-01-09', imported: false },
+  ]);
 });
 
 it('counts high-intensity minutes for the lactate goal without counting the full workout', () => {

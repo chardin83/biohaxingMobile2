@@ -1,5 +1,5 @@
 import type { DailyHabitTracking, HabitEntry } from '@/app/context/storage/habits/habitTypes';
-import { countNewAutomaticHabitGoals, getAutomaticHabitGoalKeys } from '@/services/targetProgress/automaticHabitSummary';
+import { countNewAutomaticHabitGoals, getAutomaticHabitGoalKeys, getNewAutomaticHabitGoalsByDay } from '@/services/targetProgress/automaticHabitSummary';
 
 const automatic = (fulfilled: boolean): HabitEntry => ({ value: fulfilled ? 1 : 0, isFulfilled: fulfilled, sourceRevision: 'sleep-record' });
 
@@ -12,7 +12,10 @@ it('counts new automatic daily goals, excluding saved goals, manual logs and uns
     '2026-10-04': { sleep_schedule_consistency: automatic(false) },
   };
   const baseline = getAutomaticHabitGoalKeys(saved);
-  expect(countNewAutomaticHabitGoals(current, baseline)).toBe(2);
+  expect(getNewAutomaticHabitGoalsByDay(current, baseline)).toEqual([
+    { date: '2026-10-03', count: 1 },
+    { date: '2026-10-02', count: 1 },
+  ]);
   expect(countNewAutomaticHabitGoals(current, baseline)).toBe(2);
   expect(countNewAutomaticHabitGoals(current, getAutomaticHabitGoalKeys(current))).toBe(0);
 });

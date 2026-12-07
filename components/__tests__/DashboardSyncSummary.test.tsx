@@ -7,9 +7,11 @@ import { EMPTY_PLANS, type PlansByCategory, type PlanTipEntry } from '@/app/cont
 import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
 import { useStorage } from '@/app/context/StorageContext';
 import { DashboardSyncSummary } from '@/components/DashboardSyncSummary';
+import { isDashboardProgressPreviewEnabled } from '@/debugging/dashboardProgressPreview';
 import common from '@/locales/sv/common.json';
 import { tips } from '@/locales/tips';
 import { GOAL_CATEGORIES, type GoalCategory } from '@/services/targetProgress/plannedGoalCategories';
+import { toDateKey } from '@/utils/dateUtils';
 import { useWearable } from '@/wearables/wearableProvider';
 
 const completeProfile: UserProfile = {
@@ -27,6 +29,7 @@ let mockUserProfile: UserProfile = { ...completeProfile };
 let mockNutritionEntries: Array<{ type: 'meal' | 'food' | 'drink' }> = [{ type: 'meal' }];
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(isDashboardProgressPreviewEnabled).mockReturnValue(false);
   mockUserProfile = { ...completeProfile };
   mockNutritionEntries = [{ type: 'meal' }];
 });
@@ -35,6 +38,7 @@ const mockSetOnboardingStep = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/app/context/StorageContext', () => ({ useStorage: jest.fn() }));
 jest.mock('@/wearables/wearableProvider', () => ({ useWearable: jest.fn() }));
+jest.mock('@/debugging/dashboardProgressPreview', () => ({ isDashboardProgressPreviewEnabled: jest.fn() }));
 jest.mock('@react-navigation/native', () => ({
   useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }),
 }));
@@ -72,10 +76,11 @@ function setSummary(
   plans = plansFor(GOAL_CATEGORIES),
   onboardingStep?: number,
   healthSyncEnabled = false,
-  hideHealthSyncPrompt = false
+  hideHealthSyncPrompt = false,
+  newTrainingGoalsCount?: number
 ) {
   jest.mocked(useStorage).mockReturnValue({
-    automaticHabitSummary: { isReady, newGoalsCount: count },
+    automaticHabitSummary: { isReady, newGoalsCount: count, newTrainingGoalsCount },
     dailyNutritionTracking: { '2026-01-01': { entries: mockNutritionEntries } },
     plans,
     userProfile: mockUserProfile,
@@ -107,14 +112,80 @@ it('replaces suggestions with clickable progress information after sync', () => 
   screen.rerender(<DashboardSyncSummary />);
   expect(screen.queryByTestId('dashboard-sync-spinner')).toBeNull();
   expect(screen.getByText('Nya framsteg!')).toBeTruthy();
-  expect(screen.getByText('Sedan ditt senaste besök har appen automatiskt registrerat: 1 nytt mål.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Träningsmål. Inga nya mål.' })).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
   fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
-  expect(mockPush).toHaveBeenCalledWith('/(stack)/journal/habits/progress');
+  expect(mockPush).toHaveBeenCalledWith(todayInJournal('other'));
   setSummary(true, 2);
   screen.rerender(<DashboardSyncSummary />);
-  expect(screen.getByText('Sedan ditt senaste besök har appen automatiskt registrerat: 2 nya mål.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Goda vanor. 2 nya mål.' })).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
+});
+
+function todayInJournal(openTab: 'other' | 'training', selectedDate = toDateKey(new Date())) {
+  return {
+    pathname: '/(tabs)/journal',
+    params: { openTab, selectedDate, progressRequestId: expect.any(String) },
+  };
+}
+
+it('splits synced progress across both categories and opens the corresponding journal tabs for today', () => {
+  setSummary(true, 4, null, plansFor(GOAL_CATEGORIES), undefined, false, false, 3);
+  const screen = render(<DashboardSyncSummary />);
+  expect(screen.getByText('1')).toBeTruthy();
+  expect(screen.getByText('3')).toBeTruthy();
+  fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' }));
+  expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other'));
+  fireEvent.press(screen.getByRole('button', { name: 'Träningsmål. 3 nya mål.' }));
+  expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('training'));
+});
+
+it('opens the newest unread day in each category and skips reviewed completions', () => {
+  setSummary(true, 4, null, plansFor(GOAL_CATEGORIES), undefined, false, false, 2);
+  const storage = useStorage();
+  jest.mocked(useStorage).mockReturnValue({
+    ...storage,
+    dailyHabitTracking: {
+      [toDateKey(new Date())]: { hrv_recovery_review: { value: 1, isFulfilled: true } },
+      '2020-01-05': { hrv_recovery_review: { value: 1, isFulfilled: true } },
+    },
+    automaticHabitSummary: {
+      ...storage.automaticHabitSummary,
+      newHabitGoalsByDay: [{ date: '2020-01-03', count: 1 }, { date: '2020-01-01', count: 1 }],
+      newTrainingGoalsByDay: [{ date: '2020-01-02', count: 2 }],
+      trainingGoalCompletions: [{ key: 'run', tipId: 'zone2_slow_running', date: '2020-01-04', imported: false }],
+    },
+  });
+  const screen = render(<DashboardSyncSummary />);
+  fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
+  expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other', '2020-01-03'));
+  fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 2 nya mål.' }));
+  expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other', '2020-01-03'));
+  fireEvent.press(screen.getByRole('button', { name: 'Träningsmål. 2 nya mål.' }));
+  expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('training', '2020-01-02'));
+
+  jest.mocked(useStorage).mockReturnValue({
+    ...useStorage(),
+    automaticHabitSummary: { ...useStorage().automaticHabitSummary, newGoalsCount: 3, newHabitGoalsByDay: [{ date: '2020-01-01', count: 1 }] },
+  });
+  screen.rerender(<DashboardSyncSummary />);
+  fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' }));
+  expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other', '2020-01-01'));
+});
+
+it('shows sample progress after a fresh mount when the development preview is enabled', () => {
+  jest.mocked(isDashboardProgressPreviewEnabled).mockReturnValue(true);
+  setSummary(false, 0);
+  const firstMount = render(<DashboardSyncSummary />);
+  expect(firstMount.getByRole('button', { name: 'Goda vanor. 2 nya mål.' })).toBeTruthy();
+  expect(firstMount.getByText('Intjänade XP')).toBeTruthy();
+  expect(firstMount.getByText('+50xp')).toBeTruthy();
+  firstMount.unmount();
+
+  setSummary(true, 0);
+  const nextMount = render(<DashboardSyncSummary />);
+  expect(nextMount.getByRole('button', { name: 'Träningsmål. 2 nya mål.' })).toBeTruthy();
 });
 
 it.each([false, true])('prioritizes meal and health above all missing goals, ready=%s', ready => {

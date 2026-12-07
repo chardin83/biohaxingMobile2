@@ -47,17 +47,36 @@ export function getTrainingCompletionClaims(
   return claims;
 }
 
-export function getImportedTrainingCompletionKeys(tracking: DailyTrainingTracking, plans: readonly PlanTipEntry[]): string[] {
-  const completions = getTrainingCompletionClaims(tracking, plans);
-  return Object.entries(completions).filter(([, claim]) => {
+export type TrainingGoalCompletion = { key: string; tipId: string; date: string; imported: boolean };
+
+export function getTrainingGoalCompletions(
+  tracking: DailyTrainingTracking,
+  plans: readonly PlanTipEntry[],
+  today = toDateKey(new Date())
+): TrainingGoalCompletion[] {
+  const completions = getTrainingCompletionClaims(tracking, plans, today);
+  return Object.entries(completions).flatMap(([key, claim]) => {
     const tip = tips.find(candidate => candidate.id === claim.tipId);
     const start = plans.find(plan => plan.tipId === claim.tipId)?.startedAt;
-    if (!start) return false;
+    if (!start || !tip?.activityTargets) return [];
     const startDate = toDateKey(new Date(start));
-    return getTargetDates(claim.periodKey, claim.period).some(date =>
-      date >= startDate && tracking[date]?.some(entry =>
-        isImportedTraining(entry) && tip?.activityTargets?.some(target => target.activityTypes.includes(entry.activityType))
-      )
+    const targets = tip.activityTargets;
+    const dates = getTargetDates(claim.periodKey, claim.period).filter(date => date >= startDate && date <= today);
+    const imported = dates.some(date =>
+      tracking[date]?.some(entry => isImportedTraining(entry) && targets.some(target => target.activityTypes.includes(entry.activityType)))
     );
-  }).map(([key]) => key);
+    const date = claim.period === 'daily' ? claim.periodKey : dates.find(candidate => {
+      const trackingThroughDate = Object.fromEntries(dates.filter(day => day <= candidate).map(day => [day, tracking[day] ?? []]));
+      return targets.every(target => resolveTrainingTarget({
+        target: { ...target, source: 'training', period: claim.period },
+        selectedDate: claim.periodKey,
+        dailyTrainingTracking: trackingThroughDate,
+      }) >= target.amount);
+    });
+    return date ? [{ key, tipId: claim.tipId, date, imported }] : [];
+  });
+}
+
+export function getImportedTrainingCompletionKeys(tracking: DailyTrainingTracking, plans: readonly PlanTipEntry[]): string[] {
+  return getTrainingGoalCompletions(tracking, plans).filter(goal => goal.imported).map(goal => goal.key);
 }

@@ -26,14 +26,15 @@ import {
 } from '@/app/context/storage/plans/planTypes';
 import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
 import { isMaxXpPreviewEnabled, levels, XP_FOR_VERDICT, XP_PER_CHAT_MESSAGE, type XpSource } from '@/constants/XP';
+import { resetSeenProgress } from '@/debugging/resetSeenProgress';
 import { useMacros } from '@/hooks/nutrition/useMacros';
 import { MetricId, metrics as metricDefinitions } from '@/locales/metrics';
-import { countNewAutomaticHabitGoals, getAutomaticHabitGoalKeys } from '@/services/targetProgress/automaticHabitSummary';
+import { getAutomaticHabitGoalKeys, getNewAutomaticHabitGoalsByDay, type GoalProgressDay } from '@/services/targetProgress/automaticHabitSummary';
 import { getCurrentNutritionCompletions, getNutritionInputSignature } from '@/services/targetProgress/completedNutritionProgress';
-import { getHabitCompletionClaims } from '@/services/targetProgress/habitCompletionXP';
+import { getHabitCompletionClaims, getUnreadHabitCompletionXP } from '@/services/targetProgress/habitCompletionXP';
 import { prepareManualHabitResult, storeAutomaticSleepResults, withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
 import { storeLifeStyleHabitResults } from '@/services/targetProgress/lifeStyleHabitResults';
-import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims } from '@/services/targetProgress/trainingCompletionXP';
+import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims, getTrainingGoalCompletions, type TrainingGoalCompletion } from '@/services/targetProgress/trainingCompletionXP';
 import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing';
 //import { seedHabitTestDataOnce } from '@/services/testData/temporaryHabitTestData';
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
@@ -70,6 +71,7 @@ import {
   saveShareInterests,
   saveShowMusic,
 } from './storage/app/appStorage';
+import { loadSeenProgress, type ProgressCategory, saveSeenProgress, type SeenProgress } from './storage/app/seenProgressStorage';
 import {
   addDrinkEntryToTracking,
   getDrinkStorage,
@@ -173,7 +175,18 @@ interface StorageContextType extends LifeStyleStorageValue {
   setHasCompletedOnboarding: (val: boolean) => void;
   isInitialized: boolean;
   isReadyForHealthSync: boolean;
-  automaticHabitSummary: { isReady: boolean; newGoalsCount: number; newTrainingGoalsCount?: number };
+  automaticHabitSummary: {
+    isReady: boolean;
+    newGoalsCount: number;
+    newTrainingGoalsCount?: number;
+    newGoalsXP?: number;
+    newHabitGoalsXP?: number;
+    newTrainingGoalsXP?: number;
+    newHabitGoalsByDay?: GoalProgressDay[];
+    newTrainingGoalsByDay?: GoalProgressDay[];
+    trainingGoalCompletions?: TrainingGoalCompletion[];
+  };
+  markProgressSeen: (category: ProgressCategory, date?: string) => Promise<void>;
   onboardingStep: number;
   setOnboardingStep: (val: number) => void;
   myXP: number;
@@ -288,10 +301,16 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
   const [trainingPlanSettingsState, setTrainingPlanSettingsState] = useState<Record<string, TrainingPlanSettings>>({});
   const [dailyTrainingTrackingState, setDailyTrainingTrackingState] = useState<DailyTrainingTracking>({});
   const [dailyHabitTrackingState, setDailyHabitTrackingState] = useState<DailyHabitTracking>({});
-  const previousImportedTrainingGoals = useRef<ReadonlySet<string>>(new Set());
-  const previousAutomaticGoals = useRef<ReadonlySet<string>>(new Set());
+  const [seenProgress, setSeenProgress] = useState<SeenProgress | null>(null);
+  const savedSeenProgress = useRef<SeenProgress | null>(null);
+  const seenProgressWrites = useRef<Partial<Record<ProgressCategory, Promise<void>>>>({});
   const [hasProcessedAutomaticHabits, setHasProcessedAutomaticHabits] = useState(false);
-  const newAutomaticHabitGoals = useMemo(() => countNewAutomaticHabitGoals(dailyHabitTrackingState, previousAutomaticGoals.current), [dailyHabitTrackingState]);
+  const seenHabitGoals = seenProgress?.habits;
+  const newHabitGoalsByDay = useMemo(
+    () => (seenHabitGoals ? getNewAutomaticHabitGoalsByDay(dailyHabitTrackingState, seenHabitGoals) : []),
+    [dailyHabitTrackingState, seenHabitGoals]
+  );
+  const newAutomaticHabitGoals = newHabitGoalsByDay.reduce((total, day) => total + day.count, 0);
   const [viewedTipsState, setViewedTipsState] = useState<ViewedTip[]>([]);
   const [showMusicState, setShowMusicState] = useState(true);
   const [tempPlans, setTempPlans] = useState<PlanDraft | null>(null);
@@ -437,15 +456,12 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
          * Training
          */
 
-        previousImportedTrainingGoals.current = new Set(getImportedTrainingCompletionKeys(training.dailyTrainingTracking, plans.plans.training));
         setDailyTrainingTrackingState(training.dailyTrainingTracking);
 
         /*
          * Habits
          */
 
-        // Compare against results saved during the previous visit, before this visit's sync.
-        previousAutomaticGoals.current = getAutomaticHabitGoalKeys(habits.dailyHabitTracking);
         setDailyHabitTrackingState(habits.dailyHabitTracking);
 
         /*
@@ -467,6 +483,14 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
          */
 
         setMetricEntriesState(metrics);
+
+        if (__DEV__) await resetSeenProgress().catch(console.error);
+        const savedProgress = await loadSeenProgress({
+          habits: getAutomaticHabitGoalKeys(habits.dailyHabitTracking),
+          training: new Set(getImportedTrainingCompletionKeys(training.dailyTrainingTracking, plans.plans.training)),
+        });
+        savedSeenProgress.current = savedProgress;
+        setSeenProgress(savedProgress);
       } catch (err) {
         console.error('Kunde inte ladda storage:', err);
       } finally {
@@ -1136,10 +1160,48 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
     [setMyXP]
   );
 
-  const newImportedTrainingGoals = useMemo(
-    () =>
-      getImportedTrainingCompletionKeys(dailyTrainingTrackingState, plansState.training).filter(key => !previousImportedTrainingGoals.current.has(key)).length,
+  const trainingGoalCompletions = useMemo(
+    () => getTrainingGoalCompletions(dailyTrainingTrackingState, plansState.training),
     [dailyTrainingTrackingState, plansState.training]
+  );
+  const importedTrainingGoals = useMemo(() => trainingGoalCompletions.filter(goal => goal.imported), [trainingGoalCompletions]);
+  const seenTrainingGoals = seenProgress?.training;
+  const newTrainingGoalsByDay = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { key, date } of importedTrainingGoals) {
+      if (seenTrainingGoals && !seenTrainingGoals.has(key)) counts.set(date, (counts.get(date) ?? 0) + 1);
+    }
+    return [...counts].sort(([first], [second]) => second.localeCompare(first)).map(([date, count]) => ({ date, count }));
+  }, [importedTrainingGoals, seenTrainingGoals]);
+  const newImportedTrainingGoals = newTrainingGoalsByDay.reduce((total, day) => total + day.count, 0);
+  const { habitsXP: newHabitGoalsXP, trainingXP: newTrainingGoalsXP } = useMemo(() => {
+    const habitsXP = seenHabitGoals ? getUnreadHabitCompletionXP(nutritionXpClaimsState, dailyHabitTrackingState, seenHabitGoals) : 0;
+    const trainingXP = importedTrainingGoals.reduce(
+      (total, { key }) => (seenTrainingGoals && !seenTrainingGoals.has(key) ? total + (nutritionXpClaimsState[key]?.xp ?? 0) : total),
+      0
+    );
+    return { habitsXP, trainingXP };
+  }, [seenHabitGoals, seenTrainingGoals, nutritionXpClaimsState, dailyHabitTrackingState, importedTrainingGoals]);
+
+  const markProgressSeen = useCallback(
+    (category: ProgressCategory, date?: string) => {
+      const current = category === 'habits'
+        ? getAutomaticHabitGoalKeys(date === undefined ? dailyHabitTrackingState : { [date]: dailyHabitTrackingState[date] ?? {} })
+        : importedTrainingGoals.filter(goal => date === undefined || goal.date === date).map(goal => goal.key);
+      const write = (seenProgressWrites.current[category] ?? Promise.resolve()).catch(() => undefined).then(async () => {
+        const progress = savedSeenProgress.current;
+        if (!progress) return;
+        const seen = progress[category];
+        const next = new Set([...seen, ...current]);
+        if (next.size === seen.size) return;
+        await saveSeenProgress(category, next);
+        savedSeenProgress.current = { ...(savedSeenProgress.current ?? progress), [category]: next };
+        setSeenProgress(savedSeenProgress.current);
+      });
+      seenProgressWrites.current[category] = write;
+      return write;
+    },
+    [dailyHabitTrackingState, importedTrainingGoals]
   );
 
   const pendingGoalClaims = useRef(new Set<string>());
@@ -1509,7 +1571,14 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
         isReady: hasProcessedAutomaticHabits && hasCompletedInitialSync && !isSyncing,
         newGoalsCount: newAutomaticHabitGoals + newImportedTrainingGoals,
         newTrainingGoalsCount: newImportedTrainingGoals,
+        newGoalsXP: newHabitGoalsXP + newTrainingGoalsXP,
+        newHabitGoalsXP,
+        newTrainingGoalsXP,
+        newHabitGoalsByDay,
+        newTrainingGoalsByDay,
+        trainingGoalCompletions,
       },
+      markProgressSeen,
       onboardingStep: onboardingStepState,
       setOnboardingStep,
       myXP: isMaxXpPreviewEnabled() ? Math.max(myXPState, levels.at(-1)?.requiredXP ?? myXPState) : myXPState,
@@ -1588,7 +1657,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
       clearUserProfile,
     }),
     // prettier-ignore
-    [lifeStyle, plansState, setPlans, addPlanTip, addSupplementPlan, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
+    [lifeStyle, plansState, setPlans, addPlanTip, addSupplementPlan, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, newHabitGoalsXP, newTrainingGoalsXP, newHabitGoalsByDay, newTrainingGoalsByDay, trainingGoalCompletions, markProgressSeen, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
       dailyNutritionTrackingState, addNutritionEntry, updateNutritionEntry, removeNutritionEntry, clearDailyNutritionTracking, weeklyNutritionTrackingState, setWeeklyNutritionTracking, dailyDrinkTrackingState, addDrinkEntry, updateDrinkEntry, removeDrinkEntry, clearDailyDrinkTracking, trainingPlanSettingsState, setTrainingPlanSettings, dailyTrainingTrackingState, upsertTrainingEntries, addTrainingEntry, updateTrainingEntry, removeTrainingEntry, clearDailyTrainingTracking, dailyHabitTrackingState, dailyHabitTrackingWithMetrics, addHabitEntry, updateHabitEntry, removeHabitEntry, clearDailyHabitTracking, showMusicState, setShowMusic, tempPlans, setTempPlans, combinedMetricEntries, addMetricEntry, upsertMetricEntries, setMetricEntries, getMetricHistory, clearMetricEntries, healthSyncEnabledState, setHealthSyncEnabled, hasConnectedAppleHealthState, markAppleHealthConnected, hideHealthSyncPromptState, setHideHealthSyncPrompt, hideBarcodeInfoState, setHideBarcodeInfo, userProfileState, saveUserProfile, updateUserProfile, clearUserProfile]
   );
 

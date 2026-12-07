@@ -37,7 +37,7 @@ export default function HabitProgressScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
-  const { plans, dailyHabitTracking, lifeStyleLog } = useStorage();
+  const { plans, dailyHabitTracking, lifeStyleLog, markProgressSeen } = useStorage();
   const language = i18n.resolvedLanguage ?? i18n.language;
   const todayKey = useMemo(() => toDateKey(new Date()), []);
   const [selectedDay, setSelectedDay] = useState(todayKey);
@@ -310,7 +310,10 @@ export default function HabitProgressScreen() {
                 ratio: 0,
               };
             }}
-            onSelectDate={dateKey => setSelectedDay(previous => (previous === dateKey ? '' : dateKey))}
+            onSelectDate={dateKey => {
+              setSelectedDay(previous => (previous === dateKey ? '' : dateKey));
+              markProgressSeen('habits', dateKey).catch(console.error);
+            }}
           />
         )}
         {!weekBeforeStart && renderSelectedDay(target)}
@@ -463,7 +466,10 @@ export default function HabitProgressScreen() {
               return (
                 <TouchableOpacity
                   key={dateKey}
-                  onPress={() => setSelectedDay(dateKey)}
+                  onPress={() => {
+                    setSelectedDay(dateKey);
+                    markProgressSeen('habits', dateKey).catch(console.error);
+                  }}
                   style={[
                     styles.historyValue,
                     {

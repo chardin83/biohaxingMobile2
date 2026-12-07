@@ -454,6 +454,19 @@
     "registeredToday": "Registrerat idag"
   },
   "otherTips": {
+    "progressSummary": {
+      "title_one": "{{count}} ny måluppfyllelse",
+      "title_other": "{{count}} nya måluppfyllelser",
+      "remaining": "{{count}} återstår att granska",
+      "subtitle": "Automatiskt registrerade för fler dagar",
+      "today": "{{date}} – Idag",
+      "yesterday": "{{date}} · Igår",
+      "dayCount": "+{{count}} mål",
+      "noCompletedGoals": "Inga uppnådda vanemål den här dagen.",
+      "noCompletedTrainingGoals": "Inga uppnådda träningsmål den här dagen.",
+      "showMore": "Visa fler dagar",
+      "showFewer": "Visa färre dagar"
+    },
     "sleepSchedule": {
       "noData": "Kan inte kontrolleras – sömndata saknas",
       "fulfilled": "Kontrollerat – uppfyllt",

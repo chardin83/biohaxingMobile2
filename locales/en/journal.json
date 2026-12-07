@@ -454,6 +454,20 @@
     "registeredToday": "Registered today"
   },
   "otherTips": {
+    "progressSummary": {
+      "title_one": "{{count}} newly completed goal",
+      "title_other": "{{count}} newly completed goals",
+      "remaining": "{{count}} left to review",
+      "subtitle": "Automatically recorded across days",
+      "today": "{{date}} – Today",
+      "yesterday": "{{date}} · Yesterday",
+      "dayCount_one": "+{{count}} goal",
+      "dayCount_other": "+{{count}} goals",
+      "noCompletedGoals": "No habit goals completed on this day.",
+      "noCompletedTrainingGoals": "No training goals completed on this day.",
+      "showMore": "Show more days",
+      "showFewer": "Show fewer days"
+    },
     "sleepSchedule": {
       "noData": "Cannot check – sleep data missing",
       "fulfilled": "Checked – fulfilled",

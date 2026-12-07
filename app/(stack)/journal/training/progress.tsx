@@ -62,7 +62,7 @@ export default function TrainingProgressScreen() {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
 
-  const { plans, dailyTrainingTracking, dailyNutritionTracking, weeklyNutritionTracking, dailyHabitTracking, takenDates } = useStorage();
+  const { plans, dailyTrainingTracking, dailyNutritionTracking, weeklyNutritionTracking, dailyHabitTracking, takenDates, markProgressSeen } = useStorage();
 
   const language = i18n.resolvedLanguage ?? i18n.language;
 
@@ -379,6 +379,7 @@ export default function TrainingProgressScreen() {
               }
 
               setSelectedTipDay(previous => (previous === dateKey ? '' : dateKey));
+              markProgressSeen('training', dateKey).catch(console.error);
             }}
           />
         )}

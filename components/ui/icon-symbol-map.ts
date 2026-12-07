@@ -52,6 +52,10 @@ export const ICON_SYMBOLS = {
     sf: 'bolt.heart',
     material: 'bolt',
   },
+  'earnedXP': {
+    sf: 'bolt.fill',
+    materialCommunity: 'lightning-bolt',
+  },
   'height': {
     sf: 'ruler',
     material: 'straighten',

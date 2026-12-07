@@ -12,16 +12,23 @@ import { CountdownCircle } from '@/components/ui/CountdownCircle';
 import type { IconSymbolName } from '@/components/ui/icon-symbol-map';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { ONBOARDING_FINISH_STEPS } from '@/constants/onboarding';
+import { isDashboardProgressPreviewEnabled } from '@/debugging/dashboardProgressPreview';
 import { getPlannedGoalCategories, type GoalCategory } from '@/services/targetProgress/plannedGoalCategories';
 import { toDateKey } from '@/utils/dateUtils';
 import { getPendingNutritionSetupTipId } from '@/utils/pendingNutritionSetup';
 import { useWearable } from '@/wearables/wearableProvider';
 
+const previewProgress: ReturnType<typeof useStorage>['automaticHabitSummary'] = { isReady: true, newGoalsCount: 4, newTrainingGoalsCount: 2, newGoalsXP: 50 };
+
 function useDashboardSummary() {
   const { t } = useTranslation('common');
   const { colors } = useTheme();
-  const { automaticHabitSummary, plans, onboardingStep, setOnboardingStep, hideHealthSyncPrompt, dailyNutritionTracking, userProfile } = useStorage();
-  const { syncError } = useWearable();
+  const storage = useStorage();
+  const { plans, onboardingStep, setOnboardingStep, hideHealthSyncPrompt, dailyNutritionTracking, userProfile } = storage;
+  const wearable = useWearable();
+  const showProgressPreview = isDashboardProgressPreviewEnabled();
+  const automaticHabitSummary = showProgressPreview ? previewProgress : storage.automaticHabitSummary;
+  const syncError = showProgressPreview ? null : wearable.syncError;
   const [dismissed, setDismissed] = React.useState(false);
   const [welcomeStep, setWelcomeStep] = React.useState<number | null>(null);
   const pendingWelcome = onboardingStep === ONBOARDING_FINISH_STEPS.withAI || onboardingStep === ONBOARDING_FINISH_STEPS.withoutAI;
@@ -156,10 +163,26 @@ function SyncSummary({ state }: Readonly<{ state: SummaryState }>) {
         <CloseButton onPress={dismiss} color={accent} style={styles.closeButton} />
       </View>
 
+      {state.hasProgress && (
+        <>
+          <SummaryProgressCounts state={state} />
+          <SummaryEarnedXP state={state} />
+        </>
+      )}
       <SummaryCountdown state={state} />
       <SummaryActions actions={state.actions} pendingSetupTipId={state.pendingSetupTipId} />
     </View>
   );
+}
+
+function journalProgressDestination(openTab: 'other' | 'training', { automaticHabitSummary }: SummaryState) {
+  const today = toDateKey(new Date());
+  const unreadDays = openTab === 'training' ? automaticHabitSummary?.newTrainingGoalsByDay : automaticHabitSummary?.newHabitGoalsByDay;
+  const latestDate = unreadDays?.find(day => day.date <= today)?.date;
+  return {
+    pathname: '/(tabs)/journal',
+    params: { openTab, selectedDate: latestDate ?? today, progressRequestId: String(Date.now()) },
+  } as const;
 }
 
 function SummaryInformation({ state }: Readonly<{ state: SummaryState }>) {
@@ -167,8 +190,7 @@ function SummaryInformation({ state }: Readonly<{ state: SummaryState }>) {
   const router = useRouter();
   const newGoals = automaticHabitSummary?.newGoalsCount ?? 0;
   const trainingOnly = newGoals > 0 && automaticHabitSummary?.newTrainingGoalsCount === newGoals;
-  const countText = t('dashboard.sync.newHabitGoals', { count: newGoals });
-  const description = hasProgress ? `${t(descriptionKey)} ${countText}` : t(descriptionKey);
+  const description = t(descriptionKey);
   const content = (
     <>
       <ThemedText selectable={!hasProgress} style={[styles.title, { color: foreground }]}>
@@ -185,11 +207,67 @@ function SummaryInformation({ state }: Readonly<{ state: SummaryState }>) {
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${description}`}
       accessibilityHint={t('dashboard.sync.openProgressHint')}
-      onPress={() => router.push(trainingOnly ? '/(stack)/journal/training/progress' : '/(stack)/journal/habits/progress')}
+      onPress={() => router.push(journalProgressDestination(trainingOnly ? 'training' : 'other', state))}
       style={styles.progressInformation}
     >
       {content}
     </Pressable>
+  );
+}
+
+function SummaryProgressCounts({ state }: Readonly<{ state: SummaryState }>) {
+  const { t, automaticHabitSummary } = state;
+  const { colors } = useTheme();
+  const router = useRouter();
+  const palette = colors.dashboardSync;
+  const trainingCount = automaticHabitSummary?.newTrainingGoalsCount ?? 0;
+  const habitCount = (automaticHabitSummary?.newGoalsCount ?? 0) - trainingCount;
+  const categories = [
+    { count: habitCount, label: t('dashboard.sync.habitGoalsLabel'), icon: categoryIcons.other, tab: 'other' },
+    { count: trainingCount, label: t('dashboard.sync.trainingGoalsLabel'), icon: categoryIcons.training, tab: 'training' },
+  ] as const;
+
+  return (
+    <View style={styles.stats}>
+      {categories.map(({ count, label, icon, tab }) => (
+        <Pressable
+          key={tab}
+          accessibilityRole="button"
+          accessibilityLabel={`${label}. ${t('dashboard.sync.newHabitGoals', { count })}`}
+          disabled={count === 0}
+          onPress={() => router.push(journalProgressDestination(tab, state))}
+          style={styles.stat}
+        >
+          <View style={[styles.iconCircle, { backgroundColor: palette.iconBackground }]}>
+            <IconSymbol name={icon} size={29} color={palette.accent} />
+          </View>
+          <View style={styles.manualText}>
+            <ThemedText style={[styles.statCount, { color: palette.highlight }]}>{count}</ThemedText>
+            <ThemedText style={[styles.statLabel, { color: palette.text }]}>{label}</ThemedText>
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function SummaryEarnedXP({ state }: Readonly<{ state: SummaryState }>) {
+  const { colors } = useTheme();
+  const xpColor = { color: colors.xpText };
+  const amount = new Intl.NumberFormat().format(state.automaticHabitSummary?.newGoalsXP ?? 0);
+  return (
+    <>
+      <View style={[styles.divider, { backgroundColor: colors.dashboardSync.innerBorder }]} />
+      <View style={styles.xpRow}>
+        <IconSymbol name="earnedXP" size={24} color={colors.xpText} />
+        <ThemedText type="defaultSemiBold" style={[styles.xpLabel, xpColor]}>
+          {state.t('dashboard.sync.earnedXP')}
+        </ThemedText>
+        <ThemedText type="defaultSemiBold" style={xpColor}>
+          {state.t('dashboard.sync.earnedXPAmount', { amount })}
+        </ThemedText>
+      </View>
+    </>
   );
 }
 
@@ -336,6 +414,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 21, lineHeight: 27, fontWeight: '700' },
   description: { fontSize: 14, lineHeight: 20 },
   iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  stats: { flexDirection: 'row', gap: 12 },
+  stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  statCount: { fontSize: 29, lineHeight: 34, fontWeight: '700' },
+  statLabel: { fontSize: 12, lineHeight: 17 },
+  divider: { height: StyleSheet.hairlineWidth },
+  xpRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  xpLabel: { flex: 1 },
   manualLink: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 1 },
   manualText: { flex: 1, gap: 3 },
   manualDescription: { fontSize: 13, lineHeight: 19 },

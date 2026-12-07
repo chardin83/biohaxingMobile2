@@ -388,5 +388,6 @@ const styles = StyleSheet.create({
   },
   openFormButton: {
     marginTop: 6,
+    marginBottom: 8,
   },
 });

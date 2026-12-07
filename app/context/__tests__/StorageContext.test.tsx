@@ -1,6 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
+import { savePlans } from '@/app/context/storage/plans/planStorage';
+import { EMPTY_PLANS } from '@/app/context/storage/plans/planTypes';
+import { saveDailyValue } from '@/app/context/storage/shared/trackingStorage';
 import * as habitResults from '@/services/targetProgress/habitResultStorage';
 import { useWearable } from '@/wearables/wearableProvider';
 
@@ -25,6 +29,82 @@ const TestComponent = ({ callback }: { callback: (ctx: ReturnType<typeof useStor
 };
 
 describe('StorageContext', () => {
+  it('keeps new progress across reloads until each category is marked as seen', async () => {
+    await AsyncStorage.clear();
+    const date = '2020-01-09';
+    const habit = { value: 1, sourceRevision: 'revision', isFulfilled: true };
+    await saveDailyValue('dailyHabitTracking', '2020-01-07', { existing: habit });
+    await savePlans({
+      ...EMPTY_PLANS,
+      training: [{
+        id: 'plan-zone2_slow_running',
+        tipId: 'zone2_slow_running',
+        startedAt: '2020-01-07T09:00:00',
+        editedAt: '2020-01-07T09:00:00',
+        createdBy: 'user',
+        editedBy: 'user',
+        planCategory: 'training',
+      }],
+    });
+
+    let context!: ReturnType<typeof useStorage>;
+    const capture = (value: ReturnType<typeof useStorage>) => { context = value; };
+    const mount = async () => {
+      const screen = render(<StorageProvider><TestComponent callback={capture} /></StorageProvider>);
+      await waitFor(() => expect(context.automaticHabitSummary.isReady).toBe(true));
+      return screen;
+    };
+
+    try {
+      const initial = await mount();
+      expect(context.automaticHabitSummary.newGoalsCount).toBe(0);
+      initial.unmount();
+
+      await saveDailyValue('dailyHabitTracking', date, { newHabit: habit });
+      await saveDailyValue('dailyHabitTracking', '2020-01-08', { newHabit: habit });
+      await saveDailyValue('dailyHabitTracking', '2020-01-10', { newHabit: habit });
+      for (const runDate of ['2020-01-08', date]) {
+        await saveDailyValue('dailyTrainingTracking', runDate, [{
+          id: runDate, date: runDate, origin: 'healthkit', activityType: 'running', durationMinutes: 30, createdAt: `${runDate}T12:00:00`,
+        }]);
+      }
+
+      const withProgress = await mount();
+      expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 4, newTrainingGoalsCount: 1, newTrainingGoalsByDay: [{ date, count: 1 }] });
+      await waitFor(() => expect(context.automaticHabitSummary).toMatchObject({ newGoalsXP: 25, newHabitGoalsXP: 0, newTrainingGoalsXP: 25 }));
+      withProgress.unmount();
+
+      const reopened = await mount();
+      expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 4, newTrainingGoalsCount: 1 });
+      await act(() => context.markProgressSeen('habits', date));
+      expect(context.automaticHabitSummary).toMatchObject({
+        newGoalsCount: 3,
+        newTrainingGoalsCount: 1,
+        newHabitGoalsByDay: [{ date: '2020-01-10', count: 1 }, { date: '2020-01-08', count: 1 }],
+      });
+      reopened.unmount();
+
+      const afterHabits = await mount();
+      expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 3, newTrainingGoalsCount: 1 });
+      await act(() => context.markProgressSeen('training'));
+      expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 2, newTrainingGoalsCount: 0 });
+      await act(async () => {
+        await Promise.all([
+          context.markProgressSeen('habits', '2020-01-08'),
+          context.markProgressSeen('habits'),
+        ]);
+      });
+      expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 0, newTrainingGoalsCount: 0, newGoalsXP: 0 });
+      afterHabits.unmount();
+
+      const afterTraining = await mount();
+      expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 0, newTrainingGoalsCount: 0 });
+      afterTraining.unmount();
+    } finally {
+      await AsyncStorage.clear();
+    }
+  });
+
   it('processes automatic habits only after the initial sync and pauses during later syncs', async () => {
     const wearable = { isSyncing: false, hasCompletedInitialSync: false };
     jest.mocked(useWearable).mockImplementation(() => wearable as unknown as ReturnType<typeof useWearable>);

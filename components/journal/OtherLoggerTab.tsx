@@ -404,7 +404,7 @@ export default function OtherLoggerTab({
     const progressText =
       item.unit === 'hours' ? `${formatHours(item.actual)} / ${formatHours(item.target)}` : `${item.actual} / ${item.target} ${translateUnit(item.unit)}`;
     return (
-      <JournalGoalAnchor tipId={item.tipId} key={`${item.tipId}-${item.trackingKey}`} style={styles.tip}>
+      <JournalGoalAnchor tipId={item.tipId} trackingKey={item.trackingKey} key={`${item.tipId}-${item.trackingKey}`} style={styles.tip}>
         <View style={styles.header}>
           <TipTitleLink tipId={item.tipId} title={item.title} type="title3" style={styles.title} />
 
