@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { Collapsible } from '@/components/Collapsible';
 import DailyProgressWeek from '@/components/journal/progress/DailyProgressWeek';
 import PastWeeksProgress, { PastWeekProgress } from '@/components/journal/progress/PastWeekProgress';

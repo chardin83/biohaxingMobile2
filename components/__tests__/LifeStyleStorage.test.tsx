@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { willLogLargeMealForEntry } from '@/app/context/storage/lifeStyle/largeMealLifeStyle';
-import { useLifeStyleStorage } from '@/app/context/storage/lifeStyle/useLifeStyleStorage';
-import { addNutritionEntryToTracking } from '@/app/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import { willLogLargeMealForEntry } from '@/src/context/storage/lifeStyle/largeMealLifeStyle';
+import { useLifeStyleStorage } from '@/src/context/storage/lifeStyle/useLifeStyleStorage';
+import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { toDateKey } from '@/utils/dateUtils';
 
 const date = '2026-10-15';

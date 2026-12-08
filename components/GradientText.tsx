@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Dimensions, StyleSheet, Text, useColorScheme } from 'react-native';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 
 export function GradientText({
   children,

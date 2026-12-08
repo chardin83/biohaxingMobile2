@@ -1,5 +1,5 @@
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { getBedtimeDeviation, minutesToTimeString, timeStringToMinutes } from '@/components/metrics/sleepConsistency';
 import type { ClockTime } from '@/types/ClockTime';
 import { toDateKey } from '@/utils/dateUtils';

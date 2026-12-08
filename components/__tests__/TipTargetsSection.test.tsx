@@ -4,7 +4,7 @@ import React from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 
 import TargetsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/TargetsSection';
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 import englishTips from '@/locales/en/tips.json';
 import swedishTips from '@/locales/sv/tips.json';
 import { tips } from '@/locales/tips';
@@ -18,7 +18,7 @@ let mockPlanned = false;
 let mockMacroSetup = true;
 let mockCalculatedMacros = false;
 let mockTrackMacros = true;
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({ userProfile: { trackMacros: mockTrackMacros, nutritionGuideCompleted: mockMacroSetup, nutritionEnergySource: mockCalculatedMacros ? 'henry' : 'custom', nutritionDistribution: mockCalculatedMacros ? 'balanced' : 'custom', birthDate: '1980-01-01', heightCm: 170, biologicalSex: 'female', activityPal: 1.6, weightKg: mockWeight, nutritionGoals: { protein: mockProteinGoal, carbohydrates: 220, fat: 65 } }, plans: { nutrition: mockPlanned ? [{ tipId: 'protein_rotation' }] : [] } }),
 }));
 beforeEach(() => {
@@ -46,7 +46,7 @@ it.each(['weight', 'proteinGoal'])('warns about a planned goal with missing %s o
   expect(screen.queryByText('common:nutritionTargetSection.trackingUnavailable')).toBeNull();
 });
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 
 const testI18n = createInstance();

@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 
 import { useSaveNutritionProduct } from '../useSaveNutritionProduct';
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: jest.fn() }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: jest.fn() }));
 jest.mock('expo-haptics', () => ({ impactAsync: async () => {}, ImpactFeedbackStyle: { Light: 'light' } }));
 jest.mock('@/utils/drinkCaffeine', () => ({ hasCaffeine: () => false }));
 

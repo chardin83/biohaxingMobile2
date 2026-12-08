@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 import AppButton from '@/components/ui/AppButton';
 import AppCard from '@/components/ui/AppCard';
 import Container from '@/components/ui/Container';
@@ -14,7 +14,7 @@ const ReactNative = require('react-native') as typeof import('react-native');
 
 let mockDark = false;
 jest.mock('@react-navigation/native', () => ({
-  useTheme: () => ({ dark: mockDark, colors: jest.requireActual('@/app/theme/Colors').Colors[mockDark ? 'dark' : 'light'] }),
+  useTheme: () => ({ dark: mockDark, colors: jest.requireActual('@/src/theme/Colors').Colors[mockDark ? 'dark' : 'light'] }),
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useWearableStorageSync', () => ({ useWearableStorageSync: () => ({ sync: jest.fn(), isSyncing: false }) }));

@@ -7,7 +7,7 @@ import { toDateKey } from '@/utils/dateUtils';
 const mockSave = jest.fn().mockResolvedValue(undefined);
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/components/ui/AppButton', () => () => null);
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.dark, dark: true }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.dark, dark: true }) }));
 jest.mock('@gorhom/bottom-sheet', () => {
   const mockReact = require('react');
   const { View } = require('react-native');
@@ -30,7 +30,7 @@ jest.mock('@/components/ui/Container', () => {
   const { View } = require('react-native');
   return ({ children }: any) => <View>{children}</View>;
 });
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({
   lifeStyleLog: {}, lifeStyleLoading: false, logLifeStyleEntry: mockSave,
 }) }));
 

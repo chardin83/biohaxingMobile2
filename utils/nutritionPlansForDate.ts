@@ -1,4 +1,4 @@
-import type { ArchivedPlanTipEntry, PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import type { ArchivedPlanTipEntry, PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { toDateKey } from '@/utils/dateUtils';
 
 export function getNutritionPlansForDate(

@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import type { NutritionDistribution, UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import type { NutritionDistribution, UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import NumberStepper from '@/components/NumberStepper';
 import NutritionDistributionSelector from '@/components/NutritionDistributionSelector';
 import ProteinReferenceNotice from '@/components/ProteinReferenceNotice';

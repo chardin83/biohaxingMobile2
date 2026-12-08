@@ -9,9 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { type Supplement } from '@/app/domain/Supplement';
-import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
+import { useStorage } from '@/src/context/StorageContext';
+import { type Supplement } from '@/src/domain/Supplement';
+import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 import { Collapsible } from '@/components/Collapsible';
 import CreateTimeSlotBottomSheet from '@/components/CreateTimeSlotBottomSheet';
 import PlanCategoryIcon from '@/components/plan/PlanCategoryIcon';
@@ -40,7 +40,7 @@ import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 import { formatDate } from '@/utils/dateUtils';
 import { getSupplementTimeIcon } from '@/utils/supplementTimeIcon';
 
-import { SupplementPlan } from '../../domain/SupplementPlan';
+import { SupplementPlan } from '../../../src/domain/SupplementPlan';
 
 // Helper: Request notification permissions
 async function requestNotificationPermission() {

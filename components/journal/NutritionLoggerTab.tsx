@@ -5,10 +5,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
-import { willLogLargeMealForEntry } from '@/app/context/storage/lifeStyle/largeMealLifeStyle';
-import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { willLogLargeMealForEntry } from '@/src/context/storage/lifeStyle/largeMealLifeStyle';
+import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { PREMIUM } from '@/constants/Premium';
 import { useMacros } from '@/hooks/nutrition/useMacros';
 import { useNutritionAnalysis } from '@/hooks/nutrition/useNutritionAnalysis';

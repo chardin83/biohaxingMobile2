@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TipTargetItem } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { TipTargetItem } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { isAminoAcidTargetTag } from '@/constants/aminoAcids';
 import { isFiberTargetTag } from '@/constants/fiber';
 import { isMineralTargetTag } from '@/constants/minerals';

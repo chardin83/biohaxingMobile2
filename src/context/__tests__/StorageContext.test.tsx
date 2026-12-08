@@ -2,9 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { savePlans } from '@/app/context/storage/plans/planStorage';
-import { EMPTY_PLANS } from '@/app/context/storage/plans/planTypes';
-import { saveDailyValue } from '@/app/context/storage/shared/trackingStorage';
+import { savePlans } from '@/src/context/storage/plans/planStorage';
+import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
+import { saveDailyValue } from '@/src/context/storage/shared/trackingStorage';
 import * as habitResults from '@/services/targetProgress/habitResultStorage';
 import { useWearable } from '@/wearables/wearableProvider';
 
@@ -12,7 +12,7 @@ import { StorageProvider, useStorage } from '../StorageContext';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useTheme: () => jest.requireActual('@/app/theme/AppTheme').MyLightTheme,
+  useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 
 jest.mock('@/wearables/wearableProvider', () => ({

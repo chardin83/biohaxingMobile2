@@ -1,7 +1,7 @@
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { MetricValuesTableSection } from '../sections/metrics/MetricValuesTableSection';
 import { SwipeableRow } from '../ui/SwipeableRow';

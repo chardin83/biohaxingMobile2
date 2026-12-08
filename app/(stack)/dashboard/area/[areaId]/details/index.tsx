@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import SupplementList from '@/app/components/SupplementList';
-import { useStorage } from '@/app/context/StorageContext';
-import { Supplement } from '@/app/domain/Supplement';
+import SupplementList from '@/src/components/SupplementList';
+import { useStorage } from '@/src/context/StorageContext';
+import { Supplement } from '@/src/domain/Supplement';
 import AreaRelevanceSection from '@/components/sections/details/AreaRelevanceSection';
 import CriticalThinkingSection from '@/components/sections/details/CriticalThinkingSection';
 import DetailsTopSection from '@/components/sections/details/DetailsTopSection';

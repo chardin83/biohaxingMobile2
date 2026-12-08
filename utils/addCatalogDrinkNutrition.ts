@@ -1,4 +1,4 @@
-import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
 import type { DetectedDrink } from '@/services/gptServices';
 import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';

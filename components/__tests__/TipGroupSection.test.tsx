@@ -12,9 +12,9 @@ const mockDismiss = jest.fn();
 let mockLevel = 10;
 let mockOnDismiss: () => void;
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ myLevel: mockLevel }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ myLevel: mockLevel }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { level?: number }) => options?.level ? `${key}:${options.level}` : key }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/InformationCardLink', () => ({ InformationCardLink: ({ title, children, onDismiss }: any) => {
   const { View, Text } = require('react-native');

@@ -1,6 +1,6 @@
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop, Text } from 'react-native-svg';
 
-import { levelUpShieldColors } from '@/app/theme/Colors';
+import { levelUpShieldColors } from '@/src/theme/Colors';
 
 const shield =
   'M150 33 Q154 31 158 33 Q201 49 234 68 Q242 73 242 83 C246 140 229 192 158 227 Q154 229 150 227 C79 192 62 140 66 83 Q66 73 74 68 Q107 49 150 33 Z';

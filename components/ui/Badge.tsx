@@ -2,7 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import React, { ReactNode } from 'react';
 import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 
-import { globalStyles } from '@/app/theme/globalStyles';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 export type BadgeVariant = 'default' | 'overlay';
 

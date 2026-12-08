@@ -5,7 +5,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import AIInfoPopup from '@/components/AllInfoPopup';
 import { Collapsible } from '@/components/Collapsible';
 import { LevelUpGoldLine } from '@/components/LevelUpGoldLine';

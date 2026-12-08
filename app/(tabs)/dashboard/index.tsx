@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
-import { globalStyles } from '@/app/theme/globalStyles';
+import { globalStyles } from '@/src/theme/globalStyles';
 import DarkSmart from '@/assets/images/dark_orange1024.png';
 import LightSmart from '@/assets/images/light_teal1024.png';
 import { DashboardSyncSummary } from '@/components/DashboardSyncSummary';
@@ -20,7 +20,7 @@ import { areas } from '@/locales/areas';
 import { tips } from '@/locales/tips';
 import { POSITIVE_VERDICTS, VerdictValue } from '@/types/verdict';
 
-import { useStorage } from '../../context/StorageContext';
+import { useStorage } from '../../../src/context/StorageContext';
 
 // Helper function to add areaIds to the supplementAreasMap
 function addAreaIdsToSupplementMap(map: Map<string, Set<string>>, refId: string, areaIds: string[]) {

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import SaveMultivitaminBottomSheet from '@/components/SaveMultivitaminBottomSheet';
 import SupplementItem from '@/components/SupplementItem';
 import { ThemedText } from '@/components/ThemedText';

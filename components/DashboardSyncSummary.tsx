@@ -4,8 +4,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { EMPTY_PLANS } from '@/app/context/storage/plans/planTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { CloseButton } from '@/components/ui/CloseButton';
 import { CountdownCircle } from '@/components/ui/CountdownCircle';

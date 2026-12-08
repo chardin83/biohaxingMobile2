@@ -1,4 +1,4 @@
-import type { WeeklyNutritionTracking, WeeklyNutritionValue, WeeklyTrackingItem } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { WeeklyNutritionTracking, WeeklyNutritionValue, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 
 const getItemIdentity = (item: WeeklyTrackingItem): string => (item.en || item.local).trim().toLowerCase();
 

@@ -4,7 +4,7 @@ import React from 'react';
 
 import { AllProviders } from '@/test-utils/Providers';
 
-import Journal from '../journal';
+import Journal from '../../../../app/(tabs)/journal';
 
 // Mock only external dependencies, not internal components
 jest.mock('expo-router', () => ({

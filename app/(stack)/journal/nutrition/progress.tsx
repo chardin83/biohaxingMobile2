@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import type { TipTargetItem, WeeklyNutritionTracking, WeeklyTrackingItem } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import type { TipTargetItem, WeeklyNutritionTracking, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { Collapsible } from '@/components/Collapsible';
 import DailyProgressWeek from '@/components/journal/progress/DailyProgressWeek';
 import PastWeeksProgress, { PastWeekProgress } from '@/components/journal/progress/PastWeekProgress';

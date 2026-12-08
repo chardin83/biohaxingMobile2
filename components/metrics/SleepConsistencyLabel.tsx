@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { MetricStatusLabel } from '@/components/metrics/MetricStatusLabel';
 import { ThemedText } from '@/components/ThemedText';
 

@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { syncWearableMetricsToStorage } from '@/wearables/syncMetricsToStorage';
 import { useWearable } from '@/wearables/wearableProvider';
 

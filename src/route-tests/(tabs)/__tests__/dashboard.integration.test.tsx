@@ -5,7 +5,7 @@ import React from 'react';
 
 import { AllProviders } from '@/test-utils/Providers';
 
-import Dashboard from '../dashboard';
+import Dashboard from '../../../../app/(tabs)/dashboard';
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { useMacros } from '@/hooks/nutrition/useMacros';
 
 import { Collapsible } from '../Collapsible';

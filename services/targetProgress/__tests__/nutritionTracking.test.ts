@@ -1,4 +1,4 @@
-import type { WeeklyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
 import { aggregateWeeklyNutritionTracking, getWeeklyNutritionValueCount } from '@/services/targetProgress/nutritionTracking';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';

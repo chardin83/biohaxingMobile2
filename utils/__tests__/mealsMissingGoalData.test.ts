@@ -1,4 +1,4 @@
-import type { MealEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { MealEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getMealGoalUpdates, getMealsMissingGoalData } from '@/utils/mealsMissingGoalData';
 
 it('finds only meals that need AI for the newly added goal', () => {

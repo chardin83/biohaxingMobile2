@@ -2,11 +2,11 @@ import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Pressable, Text } from 'react-native';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import Notice from '@/components/ui/Notice';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: () => 'Förstått' }) }));
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: jest.fn(() => null) }));
 beforeEach(() => jest.clearAllMocks());

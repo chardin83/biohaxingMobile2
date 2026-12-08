@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { WeeklyNutritionValue } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import type { WeeklyNutritionValue } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 import { getTargetDates } from '@/services/targetProgress/dateRange';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';

@@ -13,7 +13,7 @@ const mockPush = jest.fn();
 const mockReplace = jest.fn();
 let mockProfile = {};
 
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({ userProfile: mockProfile, updateUserProfile: mockUpdateProfile }),
 }));
 jest.mock('expo-router', () => ({
@@ -25,7 +25,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
 jest.mock('@react-navigation/native', () => ({
-  useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }),
+  useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/components/NutritionPersonalDetails', () => () => {

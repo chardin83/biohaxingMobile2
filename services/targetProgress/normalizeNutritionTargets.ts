@@ -1,4 +1,4 @@
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { NutritionTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
 import { hasProfileProteinTargets, hasValidProteinGoal, hasValidTargetWeight, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';
 

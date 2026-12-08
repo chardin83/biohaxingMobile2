@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '../context/StorageContext';
+import { useStorage } from '../../src/context/StorageContext';
 
 export default function IndexRedirector() {
   const { hasCompletedOnboarding, isInitialized, onboardingStep } = useStorage();

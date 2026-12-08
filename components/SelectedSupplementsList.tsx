@@ -3,9 +3,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Supplement } from '@/app/domain/Supplement';
-import { SupplementTime } from '@/app/domain/SupplementTime';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { Supplement } from '@/src/domain/Supplement';
+import { SupplementTime } from '@/src/domain/SupplementTime';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import { Collapsible } from './Collapsible';
 import SupplementItem from './SupplementItem';

@@ -23,12 +23,12 @@ import { WearableProvider } from '@/wearables/wearableProvider';
 import { WearableStorageSync } from '@/wearables/WearableStorageSync';
 
 // ThemeProvider value computed below (reads stored preferred theme)
-import { SessionProvider } from './context/SessionStorage';
-import { StorageProvider } from './context/StorageContext';
-import { getStoredPreferredTheme, subscribe } from './context/themeEvents';
-import { MyDarkTheme, MyLightTheme } from './theme/AppTheme';
+import { SessionProvider } from '../src/context/SessionStorage';
+import { StorageProvider } from '../src/context/StorageContext';
+import { getStoredPreferredTheme, subscribe } from '../src/context/themeEvents';
+import { MyDarkTheme, MyLightTheme } from '../src/theme/AppTheme';
 // Themes are provided by AppThemeProvider
-import { globalStyles } from './theme/globalStyles';
+import { globalStyles } from '../src/theme/globalStyles';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

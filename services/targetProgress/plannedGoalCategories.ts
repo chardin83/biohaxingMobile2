@@ -1,4 +1,4 @@
-import type { PlansByCategory } from '@/app/context/storage/plans/planTypes';
+import type { PlansByCategory } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 
 export const GOAL_CATEGORIES = ['training', 'nutrition', 'other'] as const;

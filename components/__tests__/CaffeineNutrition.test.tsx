@@ -1,8 +1,8 @@
 import { fireEvent, render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 
-import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/app/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import NutritionBreakdown from '@/components/NutritionBreakdown';
 import { useNutritionLoggerData } from '@/hooks/nutrition/useNutritionLoggerData';
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
@@ -12,7 +12,7 @@ import { scaleNutritionComposition } from '@/utils/nutritionComposition';
 jest.mock('@/hooks/nutrition/useFreePhotoAnalysesRemaining', () => ({ useFreePhotoAnalysesRemaining: () => 0 }));
 
 let mockTracking: DailyNutritionTracking = {};
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ dailyNutritionTracking: mockTracking, dailyDrinkTracking: {} }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ dailyNutritionTracking: mockTracking, dailyDrinkTracking: {} }) }));
 jest.mock('@gorhom/bottom-sheet', () => {
   const mockReact = require('react');
   const { View } = require('react-native');

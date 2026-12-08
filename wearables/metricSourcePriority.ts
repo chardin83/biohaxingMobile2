@@ -1,5 +1,5 @@
-import { getMetricOrigin } from '@/app/context/storage/metrics/metricProvenance';
-import type { MetricEntry, SampleProvenance } from '@/app/context/storage/metrics/metricTypes';
+import { getMetricOrigin } from '@/src/context/storage/metrics/metricProvenance';
+import type { MetricEntry, SampleProvenance } from '@/src/context/storage/metrics/metricTypes';
 import { METRIC_SOURCE_PRIORITIES, type MetricSourceFamily } from '@/constants/MetricSourcePriority';
 import type { MetricId } from '@/locales/metrics';
 

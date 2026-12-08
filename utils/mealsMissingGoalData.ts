@@ -1,4 +1,4 @@
-import type { MealEntry, NutritionTrackingContribution } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { MealEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
 import { tips } from '@/locales/tips';
 import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 

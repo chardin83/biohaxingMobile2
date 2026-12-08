@@ -7,8 +7,8 @@ import { Alert, RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, u
 import { type ComposedGesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/app/theme/Colors';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { Colors } from '@/src/theme/Colors';
+import { globalStyles } from '@/src/theme/globalStyles';
 import BackButton from '@/components/BackButton';
 import { ThemedText } from '@/components/ThemedText';
 import { useWearableStorageSync } from '@/hooks/useWearableStorageSync';

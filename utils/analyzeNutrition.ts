@@ -1,4 +1,4 @@
-import { NutritionData, WeeklyTrackingItem } from '@/app/context/storage/nutrition/nutritionTypes';
+import { NutritionData, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 import { ALL_AMINO_ACID_KEYS, AminoAcidType } from '@/constants/aminoAcids';
 import { FIBER_CATEGORY_SUBTYPES, FIBER_TYPE_KEYS, type FiberSubtype } from '@/constants/fiber';
 import { MINERAL_TYPE_KEYS, MineralType } from '@/constants/minerals';

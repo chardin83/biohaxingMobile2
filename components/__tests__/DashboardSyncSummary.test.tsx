@@ -3,9 +3,9 @@ import i18next from 'i18next';
 import React from 'react';
 import { Platform } from 'react-native';
 
-import { EMPTY_PLANS, type PlansByCategory, type PlanTipEntry } from '@/app/context/storage/plans/planTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { EMPTY_PLANS, type PlansByCategory, type PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { DashboardSyncSummary } from '@/components/DashboardSyncSummary';
 import { isDashboardProgressPreviewEnabled } from '@/debugging/dashboardProgressPreview';
 import common from '@/locales/sv/common.json';
@@ -36,11 +36,11 @@ beforeEach(() => {
 const mockPush = jest.fn();
 const mockSetOnboardingStep = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: jest.fn() }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: jest.fn() }));
 jest.mock('@/wearables/wearableProvider', () => ({ useWearable: jest.fn() }));
 jest.mock('@/debugging/dashboardProgressPreview', () => ({ isDashboardProgressPreviewEnabled: jest.fn() }));
 jest.mock('@react-navigation/native', () => ({
-  useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }),
+  useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),
 }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: jest.requireActual('i18next').t.bind(jest.requireActual('i18next')) }),

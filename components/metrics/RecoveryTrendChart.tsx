@@ -5,7 +5,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { MetricSourcesBottomSheet } from '@/components/sections/metrics/MetricSourcesBottomSheet';
 import AppButton from '@/components/ui/AppButton';
 import Notice from '@/components/ui/Notice';

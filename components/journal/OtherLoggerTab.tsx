@@ -5,7 +5,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import type { LifeStyleId } from '@/constants/lifeStyle';
 import { useHabitTracking } from '@/hooks/useHabitTracking';
 import { useTargetProgressList } from '@/hooks/useTargetProgressList';

@@ -1,11 +1,11 @@
 import { renderHook } from '@testing-library/react-native';
 
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { useMetricConfig } from '@/components/metrics/metricChartConfig';
 
 let mockEntries: MetricEntry[] = [];
 const mockHistory = jest.fn((id: string) => mockEntries.filter(entry => entry.metricId === id));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: mockHistory }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: mockHistory }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { chart: { hrv: 'green' } } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 

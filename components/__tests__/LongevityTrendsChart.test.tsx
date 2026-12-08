@@ -1,14 +1,14 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import type { DailyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { DailyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 
 import { LongevityTrendsChart } from '../metrics/LongevityTrendsChart';
 
 const mockSnapToIndex = jest.fn();
 let mockTracking: DailyNutritionTracking = {};
 let mockEntries = [{ metricId: 'glycemic_index', value: 52.34, unit: 'index', recordedAt: '2020-01-01T12:00:00' }];
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: () => mockEntries, dailyNutritionTracking: mockTracking }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: () => mockEntries, dailyNutritionTracking: mockTracking }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { primary: 'green' } }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({

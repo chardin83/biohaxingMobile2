@@ -1,6 +1,6 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
-import type { LifeStyleLog } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
+import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';
 

@@ -3,8 +3,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { formatClockTime } from '@/utils/dateUtils';
 
 import { Collapsible } from '../Collapsible';

@@ -2,17 +2,17 @@ import { fireEvent, render } from '@testing-library/react-native';
 import i18next from 'i18next';
 import React from 'react';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { Colors } from '@/app/theme/Colors';
+import { useStorage } from '@/src/context/StorageContext';
+import { Colors } from '@/src/theme/Colors';
 import JournalProgressSummary from '@/components/journal/JournalProgressSummary';
 import common from '@/locales/sv/common.json';
 import journal from '@/locales/sv/journal.json';
 import tips from '@/locales/sv/tips.json';
 
 jest.mock('@react-navigation/native', () => ({
-  useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }),
+  useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),
 }));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: jest.fn() }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: jest.fn() }));
 jest.mock('@/components/ui/IconSymbol', () => ({
   IconSymbol: ({ name }: { name: string }) => jest.requireActual('react').createElement(jest.requireActual('react-native').View, { testID: name }),
 }));

@@ -4,7 +4,7 @@ import React from 'react';
 import CoachOverview from '../CoachOverview';
 
 const mockPresent = jest.fn();
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: any) => values ? `${values.remaining} / ${values.total}` : key }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));

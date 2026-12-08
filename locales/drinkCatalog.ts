@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { MineralType } from '@/constants/minerals';
 import type { PolyphenolType } from '@/constants/polyphenols';
 import type { VitaminType } from '@/constants/vitamins';

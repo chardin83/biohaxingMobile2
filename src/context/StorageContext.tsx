@@ -2,10 +2,10 @@
 import * as Crypto from 'expo-crypto';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { clearDeletedMetricKeys, isDeletedSyncedMetric, type MetricDeletionRange } from '@/app/context/storage/metrics/deletedMetricStorage';
-import { getLegacyMetricSyncKey, getMetricSyncKey, protectImportedMetrics } from '@/app/context/storage/metrics/metricProvenance';
-import { subscribeArchivedPlans, subscribePlans } from '@/app/context/storage/plans/planEvents';
-import { getPlanStorage, saveTrainingPlanSettings } from '@/app/context/storage/plans/planStorage';
+import { clearDeletedMetricKeys, isDeletedSyncedMetric, type MetricDeletionRange } from '@/src/context/storage/metrics/deletedMetricStorage';
+import { getLegacyMetricSyncKey, getMetricSyncKey, protectImportedMetrics } from '@/src/context/storage/metrics/metricProvenance';
+import { subscribeArchivedPlans, subscribePlans } from '@/src/context/storage/plans/planEvents';
+import { getPlanStorage, saveTrainingPlanSettings } from '@/src/context/storage/plans/planStorage';
 import {
   archivePlan,
   archiveSupplement,
@@ -13,7 +13,7 @@ import {
   clearArchivedPlans,
   saveSupplementToPlan as saveSupplementToPlanStore,
   updatePlans,
-} from '@/app/context/storage/plans/planStore';
+} from '@/src/context/storage/plans/planStore';
 import {
   type ArchivedPlansByCategory,
   EMPTY_ARCHIVED_PLANS,
@@ -23,7 +23,7 @@ import {
   type PlanTipEntry,
   type PlanTipInput,
   type TrainingPlanSettings,
-} from '@/app/context/storage/plans/planTypes';
+} from '@/src/context/storage/plans/planTypes';
 import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
 import { isMaxXpPreviewEnabled, levels, XP_FOR_VERDICT, XP_PER_CHAT_MESSAGE, type XpSource } from '@/constants/XP';
 import { resetSeenProgress } from '@/debugging/resetSeenProgress';

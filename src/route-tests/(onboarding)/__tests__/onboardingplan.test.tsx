@@ -2,9 +2,9 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 
-import OnboardingPlan from '../onboardingplan';
+import OnboardingPlan from '../../../../app/(onboarding)/onboardingplan';
 
 const mockT = (key: string, options?: any) => {
   if (key === 'common:createPlan.goals.suggestions') return ['Sova bättre', 'Få mer energi', 'Minska stress', 'Nå en hälsosammare vikt'];
@@ -24,14 +24,14 @@ let mockTempPlans: any = null;
 const mockAddPlanTip = jest.fn();
 const mockPlans = { supplements: [], training: [], nutrition: [], other: [] };
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: jest.fn() }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light, dark: false }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: mockT,
     i18n: { language: 'sv' },
   }),
 }));
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({
     plans: mockPlans,
     tempPlans: mockTempPlans,

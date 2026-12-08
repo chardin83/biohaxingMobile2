@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import AppCard from '@/components/ui/AppCard';
 import DiscreetButton from '@/components/ui/DiscreetButton';

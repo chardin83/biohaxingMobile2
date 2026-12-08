@@ -1,4 +1,4 @@
-import type { ArchivedPlansByCategory } from '@/app/context/storage/plans/planTypes';
+import type { ArchivedPlansByCategory } from '@/src/context/storage/plans/planTypes';
 
 import { getArchivedPlanContext } from '../archivedPlanContext';
 

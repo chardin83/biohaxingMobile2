@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Supplement } from '@/app/domain/Supplement';
-import type { SupplementTime } from '@/app/domain/SupplementTime';
+import type { Supplement } from '@/src/domain/Supplement';
+import type { SupplementTime } from '@/src/domain/SupplementTime';
 
 import { getStorageSize } from '../shared/storageSize';
 

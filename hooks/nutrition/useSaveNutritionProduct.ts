@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback } from 'react';
 
-import type { NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import type { NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
 import { toRecordedAt } from '@/utils/dateUtils';
 import { hasCaffeine } from '@/utils/drinkCaffeine';

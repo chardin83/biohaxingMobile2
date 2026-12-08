@@ -1,4 +1,4 @@
-import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 
 import { buildCalorieMetrics } from '../nutritionMetrics';
 

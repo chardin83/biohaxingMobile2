@@ -3,8 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, ScrollView, StyleSheet } from 'react-native';
 
-import { useSession } from '@/app/context/SessionStorage';
-import { useStorage } from '@/app/context/StorageContext';
+import { useSession } from '@/src/context/SessionStorage';
+import { useStorage } from '@/src/context/StorageContext';
 import AISharingControls, { type RequiredSharingField } from '@/components/AISharingControls';
 import { ThemedText } from '@/components/ThemedText';
 

@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { useNutritionPlanProgress } from '@/hooks/nutrition/useNutritionPlanProgress';
 import { useNutritionTipTargets } from '@/hooks/nutrition/useNutritionTipTargets';
 import { tips } from '@/locales/tips';
@@ -31,7 +31,7 @@ const mockStorage = {
   dailyTrainingTracking: {},
   takenDates: {},
 };
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => mockStorage }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => mockStorage }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const meal: NutritionEntry = {
   id: 'meal',

@@ -1,4 +1,4 @@
-import type { DailyTrainingTracking, TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import type { DailyTrainingTracking, TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { calculateTrainingWeeklyProgress } from '@/utils/trainingProgress';
 
 import { buildActiveMinutesMetrics, buildHighIntensityMinutesMetrics, buildIntensityMinutesMetrics, buildModerateMinutesMetrics, buildWeightedTrainingMinutesMetrics, summarizeTrainingDay } from '../trainingMetrics';

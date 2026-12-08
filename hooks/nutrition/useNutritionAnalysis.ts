@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
-import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { PREMIUM } from '@/constants/Premium';
 import { DRINK_TYPES, getDrinkNutritionData } from '@/locales/drinkCatalog';
 import { type DetectedDrink, type NutritionAnalysisResponse, NutritionAnalyze } from '@/services/gptServices';

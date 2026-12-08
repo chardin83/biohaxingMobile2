@@ -1,4 +1,4 @@
-import type { SampleProvenance } from '@/app/context/storage/metrics/metricTypes';
+import type { SampleProvenance } from '@/src/context/storage/metrics/metricTypes';
 
 import { metricSourceKey, metricSourceRank } from './metricSourcePriority';
 import { aggregateProvenance } from './sampleProvenance';

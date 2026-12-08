@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Calendar, type CalendarProps, LocaleConfig } from 'react-native-calendars';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useHabitTracking } from '@/hooks/useHabitTracking';

@@ -11,7 +11,7 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import TabBarBackground from '@/components/ui/TabBarBackground';
 import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 
-import i18n from '../i18n';
+import i18n from '../../src/i18n';
 
 type TabIconProps = {
   color: string;

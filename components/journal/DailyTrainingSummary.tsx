@@ -3,7 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { metrics } from '@/locales/metrics';
 import { summarizeTrainingDay } from '@/utils/trainingMetrics';
 

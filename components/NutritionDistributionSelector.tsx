@@ -2,7 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { NutritionDistribution } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { NutritionDistribution } from '@/src/context/storage/userProfile/userProfileTypes';
 import { useMacros } from '@/hooks/nutrition/useMacros';
 
 import { ThemedText } from './ThemedText';

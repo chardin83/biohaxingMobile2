@@ -2,7 +2,7 @@ import { DefaultTheme,ThemeProvider } from '@react-navigation/native';
 import React from 'react';
 import { MenuProvider } from 'react-native-popup-menu';
 
-import { StorageProvider } from '@/app/context/StorageContext';
+import { StorageProvider } from '@/src/context/StorageContext';
 import { MockAdapter } from '@/wearables/mockAdapter';
 import { WearableProvider } from '@/wearables/wearableProvider';
 

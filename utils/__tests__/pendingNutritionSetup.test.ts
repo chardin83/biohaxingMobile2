@@ -1,5 +1,5 @@
-import type { PlansByCategory } from '@/app/context/storage/plans/planTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { PlansByCategory } from '@/src/context/storage/plans/planTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { tips } from '@/locales/tips';
 import { getPendingNutritionSetupTipId } from '@/utils/pendingNutritionSetup';
 import { isNutritionTipUntracked } from '@/utils/untrackedNutritionTips';

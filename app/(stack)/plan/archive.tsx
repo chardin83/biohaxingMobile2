@@ -3,8 +3,8 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { type ArchivedPlanTipEntry } from '@/app/context/storage/plans/planTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { type ArchivedPlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { type PlanCategory } from '@/components/plan/PlanCategoryIcon';
 import ArchivedPlanSection, { type ArchivedSupplementGroup } from '@/components/sections/plan/ArchivedPlanSection';
 import { ThemedText } from '@/components/ThemedText';

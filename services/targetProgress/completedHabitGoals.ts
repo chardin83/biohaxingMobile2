@@ -1,4 +1,4 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
 import { tips } from '@/locales/tips';
 
 import { getTargetDates } from './dateRange';

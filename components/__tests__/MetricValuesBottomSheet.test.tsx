@@ -11,7 +11,7 @@ const mockGetHistory = jest.fn(() =>
     recordedAt: new Date(index * 300000).toISOString(),
   }))
 );
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: mockGetHistory }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: mockGetHistory }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));

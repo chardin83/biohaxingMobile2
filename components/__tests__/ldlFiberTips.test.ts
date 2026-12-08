@@ -1,4 +1,4 @@
-import type { DailyNutritionSummary, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { DailyNutritionSummary, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import enTips from '@/locales/en/tips.json';
 import svTips from '@/locales/sv/tips.json';
 import { tips } from '@/locales/tips';

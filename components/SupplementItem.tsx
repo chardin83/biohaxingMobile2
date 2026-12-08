@@ -2,7 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Supplement } from '@/app/domain/Supplement';
+import { Supplement } from '@/src/domain/Supplement';
 import { ThemedText } from '@/components/ThemedText';
 
 import { SwipeableRow } from './ui/SwipeableRow';

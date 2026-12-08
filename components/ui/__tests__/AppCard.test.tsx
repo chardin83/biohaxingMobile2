@@ -28,7 +28,7 @@ jest.mock('../IconSymbol', () => ({
 }));
 
 // Mock Colors
-jest.mock('@/app/theme/Colors', () => ({
+jest.mock('@/src/theme/Colors', () => ({
   Colors: {
     dark: {
       primary: '#00FF00',

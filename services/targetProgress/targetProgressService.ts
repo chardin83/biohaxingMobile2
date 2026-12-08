@@ -1,10 +1,10 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
-import type { LifeStyleLog } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import { DailyNutritionTracking, WeeklyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
-import type { DailyTrainingTracking } from '@/app/context/storage/training/trainingTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { SupplementTime } from '@/app/domain/SupplementTime';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
+import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import { DailyNutritionTracking, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { DailyTrainingTracking } from '@/src/context/storage/training/trainingTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { SupplementTime } from '@/src/domain/SupplementTime';
 
 import { resolveHabitTarget } from './habitTargetProgress';
 import { resolveNutritionTarget } from './nutritionTargetProgress';

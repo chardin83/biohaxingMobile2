@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Supplement } from '@/app/domain/Supplement';
+import type { Supplement } from '@/src/domain/Supplement';
 import Notice from '@/components/ui/Notice';
 import { getSupplementWarningKeys } from '@/locales/supplementWarnings';
 

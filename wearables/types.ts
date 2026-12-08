@@ -1,4 +1,4 @@
-import type { SampleProvenance } from '@/app/context/storage/metrics/metricTypes';
+import type { SampleProvenance } from '@/src/context/storage/metrics/metricTypes';
 import type { TrainingActivityType, TrainingIntensityInterval } from '@/types/training';
 
 export type SourceId = 'none' | 'mock' | 'garmin' | 'fitbit' | 'healthkit' | 'healthconnect';

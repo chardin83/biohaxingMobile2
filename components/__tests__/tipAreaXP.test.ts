@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getXpStorage, saveViewedTips } from '@/app/context/storage/xp/xpStorage';
+import { getXpStorage, saveViewedTips } from '@/src/context/storage/xp/xpStorage';
 import { getAreaViewXP } from '@/constants/tipXP';
 import { XP_FOR_AREA_VIEW } from '@/constants/XP';
 

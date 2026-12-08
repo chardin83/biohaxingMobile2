@@ -1,8 +1,8 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import OnboardingAreas from '../onboardingareas';
-import OnboardingSupplements from '../onboardingsupplements';
+import OnboardingAreas from '../../../../app/(onboarding)/onboardingareas';
+import OnboardingSupplements from '../../../../app/(onboarding)/onboardingsupplements';
 
 let mockAreas = ['nutrition'];
 const mockPush = jest.fn();
@@ -13,7 +13,7 @@ const mockPlans = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({
     updateUserProfile: mockUpdate,
     setHasCompletedOnboarding: mockComplete,

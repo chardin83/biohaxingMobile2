@@ -1,6 +1,6 @@
-import { removeDrinkEntryFromTracking, removeDrinksForNutritionEntry, updateDrinkEntryInTracking,updateDrinkTimesForNutritionEntry } from '@/app/context/storage/drinks/drinkStorage';
-import type { DrinkEntry } from '@/app/context/storage/drinks/drinkTypes';
-import { syncCaffeineLifeStyle } from '@/app/context/storage/lifeStyle/caffeineLifeStyle';
+import { removeDrinkEntryFromTracking, removeDrinksForNutritionEntry, updateDrinkEntryInTracking,updateDrinkTimesForNutritionEntry } from '@/src/context/storage/drinks/drinkStorage';
+import type { DrinkEntry } from '@/src/context/storage/drinks/drinkTypes';
+import { syncCaffeineLifeStyle } from '@/src/context/storage/lifeStyle/caffeineLifeStyle';
 
 const date = '2026-10-16';
 function coffeeAt(hours: number, minutes = 0): DrinkEntry {

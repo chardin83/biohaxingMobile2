@@ -1,6 +1,6 @@
 import { HealthKitAdapter } from '../healthkitAdapter';
 
-jest.mock('@/app/context/storage/userProfile/userProfileStore', () => ({ getUserProfile: jest.fn().mockResolvedValue({}) }));
+jest.mock('@/src/context/storage/userProfile/userProfileStore', () => ({ getUserProfile: jest.fn().mockResolvedValue({}) }));
 
 jest.mock('react-native-health', () => ({ initHealthKit: (_options: unknown, callback: (error: null) => void) => callback(null), getSleepSamples: jest.fn() }));
 
@@ -45,7 +45,7 @@ it('exposes the original workout and converts the native distance in miles to ki
 });
 
 it('attaches pulse-based intensity to the imported workout and leaves missing pulse data unknown', async () => {
-  const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
+  const { getUserProfile } = require('@/src/context/storage/userProfile/userProfileStore');
   getUserProfile.mockResolvedValue({ maxHeartRate: 200 });
   const adapter = new HealthKitAdapter();
   jest.spyOn(adapter as any, 'getDailyStepCounts').mockResolvedValue([]);

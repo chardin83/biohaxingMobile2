@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
 
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { toLocalDateKey } from '@/utils/metricDateUtils';
 
 import { WeeklyTrainingCard } from '../metrics/WeeklyTrainingCard';
@@ -9,7 +9,7 @@ import { WeeklyTrainingCard } from '../metrics/WeeklyTrainingCard';
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { area: { cardio: 'red' } } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 let mockHistory: MetricEntry[] = [];
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: (metricId: string) => mockHistory.filter(entry => entry.metricId === metricId) }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: (metricId: string) => mockHistory.filter(entry => entry.metricId === metricId) }) }));
 beforeEach(() => { mockHistory = []; });
 jest.mock('../ThemedText', () => ({ ThemedText: ({ children }: any) => {
   const { Text } = require('react-native');

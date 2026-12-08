@@ -1,4 +1,4 @@
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { buildRecoveryTrend, calculateRecoveryScore, getRecoveryLevel } from '../recoveryStatus';
 

@@ -1,4 +1,4 @@
-import { syncAlcoholLifeStyle } from '@/app/context/storage/lifeStyle/alcoholLifeStyle';
+import { syncAlcoholLifeStyle } from '@/src/context/storage/lifeStyle/alcoholLifeStyle';
 import { getDrinkProduct } from '@/locales/drinkCatalog';
 import { getAlcoholPercent, withAlcoholPercent } from '@/utils/drinkAlcohol';
 

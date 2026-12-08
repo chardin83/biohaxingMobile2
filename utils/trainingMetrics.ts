@@ -1,5 +1,5 @@
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import type { DailyTrainingTracking, TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import type { DailyTrainingTracking, TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { VIGOROUS_MINUTE_WEIGHT } from '@/constants/TrainingIntensity';
 
 import { resolveTrainingEntryIntensity } from './trainingIntensity';

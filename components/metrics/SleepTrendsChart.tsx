@@ -4,8 +4,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { DeepSleepMetric } from '@/components/metrics/DeepSleepMetric';
 import { MetricTrendChart, type MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
 import { RemSleepMetric } from '@/components/metrics/RemSleepMetric';

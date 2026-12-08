@@ -6,8 +6,8 @@ import { t } from 'i18next';
 import React, { JSX, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { subscribeToChatClear } from '@/app/context/chatEvents';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { subscribeToChatClear } from '@/src/context/chatEvents';
+import { globalStyles } from '@/src/theme/globalStyles';
 import AIInfoPopup from '@/components/AllInfoPopup';
 import BackButton from '@/components/BackButton';
 import ChatMessageContent from '@/components/ChatMessageContent';
@@ -21,8 +21,8 @@ import { useGPTFunctionHandler } from '@/hooks/useGPTFunctionHandler';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { askGPT, buildSystemPrompt } from '@/services/gptServices';
 
-import { useStorage } from '../../context/StorageContext';
-import { type ChatMessage, createChatMessage, type Message } from '../../domain/Message';
+import { useStorage } from '../../../src/context/StorageContext';
+import { type ChatMessage, createChatMessage, type Message } from '../../../src/domain/Message';
 
 export default function ChatWithGPT4o(): JSX.Element {
   const premiumRef = useRef<PremiumBottomSheetRef>(null);

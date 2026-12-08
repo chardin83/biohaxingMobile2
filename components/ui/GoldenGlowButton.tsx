@@ -4,8 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { goldenGlowButtonFallback } from '@/app/theme/Colors';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { goldenGlowButtonFallback } from '@/src/theme/Colors';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 

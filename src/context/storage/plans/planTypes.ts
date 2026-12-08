@@ -1,5 +1,5 @@
-import { SupplementPlan } from '@/app/domain/SupplementPlan';
-import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
+import { SupplementPlan } from '@/src/domain/SupplementPlan';
+import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 import { PlanCategory } from '@/types/planCategory';
 import type { TrainingActivityFilter, TrainingIntensityFilter } from '@/types/training';
 

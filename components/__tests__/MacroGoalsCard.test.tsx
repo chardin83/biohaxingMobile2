@@ -1,16 +1,16 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 
 import MacroGoalsCard from '../journal/MacroGoalsCard';
 
 let mockProfile: UserProfile = {};
 const mockUpdate = jest.fn();
 const mockPush = jest.fn();
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ userProfile: mockProfile, updateUserProfile: mockUpdate }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ userProfile: mockProfile, updateUserProfile: mockUpdate }) }));
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/AppButton', () => ({ title, onPress }: { title: string; onPress: () => void }) => {

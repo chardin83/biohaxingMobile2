@@ -1,5 +1,5 @@
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims, getTrainingGoalCompletions } from '@/services/targetProgress/trainingCompletionXP';
 
 it('rewards two eligible runs in a week and includes imported training in the sync summary', () => {

@@ -1,5 +1,5 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
-import type { LifeStyleLog } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
+import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
 
 import { getTargetDates } from './dateRange';
 import type { HabitTargetDefinition } from './targetProgressTypes';

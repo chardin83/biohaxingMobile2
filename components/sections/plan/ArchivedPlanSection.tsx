@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { type ArchivedPlanTipEntry, type ArchivedSupplementPlanEntry } from '@/app/context/storage/plans/planTypes';
+import { type ArchivedPlanTipEntry, type ArchivedSupplementPlanEntry } from '@/src/context/storage/plans/planTypes';
 import { Collapsible } from '@/components/Collapsible';
 import PlanCategoryIcon, { getPlanCategoryIconColor, type PlanCategory } from '@/components/plan/PlanCategoryIcon';
 import { ThemedText } from '@/components/ThemedText';

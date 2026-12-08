@@ -5,7 +5,7 @@ import AreaRelevanceSection from '@/components/sections/details/AreaRelevanceSec
 import type { Tip } from '@/locales/tips';
 
 const mockClaimTipAreaXP = jest.fn();
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ viewedTips: [], claimTipAreaXP: mockClaimTipAreaXP }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ viewedTips: [], claimTipAreaXP: mockClaimTipAreaXP }) }));
 
 const mockPresent = jest.fn();
 const mockDismiss = jest.fn();
@@ -16,7 +16,7 @@ jest.mock('react-native-paper', () => ({ Icon: ({ source }: any) => {
   const mockReact = require('react');
   return mockReact.createElement(require('react-native').Text, null, source);
 } }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));

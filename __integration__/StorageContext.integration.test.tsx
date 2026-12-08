@@ -2,12 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { StorageProvider, useStorage } from '../app/context/StorageContext';
-import { SupplementPlan } from '../app/domain/SupplementPlan';
+import { StorageProvider, useStorage } from '../src/context/StorageContext';
+import { SupplementPlan } from '../src/domain/SupplementPlan';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useTheme: () => jest.requireActual('@/app/theme/AppTheme').MyLightTheme,
+  useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 
 // This is an integration test that uses real AsyncStorage and real context

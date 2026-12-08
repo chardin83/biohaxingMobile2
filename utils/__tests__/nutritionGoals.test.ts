@@ -4,7 +4,7 @@ import { useMacros } from '@/hooks/nutrition/useMacros';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useTheme: () => jest.requireActual('@/app/theme/AppTheme').MyLightTheme,
+  useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 
 let macros: ReturnType<typeof useMacros>;

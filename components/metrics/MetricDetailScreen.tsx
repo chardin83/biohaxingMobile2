@@ -7,7 +7,7 @@ import { type ImageStyle, Platform, StyleSheet, View, type ViewStyle } from 'rea
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
 import { ThemedText } from '@/components/ThemedText';
 import AIShortcut, { AI_SHORTCUT_HEIGHT } from '@/components/ui/AIShortcut';

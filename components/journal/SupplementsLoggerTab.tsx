@@ -3,9 +3,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { Supplement } from '@/app/domain/Supplement';
-import { SupplementTime } from '@/app/domain/SupplementTime';
+import { useStorage } from '@/src/context/StorageContext';
+import { Supplement } from '@/src/domain/Supplement';
+import { SupplementTime } from '@/src/domain/SupplementTime';
 import { useSupplementMap } from '@/locales/supplements';
 
 import PlanSupplementsPicker from '../PlanSupplementsPicker';

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { addNutritionEntryToTracking } from '@/app/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry, WeeklyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
+import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import { useNutritionLoggerData } from '@/hooks/nutrition/useNutritionLoggerData';
 import { useNutritionTipTargets } from '@/hooks/nutrition/useNutritionTipTargets';
@@ -19,7 +19,7 @@ const mockSetWeekly = jest.fn();
 let mockTracking: DailyNutritionTracking = {};
 let mockPlanTips = [{ tipId: 'sulfate' }];
 const mockSignals: WeeklyNutritionTracking = {};
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ addNutritionEntry: mockAddNutrition, addDrinkEntry: jest.fn(), setWeeklyNutritionTracking: mockSetWeekly, plans: { nutrition: mockPlanTips }, userProfile: { weightKg: 70 }, dailyNutritionTracking: mockTracking, weeklyNutritionTracking: mockSignals, dailyDrinkTracking: {}, takenDates: {} }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ addNutritionEntry: mockAddNutrition, addDrinkEntry: jest.fn(), setWeeklyNutritionTracking: mockSetWeekly, plans: { nutrition: mockPlanTips }, userProfile: { weightKg: 70 }, dailyNutritionTracking: mockTracking, weeklyNutritionTracking: mockSignals, dailyDrinkTracking: {}, takenDates: {} }) }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn().mockResolvedValue(undefined), ImpactFeedbackStyle: { Light: 'light' } }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const date = '2026-10-17';

@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import type { AppTheme } from '@/app/theme/AppTheme';
+import type { AppTheme } from '@/src/theme/AppTheme';
 import { ThemedText } from '@/components/ThemedText';
 
 import { CloseButton } from './CloseButton';

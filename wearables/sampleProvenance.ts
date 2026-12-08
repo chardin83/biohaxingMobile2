@@ -1,4 +1,4 @@
-import type { SampleProvenance, SourceRecord } from '@/app/context/storage/metrics/metricTypes';
+import type { SampleProvenance, SourceRecord } from '@/src/context/storage/metrics/metricTypes';
 
 const nonEmpty = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
 

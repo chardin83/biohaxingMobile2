@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { NutritionDistribution } from '@/app/context/storage/userProfile/userProfileTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import type { NutritionDistribution } from '@/src/context/storage/userProfile/userProfileTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import AppButton from '@/components/ui/AppButton';
 import SettingsCard from '@/components/ui/SettingsCard';
 import StepsContainer from '@/components/ui/StepsContainer';

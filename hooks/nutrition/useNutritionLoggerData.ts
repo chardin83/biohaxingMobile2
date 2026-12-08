@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getRecentMeals } from '@/app/context/storage/nutrition/nutritionStorage';
-import type { NutritionData, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { getRecentMeals } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { NutritionData, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import type { MicrobiomeSupportEntry } from '@/types/microbiome';
 import type { ConfidenceLevel } from '@/utils/analyzeNutrition';

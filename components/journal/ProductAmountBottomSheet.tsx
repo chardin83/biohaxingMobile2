@@ -4,7 +4,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, use
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
-import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { PREMIUM } from '@/constants/Premium';
 import { getDrinkImage, getDrinkProduct } from '@/locales/drinkCatalog';
 import { getFreePhotoAnalysesRemaining } from '@/services/nutrition/photoAnalysisQuota';

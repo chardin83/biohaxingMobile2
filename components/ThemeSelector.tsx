@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { getStoredPreferredTheme, setPreferredTheme } from '@/app/context/themeEvents';
+import { getStoredPreferredTheme, setPreferredTheme } from '@/src/context/themeEvents';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import RadioButton from '@/components/ui/inputs/RadioButton';

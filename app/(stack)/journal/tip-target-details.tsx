@@ -13,9 +13,9 @@ import {
   NutritionTrackingContribution,
   WeeklyNutritionValue,
   WeeklyTrackingItem,
-} from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
-import { Supplement } from '@/app/domain/Supplement';
+} from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { Supplement } from '@/src/domain/Supplement';
 import { Collapsible } from '@/components/Collapsible';
 import ProductAmountBottomSheet, { type ProductAmountBottomSheetRef } from '@/components/journal/ProductAmountBottomSheet';
 import { ThemedText } from '@/components/ThemedText';

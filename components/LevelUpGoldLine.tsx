@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { levelUpGoldLineColors } from '@/app/theme/Colors';
+import { levelUpGoldLineColors } from '@/src/theme/Colors';
 
 const glintWidth = 52;
 const glintDuration = 650;

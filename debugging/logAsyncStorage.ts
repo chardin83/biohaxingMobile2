@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { NutritionXpClaim } from '@/app/context/storage/xp/xpTyptes';
+import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
 import { getTargetDates } from '@/services/targetProgress/dateRange';
 import { toDateKey } from '@/utils/dateUtils';
 

@@ -3,8 +3,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { canEditMetric, getMetricOrigin, getMetricSyncKey, isImportedMetric } from '@/app/context/storage/metrics/metricProvenance';
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import { canEditMetric, getMetricOrigin, getMetricSyncKey, isImportedMetric } from '@/src/context/storage/metrics/metricProvenance';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
 import { SwipeableRow } from '@/components/ui/SwipeableRow';

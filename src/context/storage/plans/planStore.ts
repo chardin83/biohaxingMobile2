@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 
-import { SupplementPlan, SupplementPlanInput } from '@/app/domain/SupplementPlan';
-import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
+import { SupplementPlan, SupplementPlanInput } from '@/src/domain/SupplementPlan';
+import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 
 import { emitArchivedPlans, emitPlans } from './planEvents';
 import { getArchivedPlans, getPlans, saveArchivedPlans, savePlans } from './planStorage';

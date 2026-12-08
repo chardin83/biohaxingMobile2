@@ -4,9 +4,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import { TipProgressItem, TipTargetPeriod } from '@/app/context/storage/nutrition/nutritionTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { TipProgressItem, TipTargetPeriod } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { globalStyles } from '@/src/theme/globalStyles';
 import TipTarget from '@/components/TipTarget';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PremiumLink from '@/components/ui/PremiumLink';

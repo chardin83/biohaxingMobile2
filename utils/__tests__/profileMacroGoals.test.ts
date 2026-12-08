@@ -1,5 +1,5 @@
-import type { DailyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { DailyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';

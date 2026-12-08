@@ -1,10 +1,10 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { StorageProvider } from '@/app/context/StorageContext';
+import { StorageProvider } from '@/src/context/StorageContext';
 import { AllProviders } from '@/test-utils/Providers';
 
-import Areas from '../areas';
+import Areas from '../../../../app/(manage)/areas';
 
 // Mock external dependencies
 jest.mock('expo-router', () => ({

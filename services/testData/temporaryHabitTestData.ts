@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getPlans, savePlans } from '@/app/context/storage/plans/planStorage';
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import { getPlans, savePlans } from '@/src/context/storage/plans/planStorage';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 
 // TEMPORARY: remove this file and the StorageContext call after creating test data.
 const SEED_KEY = 'temporary-habit-test-data-v1';

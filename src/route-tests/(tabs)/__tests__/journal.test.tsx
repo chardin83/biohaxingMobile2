@@ -3,7 +3,7 @@ import React from 'react';
 
 import { AllProviders } from '@/test-utils/Providers';
 
-import Journal from '../journal';
+import Journal from '../../../../app/(tabs)/journal';
 
 export const addMarkForDateMock = jest.fn();
 

@@ -1,12 +1,12 @@
 import { render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { HRVMetric } from '../metrics/HRVMetric';
 
 let mockEntries: MetricEntry[] = [];
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({ getMetricHistory: (id: string) => mockEntries.filter(entry => entry.metricId === id) }),
 }));
 jest.mock('@/wearables/wearableProvider', () => ({

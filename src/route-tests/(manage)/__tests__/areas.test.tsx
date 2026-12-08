@@ -3,7 +3,7 @@ import React from 'react';
 
 import { AllProviders } from '@/test-utils/Providers';
 
-import Areas from '../areas';
+import Areas from '../../../../app/(manage)/areas';
 
 // Mock react-i18next
 jest.mock('i18next', () => ({

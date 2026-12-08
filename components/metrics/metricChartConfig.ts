@@ -2,7 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { type MetricId } from '@/locales/metrics';
 import type { GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
 import { buildGlycemicIndexCoverage } from '@/utils/glycemicIndexMetrics';

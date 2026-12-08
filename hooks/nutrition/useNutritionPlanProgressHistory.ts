@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';

@@ -1,12 +1,12 @@
 import { t } from 'i18next';
 import { useCallback } from 'react';
 
-import { useSession } from '@/app/context/SessionStorage';
-import { useStorage } from '@/app/context/StorageContext';
-import { type ChatMessage, createChatMessage } from '@/app/domain/Message';
-import { Supplement } from '@/app/domain/Supplement';
-import { SupplementPlan, SupplementPlanInput } from '@/app/domain/SupplementPlan';
-import { SupplementPlanEntry } from '@/app/domain/SupplementPlanEntry';
+import { useSession } from '@/src/context/SessionStorage';
+import { useStorage } from '@/src/context/StorageContext';
+import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
+import { Supplement } from '@/src/domain/Supplement';
+import { SupplementPlan, SupplementPlanInput } from '@/src/domain/SupplementPlan';
+import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 import { useSupplements } from '@/locales/supplements';
 
 export function useGPTFunctionHandler() {

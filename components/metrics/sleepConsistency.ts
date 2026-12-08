@@ -1,4 +1,4 @@
-import { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { SleepConsistencyStatus } from '@/types/metricStatuses';
 
 const MINUTES_PER_DAY = 1440;

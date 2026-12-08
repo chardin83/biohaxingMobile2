@@ -3,8 +3,8 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { fromDateKey, getAge, toDateKey } from '@/utils/dateUtils';
 
 import NumberStepper from './NumberStepper';

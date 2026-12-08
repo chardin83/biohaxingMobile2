@@ -1,4 +1,4 @@
-import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import { VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
 import type { BarcodeAnalysisContext, BarcodeEnrichmentInput, KnownBarcodeNutrition } from '@/types/nutrition/barcodeAnalysis';

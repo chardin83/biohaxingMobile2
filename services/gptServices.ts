@@ -2,12 +2,12 @@
 import debug from 'debug';
 import { t } from 'i18next';
 
-import { type ArchivedPlansByCategory, type PlanDraft, PlansByCategory } from '@/app/context/storage/plans/planTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { ReasonSummary } from '@/app/context/StorageContext';
-import { GPTResponse } from '@/app/domain/GPTResponse';
-import { Message } from '@/app/domain/Message';
-import i18n from '@/app/i18n';
+import { type ArchivedPlansByCategory, type PlanDraft, PlansByCategory } from '@/src/context/storage/plans/planTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { ReasonSummary } from '@/src/context/StorageContext';
+import { GPTResponse } from '@/src/domain/GPTResponse';
+import { Message } from '@/src/domain/Message';
+import i18n from '@/src/i18n';
 import { ENDPOINTS } from '@/config';
 import { AIPrompts } from '@/constants/AIPrompts';
 import { PREMIUM } from '@/constants/Premium';

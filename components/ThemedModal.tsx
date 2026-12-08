@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Modal, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { globalStyles } from '@/app/theme/globalStyles';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 
 import type { IconSymbolName } from './ui/icon-symbol-map';

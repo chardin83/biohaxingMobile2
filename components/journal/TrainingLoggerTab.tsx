@@ -3,9 +3,9 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { isIntenseTraining } from '@/app/context/storage/lifeStyle/trainingLifeStyle';
-import { isImportedTraining } from '@/app/context/storage/training/trainingImport';
-import { useStorage } from '@/app/context/StorageContext';
+import { isIntenseTraining } from '@/src/context/storage/lifeStyle/trainingLifeStyle';
+import { isImportedTraining } from '@/src/context/storage/training/trainingImport';
+import { useStorage } from '@/src/context/StorageContext';
 import { type TrainingActivityType, type TrainingIntensity } from '@/types/training';
 import { DEFAULT_TRAINING_ACTIVITY, TRAINING_ACTIVITY_OPTIONS } from '@/types/trainingActivityOptions';
 import { TRAINING_INTENSITY_OPTIONS } from '@/types/trainingIntensityOptions';

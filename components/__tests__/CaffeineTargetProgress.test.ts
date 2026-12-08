@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react-native';
 
-import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/app/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry } from '@/app/context/storage/nutrition/nutritionTypes';
-import type { NutritionXpClaim } from '@/app/context/storage/xp/xpTyptes';
+import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
 import { useNutritionPlanProgress } from '@/hooks/nutrition/useNutritionPlanProgress';
 import { useNutritionTipTargets } from '@/hooks/nutrition/useNutritionTipTargets';
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
@@ -16,7 +16,7 @@ const date = '2026-10-16';
 const tip = tips.find(item => item.id === 'coffee_polyphenols_longevity')!;
 let mockTracking: DailyNutritionTracking = {};
 let mockClaims: Record<string, NutritionXpClaim> = {};
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({
   plans: { nutrition: [{ tipId: 'coffee_polyphenols_longevity' }] }, userProfile: {},
   dailyNutritionTracking: mockTracking, weeklyNutritionTracking: {}, dailyHabitTracking: {}, dailyTrainingTracking: {}, takenDates: {},
   nutritionXpClaims: mockClaims,

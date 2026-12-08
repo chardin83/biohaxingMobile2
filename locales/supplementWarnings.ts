@@ -1,4 +1,4 @@
-import type { Supplement } from '@/app/domain/Supplement';
+import type { Supplement } from '@/src/domain/Supplement';
 
 type SupplementWarning = Readonly<{
   key: string;

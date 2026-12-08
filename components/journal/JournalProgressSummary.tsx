@@ -3,8 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { ProgressCategory } from '@/app/context/storage/app/seenProgressStorage';
-import { useStorage } from '@/app/context/StorageContext';
+import type { ProgressCategory } from '@/src/context/storage/app/seenProgressStorage';
+import { useStorage } from '@/src/context/StorageContext';
 import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
 import { CloseButton } from '@/components/ui/CloseButton';

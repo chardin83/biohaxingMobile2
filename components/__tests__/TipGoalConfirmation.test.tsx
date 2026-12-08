@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react-native';
 import React from 'react';
 import { AppState } from 'react-native';
 
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
 
@@ -27,9 +27,9 @@ const mockStorage = {
   },
   dailyHabitTracking: {} as Record<string, Record<string, { isFulfilled: boolean }>>,
 };
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => mockStorage }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => mockStorage }));
 jest.mock('@/hooks/useHabitTracking', () => ({ useHabitTracking: () => ({ logHabit: mockLog }) }));
-jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
+jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 

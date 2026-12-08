@@ -1,4 +1,4 @@
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import NutritionPersonalDetails from '@/components/NutritionPersonalDetails';
 import NutritionSettings from '@/components/NutritionSettings';
 

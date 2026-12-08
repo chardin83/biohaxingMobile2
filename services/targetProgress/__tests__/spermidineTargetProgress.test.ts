@@ -1,4 +1,4 @@
-import { addNutritionEntryToTracking } from '@/app/context/storage/nutrition/nutritionStorage';
+import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
 import { tips } from '@/locales/tips';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
 import { extractStructuredAnalysis } from '@/utils/analyzeNutrition';

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { saveSeenProgress } from '@/app/context/storage/app/seenProgressStorage';
+import { saveSeenProgress } from '@/src/context/storage/app/seenProgressStorage';
 
 const lastResetKey = 'development:lastSeenProgressReset';
 

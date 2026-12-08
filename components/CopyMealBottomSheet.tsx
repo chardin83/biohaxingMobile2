@@ -2,7 +2,7 @@ import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 
-import type { MealEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { MealEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 
 import { ThemedText } from './ThemedText';
 import { useBottomSheetDesign } from './ui/BottomSheetDesign';

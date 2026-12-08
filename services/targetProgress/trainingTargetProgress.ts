@@ -1,4 +1,4 @@
-import type { DailyTrainingTracking } from '@/app/context/storage/training/trainingTypes';
+import type { DailyTrainingTracking } from '@/src/context/storage/training/trainingTypes';
 import { resolveTrainingEntryIntensity } from '@/utils/trainingIntensity';
 import { getHighIntensityMinutes } from '@/utils/trainingMetrics';
 

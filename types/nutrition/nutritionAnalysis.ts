@@ -1,4 +1,4 @@
-import type { NutritionData } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { DetectedDrink } from '@/services/gptServices';
 import type { WeeklyTrackingSignals } from '@/utils/analyzeNutrition';
 

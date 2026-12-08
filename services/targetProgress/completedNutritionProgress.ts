@@ -1,7 +1,7 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
-import type { DailyNutritionTracking, TipTargetItem, WeeklyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
-import type { NutritionXpClaim } from '@/app/context/storage/xp/xpTyptes';
-import type { SupplementTime } from '@/app/domain/SupplementTime';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
+import type { DailyNutritionTracking, TipTargetItem, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
+import type { SupplementTime } from '@/src/domain/SupplementTime';
 import type { NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { stringChecksum } from '@/utils/stringChecksum';
 

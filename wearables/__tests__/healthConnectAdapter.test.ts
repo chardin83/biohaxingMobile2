@@ -9,7 +9,7 @@ jest.mock('react-native-health-connect', () => ({
   readRecords: jest.fn(),
   aggregateRecord: jest.fn(),
 }));
-jest.mock('@/app/context/storage/userProfile/userProfileStore', () => ({ getUserProfile: jest.fn() }));
+jest.mock('@/src/context/storage/userProfile/userProfileStore', () => ({ getUserProfile: jest.fn() }));
 
 describe('Health Connect HRV import', () => {
   it('reads subsequent pages and retains all sample timestamps', async () => {
@@ -68,7 +68,7 @@ it('reads all sleep pages and sums separate sessions for one day', async () => {
 });
 
 it('uses the activity source priority before summing workouts', async () => {
-  const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
+  const { getUserProfile } = require('@/src/context/storage/userProfile/userProfileStore');
   getUserProfile.mockResolvedValue({});
   jest.mocked(readRecords).mockResolvedValueOnce({ records: [] } as any);
   jest.mocked(readRecords).mockResolvedValueOnce({ records: [
@@ -80,7 +80,7 @@ it('uses the activity source priority before summing workouts', async () => {
 });
 
 it('imports steps even when reading exercise sessions is denied', async () => {
-  const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
+  const { getUserProfile } = require('@/src/context/storage/userProfile/userProfileStore');
   getUserProfile.mockResolvedValue({});
   const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   jest.mocked(readRecords).mockResolvedValueOnce({
@@ -97,7 +97,7 @@ it('imports steps even when reading exercise sessions is denied', async () => {
 });
 
 it('imports workout sessions from all pages with original source and activity type', async () => {
-  const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
+  const { getUserProfile } = require('@/src/context/storage/userProfile/userProfileStore');
   getUserProfile.mockResolvedValue({});
   jest.mocked(readRecords).mockResolvedValueOnce({ records: [] } as any);
   jest.mocked(readRecords).mockResolvedValueOnce({ records: [{ exerciseType: 56, startTime: '2026-10-20T10:00:00Z', endTime: '2026-10-20T11:00:00Z', metadata: { id: 'morning', dataOrigin: 'com.garmin.connect' } }], pageToken: 'workouts-next' } as any);
@@ -112,7 +112,7 @@ it('imports workout sessions from all pages with original source and activity ty
 });
 
 it('attaches measured intensity to the Health Connect workout', async () => {
-  const { getUserProfile } = require('@/app/context/storage/userProfile/userProfileStore');
+  const { getUserProfile } = require('@/src/context/storage/userProfile/userProfileStore');
   getUserProfile.mockResolvedValue({ maxHeartRate: 200 });
   const adapter = new HealthConnectAdapter();
   jest.mocked(readRecords).mockResolvedValueOnce({ records: [] } as any);

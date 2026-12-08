@@ -1,5 +1,5 @@
-import { addNutritionEntryToTracking, getRecentMeals } from '@/app/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, MealEntry } from '@/app/context/storage/nutrition/nutritionTypes';
+import { addNutritionEntryToTracking, getRecentMeals } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, MealEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 
 it('keeps ingredients for the same 20 meals shown in the copy list', () => {
   let tracking: DailyNutritionTracking = {};

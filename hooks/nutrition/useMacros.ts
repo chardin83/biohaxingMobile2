@@ -1,8 +1,8 @@
 import { useTheme } from '@react-navigation/native';
 import { useMemo } from 'react';
 
-import type { NutritionDistribution, UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
-import { Colors } from '@/app/theme/Colors';
+import type { NutritionDistribution, UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { Colors } from '@/src/theme/Colors';
 import { fromDateKey, getAge } from '@/utils/dateUtils';
 
 export function useMacros() {

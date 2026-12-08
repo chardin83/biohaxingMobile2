@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getPlans, savePlans } from '@/app/context/storage/plans/planStorage';
-import { EMPTY_PLANS } from '@/app/context/storage/plans/planTypes';
+import { getPlans, savePlans } from '@/src/context/storage/plans/planStorage';
+import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { createHabitTestPlans, seedHabitTestDataOnce } from '@/services/testData/temporaryHabitTestData';
 
@@ -9,7 +9,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
   default: { getItem: jest.fn(), setItem: jest.fn() },
 }));
-jest.mock('@/app/context/storage/plans/planStorage', () => ({ getPlans: jest.fn(), savePlans: jest.fn() }));
+jest.mock('@/src/context/storage/plans/planStorage', () => ({ getPlans: jest.fn(), savePlans: jest.fn() }));
 
 it('creates valid habits with distinct local start dates in the last two months', () => {
   const today = new Date(2026, 9, 8, 9);

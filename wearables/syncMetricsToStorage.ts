@@ -1,10 +1,10 @@
-import type { SyncedExerciseBeforeSleep } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
-import { isDeletedSyncedMetric, type MetricDeletionRange } from '@/app/context/storage/metrics/deletedMetricStorage';
-import { getAllMetricEntries } from '@/app/context/storage/metrics/metricStorage';
-import { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import { loadDeletedTrainingKeys, workoutToTrainingEntry } from '@/app/context/storage/training/trainingImport';
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
-import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
+import type { SyncedExerciseBeforeSleep } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import { isDeletedSyncedMetric, type MetricDeletionRange } from '@/src/context/storage/metrics/deletedMetricStorage';
+import { getAllMetricEntries } from '@/src/context/storage/metrics/metricStorage';
+import { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import { loadDeletedTrainingKeys, workoutToTrainingEntry } from '@/src/context/storage/training/trainingImport';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
+import { getUserProfile } from '@/src/context/storage/userProfile/userProfileStore';
 import { toDateKey } from '@/utils/dateUtils';
 import { isExerciseWithinFourHoursOfBedtime } from '@/utils/sleepTimeUtils';
 

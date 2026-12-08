@@ -1,4 +1,4 @@
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import type { ProfileSharing } from '@/types/aiSharing';
 import { fromDateKey, getAge } from '@/utils/dateUtils';
 

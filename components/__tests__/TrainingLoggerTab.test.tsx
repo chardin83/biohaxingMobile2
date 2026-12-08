@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import type { DailyTrainingTracking } from '@/app/context/storage/training/trainingTypes';
+import type { DailyTrainingTracking } from '@/src/context/storage/training/trainingTypes';
 
 import { TrainingLoggerTab } from '../journal/TrainingLoggerTab';
 
@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({
     dailyTrainingTracking: mockTracking,
     addTrainingEntry: mockAdd,

@@ -3,7 +3,7 @@ import { useTheme } from '@react-navigation/native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { type MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import { type MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { ThemedText } from '@/components/ThemedText';
 import { MetricId, metrics } from '@/locales/metrics';
 import { translateMetricUnit } from '@/utils/translateMetricUnit';

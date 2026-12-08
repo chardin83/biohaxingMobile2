@@ -3,7 +3,7 @@ import { t } from 'i18next';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import AppCard from '@/components/ui/AppCard';
 import { Area, areas } from '@/locales/areas';
 

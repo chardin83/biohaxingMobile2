@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { loadSeenProgress, saveSeenProgress } from '@/app/context/storage/app/seenProgressStorage';
+import { loadSeenProgress, saveSeenProgress } from '@/src/context/storage/app/seenProgressStorage';
 
 import { resetSeenProgress } from '../resetSeenProgress';
 

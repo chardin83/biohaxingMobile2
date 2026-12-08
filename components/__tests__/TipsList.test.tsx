@@ -9,7 +9,7 @@ const mockPush = jest.fn();
 const mockStorage = { myLevel: 3, viewedTips: [] as any[], nutritionXpClaims: {} };
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => mockStorage }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => mockStorage }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, options?: any) => `${key}${options ? ':' + (options.level ?? options.count) : ''}` }),
 }));

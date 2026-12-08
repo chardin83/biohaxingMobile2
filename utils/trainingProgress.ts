@@ -1,4 +1,4 @@
-import { type TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import { type TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { type TrainingActivityFilter, type TrainingIntensity, type TrainingIntensityFilter } from '@/types/training';
 
 const TRAINING_INTENSITY_RANK: Record<TrainingIntensity, number> = {

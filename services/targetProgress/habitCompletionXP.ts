@@ -1,6 +1,6 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
-import type { NutritionXpClaim } from '@/app/context/storage/xp/xpTyptes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
 import { XP_FOR_NUTRITION_TIP_DAILY_COMPLETION, XP_FOR_NUTRITION_TIP_WEEKLY_COMPLETION } from '@/constants/XP';
 import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';

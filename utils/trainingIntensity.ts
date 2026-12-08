@@ -1,4 +1,4 @@
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import type { TrainingIntensityInterval } from '@/types/training';
 
 type HeartRatePoint = { time: number; value: number };

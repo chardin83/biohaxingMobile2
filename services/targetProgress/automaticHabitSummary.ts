@@ -1,4 +1,4 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
 
 export function getAutomaticHabitGoalKeys(tracking: DailyHabitTracking): Set<string> {
   const fulfilled = new Set<string>();

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Supplement } from '@/app/domain/Supplement';
+import { Supplement } from '@/src/domain/Supplement';
 import SupplementDropdown from '@/components/SupplementsDropdown';
 import { SupplementWarnings } from '@/components/SupplementWarnings';
 import { ThemedText } from '@/components/ThemedText';

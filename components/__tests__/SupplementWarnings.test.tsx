@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native';
 import React from 'react';
 
-import type { Supplement } from '@/app/domain/Supplement';
+import type { Supplement } from '@/src/domain/Supplement';
 import { getSupplementWarningKeys } from '@/locales/supplementWarnings';
 
 import { SupplementWarnings } from '../SupplementWarnings';

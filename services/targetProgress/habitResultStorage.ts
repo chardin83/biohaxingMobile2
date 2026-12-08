@@ -1,7 +1,7 @@
-import type { DailyHabitTracking, HabitEntry } from '@/app/context/storage/habits/habitTypes';
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { DailyHabitTracking, HabitEntry } from '@/src/context/storage/habits/habitTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';
 

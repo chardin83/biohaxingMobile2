@@ -4,9 +4,9 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
-import { canEditMetric, getMetricSyncKey } from '@/app/context/storage/metrics/metricProvenance';
-import { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { canEditMetric, getMetricSyncKey } from '@/src/context/storage/metrics/metricProvenance';
+import { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { RegisterMetricBottomSheet } from '@/components/RegisterMetricBottomSheet';
 import { MetricId, metrics, tipMetricLinks } from '@/locales/metrics';
 

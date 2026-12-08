@@ -11,9 +11,9 @@ const mockStorage = {
 const mockTranslate = jest.fn((key: string, options?: any) => `${key}${options ? ':' + (options.level ?? options.count) : ''}`);
 const mockPush = jest.fn();
 const mockParams: { planCategories?: string; targetPeriods?: string; goalIntro?: string; fromPlan?: string; inPlan?: string; filterRequestId?: string } = {};
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => mockStorage }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => mockStorage }));
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) }, useLocalSearchParams: () => mockParams }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light, dark: false }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: mockTranslate }),
 }));

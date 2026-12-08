@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 
-import { canEditMetric, getMetricSyncKey } from '@/app/context/storage/metrics/metricProvenance';
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { canEditMetric, getMetricSyncKey } from '@/src/context/storage/metrics/metricProvenance';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { RegisterMetricBottomSheet } from '@/components/RegisterMetricBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
 import { useBottomSheetDesign } from '@/components/ui/BottomSheetDesign';

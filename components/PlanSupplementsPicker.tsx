@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Supplement } from '@/app/domain/Supplement';
+import { Supplement } from '@/src/domain/Supplement';
 
 import { ThemedText } from './ThemedText';
 import AppButton from './ui/AppButton';

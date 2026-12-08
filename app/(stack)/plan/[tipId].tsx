@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import type { ImageSourcePropType } from 'react-native';
 import { Image, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { TipTargetProgress } from '@/app/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/app/context/StorageContext';
+import { TipTargetProgress } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import PlanCategoryIcon, { type PlanCategory } from '@/components/plan/PlanCategoryIcon';
 import { MetricsBottomSheet } from '@/components/sections/metrics/MetricsBottomSheet';
 import { NutritionPlanDetailsSection } from '@/components/sections/plan/NutritionPlanDetailsSection';

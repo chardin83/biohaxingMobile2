@@ -1,14 +1,14 @@
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { StorageProvider, useStorage } from '../app/context/StorageContext';
-import { Message } from '../app/domain/Message';
-import { SupplementPlan } from '../app/domain/SupplementPlan';
+import { StorageProvider, useStorage } from '../src/context/StorageContext';
+import { Message } from '../src/domain/Message';
+import { SupplementPlan } from '../src/domain/SupplementPlan';
 import { askGPT, buildSystemPrompt } from '../services/gptServices';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useTheme: () => jest.requireActual('@/app/theme/AppTheme').MyLightTheme,
+  useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 
 // Mock fetch for testing service integration

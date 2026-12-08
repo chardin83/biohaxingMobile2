@@ -12,7 +12,7 @@ let mockPersonalConsent = false;
 const mockClose = jest.fn();
 const mockConfirm = jest.fn();
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { primary: 'turquoise' } }) }));
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({
     hasVisitedChat: mockVisitedChat,
     setHasVisitedChat: mockMarkVisited,
@@ -21,7 +21,7 @@ jest.mock('@/app/context/StorageContext', () => ({
     profileSharing: { age: mockPersonalConsent },
   }),
 }));
-jest.mock('@/app/context/SessionStorage', () => ({ useSession: () => ({ forceOpenPopup: mockForceOpenPopup, setForceOpenPopup: jest.fn() }) }));
+jest.mock('@/src/context/SessionStorage', () => ({ useSession: () => ({ forceOpenPopup: mockForceOpenPopup, setForceOpenPopup: jest.fn() }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/AISharingControls', () => ({ showRequiredErrors, onRequiredFieldLayout }: any) => {
   const { useEffect } = require('react');

@@ -1,4 +1,4 @@
-import { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
+import { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 export function toLocalDateKey(value: Date) {
   const year = value.getFullYear();

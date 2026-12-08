@@ -1,5 +1,5 @@
-import type { LifeStyleLog } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { storeLifeStyleHabitResults } from '@/services/targetProgress/lifeStyleHabitResults';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';

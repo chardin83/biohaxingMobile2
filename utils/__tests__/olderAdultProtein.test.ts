@@ -1,4 +1,4 @@
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { getTipProteinGoal, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';

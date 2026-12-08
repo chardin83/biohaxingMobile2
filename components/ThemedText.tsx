@@ -1,7 +1,7 @@
 import { useTheme } from '@react-navigation/native';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { AppTheme } from '@/app/theme/AppTheme';
+import { AppTheme } from '@/src/theme/AppTheme';
 
 export type ThemedTextVariant =
   | 'default'

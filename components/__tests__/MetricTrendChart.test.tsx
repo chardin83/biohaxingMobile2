@@ -3,7 +3,7 @@ import React from 'react';
 
 import { MetricTrendChart, type MetricTrendOption } from '../metrics/MetricTrendChart';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light, dark: false }) }));
+jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
 jest.mock('@gorhom/bottom-sheet', () => {
   const mockReact = require('react');
   const { View } = require('react-native');
@@ -29,7 +29,7 @@ jest.mock('react-i18next', () => ({
 }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/AppButton', () => () => null);
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({ lifeStyleLog: {
     [new Date().toISOString().slice(0, 10)]: {
       dimmedLights: { value: true }, calmActivity: { value: false }, reducedScreens: { value: true },

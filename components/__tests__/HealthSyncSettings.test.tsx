@@ -11,7 +11,7 @@ const mockMarkConnected = jest.fn().mockResolvedValue(undefined);
 const mockSetSync = jest.fn();
 const mockSetAdapter = jest.fn().mockResolvedValue(undefined);
 const mockGetStatus = jest.fn().mockResolvedValue({ state: 'connected', source: 'healthkit' });
-jest.mock('@/app/context/StorageContext', () => ({
+jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({ healthSyncEnabled: false, setHealthSyncEnabled: mockSetSync,
     hasConnectedAppleHealth: mockConnected, markAppleHealthConnected: mockMarkConnected, hideHealthSyncPrompt: mockHidden, setHideHealthSyncPrompt: mockSave }),
 }));

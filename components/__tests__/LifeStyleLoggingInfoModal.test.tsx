@@ -8,7 +8,7 @@ const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ userProfile: { bedtime: '23:00' } }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ userProfile: { bedtime: '23:00' } }) }));
 jest.mock('@/components/ThemedModal', () => {
   const { View, Text, Pressable } = require('react-native');
   return { ThemedModal: ({ visible, title, children, onSave, okLabel, iconName }: any) => visible ? (

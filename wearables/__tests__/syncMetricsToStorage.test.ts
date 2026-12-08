@@ -1,10 +1,10 @@
-import { rememberDeletedMetric } from '@/app/context/storage/metrics/deletedMetricStorage';
-import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
+import { rememberDeletedMetric } from '@/src/context/storage/metrics/deletedMetricStorage';
+import { getUserProfile } from '@/src/context/storage/userProfile/userProfileStore';
 
 import { syncWearableMetricsToStorage } from '../syncMetricsToStorage';
 import { type HRVSummary, type WearableAdapter } from '../types';
 
-jest.mock('@/app/context/storage/userProfile/userProfileStore', () => ({
+jest.mock('@/src/context/storage/userProfile/userProfileStore', () => ({
   getUserProfile: jest.fn(),
 }));
 

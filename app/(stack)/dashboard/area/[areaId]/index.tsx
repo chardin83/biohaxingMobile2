@@ -1,7 +1,7 @@
 import { useTheme } from '@react-navigation/native';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 import Container from '@/components/ui/Container';
 
 import CardioOverview from './cardioOverview';

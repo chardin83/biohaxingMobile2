@@ -1,5 +1,5 @@
-import type { DrinkEntry } from '@/app/context/storage/drinks/drinkTypes';
-import { syncAlcoholLifeStyle } from '@/app/context/storage/lifeStyle/alcoholLifeStyle';
+import type { DrinkEntry } from '@/src/context/storage/drinks/drinkTypes';
+import { syncAlcoholLifeStyle } from '@/src/context/storage/lifeStyle/alcoholLifeStyle';
 
 const date = '2026-10-16';
 const drinkAt = (hours: number, minutes = 0, type: DrinkEntry['type'] = 'red_wine'): DrinkEntry => ({

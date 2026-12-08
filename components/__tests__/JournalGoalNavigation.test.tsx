@@ -11,8 +11,8 @@ const mockTarget = {};
 let mockIsFocused = true;
 let mockNextFrame: (() => void) | undefined;
 jest.mock('expo-router', () => ({ useLocalSearchParams: () => mockParams, useRouter: () => ({ setParams: jest.fn() }) }));
-jest.mock('@react-navigation/native', () => ({ useIsFocused: () => mockIsFocused, useTheme: () => ({ colors: jest.requireActual('@/app/theme/Colors').Colors.light }) }));
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ markProgressSeen: mockMarkProgressSeen }) }));
+jest.mock('@react-navigation/native', () => ({ useIsFocused: () => mockIsFocused, useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ markProgressSeen: mockMarkProgressSeen }) }));
 jest.mock('../JournalComponent', () => {
   const mockReact = require('react');
   const { Text, TouchableOpacity } = require('react-native');

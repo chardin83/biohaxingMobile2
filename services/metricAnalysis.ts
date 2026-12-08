@@ -1,5 +1,5 @@
-import type { Message } from '@/app/domain/Message';
-import i18n from '@/app/i18n';
+import type { Message } from '@/src/domain/Message';
+import i18n from '@/src/i18n';
 import type { MetricChartConfig } from '@/components/metrics/metricChartConfig';
 import { PREMIUM } from '@/constants/Premium';
 import { type AnswerWithFollowUps, parseAnswerWithFollowUps } from '@/services/answerWithFollowUps';

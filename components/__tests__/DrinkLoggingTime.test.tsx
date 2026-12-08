@@ -8,7 +8,7 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 
 const mockAddNutrition = jest.fn().mockReturnValue({ id: 'nutrition-coffee' });
 const mockAddDrink = jest.fn();
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ addNutritionEntry: mockAddNutrition, addDrinkEntry: mockAddDrink }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ addNutritionEntry: mockAddNutrition, addDrinkEntry: mockAddDrink }) }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn().mockResolvedValue(undefined), ImpactFeedbackStyle: { Light: 'light' } }));
 
 beforeEach(() => jest.clearAllMocks());

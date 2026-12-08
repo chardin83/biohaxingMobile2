@@ -1,4 +1,4 @@
-import type { DailyHabitTracking, HabitEntry } from '@/app/context/storage/habits/habitTypes';
+import type { DailyHabitTracking, HabitEntry } from '@/src/context/storage/habits/habitTypes';
 import { countNewAutomaticHabitGoals, getAutomaticHabitGoalKeys, getNewAutomaticHabitGoalsByDay } from '@/services/targetProgress/automaticHabitSummary';
 
 const automatic = (fulfilled: boolean): HabitEntry => ({ value: fulfilled ? 1 : 0, isFulfilled: fulfilled, sourceRevision: 'sleep-record' });

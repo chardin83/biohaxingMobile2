@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 
-import { useStorage } from '@/app/context/StorageContext';
-import { Supplement } from '@/app/domain/Supplement';
-import { globalStyles } from '@/app/theme/globalStyles';
+import { useStorage } from '@/src/context/StorageContext';
+import { Supplement } from '@/src/domain/Supplement';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { InputLabel } from '@/components/ui/inputs/InputLabel';
 import { useSupplements } from '@/locales/supplements';

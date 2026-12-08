@@ -7,9 +7,9 @@ import {
   getLifeStyleLoggingInfoHidden,
   hideLifeStyleLoggingInfo,
   type LifeStyleLoggingInfoKind,
-} from '@/app/context/storage/app/appStorage';
-import { useStorage } from '@/app/context/StorageContext';
-import { lifeStyleChartColors } from '@/app/theme/Colors';
+} from '@/src/context/storage/app/appStorage';
+import { useStorage } from '@/src/context/StorageContext';
+import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { ThemedModal } from '@/components/ThemedModal';
 import { ThemedText } from '@/components/ThemedText';
 import DiscreetButton from '@/components/ui/DiscreetButton';

@@ -1,4 +1,4 @@
-import i18n from '@/app/i18n';
+import i18n from '@/src/i18n';
 import { isMineralTargetTag, MINERAL_DISPLAY_UNITS } from '@/constants/minerals';
 import { isVitaminTargetTag, VITAMIN_DISPLAY_UNITS } from '@/constants/vitamins';
 

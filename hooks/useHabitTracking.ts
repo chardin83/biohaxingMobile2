@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { getHabitTrackedDates, isHabitSlotCompleted, logHabitTarget } from '@/services/targetProgress/habitTrackingService';
 
 export const useHabitTracking = () => {

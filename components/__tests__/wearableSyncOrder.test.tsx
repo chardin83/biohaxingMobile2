@@ -1,14 +1,14 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { useWearableStorageSync } from '@/hooks/useWearableStorageSync';
 import { syncWearableMetricsToStorage } from '@/wearables/syncMetricsToStorage';
 import type { WearableAdapter } from '@/wearables/types';
 import { useWearable, WearableProvider } from '@/wearables/wearableProvider';
 import { WearableStorageSync } from '@/wearables/WearableStorageSync';
 
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: jest.fn() }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: jest.fn() }));
 jest.mock('@/wearables/syncMetricsToStorage', () => ({
   ...jest.requireActual('@/wearables/syncMetricsToStorage'),
   syncWearableMetricsToStorage: jest.fn(),

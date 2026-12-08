@@ -9,7 +9,7 @@ import { ThemedText } from '../ThemedText';
   const renderWithProviders = (ui: React.ReactElement) =>
     render(ui, { wrapper: AllProviders });
 
-  jest.mock('@/app/context/StorageContext', () => ({
+  jest.mock('@/src/context/StorageContext', () => ({
   StorageProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 

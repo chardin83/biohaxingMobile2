@@ -1,11 +1,11 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
 import type {
   DailyNutritionSummary,
   DailyNutritionTracking,
   NutritionEntry,
   WeeklyNutritionTracking,
-} from '@/app/context/storage/nutrition/nutritionTypes';
-import type { SupplementTime } from '@/app/domain/SupplementTime';
+} from '@/src/context/storage/nutrition/nutritionTypes';
+import type { SupplementTime } from '@/src/domain/SupplementTime';
 import type { NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
 import { normalizeGlycemicIndex } from '@/utils/glycemicIndex';
 

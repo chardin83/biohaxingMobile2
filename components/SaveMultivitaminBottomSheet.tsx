@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { type Supplement } from '@/app/domain/Supplement';
+import { type Supplement } from '@/src/domain/Supplement';
 
 import SupplementForm from './SupplementForm';
 import SupplementItem from './SupplementItem';

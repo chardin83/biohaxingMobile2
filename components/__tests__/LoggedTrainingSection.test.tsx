@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 
 import { LoggedTrainingSection } from '../LoggedTrainingSection';
 

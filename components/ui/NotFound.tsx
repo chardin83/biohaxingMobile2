@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet,Text } from 'react-native';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 
 import Container from './Container';
 

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
 import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from '@/components/metrics/LifeStyleFactorBottomSheet';
 import { ThemedText } from '@/components/ThemedText';

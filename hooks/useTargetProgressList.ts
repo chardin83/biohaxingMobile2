@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 import type { TargetDefinition, TargetProgress } from '@/services/targetProgress/targetProgressTypes';
 

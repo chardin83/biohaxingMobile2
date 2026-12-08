@@ -1,6 +1,6 @@
-import type { DailyHabitTracking } from '@/app/context/storage/habits/habitTypes';
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
+import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { prepareManualHabitResult, storeAutomaticSleepResults } from '@/services/targetProgress/habitResultStorage';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 

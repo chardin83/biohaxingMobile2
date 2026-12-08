@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Supplement } from '@/app/domain/Supplement';
+import { Supplement } from '@/src/domain/Supplement';
 
 export function useSupplements(): Supplement[] {
   const { t } = useTranslation('supplements');

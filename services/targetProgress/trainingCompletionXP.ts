@@ -1,7 +1,7 @@
-import type { PlanTipEntry } from '@/app/context/storage/plans/planTypes';
-import { isImportedTraining } from '@/app/context/storage/training/trainingImport';
-import type { DailyTrainingTracking } from '@/app/context/storage/training/trainingTypes';
-import type { NutritionXpClaim } from '@/app/context/storage/xp/xpTyptes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import { isImportedTraining } from '@/src/context/storage/training/trainingImport';
+import type { DailyTrainingTracking } from '@/src/context/storage/training/trainingTypes';
+import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
 import { XP_FOR_NUTRITION_TIP_DAILY_COMPLETION, XP_FOR_NUTRITION_TIP_WEEKLY_COMPLETION } from '@/constants/XP';
 import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';

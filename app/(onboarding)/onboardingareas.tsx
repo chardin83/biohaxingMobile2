@@ -14,7 +14,7 @@ import AppButton from '@/components/ui/AppButton';
 import Container from '@/components/ui/Container';
 import Notice from '@/components/ui/Notice';
 
-import { useStorage } from '../context/StorageContext';
+import { useStorage } from '../../src/context/StorageContext';
 
 export default function OnboardingAreas() {
   const { t } = useTranslation();

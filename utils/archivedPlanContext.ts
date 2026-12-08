@@ -1,4 +1,4 @@
-import type { ArchivedPlansByCategory } from '@/app/context/storage/plans/planTypes';
+import type { ArchivedPlansByCategory } from '@/src/context/storage/plans/planTypes';
 
 // The AI only needs to know what was tried and when, not private comments.
 export function getArchivedPlanContext(plans: ArchivedPlansByCategory) {

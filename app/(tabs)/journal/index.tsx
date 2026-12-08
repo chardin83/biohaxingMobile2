@@ -4,8 +4,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
-import type { ProgressCategory } from '@/app/context/storage/app/seenProgressStorage';
-import { useStorage } from '@/app/context/StorageContext';
+import type { ProgressCategory } from '@/src/context/storage/app/seenProgressStorage';
+import { useStorage } from '@/src/context/StorageContext';
 import DayEdit, { type DayEditTab } from '@/components/journal/DayEdit';
 import { JournalGoalFocusContext } from '@/components/journal/JournalGoalAnchor';
 import { JournalHeaderActionContext } from '@/components/journal/JournalHeaderAction';

@@ -5,9 +5,9 @@ import { ActivityIndicator, LayoutChangeEvent, Pressable, StyleSheet, View } fro
 import { Menu } from 'react-native-paper';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import type { LifeStyleDay } from '@/app/context/storage/lifeStyle/lifeStyleTypes';
-import { useStorage } from '@/app/context/StorageContext';
-import { lifeStyleChartColors } from '@/app/theme/Colors';
+import type { LifeStyleDay } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';

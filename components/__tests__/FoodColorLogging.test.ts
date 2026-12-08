@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import type { NutritionTrackingContribution, WeeklyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { NutritionTrackingContribution, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { useCatalogTracking } from '@/hooks/nutrition/useCatalogTracking';
 import { useSaveNutritionProduct } from '@/hooks/nutrition/useSaveNutritionProduct';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
@@ -11,7 +11,7 @@ let mockWeekly: WeeklyNutritionTracking = {};
 let mockPlanTips = [{ tipId: 'eat_colorful_veggies' }];
 const mockSetWeekly = jest.fn((update: (previous: WeeklyNutritionTracking) => WeeklyNutritionTracking) => { mockWeekly = update(mockWeekly); });
 beforeEach(() => { mockWeekly = {}; mockPlanTips = [{ tipId: 'eat_colorful_veggies' }]; jest.clearAllMocks(); });
-jest.mock('@/app/context/StorageContext', () => ({ useStorage: () => ({ addNutritionEntry: mockAddNutrition, addDrinkEntry: jest.fn(), setWeeklyNutritionTracking: mockSetWeekly, plans: { nutrition: mockPlanTips } }) }));
+jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ addNutritionEntry: mockAddNutrition, addDrinkEntry: jest.fn(), setWeeklyNutritionTracking: mockSetWeekly, plans: { nutrition: mockPlanTips } }) }));
 jest.mock('expo-haptics', () => ({ impactAsync: jest.fn().mockResolvedValue(undefined), ImpactFeedbackStyle: { Light: 'light' } }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => (key.endsWith('.orange') ? 'orange' : key) }) }));
 

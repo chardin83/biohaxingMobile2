@@ -1,4 +1,4 @@
-import type { DailyHabitTracking, HabitEntry } from '@/app/context/storage/habits/habitTypes';
+import type { DailyHabitTracking, HabitEntry } from '@/src/context/storage/habits/habitTypes';
 
 export const logHabitTarget = ({ existing, value, slot }: { existing?: HabitEntry; value: number; slot?: string }): HabitEntry => {
   const current = existing ?? {

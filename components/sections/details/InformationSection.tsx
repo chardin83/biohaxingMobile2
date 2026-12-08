@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, useWindowDimensions,View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import AppBox from '@/components/ui/AppBox';
 import ReadConfirmation from '@/components/ui/ReadConfirmation';
 import ReferencedText from '@/components/ui/ReferencedText';

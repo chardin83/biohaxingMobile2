@@ -9,7 +9,7 @@ import {
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
 
-import { getUserProfile } from '@/app/context/storage/userProfile/userProfileStore';
+import { getUserProfile } from '@/src/context/storage/userProfile/userProfileStore';
 import { HIGH_INTENSITY_HEART_RATE_FRACTION, MODERATE_HEART_RATE_FRACTION, VIGOROUS_HEART_RATE_FRACTION } from '@/constants/TrainingIntensity';
 import { calculateWorkoutAverageHeartRate, calculateWorkoutIntensity } from '@/utils/trainingIntensity';
 

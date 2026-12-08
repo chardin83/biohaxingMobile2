@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { useStorage } from '@/app/context/StorageContext';
+import { useStorage } from '@/src/context/StorageContext';
 import AppButton from '@/components/ui/AppButton';
 import { Checkbox } from '@/components/ui/inputs/Checkbox';
 import ThemedSwitch from '@/components/ui/inputs/ThemedSwitch';

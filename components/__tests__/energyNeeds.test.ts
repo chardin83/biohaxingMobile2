@@ -1,4 +1,4 @@
-import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { calculateEnergyNeeds } from '@/utils/energyNeeds';
 
 const today = new Date(2026, 9, 3);

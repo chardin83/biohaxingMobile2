@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet,Text, View } from 'react-native';
 
-import { Colors } from '@/app/theme/Colors';
+import { Colors } from '@/src/theme/Colors';
 
 export const Loading = () => (
   <View style={styles.bg}>

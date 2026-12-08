@@ -1,5 +1,5 @@
-import type { MetricEntry } from '@/app/context/storage/metrics/metricTypes';
-import type { DailyNutritionTracking } from '@/app/context/storage/nutrition/nutritionTypes';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
+import type { DailyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 
 import { getGlycemicIndexSummary, getWeightedGlycemicIndex } from './glycemicIndex';
 

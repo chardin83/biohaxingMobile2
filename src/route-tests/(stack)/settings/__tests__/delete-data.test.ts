@@ -1,4 +1,4 @@
-import { pruneCustomSupplementReferences } from '../delete-data';
+import { pruneCustomSupplementReferences } from '../../../../../app/(stack)/settings/delete-data';
 
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: () => null }));
 

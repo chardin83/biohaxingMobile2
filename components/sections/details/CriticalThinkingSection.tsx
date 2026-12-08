@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { type ChatMessage, createChatMessage } from '@/app/domain/Message';
+import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 import { ThemedText } from '@/components/ThemedText';
 import AIConversation from '@/components/ui/AIConversation';
 import type { ContainerScrollRef } from '@/components/ui/Container';

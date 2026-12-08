@@ -3,8 +3,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { isImportedTraining } from '@/app/context/storage/training/trainingImport';
-import type { TrainingLogEntry } from '@/app/context/storage/training/trainingTypes';
+import { isImportedTraining } from '@/src/context/storage/training/trainingImport';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { TRAINING_ACTIVITY_LABEL_KEYS, TRAINING_ACTIVITY_OPTIONS } from '@/types/trainingActivityOptions';
 import { TRAINING_INTENSITY_LABEL_KEYS } from '@/types/trainingIntensityOptions';
 import { toLocalDateKey } from '@/utils/metricDateUtils';
