@@ -19,9 +19,9 @@ import { ThemedText } from '../ThemedText';
 import AppButton from '../ui/AppButton';
 import { Card } from '../ui/Card';
 import DiscreetButton from '../ui/DiscreetButton';
-import { IconSymbol } from '../ui/IconSymbol';
 import OptionSelector from '../ui/inputs/OptionSelector';
 import JournalGoalAnchor from './JournalGoalAnchor';
+import JournalTipCheck from './JournalTipCheck';
 import MissedDayGoalInfo from './MissedDayGoalInfo';
 import ProgressButton from './ProgressButton';
 import { RegisterHabitValueBottomSheet } from './RegisterHabitValueBottomSheet';
@@ -410,7 +410,7 @@ export default function OtherLoggerTab({
 
           {item.isFulfilled && (
             <Pressable accessibilityRole="button" accessibilityLabel={t('journal:otherTips.showCompletionButtons')} onPress={() => toggleExpanded(item.tipId)}>
-              <IconSymbol name="checkCircle" size={34} color={colors.xp} />
+              <JournalTipCheck size={34} circleColor={colors.xp} />
             </Pressable>
           )}
         </View>

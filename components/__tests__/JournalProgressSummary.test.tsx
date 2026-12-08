@@ -45,7 +45,9 @@ it('marks the dashboard landing date once and keeps the intro until another date
   const props = { active: true, journalFocused: true, onSelectDate: jest.fn(), onSelectGoal: jest.fn(), onCloseOlderDays: jest.fn() };
   const screen = render(<JournalProgressSummary {...props} selectedDate="2026-12-06" entryRequestId="dashboard-entry" />);
   expect(markProgressSeen).toHaveBeenCalledWith('habits', '2026-12-06');
-  expect(screen.getByText('+150xp')).toHaveStyle({ color: Colors.light.xpText });
+  const xpAmount = screen.getByText('+150 XP');
+  expect(xpAmount).toHaveStyle({ color: Colors.light.dashboardSync.xpBadgeText });
+  expect(screen.getByTestId('journal-xp-badge')).toHaveStyle({ backgroundColor: Colors.light.xp });
 
   jest.mocked(useStorage).mockReturnValue({
     ...storage,
@@ -53,7 +55,7 @@ it('marks the dashboard landing date once and keeps the intro until another date
   });
   screen.rerender(<JournalProgressSummary {...props} selectedDate="2026-12-06" entryRequestId="dashboard-entry" />);
   expect(screen.getByText('5 nya måluppfyllelser')).toBeTruthy();
-  expect(screen.getByText('+150xp')).toBeTruthy();
+  expect(screen.getByText('+150 XP')).toBeTruthy();
   expect(screen.getByText('Automatiskt registrerade för fler dagar')).toBeTruthy();
   expect(screen.queryByText('2 återstår att granska')).toBeNull();
   expect(markProgressSeen).toHaveBeenCalledTimes(1);
@@ -94,8 +96,8 @@ it('shows training completions with the running icon and opens the training goal
   expect(screen.getByTestId('trainingRunning')).toBeTruthy();
   expect(screen.queryByTestId('lotus')).toBeNull();
   expect(screen.getByText('1 ny måluppfyllelse')).toBeTruthy();
-  expect(screen.getByText('+25xp')).toBeTruthy();
-  expect(screen.queryByText('+150xp')).toBeNull();
+  expect(screen.getByText('+25 XP')).toBeTruthy();
+  expect(screen.queryByText('+150 XP')).toBeNull();
   expect(screen.queryByText('+4 mål')).toBeNull();
   expect(screen.getByText('Automatiskt registrerade för fler dagar')).toBeTruthy();
   fireEvent.press(screen.getByRole('button', { name: 'Zon 2 / långsam löpning' }));
@@ -149,7 +151,7 @@ it('shows only habit completions by day and keeps the summary readable after ack
     expect(screen.queryByText('8 återstår att granska')).toBeNull();
     expect(screen.getByText('7 dec – Idag')).toBeTruthy();
     expect(screen.getByText('6 dec · Igår')).toBeTruthy();
-    expect(screen.getByText('+4 mål')).toBeTruthy();
+    expect(screen.getByText('+4 mål')).toHaveStyle({ color: Colors.light.dashboardSync.journalGoalCount });
     expect(screen.getByText('Registrera dagens HRV.')).toBeTruthy();
     expect(screen.getByText('Granska din återhämtningsstatus varje dag')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: 'Granska din återhämtningsstatus varje dag' }));

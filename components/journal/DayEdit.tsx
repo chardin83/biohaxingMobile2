@@ -1,7 +1,7 @@
 import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { useStorage } from '@/app/context/StorageContext';
 import { useHabitTracking } from '@/hooks/useHabitTracking';
@@ -164,19 +164,22 @@ const DayEdit: React.FC<DayEditProps> = ({
 
   const tabs = (
     <View style={styles.tabContainer}>
-      <TouchableOpacity
+      <Pressable
         style={[
           styles.tabWrapper,
           activeTab === 'meal' && {
             borderBottomColor: colors.primary,
           },
         ]}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: activeTab === 'meal' }}
         onPress={() => selectTab('meal')}
       >
         <View style={styles.tabContent}>
           <ThemedText
             type="title3"
             uppercase
+            selectable={false}
             style={{
               color: colors.textTertiary,
             }}
@@ -195,21 +198,24 @@ const DayEdit: React.FC<DayEditProps> = ({
             />
           )}
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
-      <TouchableOpacity
+      <Pressable
         style={[
           styles.tabWrapper,
           activeTab === 'other' && {
             borderBottomColor: colors.primary,
           },
         ]}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: activeTab === 'other' }}
         onPress={() => selectTab('other')}
       >
         <View style={styles.tabContent}>
           <ThemedText
             type="title3"
             uppercase
+            selectable={false}
             style={{
               color: colors.textTertiary,
             }}
@@ -228,21 +234,24 @@ const DayEdit: React.FC<DayEditProps> = ({
             />
           )}
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
-      <TouchableOpacity
+      <Pressable
         style={[
           styles.tabWrapper,
           activeTab === 'supplements' && {
             borderBottomColor: colors.primary,
           },
         ]}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: activeTab === 'supplements' }}
         onPress={() => selectTab('supplements')}
       >
         <View style={styles.tabContent}>
           <ThemedText
             type="title3"
             uppercase
+            selectable={false}
             style={{
               color: colors.textTertiary,
             }}
@@ -261,21 +270,24 @@ const DayEdit: React.FC<DayEditProps> = ({
             />
           )}
         </View>
-      </TouchableOpacity>
+      </Pressable>
 
-      <TouchableOpacity
+      <Pressable
         style={[
           styles.tabWrapper,
           activeTab === 'training' && {
             borderBottomColor: colors.primary,
           },
         ]}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: activeTab === 'training' }}
         onPress={() => selectTab('training')}
       >
         <View style={styles.tabContent}>
           <ThemedText
             type="title3"
             uppercase
+            selectable={false}
             style={{
               color: colors.textTertiary,
             }}
@@ -294,7 +306,7 @@ const DayEdit: React.FC<DayEditProps> = ({
             />
           )}
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 

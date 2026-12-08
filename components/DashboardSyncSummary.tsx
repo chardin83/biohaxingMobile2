@@ -57,7 +57,7 @@ function useDashboardSummary() {
   }, [pendingSetupTipId]);
   const suggestions = getSummaryActions(showFirstMeal, hideHealthSyncPrompt, plannedCategories, pendingSetupTipId);
   const actions = hasProgress ? suggestions.filter(action => action === 'setup') : suggestions;
-  const { accent, text: foreground, background: cardBackground, border: cardBorder, iconBackground } = colors.dashboardSync;
+  const { accent, text: foreground, iconBackground, progressBackground: cardBackground, progressBorder: cardBorder } = colors.dashboardSync;
   const { titleKey, descriptionKey, headingIcon } = getSummaryHeading(isPending, !!syncError, isWelcome, isUpToDate);
   const title = t(titleKey);
   return {
@@ -228,7 +228,7 @@ function SummaryProgressCounts({ state }: Readonly<{ state: SummaryState }>) {
   ] as const;
 
   return (
-    <View style={styles.stats}>
+    <View style={[styles.stats, { backgroundColor: palette.progressRowBackground }]}>
       {categories.map(({ count, label, icon, tab }) => (
         <Pressable
           key={tab}
@@ -253,19 +253,20 @@ function SummaryProgressCounts({ state }: Readonly<{ state: SummaryState }>) {
 
 function SummaryEarnedXP({ state }: Readonly<{ state: SummaryState }>) {
   const { colors } = useTheme();
-  const xpColor = { color: colors.xpText };
   const amount = new Intl.NumberFormat().format(state.automaticHabitSummary?.newGoalsXP ?? 0);
   return (
     <>
       <View style={[styles.divider, { backgroundColor: colors.dashboardSync.innerBorder }]} />
       <View style={styles.xpRow}>
         <IconSymbol name="earnedXP" size={24} color={colors.xpText} />
-        <ThemedText type="defaultSemiBold" style={[styles.xpLabel, xpColor]}>
+        <ThemedText type="defaultSemiBold" style={[styles.xpLabel, { color: state.foreground }]}>
           {state.t('dashboard.sync.earnedXP')}
         </ThemedText>
-        <ThemedText type="defaultSemiBold" style={xpColor}>
-          {state.t('dashboard.sync.earnedXPAmount', { amount })}
-        </ThemedText>
+        <View style={[styles.xpBadge, { backgroundColor: colors.xp }]}>
+          <ThemedText type="defaultSemiBold" style={{ color: colors.dashboardSync.xpBadgeText }}>
+            {state.t('dashboard.sync.earnedXPAmount', { amount })}
+          </ThemedText>
+        </View>
       </View>
     </>
   );
@@ -414,13 +415,14 @@ const styles = StyleSheet.create({
   title: { fontSize: 21, lineHeight: 27, fontWeight: '700' },
   description: { fontSize: 14, lineHeight: 20 },
   iconCircle: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  stats: { flexDirection: 'row', gap: 12 },
+  stats: { flexDirection: 'row', gap: 12, padding: 8, borderRadius: 12 },
   stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   statCount: { fontSize: 29, lineHeight: 34, fontWeight: '700' },
   statLabel: { fontSize: 12, lineHeight: 17 },
   divider: { height: StyleSheet.hairlineWidth },
-  xpRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  xpRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 10 },
   xpLabel: { flex: 1 },
+  xpBadge: { borderRadius: 999, paddingHorizontal: 8 },
   manualLink: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: 1 },
   manualText: { flex: 1, gap: 3 },
   manualDescription: { fontSize: 13, lineHeight: 19 },

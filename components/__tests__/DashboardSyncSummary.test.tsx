@@ -180,7 +180,7 @@ it('shows sample progress after a fresh mount when the development preview is en
   const firstMount = render(<DashboardSyncSummary />);
   expect(firstMount.getByRole('button', { name: 'Goda vanor. 2 nya mål.' })).toBeTruthy();
   expect(firstMount.getByText('Intjänade XP')).toBeTruthy();
-  expect(firstMount.getByText('+50xp')).toBeTruthy();
+  expect(firstMount.getByText('+50 XP')).toBeTruthy();
   firstMount.unmount();
 
   setSummary(true, 0);

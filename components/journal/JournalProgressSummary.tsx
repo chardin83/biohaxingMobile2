@@ -13,6 +13,8 @@ import type { GoalProgressDay } from '@/services/targetProgress/automaticHabitSu
 import { getCompletedHabitGoals } from '@/services/targetProgress/completedHabitGoals';
 import { formatMonthDay, fromDateKey, toDateKey } from '@/utils/dateUtils';
 
+import JournalTipCheck from './JournalTipCheck';
+
 type CompletedGoal = { tipId: string; trackingKey?: string };
 
 export default function JournalProgressSummary({
@@ -119,7 +121,7 @@ export default function JournalProgressSummary({
     const selected = day.date === selectedDate;
     const isOpen = selected && collapsedDate !== selectedDate;
     return (
-      <View key={day.date} style={selected && [styles.selectedDay, { backgroundColor: colors.accentWeak }]}>
+      <View key={day.date} style={selected && [styles.selectedDay, { backgroundColor: palette.progressRowBackground }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected, expanded: isOpen }}
@@ -132,7 +134,7 @@ export default function JournalProgressSummary({
         >
           <ThemedText style={[styles.date, { color: palette.text }]}>{label}</ThemedText>
           {day.count > 0 && (
-            <ThemedText type="defaultSemiBold" style={{ color: palette.highlight }}>
+            <ThemedText type="defaultSemiBold" style={{ color: palette.journalGoalCount }}>
               {t('journal:otherTips.progressSummary.dayCount', { count: day.count })}
             </ThemedText>
           )}
@@ -152,7 +154,7 @@ export default function JournalProgressSummary({
                 const key = trackingKey ? `${tipId}|${trackingKey}` : tipId;
                 const goalLabel = (
                   <>
-                    <IconSymbol name="checkCircle" size={19} color={colors.primary} />
+                    <JournalTipCheck size={19} circleColor={colors.primary} />
                     <ThemedText style={[styles.date, { color: palette.text }]}>
                       {t(trackingKey ? [`tips:${tipId}.habitTargets.${trackingKey}`, titleKey] : titleKey, { defaultValue: tipId })}
                     </ThemedText>
@@ -183,7 +185,7 @@ export default function JournalProgressSummary({
   };
 
   return (
-    <View style={[styles.card, isTraining && styles.trainingCard, { backgroundColor: palette.background, borderColor: palette.border }]}>
+    <View style={[styles.card, isTraining && styles.trainingCard, { backgroundColor: palette.progressBackground, borderColor: palette.progressBorder }]}>
       <View style={styles.row}>
         <View style={[styles.icon, { backgroundColor: palette.iconBackground }]}>
           <IconSymbol name={isTraining ? 'trainingRunning' : 'lotus'} size={29} color={palette.accent} />
@@ -193,9 +195,11 @@ export default function JournalProgressSummary({
             <ThemedText type="defaultSemiBold" style={{ color: palette.text }}>
               {t('journal:otherTips.progressSummary.title', { count })}
             </ThemedText>
-            <ThemedText type="defaultSemiBold" style={{ color: colors.xpText }}>
-              {t('common:dashboard.sync.earnedXPAmount', { amount: new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language).format(earnedXP) })}
-            </ThemedText>
+            <View testID="journal-xp-badge" style={[styles.xpBadge, { backgroundColor: colors.xp }]}>
+              <ThemedText type="defaultSemiBold" style={{ color: palette.xpBadgeText }}>
+                {t('common:dashboard.sync.earnedXPAmount', { amount: new Intl.NumberFormat(i18n.resolvedLanguage ?? i18n.language).format(earnedXP) })}
+              </ThemedText>
+            </View>
           </View>
           <ThemedText type="caption" style={{ color: palette.text }}>
             {!showEntrySubtitle && remaining < count
@@ -217,7 +221,7 @@ export default function JournalProgressSummary({
       {olderDays.length > 0 && (
         <Collapsible
           title={t(expanded ? 'journal:otherTips.progressSummary.showFewer' : 'journal:otherTips.progressSummary.showMore')}
-          titleStyle={{ color: palette.accent }}
+          titleStyle={{ color: colors.primary }}
           chevronPosition="right"
           chevronColor={colors.primary}
           headingStyle={styles.toggle}
@@ -240,7 +244,8 @@ const styles = StyleSheet.create({
   trainingCard: { marginTop: 18 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   heading: { flex: 1, gap: 2, paddingRight: 38 },
-  headingTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 },
+  headingTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6 },
+  xpBadge: { borderRadius: 999, paddingHorizontal: 8 },
   closeButton: { position: 'absolute', top: -13, right: -13 },
   date: { flex: 1 },
   dateButton: { minHeight: 44, paddingHorizontal: 10 },

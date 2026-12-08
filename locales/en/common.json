@@ -907,7 +907,7 @@
       "habitGoalsLabel": "Habit goals",
       "trainingGoalsLabel": "Training goals",
       "earnedXP": "XP earned",
-      "earnedXPAmount": "+{{amount}}xp",
+      "earnedXPAmount": "+{{amount}} XP",
       "progressDescription": "The app automatically recorded:",
       "newHabitGoals_zero": "No new goals.",
       "newHabitGoals_one": "{{count}} new goal.",

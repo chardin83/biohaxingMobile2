@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
-import { Icon } from 'react-native-paper';
 
 import { TipProgressItem, TipTargetPeriod } from '@/app/context/storage/nutrition/nutritionTypes';
 import type { UserProfile } from '@/app/context/storage/userProfile/userProfileTypes';
@@ -21,6 +20,7 @@ import AppButton from '../ui/AppButton';
 import { Card } from '../ui/Card';
 import DiscreetButton from '../ui/DiscreetButton';
 import JournalGoalAnchor from './JournalGoalAnchor';
+import JournalTipCheck from './JournalTipCheck';
 import MissedDayGoalInfo from './MissedDayGoalInfo';
 import ProgressButton from './ProgressButton';
 import TipTitleLink from './TipTitleLink';
@@ -119,7 +119,7 @@ const TipProgressRow: React.FC<TipProgressRowProps> = ({
         >
           <View style={styles.planTipProgressHeader}>
             <TipTitleLink tipId={tip.tipId} title={tip.title} style={styles.tipTitleButton} />
-            {tip.isFulfilled && <Icon source="check-circle" size={34} color={colors.xp} />}
+            {tip.isFulfilled && <JournalTipCheck size={34} circleColor={colors.xp} />}
           </View>
 
           <ThemedText type="caption" style={styles.planTipStatusText}>

@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { Icon } from 'react-native-paper';
 
 import { useStorage } from '@/app/context/StorageContext';
 import { globalStyles } from '@/app/theme/globalStyles';
@@ -17,6 +16,7 @@ import type { TargetPeriod, TrainingTargetDefinition } from '@/services/targetPr
 import { toDateKey } from '@/utils/dateUtils';
 
 import JournalGoalAnchor from './JournalGoalAnchor';
+import JournalTipCheck from './JournalTipCheck';
 import ProgressButton from './ProgressButton';
 import TipTitleLink from './TipTitleLink';
 
@@ -202,7 +202,7 @@ export const TrainingPlanTargetsSection: React.FC<TrainingPlanTargetsSectionProp
         <View style={styles.tipHeader}>
           <TipTitleLink tipId={tip.tipId} title={tip.title} style={styles.tipTitle} />
 
-          {tip.isFulfilled && <Icon source="check-circle" size={34} color={colors.xp} />}
+          {tip.isFulfilled && <JournalTipCheck size={34} circleColor={colors.xp} />}
         </View>
 
         <ThemedText type="caption" style={styles.tipStatus}>

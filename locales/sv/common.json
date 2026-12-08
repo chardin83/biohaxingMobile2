@@ -907,7 +907,7 @@
       "habitGoalsLabel": "Goda vanor",
       "trainingGoalsLabel": "Träningsmål",
       "earnedXP": "Intjänade XP",
-      "earnedXPAmount": "+{{amount}}xp",
+      "earnedXPAmount": "+{{amount}} XP",
       "progressDescription": "Appen har automatiskt registrerat:",
       "newHabitGoals_zero": "Inga nya mål.",
       "newHabitGoals_one": "{{count}} nytt mål.",
