@@ -187,7 +187,7 @@ const palettes = {
     // Gradients
     gradients: {
       sunrise: {
-        colors: ['#FFF9F0', '#FFE9C7', '#FFD08A', '#FFE3B5', '#FFF6E5'],
+        colors: ['#FFF9F0', '#FFE9C7', '#FFD08A'],
         locations1: [0, 0.7, 1],
         locations2: [0, 0.5, 1],
         locations3: [0, 0.3, 1],
