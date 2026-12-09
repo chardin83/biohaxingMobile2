@@ -9,9 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { type Supplement } from '@/src/domain/Supplement';
-import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 import { Collapsible } from '@/components/Collapsible';
 import CreateTimeSlotBottomSheet from '@/components/CreateTimeSlotBottomSheet';
 import PlanCategoryIcon from '@/components/plan/PlanCategoryIcon';
@@ -37,6 +34,9 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import PlanEditActions from '@/components/ui/PlanEditActions';
 import { PressableCard } from '@/components/ui/PressableCard';
 import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
+import { useStorage } from '@/src/context/StorageContext';
+import { type Supplement } from '@/src/domain/Supplement';
+import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 import { formatDate } from '@/utils/dateUtils';
 import { getSupplementTimeIcon } from '@/utils/supplementTimeIcon';
 
@@ -45,13 +45,8 @@ import { SupplementPlan } from '../../../src/domain/SupplementPlan';
 // Helper: Request notification permissions
 async function requestNotificationPermission() {
   if (Device.isDevice) {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    return finalStatus === 'granted';
+    const permissions = await Notifications.getPermissionsAsync();
+    return permissions.granted || (await Notifications.requestPermissionsAsync()).granted;
   }
   return false;
 }
@@ -101,6 +96,7 @@ export default function Plans() {
   }, []);
   const params = useLocalSearchParams<{ openCreate?: string; openSection?: string }>();
   const containerRef = React.useRef<ContainerScrollRef>(null);
+  const androidBlurTarget = React.useRef<View>(null);
   const planQuestionsRef = React.useRef<View>(null);
   const tabBarHeight = useBottomTabBarHeight();
   const shortcutBottomInset = Platform.OS === 'ios' || supportsAndroidBackdropBlur ? tabBarHeight : 0;
@@ -546,7 +542,7 @@ export default function Plans() {
 
   return (
     <>
-      <Container ref={containerRef} background="gradient">
+      <Container ref={containerRef} androidBlurTarget={androidBlurTarget} background="gradient">
         <PressableCard style={styles.aiCard} onPress={handleGoToCreatePlan}>
           <ThemedText type="title3" style={styles.aiCardText}>
             ✨ {t('plan.aiCreateTitle')}
@@ -794,7 +790,7 @@ export default function Plans() {
           />
         )}
       </Container>
-      <AIShortcut label={t('common:aiChatBox.title')} bottomInset={shortcutBottomInset} onPress={scrollToPlanQuestions} />
+      <AIShortcut androidBlurTarget={androidBlurTarget} label={t('common:aiChatBox.title')} bottomInset={shortcutBottomInset} onPress={scrollToPlanQuestions} />
     </>
   );
 }

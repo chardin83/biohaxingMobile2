@@ -2,13 +2,14 @@ import 'react-native-reanimated';
 
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ThemeProvider } from '@react-navigation/native';
+import { BlurTargetView } from 'expo-blur';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { t } from 'i18next';
-import React, { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { MenuProvider } from 'react-native-popup-menu';
@@ -17,6 +18,7 @@ import GlobalLevelUpModal from '@/components/GlobalLevelUpModal';
 import { MusicProvider } from '@/components/MusicContext';
 import Sparks from '@/components/Sparks';
 import { SparksProvider, useSparks } from '@/components/SparksContext';
+import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 import { logAsyncStorage } from '@/debugging/logAsyncStorage';
 import { resetDevelopmentData } from '@/debugging/resetDevelopmentData';
 import { WearableProvider } from '@/wearables/wearableProvider';
@@ -38,6 +40,8 @@ function SparksOverlay() {
 }
 
 export default function RootLayout() {
+  const androidBlurTarget = useRef<View>(null);
+  const ScreenBackdrop = supportsAndroidBackdropBlur ? BlurTargetView : View;
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
@@ -91,65 +95,67 @@ export default function RootLayout() {
                   <PaperProvider>
                     <MenuProvider>
                       <BottomSheetModalProvider>
-                        <GlobalLevelUpModal />
-                        <Stack
-                          screenOptions={{
-                            headerShown: false,
-                            headerTransparent: true,
-                            headerStyle: {
-                              backgroundColor: 'transparent',
-                            },
-                            headerTintColor: theme.colors.textWhite,
-                            headerTitleStyle: {
-                              fontWeight: 'bold',
-                            },
-                          }}
-                        >
-                          <Stack.Screen
-                            name="(tabs)"
-                            options={{
+                        <GlobalLevelUpModal androidBlurTarget={supportsAndroidBackdropBlur ? androidBlurTarget : undefined} />
+                        <ScreenBackdrop ref={androidBlurTarget} style={globalStyles.flex1}>
+                          <Stack
+                            screenOptions={{
                               headerShown: false,
-                              title: '',
-                              headerBackTitle: t('back'),
+                              headerTransparent: true,
+                              headerStyle: {
+                                backgroundColor: 'transparent',
+                              },
+                              headerTintColor: theme.colors.textWhite,
+                              headerTitleStyle: {
+                                fontWeight: 'bold',
+                              },
                             }}
-                          />
+                          >
+                            <Stack.Screen
+                              name="(tabs)"
+                              options={{
+                                headerShown: false,
+                                title: '',
+                                headerBackTitle: t('back'),
+                              }}
+                            />
 
-                          <Stack.Screen
-                            name="(manage)"
-                            options={{
-                              headerShown: false,
-                              title: '',
-                              headerBackTitle: t('back'),
-                            }}
-                          />
+                            <Stack.Screen
+                              name="(manage)"
+                              options={{
+                                headerShown: false,
+                                title: '',
+                                headerBackTitle: t('back'),
+                              }}
+                            />
 
-                          <Stack.Screen
-                            name="(onboarding)/onboardingwelcome"
-                            options={{
-                              headerShown: false,
-                              title: '',
-                              headerBackTitle: t('back'),
-                            }}
-                          />
-                          <Stack.Screen
-                            name="(onboarding)/onboardingsupplements"
-                            options={{
-                              headerShown: false,
-                              title: '',
-                            }}
-                          />
-                          <Stack.Screen
-                            name="(onboarding)/onboardingplan"
-                            options={{ headerShown: false, title: '' }}
-                          />
-                          <Stack.Screen
-                            name="(onboarding)/onboardingareas"
-                            options={{
-                              headerShown: false,
-                              title: '',
-                            }}
-                          />
-                        </Stack>
+                            <Stack.Screen
+                              name="(onboarding)/onboardingwelcome"
+                              options={{
+                                headerShown: false,
+                                title: '',
+                                headerBackTitle: t('back'),
+                              }}
+                            />
+                            <Stack.Screen
+                              name="(onboarding)/onboardingsupplements"
+                              options={{
+                                headerShown: false,
+                                title: '',
+                              }}
+                            />
+                            <Stack.Screen
+                              name="(onboarding)/onboardingplan"
+                              options={{ headerShown: false, title: '' }}
+                            />
+                            <Stack.Screen
+                              name="(onboarding)/onboardingareas"
+                              options={{
+                                headerShown: false,
+                                title: '',
+                              }}
+                            />
+                          </Stack>
+                        </ScreenBackdrop>
                         <StatusBar style="auto" />
                       </BottomSheetModalProvider>
                     </MenuProvider>

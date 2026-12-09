@@ -1,4 +1,5 @@
 import { useTheme } from '@react-navigation/native';
+import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
@@ -7,11 +8,13 @@ import { Alert, RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, u
 import { type ComposedGesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/src/theme/Colors';
-import { globalStyles } from '@/src/theme/globalStyles';
 import BackButton from '@/components/BackButton';
 import { ThemedText } from '@/components/ThemedText';
 import { useWearableStorageSync } from '@/hooks/useWearableStorageSync';
+import { Colors } from '@/src/theme/Colors';
+import { globalStyles } from '@/src/theme/globalStyles';
+
+import { supportsAndroidBackdropBlur } from './tabbarUtils';
 
 type GradientKey = keyof typeof Colors.dark.gradients;
 type ContainerProps = ViewProps & {
@@ -34,6 +37,7 @@ type ContainerProps = ViewProps & {
   stickyHeaderIndices?: ScrollViewProps['stickyHeaderIndices'];
   removeClippedSubviews?: ScrollViewProps['removeClippedSubviews'];
   scrollGesture?: ComposedGesture;
+  androidBlurTarget?: React.RefObject<View | null>;
 };
 
 export type ContainerScrollRef = {
@@ -66,6 +70,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
       totalSteps,
       footer,
       syncWearableOnRefresh,
+      androidBlurTarget,
       ...rest
     },
     ref
@@ -236,10 +241,14 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
     // Use theme-aware gradients and background
     const themeGradients = dark ? Colors.dark.gradients : Colors.light.gradients;
     const themeBackground = colors.background;
+    const renderSurface = (surface: React.ReactNode) =>
+      supportsAndroidBackdropBlur && androidBlurTarget ? (
+        <BlurTargetView ref={androidBlurTarget} style={globalStyles.flex1}>{surface}</BlurTargetView>
+      ) : surface;
 
     if (background === 'gradient') {
       const gradient = themeGradients[gradientKey] || themeGradients.sunrise;
-      return (
+      return renderSurface(
         <LinearGradient
           colors={gradient.colors as any}
           locations={gradientLocations as [number, number, ...number[]] | undefined}
@@ -251,7 +260,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
         </LinearGradient>
       );
     }
-    return <View style={[globalStyles.flex1, { backgroundColor: themeBackground }]}>{content}</View>;
+    return renderSurface(<View style={[globalStyles.flex1, { backgroundColor: themeBackground }]}>{content}</View>);
   }
 );
 

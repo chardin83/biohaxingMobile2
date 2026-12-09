@@ -1,11 +1,11 @@
 import { useTheme } from '@react-navigation/native';
-import { useEffect } from 'react';
+import { type RefObject, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import ThemedSwitch from '@/components/ui/inputs/ThemedSwitch';
+import { useStorage } from '@/src/context/StorageContext';
 
 import { LevelUpGoldLine } from './LevelUpGoldLine';
 import { LevelUpShield } from './LevelUpShield';
@@ -14,7 +14,7 @@ import Sparks from './Sparks';
 import { useSparks } from './SparksContext';
 import { ThemedModal } from './ThemedModal';
 
-export default function GlobalLevelUpModal() {
+export default function GlobalLevelUpModal({ androidBlurTarget }: Readonly<{ androidBlurTarget?: RefObject<View | null> }>) {
   const { colors } = useTheme();
   const { t } = useTranslation(['levels']);
   const { levelUpModalVisible, setLevelUpModalVisible, newLevelReached, clearNewLevelReached } = useStorage();
@@ -50,7 +50,7 @@ export default function GlobalLevelUpModal() {
   return (
     <ThemedModal
       visible={levelUpModalVisible}
-      androidBackdropBlur
+      androidBlurTarget={androidBlurTarget}
       backdropDecoration={<Sparks behindContent />}
       title={t('levelUp.title')}
       style={styles.modal}

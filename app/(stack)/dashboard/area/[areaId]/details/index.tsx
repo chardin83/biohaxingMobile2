@@ -6,9 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import SupplementList from '@/src/components/SupplementList';
-import { useStorage } from '@/src/context/StorageContext';
-import { Supplement } from '@/src/domain/Supplement';
 import AreaRelevanceSection from '@/components/sections/details/AreaRelevanceSection';
 import CriticalThinkingSection from '@/components/sections/details/CriticalThinkingSection';
 import DetailsTopSection from '@/components/sections/details/DetailsTopSection';
@@ -31,6 +28,9 @@ import { areas } from '@/locales/areas';
 import { useSupplements } from '@/locales/supplements';
 import { tips } from '@/locales/tips';
 import { getTargetDates } from '@/services/targetProgress/dateRange';
+import SupplementList from '@/src/components/SupplementList';
+import { useStorage } from '@/src/context/StorageContext';
+import { Supplement } from '@/src/domain/Supplement';
 import { PlanCategory } from '@/types/planCategory';
 import { POSITIVE_VERDICTS } from '@/types/verdict';
 import { toDateKey } from '@/utils/dateUtils';
@@ -54,6 +54,7 @@ export default function AreaDetailScreen() {
   const premiumSheetRef = React.useRef<PremiumBottomSheetRef>(null);
   const informationRef = React.useRef<InformationSectionRef>(null);
   const containerRef = React.useRef<ContainerScrollRef>(null);
+  const androidBlurTarget = React.useRef<View>(null);
   const criticalThinkingRef = React.useRef<View>(null);
   const scrollToReference = React.useCallback((target: View) => {
     containerRef.current?.scrollToElement(target);
@@ -388,6 +389,7 @@ export default function AreaDetailScreen() {
     <>
       <Container
         ref={containerRef}
+        androidBlurTarget={androidBlurTarget}
         onScroll={() => informationRef.current?.checkVisibility()}
         scrollEventThrottle={100}
         background="gradient"
@@ -554,7 +556,7 @@ export default function AreaDetailScreen() {
         )}
         <PremiumBottomSheet ref={premiumSheetRef} />
       </Container>
-      {tip && <AIShortcut label={t('common:tipDetails.criticalThinking')} bottomInset={bottomInset} onPress={scrollToCriticalThinking} />}
+      {tip && <AIShortcut androidBlurTarget={androidBlurTarget} label={t('common:tipDetails.criticalThinking')} bottomInset={bottomInset} onPress={scrollToCriticalThinking} />}
     </>
   );
 }

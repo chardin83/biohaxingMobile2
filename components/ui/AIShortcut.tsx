@@ -12,11 +12,13 @@ type AIShortcutProps = Readonly<{
   label: string;
   bottomInset: number;
   onPress: () => void;
+  androidBlurTarget?: React.RefObject<View | null>;
 }>;
 
-export default function AIShortcut({ label, bottomInset, onPress }: AIShortcutProps) {
+export default function AIShortcut({ label, bottomInset, onPress, androidBlurTarget }: AIShortcutProps) {
   const { colors } = useTheme();
   const { fallbackBackground, icon, blurTint } = colors.aiShortcut;
+  const canBlurAndroid = supportsAndroidBackdropBlur && !!androidBlurTarget;
 
   return (
     <View pointerEvents="box-none" style={[styles.shortcutRow, { height: AI_SHORTCUT_HEIGHT + bottomInset, paddingBottom: bottomInset }]}>
@@ -26,14 +28,15 @@ export default function AIShortcut({ label, bottomInset, onPress }: AIShortcutPr
         onPress={onPress}
         style={({ pressed }) => [styles.shortcutHalo, pressed && styles.shortcutPressed]}
       >
-        {Platform.OS === 'android' && !supportsAndroidBackdropBlur ? (
+        {Platform.OS === 'android' && !canBlurAndroid ? (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: fallbackBackground }]} />
         ) : (
           <BlurView
             pointerEvents="none"
             tint={blurTint}
             intensity={35}
-            experimentalBlurMethod={supportsAndroidBackdropBlur ? 'dimezisBlurView' : 'none'}
+            blurTarget={androidBlurTarget}
+            blurMethod={canBlurAndroid ? 'dimezisBlurViewSdk31Plus' : 'none'}
             style={StyleSheet.absoluteFill}
           />
         )}

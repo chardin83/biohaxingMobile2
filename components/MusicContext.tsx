@@ -1,44 +1,22 @@
-import { Audio } from 'expo-av';
-import React, { createContext, useCallback, useContext, useMemo, useRef } from 'react';
+import { useAudioPlayer } from 'expo-audio';
+import React, { createContext, useCallback, useContext, useMemo } from 'react';
 
 const MusicContext = createContext<{ play: () => Promise<void>; stop: () => Promise<void> } | undefined>(undefined);
+const musicSource = require('../assets/audio/cinematic-sci-fi-trailer-music-414667.mp3');
 
 export function MusicProvider({ children }: Readonly<{ children: React.ReactNode }>) {
-  const sound = useRef<Audio.Sound | null>(null);
+  const player = useAudioPlayer(musicSource);
 
   const play = useCallback(async () => {
-    //await stop();
-    if (sound.current) {
-      await sound.current.setPositionAsync(0);
-      await sound.current.playAsync();
-    } else {
-      const { sound: playback } = await Audio.Sound.createAsync(require('../assets/audio/cinematic-sci-fi-trailer-music-414667.mp3'), {
-        isLooping: false,
-        volume: 0.5,
-      });
-      sound.current = playback;
-      await playback.playAsync();
-      playback.setOnPlaybackStatusUpdate(status => {
-        if (status.isLoaded && status.didJustFinish) {
-          sound.current = null;
-        }
-      });
-    }
-  }, []);
+    player.volume = 0.5;
+    await player.seekTo(0);
+    player.play();
+  }, [player]);
 
   const stop = useCallback(async () => {
-    await Audio.setIsEnabledAsync(false);
-    await Audio.setIsEnabledAsync(true);
-    if (sound.current) {
-      try {
-        await sound.current.stopAsync();
-      } catch {}
-      try {
-        await sound.current.unloadAsync();
-      } catch {}
-      sound.current = null;
-    }
-  }, []);
+    player.pause();
+    await player.seekTo(0);
+  }, [player]);
 
   const value = useMemo(() => ({ play, stop }), [play, stop]);
 

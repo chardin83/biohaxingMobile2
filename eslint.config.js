@@ -16,7 +16,7 @@ module.exports = [
   ...compat.extends('@react-native-community'),
   // Node context for config/build scripts
   {
-    files: ['eslint.config.js', 'metro.config.js', 'scripts/**/*.js'],
+    files: ['eslint.config.js', 'metro.config.js', 'scripts/**/*.js', 'plugins/**/*.js'],
     languageOptions: {
       parser: require('espree'),
       ecmaVersion: 2022,

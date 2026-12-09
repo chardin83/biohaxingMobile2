@@ -7,7 +7,6 @@
     "icon": "./assets/images/dark_orange1024.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
@@ -49,11 +48,11 @@
           "backgroundColor": "#ffffff"
         }
       ],
+      "./plugins/withLocalNotificationsOnly",
       [
         "expo-notifications",
         {
-          "enableBackgroundRemoteNotifications": false,
-          "enablePushNotificationsEntitlement": false
+          "enableBackgroundRemoteNotifications": false
         }
       ],
       "@react-native-community/datetimepicker",

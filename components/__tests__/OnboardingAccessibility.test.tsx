@@ -2,13 +2,13 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { Colors } from '@/src/theme/Colors';
 import AppButton from '@/components/ui/AppButton';
 import AppCard from '@/components/ui/AppCard';
 import Container from '@/components/ui/Container';
 import { Checkbox } from '@/components/ui/inputs/Checkbox';
 import Notice from '@/components/ui/Notice';
 import StepHeading from '@/components/ui/StepHeading';
+import { Colors } from '@/src/theme/Colors';
 
 const ReactNative = require('react-native') as typeof import('react-native');
 
@@ -16,6 +16,7 @@ let mockDark = false;
 jest.mock('@react-navigation/native', () => ({
   useTheme: () => ({ dark: mockDark, colors: jest.requireActual('@/src/theme/Colors').Colors[mockDark ? 'dark' : 'light'] }),
 }));
+jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/hooks/useWearableStorageSync', () => ({ useWearableStorageSync: () => ({ sync: jest.fn(), isSyncing: false }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 20, bottom: 20, left: 0, right: 0 }) }));

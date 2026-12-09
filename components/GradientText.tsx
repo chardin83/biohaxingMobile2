@@ -19,7 +19,7 @@ export function GradientText({
   start?: { x: number; y: number };
   end?: { x: number; y: number };
 }>) {
-  const scheme = useColorScheme() ?? 'light';
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const defaultColors = (Colors[scheme] as any).goldGradient as [string, string, ...string[]];
 
   const flatStyle = StyleSheet.flatten([styles.text, style]);

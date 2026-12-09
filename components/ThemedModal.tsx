@@ -1,21 +1,22 @@
 import { useTheme } from '@react-navigation/native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { type RefObject } from 'react';
 import { Modal, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import type { IconSymbolName } from './ui/icon-symbol-map';
 import { IconSymbol } from './ui/IconSymbol';
 import { SaveCancelButtons } from './ui/SaveCancelButtons';
+import { supportsAndroidBackdropBlur } from './ui/tabbarUtils';
 
 interface ThemedModalProps {
   visible: boolean;
   title: React.ReactNode;
   backdropDecoration?: React.ReactNode;
-  androidBackdropBlur?: boolean;
+  androidBlurTarget?: RefObject<View | null>;
   headerAccessory?: React.ReactNode;
   titleColor?: string;
   iconName?: IconSymbolName;
@@ -35,7 +36,7 @@ export const ThemedModal = ({
   visible,
   title,
   backdropDecoration,
-  androidBackdropBlur = false,
+  androidBlurTarget,
   headerAccessory,
   titleColor,
   iconName,
@@ -56,7 +57,8 @@ export const ThemedModal = ({
       <BlurView
         intensity={25}
         tint={dark ? 'dark' : 'light'}
-        experimentalBlurMethod={androidBackdropBlur ? 'dimezisBlurView' : 'none'}
+        blurTarget={androidBlurTarget}
+        blurMethod={supportsAndroidBackdropBlur && androidBlurTarget ? 'dimezisBlurViewSdk31Plus' : 'none'}
         style={styles.overlay}
       >
         {backdropDecoration}

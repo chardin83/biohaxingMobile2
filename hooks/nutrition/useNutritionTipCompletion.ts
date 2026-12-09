@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Animated, LayoutAnimation, Platform, UIManager } from 'react-native';
+import { Animated, LayoutAnimation } from 'react-native';
 
-import type { TipProgressItem } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { XP_FOR_NUTRITION_TIP_DAILY_COMPLETION, XP_FOR_NUTRITION_TIP_WEEKLY_COMPLETION } from '@/constants/XP';
 import { useNutritionPlanProgress } from '@/hooks/nutrition/useNutritionPlanProgress';
+import type { TipProgressItem } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import type { NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { getTipProgressKey } from '@/utils/nutritionTipProgress';
 
@@ -206,12 +206,6 @@ export const useNutritionTipCompletion = ({ selectedDate, weekStartKey, onTipCom
         clearTimeout(pendingCompletionAnimTimeoutRef.current);
       }
     };
-  }, []);
-
-  useEffect(() => {
-    if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-      UIManager.setLayoutAnimationEnabledExperimental(true);
-    }
   }, []);
 
   useEffect(() => {

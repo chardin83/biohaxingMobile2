@@ -7,7 +7,6 @@ import { type ImageStyle, Platform, StyleSheet, View, type ViewStyle } from 'rea
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/src/theme/Colors';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
 import { ThemedText } from '@/components/ThemedText';
 import AIShortcut, { AI_SHORTCUT_HEIGHT } from '@/components/ui/AIShortcut';
@@ -18,6 +17,7 @@ import OptionSelector from '@/components/ui/inputs/OptionSelector';
 import { type MetricId, metrics } from '@/locales/metrics';
 import { tips } from '@/locales/tips';
 import { buildMetricAnalysisContext } from '@/services/metricAnalysis';
+import { Colors } from '@/src/theme/Colors';
 
 import { MetricValuesBottomSheet } from '../sections/metrics/MetricValuesBottomSheet';
 import MetricAnalysis from './MetricAnalysis';
@@ -86,6 +86,7 @@ export default function MetricDetailScreen() {
   const comparisonConfig = useMetricConfig({ metricId: comparisonMetricId || null });
 
   const containerRef = React.useRef<ContainerScrollRef>(null);
+  const androidBlurTarget = React.useRef<View>(null);
   const analysisRef = React.useRef<View>(null);
   const analysisVisibility = React.useRef({ scrollY: 0, viewportHeight: 0, analysisY: 0, analysisHeight: 0 });
   const [isAnalysisVisible, setIsAnalysisVisible] = React.useState(false);
@@ -134,6 +135,7 @@ export default function MetricDetailScreen() {
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Container
         ref={containerRef}
+        androidBlurTarget={androidBlurTarget}
         contentContainerStyle={{ paddingBottom: shortcutBarHeight + 16 }}
         onLayout={({ nativeEvent }) => {
           analysisVisibility.current.viewportHeight = nativeEvent.layout.height;
@@ -260,7 +262,7 @@ export default function MetricDetailScreen() {
 
         <MetricValuesBottomSheet bottomSheetRef={metricValuesBottomSheetRef} metricId={resolvedMetricId} metricName={selectedConfig.metricName} />
       </Container>
-      {!isAnalysisVisible && <AIShortcut label={t('metrics:aiAnalysis.title')} bottomInset={bottomInset} onPress={scrollToAnalysis} />}
+      {!isAnalysisVisible && <AIShortcut androidBlurTarget={androidBlurTarget} label={t('metrics:aiAnalysis.title')} bottomInset={bottomInset} onPress={scrollToAnalysis} />}
     </View>
   );
 }

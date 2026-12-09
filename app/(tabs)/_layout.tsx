@@ -1,9 +1,9 @@
-import { useTheme } from '@react-navigation/native';
-import { BlurView } from 'expo-blur';
+import { useIsFocused, useTheme } from '@react-navigation/native';
+import { BlurTargetView, BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import { IconSymbolName } from '@/components/ui/icon-symbol-map';
@@ -24,9 +24,40 @@ const ChatTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="cha
 const SearchTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="search" color={color} />;
 const SettingsTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="ellipsis" color={color} />;
 
+type TabBlurTargetRef = React.RefObject<View | null>;
+const TabBlurContext = createContext<{
+  target: TabBlurTargetRef | undefined;
+  setTarget: (target: TabBlurTargetRef) => void;
+} | null>(null);
+
+function AndroidTabBlurTarget({ children }: Readonly<{ children: React.ReactNode }>) {
+  const isFocused = useIsFocused();
+  const target = useRef<View>(null);
+  const setTarget = useContext(TabBlurContext)?.setTarget;
+
+  useLayoutEffect(() => {
+    if (isFocused) setTarget?.(target);
+  }, [isFocused, setTarget]);
+
+  return <BlurTargetView ref={target} style={styles.screen}>{children}</BlurTargetView>;
+}
+
+function renderAndroidTabScreen({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <AndroidTabBlurTarget>{children}</AndroidTabBlurTarget>;
+}
+
 function AndroidTabBarBackground() {
   const { dark } = useTheme();
-  return <BlurView experimentalBlurMethod="dimezisBlurView" tint={dark ? 'dark' : 'light'} intensity={55} style={StyleSheet.absoluteFill} />;
+  const target = useContext(TabBlurContext)?.target;
+  return (
+    <BlurView
+      blurTarget={target}
+      blurMethod={target ? 'dimezisBlurViewSdk31Plus' : 'none'}
+      tint={dark ? 'dark' : 'light'}
+      intensity={55}
+      style={StyleSheet.absoluteFill}
+    />
+  );
 }
 
 export default function TabLayout() {
@@ -34,6 +65,8 @@ export default function TabLayout() {
   const { colors } = useTheme();
 
   const [ready, setReady] = useState(i18n.isInitialized);
+  const [androidBlurTarget, setAndroidBlurTarget] = useState<TabBlurTargetRef>();
+  const blurContext = useMemo(() => ({ target: androidBlurTarget, setTarget: setAndroidBlurTarget }), [androidBlurTarget]);
 
   useEffect(() => {
     if (!i18n.isInitialized) {
@@ -45,8 +78,9 @@ export default function TabLayout() {
 
   if (!ready) return null;
 
-  return (
+  const tabs = (
     <Tabs
+      screenLayout={supportsAndroidBackdropBlur ? renderAndroidTabScreen : undefined}
       // initialRouteName="dashboard" // kan lämnas bort om du vill att dashboard ska vara först
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
@@ -106,4 +140,9 @@ export default function TabLayout() {
       />
     </Tabs>
   );
+  return <TabBlurContext.Provider value={blurContext}>{tabs}</TabBlurContext.Provider>;
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+});
