@@ -1,4 +1,4 @@
-import { DefaultTheme,ThemeProvider } from '@react-navigation/native';
+import { DefaultTheme,ThemeProvider } from 'expo-router/react-navigation';
 import React from 'react';
 import { MenuProvider } from 'react-native-popup-menu';
 

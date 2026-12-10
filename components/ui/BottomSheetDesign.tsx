@@ -1,5 +1,5 @@
 import { BottomSheetHandle } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 

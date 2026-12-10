@@ -24,7 +24,7 @@ let mockTempPlans: any = null;
 const mockAddPlanTip = jest.fn();
 const mockPlans = { supplements: [], training: [], nutrition: [], other: [] };
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace, push: jest.fn() }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: mockT,

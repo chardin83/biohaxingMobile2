@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { ReactNode } from 'react';
 import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 

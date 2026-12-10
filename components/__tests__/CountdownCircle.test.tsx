@@ -3,7 +3,7 @@ import React from 'react';
 
 import { CountdownCircle } from '@/components/ui/CountdownCircle';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());

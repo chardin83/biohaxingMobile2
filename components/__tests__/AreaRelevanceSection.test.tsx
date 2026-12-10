@@ -16,7 +16,7 @@ jest.mock('react-native-paper', () => ({ Icon: ({ source }: any) => {
   const mockReact = require('react');
   return mockReact.createElement(require('react-native').Text, null, source);
 } }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));

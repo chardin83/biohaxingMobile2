@@ -9,8 +9,8 @@ import ProgressBarWithLabel from '../ProgressbarWithLabel';
   const renderWithProviders = (ui: React.ReactElement) =>
     render(ui, { wrapper: AllProviders });
 
-jest.mock('@react-navigation/native', () => {
-  const actual = jest.requireActual('@react-navigation/native');
+jest.mock('expo-router/react-navigation', () => {
+  const actual = jest.requireActual('expo-router/react-navigation');
   return {
     ...actual,
     useTheme: () => ({

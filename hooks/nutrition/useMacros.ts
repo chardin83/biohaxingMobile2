@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import { useMemo } from 'react';
 
 import type { NutritionDistribution, UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';

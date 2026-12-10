@@ -1,9 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
-import { NativeViewGestureHandler } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
@@ -53,6 +53,10 @@ export function DateTimeInput({
   const [showPicker, setShowPicker] = React.useState(false);
   const [showDatePicker, setShowDatePicker] = React.useState(showDate);
   const [showTimePicker, setShowTimePicker] = React.useState(showTime);
+  const timePickerGesture = React.useMemo(
+    () => Gesture.Native().enabled(Platform.OS === 'ios').disallowInterruption(true),
+    []
+  );
 
   const locale = i18n.language || 'sv-SE';
 
@@ -71,22 +75,13 @@ export function DateTimeInput({
     return '';
   }, [value, showDate, showTime, locale]);
 
-  const handleDateChange = (_event: unknown, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowDatePicker(false);
-      // Om både showDate och showTime: öppna time-picker direkt
-      if (showDate && showTime) {
-        setShowTimePicker(true);
-        return;
-      }
-    }
+  const handleDismiss = () => {
+    setShowPicker(false);
+    onPickerOpenChange?.(false);
+  };
 
-    if (!selectedDate) {
-      return;
-    }
-
-    // Om både showDate och showTime: använd hela selectedDate (iOS mode='datetime')
-    if (showDate && showTime) {
+  const handleDateChange = (_event: unknown, selectedDate: Date) => {
+    if (Platform.OS === 'ios' && showDate && showTime) {
       onChange(selectedDate);
       return;
     }
@@ -101,17 +96,17 @@ export function DateTimeInput({
       value.getMilliseconds()
     );
     onChange(nextValue);
+    if (Platform.OS === 'android') {
+      if (showTime) {
+        setShowDatePicker(false);
+        setShowTimePicker(true);
+      } else {
+        handleDismiss();
+      }
+    }
   };
 
-  const handleTimeChange = (_event: unknown, selectedTime?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowTimePicker(false);
-    }
-
-    if (!selectedTime) {
-      return;
-    }
-
+  const handleTimeChange = (_event: unknown, selectedTime: Date) => {
     const nextValue = new Date(
       value.getFullYear(),
       value.getMonth(),
@@ -122,6 +117,7 @@ export function DateTimeInput({
       selectedTime.getMilliseconds()
     );
     onChange(nextValue);
+    if (Platform.OS === 'android') handleDismiss();
   };
 
   const handleTogglePicker = () => {
@@ -168,14 +164,14 @@ export function DateTimeInput({
                     mode={showTime && showDate ? 'datetime' : 'date'}
                     display="spinner"
                     is24Hour
-                    onChange={handleDateChange}
+                    onValueChange={handleDateChange}
                     {...minimumDateProp}
                     {...maximumDateProp}
                   />
                 </View>
               ) : (
                 <View style={[styles.pickerContainer, { borderColor: colors.border }]}>
-                  <DateTimePicker value={value} mode="date" display="default" is24Hour onChange={handleDateChange} {...minimumDateProp} {...maximumDateProp} />
+                  <DateTimePicker value={value} mode="date" display="default" is24Hour onValueChange={handleDateChange} onDismiss={handleDismiss} {...minimumDateProp} {...maximumDateProp} />
                 </View>
               )}
             </View>
@@ -187,20 +183,21 @@ export function DateTimeInput({
                 {timeLabel}
               </ThemedText>
 
-              <NativeViewGestureHandler disallowInterruption enabled={Platform.OS === 'ios'}>
-              <View style={[styles.pickerContainer, { borderColor: colors.border }]}>
-                <DateTimePicker
-                  textColor={colors.text}
-                  value={value}
-                  mode="time"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  is24Hour
-                  onChange={handleTimeChange}
-                  {...minimumDateProp}
-                  {...maximumDateProp}
-                />
-              </View>
-              </NativeViewGestureHandler>
+              <GestureDetector gesture={timePickerGesture}>
+                <View collapsable={false} style={[styles.pickerContainer, { borderColor: colors.border }]}>
+                  <DateTimePicker
+                    textColor={colors.text}
+                    value={value}
+                    mode="time"
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    is24Hour
+                    onValueChange={handleTimeChange}
+                    onDismiss={handleDismiss}
+                    {...minimumDateProp}
+                    {...maximumDateProp}
+                  />
+                </View>
+              </GestureDetector>
             </View>
           )}
         </>

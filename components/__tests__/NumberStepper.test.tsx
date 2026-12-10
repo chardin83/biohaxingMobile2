@@ -3,7 +3,7 @@ import React from 'react';
 
 import NumberStepper from '../NumberStepper';
 
-jest.mock('@react-navigation/native', () => ({
+jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ colors: { text: '#fff' } }),
 }));
 

@@ -19,7 +19,7 @@ const mockStorage = {
   setProfileSharing: mockSetPersonal,
 };
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => mockStorage }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { error: 'red', border: 'gray' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { error: 'red', border: 'gray' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('@/components/ThemedText', () => ({

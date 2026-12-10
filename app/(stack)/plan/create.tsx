@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import * as Crypto from 'expo-crypto';
 import { useRouter } from 'expo-router';
 import React, { useMemo } from 'react';

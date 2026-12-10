@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   },
 
   headerSurface: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 
   headerFade: {
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
     height: 48,
   },
   footerDarkOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   scrollView: {
     flex: 1,

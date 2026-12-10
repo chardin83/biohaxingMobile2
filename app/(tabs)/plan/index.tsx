@@ -1,6 +1,6 @@
 import BottomSheet from '@gorhom/bottom-sheet';
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useTheme } from '@react-navigation/native';
+import { useBottomTabBarHeight } from 'expo-router/js-tabs';
+import { useTheme } from 'expo-router/react-navigation';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router, useLocalSearchParams } from 'expo-router';

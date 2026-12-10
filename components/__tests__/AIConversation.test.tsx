@@ -11,7 +11,7 @@ jest.mock('@/components/ChatMessageContent', () => ({
     return <Text>{content}</Text>;
   },
 }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 
 it('scrolls to the initial analysis and then to each answered question once', () => {
   const scrollToElement = jest.fn();

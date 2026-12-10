@@ -40,7 +40,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
     }),
   };
 });
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { error: '#ff0000', border: '#cccccc' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { error: '#ff0000', border: '#cccccc' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));

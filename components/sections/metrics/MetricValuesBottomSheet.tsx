@@ -1,5 +1,5 @@
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
@@ -312,7 +312,7 @@ export function MetricValuesBottomSheet({
 
 const styles = StyleSheet.create({
   // The handle notch extends above the sheet's closed position.
-  sheetViewport: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  sheetViewport: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   loadingIndicator: { marginVertical: 24 },
   contentContainer: {
     flex: 1,

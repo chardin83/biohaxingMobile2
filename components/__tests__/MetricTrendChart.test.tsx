@@ -3,7 +3,7 @@ import React from 'react';
 
 import { MetricTrendChart, type MetricTrendOption } from '../metrics/MetricTrendChart';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
 jest.mock('@gorhom/bottom-sheet', () => {
   const mockReact = require('react');
   const { View } = require('react-native');

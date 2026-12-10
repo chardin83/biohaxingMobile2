@@ -5,8 +5,8 @@ import React from 'react';
 import { StorageProvider, useStorage } from '../src/context/StorageContext';
 import { SupplementPlan } from '../src/domain/SupplementPlan';
 
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
   useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 

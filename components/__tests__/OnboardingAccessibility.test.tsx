@@ -13,7 +13,7 @@ import { Colors } from '@/src/theme/Colors';
 const ReactNative = require('react-native') as typeof import('react-native');
 
 let mockDark = false;
-jest.mock('@react-navigation/native', () => ({
+jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ dark: mockDark, colors: jest.requireActual('@/src/theme/Colors').Colors[mockDark ? 'dark' : 'light'] }),
 }));
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));

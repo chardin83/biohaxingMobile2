@@ -1,9 +1,9 @@
-import { useIsFocused, useTheme } from '@react-navigation/native';
+import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { BlurTargetView, BlurView } from 'expo-blur';
-import { Tabs } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { ColorValue, Platform, StyleSheet, View } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import { IconSymbolName } from '@/components/ui/icon-symbol-map';
@@ -14,7 +14,7 @@ import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 import i18n from '../../src/i18n';
 
 type TabIconProps = {
-  color: string;
+  color: ColorValue;
 };
 
 const DashboardTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name={'dashboard' as IconSymbolName} color={color} />;

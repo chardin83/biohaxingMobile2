@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import { router } from 'expo-router';
 import { type ReactNode, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   chartColumn: { alignItems: 'center', gap: 4 },
   energyGoal: { textAlign: 'center' },
   chart: { width: CHART_SIZE, height: CHART_SIZE },
-  chartCenter: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  chartCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   macros: { flex: 1, gap: 12 },
   macro: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   setup: { gap: 12 },

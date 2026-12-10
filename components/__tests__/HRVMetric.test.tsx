@@ -12,7 +12,7 @@ jest.mock('@/src/context/StorageContext', () => ({
 jest.mock('@/wearables/wearableProvider', () => ({
   useWearable: () => ({ adapter: { hasPermission: () => Promise.resolve(true) } }),
 }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../metrics/MetricDataStatus', () => ({ MetricDataStatus: () => null }));
 

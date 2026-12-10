@@ -12,7 +12,7 @@ jest.mock('@/constants/Premium', () => ({
     return mockPremium;
   },
 }));
-jest.mock('@react-navigation/native', () => ({
+jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ colors: { infoWeak: '#eef7ff', infoDefault: '#cde7ff', goldTransparent: '#fff7df', goldSoft: '#eac66a' } }),
 }));
 jest.mock('react-i18next', () => ({

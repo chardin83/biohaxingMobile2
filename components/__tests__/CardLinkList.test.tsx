@@ -4,7 +4,7 @@ import { Image, Text } from 'react-native';
 
 import { CardLinkList } from '../ui/CardLinkList';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { text: '#111', textMuted: '#777', borderLight: '#ddd' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { text: '#111', textMuted: '#777', borderLight: '#ddd' } }) }));
 jest.mock('../ThemedText', () => ({
   ThemedText: ({ children }: any) => {
     const mockReact = require('react');

@@ -5,7 +5,7 @@ import { MetricSourcesBottomSheet } from '../sections/metrics/MetricSourcesBotto
 
 const mockClose = jest.fn();
 const mockOpenValues = jest.fn();
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));
 jest.mock('react-native-paper', () => ({ Portal: ({ children }: any) => children }));
 jest.mock('../ui/CardLinkList', () => ({

@@ -1,5 +1,5 @@
 // components/ui/AppBox.tsx
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 

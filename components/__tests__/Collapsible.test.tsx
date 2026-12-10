@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 
 import { Collapsible } from '../Collapsible';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 

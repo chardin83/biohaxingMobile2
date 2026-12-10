@@ -11,7 +11,7 @@ let mockInterestsConsent = true;
 let mockPersonalConsent = false;
 const mockClose = jest.fn();
 const mockConfirm = jest.fn();
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { primary: 'turquoise' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { primary: 'turquoise' } }) }));
 jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({
     hasVisitedChat: mockVisitedChat,

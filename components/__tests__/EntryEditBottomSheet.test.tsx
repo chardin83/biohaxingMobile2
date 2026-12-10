@@ -7,7 +7,7 @@ const mockPresent = jest.fn();
 const mockDismiss = jest.fn();
 afterEach(() => jest.restoreAllMocks());
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
@@ -57,12 +57,13 @@ it('requires a valid meal time, including midnight', () => {
 });
 
 it('presents and dismisses the bottom sheet from visibility and uses the shared cancel action', () => {
-  jest.spyOn(global, 'requestAnimationFrame').mockImplementation(callback => { callback(0); return 1; });
   mockPresent.mockClear();
   mockDismiss.mockClear();
   const onClose = jest.fn();
   const props = { title: 'Redigera måltid', nameLabel: 'Måltidsnamn', timeLabel: 'Måltidstid', name: 'Lunch', recordedAt: new Date(), onNameChange: jest.fn(), onRecordedAtChange: jest.fn(), onClose, onSave: jest.fn() };
-  const screen = render(<EntryEditBottomSheet {...props} visible />);
+  const screen = render(<EntryEditBottomSheet {...props} visible={false} />);
+  expect(mockDismiss).not.toHaveBeenCalled();
+  screen.rerender(<EntryEditBottomSheet {...props} visible />);
   expect(mockPresent).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
   expect(onClose).toHaveBeenCalledTimes(1);

@@ -4,7 +4,7 @@ import * as RN from 'react-native';
 
 import { SaveCancelButtons } from '../ui/SaveCancelButtons';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { text: '#111', primaryText: '#111', primary: '#0f0' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { text: '#111', primaryText: '#111', primary: '#0f0' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));

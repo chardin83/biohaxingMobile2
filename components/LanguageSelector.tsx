@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import * as Localization from 'expo-localization';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';

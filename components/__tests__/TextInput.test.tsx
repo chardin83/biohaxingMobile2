@@ -3,7 +3,7 @@ import React from 'react';
 
 import TextInput, { TextInputRow } from '../ui/inputs/TextInput';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { border: '#ddd', error: '#f00' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { border: '#ddd', error: '#f00' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => (key === 'labeledInput.requiredError' ? 'Obligatorisk' : key) }) }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));

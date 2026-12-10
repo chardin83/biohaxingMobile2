@@ -11,7 +11,7 @@ const mockUpdate = jest.fn().mockResolvedValue(undefined);
 const mockComplete = jest.fn();
 const mockPlans = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({

@@ -1,8 +1,8 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { ColorValue, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-export default function AIChatIcon({ size = 26, color, style }: Readonly<{ size?: number; color: string; style?: StyleProp<ViewStyle> }>) {
+export default function AIChatIcon({ size = 26, color, style }: Readonly<{ size?: number; color: ColorValue; style?: StyleProp<ViewStyle> }>) {
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={[{ width: size, height: size }, style]}>
       <MaterialIcons name="chat-bubble-outline" size={size} color={color} />

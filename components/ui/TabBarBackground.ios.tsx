@@ -1,5 +1,5 @@
-import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useTheme } from '@react-navigation/native';
+import { useBottomTabBarHeight } from 'expo-router/js-tabs';
+import { useTheme } from 'expo-router/react-navigation';
 import { BlurView } from 'expo-blur';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

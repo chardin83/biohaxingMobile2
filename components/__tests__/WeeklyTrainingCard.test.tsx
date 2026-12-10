@@ -6,7 +6,7 @@ import { toLocalDateKey } from '@/utils/metricDateUtils';
 
 import { WeeklyTrainingCard } from '../metrics/WeeklyTrainingCard';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { area: { cardio: 'red' } } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { area: { cardio: 'red' } } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 let mockHistory: MetricEntry[] = [];
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: (metricId: string) => mockHistory.filter(entry => entry.metricId === metricId) }) }));

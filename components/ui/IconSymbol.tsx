@@ -1,4 +1,5 @@
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import type { ColorValue } from 'react-native';
 
 import AIChatIcon from './AIChatIcon';
 import { ICON_SYMBOLS, IconSymbolName } from './icon-symbol-map';
@@ -6,7 +7,7 @@ import { ICON_SYMBOLS, IconSymbolName } from './icon-symbol-map';
 interface IconSymbolProps {
   name: IconSymbolName;
   size?: number;
-  color: string;
+  color: ColorValue;
   style?: any;
 }
 

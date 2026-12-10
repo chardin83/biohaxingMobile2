@@ -1,0 +1,28 @@
+diff --git a/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit.m b/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit.m
+--- a/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit.m
++++ b/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit.m
+@@ -42,15 +42,6 @@
+         sharedInstance = [super allocWithZone:zone];
+     });
+     return sharedInstance;
+-}
+-
+-+ (RCTCallableJSModules *)sharedJsModule {
+-    static RCTCallableJSModules *sharedJsModule = nil;
+-    static dispatch_once_t onceToken;
+-    dispatch_once(&onceToken, ^{
+-        sharedJsModule = [RCTCallableJSModules new];
+-    });
+-    return sharedJsModule;
+ }
+ 
+ - (id) init
+@@ -840,8 +831,6 @@
+ 
+ - (void)emitEventInternal:(NSNotification *)notification {
+   if (self.hasListeners) {
+-    self.callableJSModules = [RCTAppleHealthKit sharedJsModule];
+-    [self.callableJSModules setBridge:self.bridge];
+     [self sendEventWithName:notification.name
+                    body:notification.userInfo];
+   }

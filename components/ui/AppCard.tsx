@@ -1,5 +1,5 @@
 // components/ui/AppCard.tsx
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { type StyleProp, StyleSheet, TouchableOpacity, View, type ViewStyle } from 'react-native';
 import { Icon } from 'react-native-paper';

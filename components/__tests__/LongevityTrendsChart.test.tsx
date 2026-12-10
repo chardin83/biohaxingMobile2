@@ -9,7 +9,7 @@ const mockSnapToIndex = jest.fn();
 let mockTracking: DailyNutritionTracking = {};
 let mockEntries = [{ metricId: 'glycemic_index', value: 52.34, unit: 'index', recordedAt: '2020-01-01T12:00:00' }];
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: () => mockEntries, dailyNutritionTracking: mockTracking }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { primary: 'green' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { primary: 'green' } }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, options?: { value?: number }) => (key === 'metrics:glycemic_index.coverage' ? `Coverage: ${options?.value}%` : key),

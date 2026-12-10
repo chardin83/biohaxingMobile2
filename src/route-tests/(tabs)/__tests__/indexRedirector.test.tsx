@@ -7,7 +7,7 @@ const mockReplace = jest.fn();
 let mockFocused = false;
 let mockStep = 5;
 jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
-jest.mock('@react-navigation/native', () => ({ useIsFocused: () => mockFocused, useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useIsFocused: () => mockFocused, useTheme: () => ({ colors: {} }) }));
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ hasCompletedOnboarding: true, isInitialized: true, onboardingStep: mockStep }) }));
 
 beforeEach(() => {

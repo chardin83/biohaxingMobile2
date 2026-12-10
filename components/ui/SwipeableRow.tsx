@@ -1,7 +1,8 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
-import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { Pressable } from 'react-native-gesture-handler';
+import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { IconSymbol } from '@/components/ui/IconSymbol';
@@ -32,7 +33,7 @@ const RightActions = ({ drag, onEdit, onDelete }: RightActionsProps) => {
   return (
     <Reanimated.View style={[styles.rightActionContainer, { width: actionWidth }, animatedStyle]}>
       {onEdit && (
-        <TouchableOpacity
+        <Pressable
           style={[
             styles.actionButton,
             { backgroundColor: colors.secondaryBackground },
@@ -40,7 +41,7 @@ const RightActions = ({ drag, onEdit, onDelete }: RightActionsProps) => {
           onPress={onEdit}
         >
           <IconSymbol name="pencil" color={colors.text} size={24} />
-        </TouchableOpacity>
+        </Pressable>
       )}
       {onDelete && (
         <TouchableOpacity
@@ -58,8 +59,12 @@ const RightActions = ({ drag, onEdit, onDelete }: RightActionsProps) => {
 };
 
 export const SwipeableRow = ({ children, onEdit, onDelete, containerStyle }: SwipeableRowProps) => {
-  const renderRightActions = (progress: any, drag: any) => {
-    return <RightActions drag={drag} onEdit={onEdit} onDelete={onDelete} />;
+  const renderRightActions = (_progress: unknown, drag: RightActionsProps['drag'], methods: SwipeableMethods) => {
+    const closeThen = (action: () => void) => () => {
+      methods.close();
+      action();
+    };
+    return <RightActions drag={drag} onEdit={onEdit && closeThen(onEdit)} onDelete={onDelete && closeThen(onDelete)} />;
   };
 
   return (

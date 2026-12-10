@@ -29,7 +29,7 @@ const mockStorage = {
 };
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => mockStorage }));
 jest.mock('@/hooks/useHabitTracking', () => ({ useHabitTracking: () => ({ logHabit: mockLog }) }));
-jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('expo-router/react-navigation', () => ({ useIsFocused: () => true, useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 

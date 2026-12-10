@@ -24,7 +24,7 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
-jest.mock('@react-navigation/native', () => ({
+jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));

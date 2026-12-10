@@ -6,8 +6,8 @@ import { Message } from '../src/domain/Message';
 import { SupplementPlan } from '../src/domain/SupplementPlan';
 import { askGPT, buildSystemPrompt } from '../services/gptServices';
 
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
   useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 

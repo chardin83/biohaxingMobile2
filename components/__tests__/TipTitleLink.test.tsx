@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native';
 import TipTitleLink from '@/components/journal/TipTitleLink';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { primary: '#00abcd', text: '#111111' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { primary: '#00abcd', text: '#111111' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: jest.fn(() => null) }));
 jest.mock('@/components/ui/TipDetailsBottomSheet', () => ({ tipId, onDismiss }: any) => {

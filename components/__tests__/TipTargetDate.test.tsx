@@ -6,7 +6,7 @@ import TipTarget from '../TipTarget';
 const mockPush = jest.fn();
 jest.mock('@/src/i18n', () => ({ __esModule: true, default: { language: 'sv', t: (key: string) => key } }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 const colors = { primary: 'green', textMuted: 'grey', overlayLight: 'white' };

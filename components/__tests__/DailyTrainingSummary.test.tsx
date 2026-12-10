@@ -5,7 +5,7 @@ import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTy
 
 import { DailyTrainingSummary } from '../journal/DailyTrainingSummary';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { chart: { steps: 'blue' } } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { chart: { steps: 'blue' } } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ i18n: { language: 'sv' }, t: (key: string, options?: { count?: number; value?: number }) => {
   if (key === 'training:trainingMinutesUnit') return 'min';
   if (key === 'training:dailySummary.sessionCount') return `${options?.count} pass`;

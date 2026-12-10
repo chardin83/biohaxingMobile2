@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
 
@@ -14,8 +14,8 @@ export const ImageAnalysisScanner: React.FC<ImageAnalysisScannerProps> = ({ sour
   const { colors } = useTheme();
   return (
     <AnalysisScanner height={height} active={active}>
-      <Image source={source} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
-      <View style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.overlayLight }]} />
+      <Image source={source} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlayLight }]} />
     </AnalysisScanner>
   );
 };

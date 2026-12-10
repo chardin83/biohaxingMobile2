@@ -2,8 +2,8 @@ import { renderHook } from '@testing-library/react-native';
 
 import { useMacros } from '@/hooks/nutrition/useMacros';
 
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
   useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 

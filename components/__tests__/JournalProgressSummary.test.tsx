@@ -9,7 +9,7 @@ import common from '@/locales/sv/common.json';
 import journal from '@/locales/sv/journal.json';
 import tips from '@/locales/sv/tips.json';
 
-jest.mock('@react-navigation/native', () => ({
+jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),
 }));
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: jest.fn() }));

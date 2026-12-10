@@ -1,13 +1,9 @@
 // services/gptService.ts
 import debug from 'debug';
+import { File } from 'expo-file-system';
 import { t } from 'i18next';
+import { Platform } from 'react-native';
 
-import { type ArchivedPlansByCategory, type PlanDraft, PlansByCategory } from '@/src/context/storage/plans/planTypes';
-import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
-import { ReasonSummary } from '@/src/context/StorageContext';
-import { GPTResponse } from '@/src/domain/GPTResponse';
-import { Message } from '@/src/domain/Message';
-import i18n from '@/src/i18n';
 import { ENDPOINTS } from '@/config';
 import { AIPrompts } from '@/constants/AIPrompts';
 import { PREMIUM } from '@/constants/Premium';
@@ -16,6 +12,12 @@ import englishFood from '@/locales/en/food.json';
 import swedishFood from '@/locales/sv/food.json';
 import { tips } from '@/locales/tips';
 import { parseAnswerWithFollowUps } from '@/services/answerWithFollowUps';
+import { type ArchivedPlansByCategory, type PlanDraft, PlansByCategory } from '@/src/context/storage/plans/planTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { ReasonSummary } from '@/src/context/StorageContext';
+import { GPTResponse } from '@/src/domain/GPTResponse';
+import { Message } from '@/src/domain/Message';
+import i18n from '@/src/i18n';
 import type { ProfileSharing } from '@/types/aiSharing';
 import type { BarcodeEnrichmentInput } from '@/types/nutrition/barcodeAnalysis';
 import { FOOD_NUTRIENT_PROFILES, type FoodKey } from '@/types/nutrition/foodProfiles';
@@ -282,7 +284,7 @@ type AnalyseParams = {
   analysisFeatures?: NutritionAnalysisFeatures;
 };
 
-function appendNutritionFile(form: FormData, params: AnalyseParams): void {
+async function appendNutritionFile(form: FormData, params: AnalyseParams): Promise<void> {
   if (params.stage === 'enrich' && params.barcodeProduct) return;
   if (params.file_base64) {
     const raw = params.file_base64.includes(',') ? params.file_base64.split(',')[1] : params.file_base64;
@@ -292,18 +294,20 @@ function appendNutritionFile(form: FormData, params: AnalyseParams): void {
   }
 
   if (params.uri) {
-    form.append('file', {
-      uri: params.uri,
-      name: params.name ?? `upload_${Date.now()}.jpg`,
-      type: params.type ?? 'image/jpeg',
-    } as any);
+    if (Platform.OS === 'web') {
+      const image = await fetch(params.uri);
+      if (!image.ok) throw new Error('Could not read the selected image');
+      form.append('file', await image.blob(), params.name ?? `upload_${Date.now()}.jpg`);
+    } else {
+      form.append('file', new File(params.uri));
+    }
     return;
   }
 
   throw new Error('No file data provided to NutritionAnalyze');
 }
 
-function appendIngredientFile(form: FormData, params: AnalyseParams): void {
+async function appendIngredientFile(form: FormData, params: AnalyseParams): Promise<void> {
   if (params.ingredientListBase64) {
     const raw = params.ingredientListBase64.includes(',') ? params.ingredientListBase64.split(',')[1] : params.ingredientListBase64;
     form.append('ingredient_list_base64', raw);
@@ -312,11 +316,13 @@ function appendIngredientFile(form: FormData, params: AnalyseParams): void {
   }
 
   if (params.ingredientListUri) {
-    form.append('ingredient_list_file', {
-      uri: params.ingredientListUri,
-      name: params.ingredientListName ?? `ingredient_list_${Date.now()}.jpg`,
-      type: params.ingredientListType ?? 'image/jpeg',
-    } as any);
+    if (Platform.OS === 'web') {
+      const image = await fetch(params.ingredientListUri);
+      if (!image.ok) throw new Error('Could not read the ingredient list image');
+      form.append('ingredient_list_file', await image.blob(), params.ingredientListName ?? `ingredient_list_${Date.now()}.jpg`);
+    } else {
+      form.append('ingredient_list_file', new File(params.ingredientListUri));
+    }
   }
 }
 
@@ -451,15 +457,15 @@ async function runNutritionAnalysis(params: AnalyseParams): Promise<NutritionAna
   const locale = getNutritionLocale(params);
 
   if (params.stage !== 'analyze' || !params.confirmedFoods?.length) {
-    appendNutritionFile(form, params);
-    appendIngredientFile(form, params);
+    await appendNutritionFile(form, params);
+    await appendIngredientFile(form, params);
   }
   const analysisTier = appendNutritionOptions(form, params, locale);
   logNutritionRequest(params, analysisTier, locale);
 
   const response = await fetch(ENDPOINTS.handleNutritionCheck, {
     method: 'POST',
-    body: form as any,
+    body: form,
   });
 
   return parseNutritionResponse(response);

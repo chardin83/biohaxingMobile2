@@ -13,8 +13,8 @@ import { ThemedText } from '../ThemedText';
   StorageProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 
-jest.mock('@react-navigation/native', () => {
-  const actual = jest.requireActual('@react-navigation/native');
+jest.mock('expo-router/react-navigation', () => {
+  const actual = jest.requireActual('expo-router/react-navigation');
   return {
     ...actual,
     DefaultTheme: {

@@ -3,7 +3,7 @@ import React from 'react';
 
 import { ChoiceInput } from '../ui/inputs/ChoiceInput';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { error: '#f00' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { error: '#f00' } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 

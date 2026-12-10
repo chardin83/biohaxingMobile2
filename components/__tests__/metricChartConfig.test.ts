@@ -6,7 +6,7 @@ import { useMetricConfig } from '@/components/metrics/metricChartConfig';
 let mockEntries: MetricEntry[] = [];
 const mockHistory = jest.fn((id: string) => mockEntries.filter(entry => entry.metricId === id));
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({ getMetricHistory: mockHistory }) }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { chart: { hrv: 'green' } } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { chart: { hrv: 'green' } } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 beforeEach(() => mockHistory.mockClear());

@@ -36,14 +36,17 @@ const EntryEditBottomSheet: React.FC<EntryEditBottomSheetProps> = ({
 }) => {
   const { t } = useTranslation();
   const sheetDesign = useBottomSheetDesign();
+  const snapPoints = React.useMemo(() => ['55%'], []);
   const bottomSheetRef = React.useRef<BottomSheetModal>(null);
+  const presentedRef = React.useRef(false);
   React.useEffect(() => {
-    if (!visible) {
+    if (visible && !presentedRef.current && bottomSheetRef.current) {
+      presentedRef.current = true;
+      bottomSheetRef.current.present();
+    } else if (!visible && presentedRef.current) {
+      presentedRef.current = false;
       bottomSheetRef.current?.dismiss();
-      return;
     }
-    const frame = requestAnimationFrame(() => bottomSheetRef.current?.present());
-    return () => cancelAnimationFrame(frame);
   }, [visible]);
   const [showValidation, setShowValidation] = React.useState(false);
   React.useEffect(() => { setShowValidation(false); }, [visible]);
@@ -59,10 +62,14 @@ const EntryEditBottomSheet: React.FC<EntryEditBottomSheetProps> = ({
   return (
     <BottomSheetModal
       ref={bottomSheetRef}
-      enableDynamicSizing
-      maxDynamicContentSize={480}
+      snapPoints={snapPoints}
+      enableDynamicSizing={false}
+      animateOnMount={false}
       enablePanDownToClose
-      onDismiss={onClose}
+      onDismiss={() => {
+        presentedRef.current = false;
+        onClose();
+      }}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"

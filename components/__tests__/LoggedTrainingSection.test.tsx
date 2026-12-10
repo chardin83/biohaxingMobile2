@@ -5,7 +5,7 @@ import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTy
 
 import { LoggedTrainingSection } from '../LoggedTrainingSection';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { chart: { steps: 'blue' } } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { chart: { steps: 'blue' } } }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { value?: number }) => key === 'training:trainingIntenseMinutesCompact' ? `Intensiv ${options?.value} min` : key === 'training:trainingModerateMinutesCompact' ? `Måttlig ${options?.value} min` : key === 'training:trainingHighIntensityMinutesCompact' ? `Hög ${options?.value} min` : key }) }));
 jest.mock('../Collapsible', () => ({ Collapsible: ({ children }: any) => children }));
 jest.mock('../ThemedText', () => ({ ThemedText: ({ children }: any) => {

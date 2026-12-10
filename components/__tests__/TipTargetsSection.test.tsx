@@ -46,7 +46,7 @@ it.each(['weight', 'proteinGoal'])('warns about a planned goal with missing %s o
   expect(screen.queryByText('common:nutritionTargetSection.trackingUnavailable')).toBeNull();
 });
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 
 const testI18n = createInstance();

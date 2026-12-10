@@ -15,7 +15,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
     BottomSheetScrollView: View,
   };
 });
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/BottomSheetDesign', () => ({ useBottomSheetDesign: () => ({}) }));
 jest.mock('../ui/inputs/DateTimeInput', () => ({ DateTimeInput: () => null }));

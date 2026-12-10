@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SymbolView } from 'expo-symbols';
-import { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import { ColorValue, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import AIChatIcon from './AIChatIcon';
 import { ICON_SYMBOLS, IconSymbolName } from './icon-symbol-map';
@@ -14,7 +14,7 @@ export function IconSymbol({
 }:  Readonly<{
   name: IconSymbolName;
   size?: number;
-  color: string;
+  color: ColorValue;
   style?: StyleProp<ViewStyle & TextStyle>;
   weight?: 'regular' | 'bold';
 }>) {

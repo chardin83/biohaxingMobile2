@@ -3,7 +3,7 @@ import React from 'react';
 
 import FoodIdentificationModal from '../journal/FoodIdentificationModal';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: { text: '#000', border: '#ccc', primary: '#080' } }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: { text: '#000', border: '#ccc', primary: '#080' } }) }));
 jest.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: jest.fn() },
   useTranslation: () => ({ t: (key: string) => key.split('.').pop() }),

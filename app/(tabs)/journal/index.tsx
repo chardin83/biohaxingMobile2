@@ -1,4 +1,4 @@
-import { useIsFocused, useTheme } from '@react-navigation/native';
+import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';

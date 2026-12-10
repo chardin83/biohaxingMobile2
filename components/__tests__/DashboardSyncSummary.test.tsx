@@ -39,7 +39,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/src/context/StorageContext', () => ({ useStorage: jest.fn() }));
 jest.mock('@/wearables/wearableProvider', () => ({ useWearable: jest.fn() }));
 jest.mock('@/debugging/dashboardProgressPreview', () => ({ isDashboardProgressPreviewEnabled: jest.fn() }));
-jest.mock('@react-navigation/native', () => ({
+jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),
 }));
 jest.mock('react-i18next', () => ({

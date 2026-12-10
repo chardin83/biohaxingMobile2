@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { AppTheme } from '@/src/theme/AppTheme';

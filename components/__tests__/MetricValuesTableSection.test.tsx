@@ -7,7 +7,7 @@ import { MetricValuesTableSection } from '../sections/metrics/MetricValuesTableS
 import { SwipeableRow } from '../ui/SwipeableRow';
 
 jest.mock('@gorhom/bottom-sheet', () => ({ BottomSheetFlatList: require('react-native').FlatList }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('../ui/AppButton', () => () => null);
 jest.mock('../ui/SwipeableRow', () => ({

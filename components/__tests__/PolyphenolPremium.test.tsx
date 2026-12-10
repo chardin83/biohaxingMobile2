@@ -11,7 +11,7 @@ jest.mock('@/constants/Premium', () => ({
     return mockPremium;
   },
 }));
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, options?: { value?: number }) => (key.endsWith('.polyphenols') ? `Polyfenoler: ${options?.value} mg` : key) }),
 }));

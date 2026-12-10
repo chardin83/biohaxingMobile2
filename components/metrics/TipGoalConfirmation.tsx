@@ -1,4 +1,4 @@
-import { useIsFocused, useTheme } from '@react-navigation/native';
+import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, View } from 'react-native';

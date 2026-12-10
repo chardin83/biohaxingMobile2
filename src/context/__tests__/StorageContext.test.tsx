@@ -10,8 +10,8 @@ import { useWearable } from '@/wearables/wearableProvider';
 
 import { StorageProvider, useStorage } from '../StorageContext';
 
-jest.mock('@react-navigation/native', () => ({
-  ...jest.requireActual('@react-navigation/native'),
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
   useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
 }));
 

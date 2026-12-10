@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -55,5 +55,5 @@ export default function JournalHeaderAurora() {
 }
 
 const styles = StyleSheet.create({
-  artwork: { ...StyleSheet.absoluteFillObject, bottom: 12, overflow: 'hidden' },
+  artwork: { ...StyleSheet.absoluteFill, bottom: 12, overflow: 'hidden' },
 });

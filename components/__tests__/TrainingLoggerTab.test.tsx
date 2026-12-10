@@ -17,7 +17,7 @@ beforeEach(() => {
   mockPickedTime = new Date(2026, 9, 1, 8, 30);
   mockBedtime = '23:00';
 });
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/src/context/StorageContext', () => ({
   useStorage: () => ({

@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 
 import ChatMessageContent, { openChatLink } from '@/components/ChatMessageContent';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 
 it('renders study links as accessible links and opens the source', () => {
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);

@@ -1,4 +1,4 @@
-import { useFocusEffect, useTheme } from '@react-navigation/native';
+import { useFocusEffect, useTheme } from 'expo-router/react-navigation';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   charts: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   macro: { flex: 1, alignItems: 'center' },
   chart: { width: '100%', maxWidth: 140, aspectRatio: 1 },
-  chartText: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  chartText: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   chartLabelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, width: '100%' },
   macroLabel: { flexShrink: 1, textAlign: 'center' },
   iconLabelRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },

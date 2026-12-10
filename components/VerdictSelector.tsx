@@ -1,5 +1,5 @@
   import { Ionicons } from '@expo/vector-icons';
-  import { useTheme } from '@react-navigation/native';
+  import { useTheme } from 'expo-router/react-navigation';
   import type { ComponentProps } from 'react';
   import { useTranslation } from 'react-i18next';
   import { Pressable, StyleSheet, Text, View } from 'react-native';

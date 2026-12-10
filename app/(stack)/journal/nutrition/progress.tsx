@@ -1,4 +1,4 @@
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -363,7 +363,7 @@ export default function NutritionProgressScreen() {
             setSelectedTipDay('');
           }}
         />
-        {visibleDays.length === 0 && <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.overlayDark }]} />}
+        {visibleDays.length === 0 && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlayDark }]} />}
       </Card>
     );
   };
@@ -486,7 +486,7 @@ export default function NutritionProgressScreen() {
             )}
           </View>
         )}
-        {!activeInSelectedWeek && <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { backgroundColor: colors.overlayDark }]} />}
+        {!activeInSelectedWeek && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlayDark }]} />}
       </Card>
     );
   };

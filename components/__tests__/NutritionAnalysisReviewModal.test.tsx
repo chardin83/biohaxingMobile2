@@ -3,7 +3,7 @@ import React from 'react';
 
 import NutritionAnalysisReviewModal from '../journal/NutritionAnalysisReviewModal';
 
-jest.mock('@react-navigation/native', () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: {} }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/locales/drinkCatalog', () => ({ getDrinkImage: jest.fn(), getDrinkNutritionData: jest.fn() }));
 jest.mock('@/services/gptServices', () => ({ isAlcohol: jest.fn() }));
