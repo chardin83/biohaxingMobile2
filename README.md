@@ -10,6 +10,8 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
+   After upgrading to Expo SDK 57, run `cd ios && pod install` on macOS and commit the updated `ios/Podfile.lock` before building iOS.
+
 2. Start the app with local mobile for debugging
 
    ```bash
