@@ -1,15 +1,16 @@
 import 'react-native-reanimated';
 
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { ThemeProvider } from 'expo-router/react-navigation';
 import { BlurTargetView } from 'expo-blur';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
+import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { setBackgroundColorAsync } from 'expo-system-ui';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
-import { useColorScheme, View } from 'react-native';
+import { Platform, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { MenuProvider } from 'react-native-popup-menu';
@@ -26,8 +27,8 @@ import { WearableStorageSync } from '@/wearables/WearableStorageSync';
 
 // ThemeProvider value computed below (reads stored preferred theme)
 import { SessionProvider } from '../src/context/SessionStorage';
-import { StorageProvider } from '../src/context/StorageContext';
-import { getStoredPreferredTheme, subscribe } from '../src/context/themeEvents';
+import { StorageProvider, useStorage } from '../src/context/StorageContext';
+import { getStoredPreferredTheme, subscribe, type ThemeChoice } from '../src/context/themeEvents';
 import { MyDarkTheme, MyLightTheme } from '../src/theme/AppTheme';
 // Themes are provided by AppThemeProvider
 import { globalStyles } from '../src/theme/globalStyles';
@@ -39,15 +40,55 @@ function SparksOverlay() {
   return showSparks ? <Sparks /> : null;
 }
 
+function NativeSplashHandoff({ ready, backgroundColor }: Readonly<{ ready: boolean; backgroundColor: string }>) {
+  const { isInitialized } = useStorage();
+  const pathname = usePathname();
+  const hasHiddenSplash = useRef(false);
+
+  useEffect(() => {
+    if (hasHiddenSplash.current || !ready || !isInitialized || pathname === '/') return;
+    let active = true;
+    let hideFrame: number | undefined;
+    let backgroundFrame: number | undefined;
+
+    const applyBackground = () => {
+      setBackgroundColorAsync(backgroundColor).catch(() => undefined);
+    };
+
+    const hideSplash = async () => {
+      hasHiddenSplash.current = true;
+      await SplashScreen.hideAsync().catch(() => undefined);
+      if (active && Platform.OS === 'android') {
+        backgroundFrame = requestAnimationFrame(applyBackground);
+      }
+    };
+
+    const layoutFrame = requestAnimationFrame(() => {
+      hideFrame = requestAnimationFrame(() => {
+        hideSplash().catch(() => undefined);
+      });
+    });
+    return () => {
+      active = false;
+      cancelAnimationFrame(layoutFrame);
+      if (hideFrame !== undefined) cancelAnimationFrame(hideFrame);
+      if (backgroundFrame !== undefined) cancelAnimationFrame(backgroundFrame);
+    };
+  }, [backgroundColor, isInitialized, pathname, ready]);
+
+  return null;
+}
+
 export default function RootLayout() {
   const androidBlurTarget = useRef<View>(null);
   const ScreenBackdrop = supportsAndroidBackdropBlur ? BlurTargetView : View;
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
 
   const colorScheme = useColorScheme();
-  const [preferredTheme, setPreferredTheme] = React.useState<string | null>(null);
+  const [preferredTheme, setPreferredTheme] = React.useState<ThemeChoice | null>();
+  const [rootLaidOut, setRootLaidOut] = React.useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -71,26 +112,25 @@ export default function RootLayout() {
   }
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync().catch(() => undefined);
-      if (__DEV__) {
-        resetDevelopmentData()
-          .then(() => logAsyncStorage())
-          .catch(error => console.error('Utvecklingsrensning eller lagringsloggning misslyckades', error));
-      }
+    if (loaded && __DEV__) {
+      resetDevelopmentData()
+        .then(() => logAsyncStorage())
+        .catch(error => console.error('Utvecklingsrensning eller lagringsloggning misslyckades', error));
     }
   }, [loaded]);
 
-  if (!loaded) return null;
+  if (!loaded && !fontError) return null;
 
+  const startupBackground = theme.colors.gradients.sunrise.colors[0];
   return (
-    <GestureHandlerRootView style={globalStyles.flex1}>
+    <GestureHandlerRootView style={[globalStyles.flex1, { backgroundColor: startupBackground }]} onLayout={() => setRootLaidOut(true)}>
       <ThemeProvider value={theme}>
         <SparksProvider>
           <MusicProvider>
             <WearableProvider>
               <SessionProvider>
                 <StorageProvider>
+                  <NativeSplashHandoff ready={rootLaidOut && preferredTheme !== undefined} backgroundColor={startupBackground} />
                   <WearableStorageSync />
                   <PaperProvider>
                     <MenuProvider>
@@ -100,6 +140,7 @@ export default function RootLayout() {
                           <Stack
                             screenOptions={{
                               headerShown: false,
+                              contentStyle: { backgroundColor: startupBackground },
                               headerTransparent: true,
                               headerStyle: {
                                 backgroundColor: 'transparent',
@@ -143,10 +184,7 @@ export default function RootLayout() {
                                 title: '',
                               }}
                             />
-                            <Stack.Screen
-                              name="(onboarding)/onboardingplan"
-                              options={{ headerShown: false, title: '' }}
-                            />
+                            <Stack.Screen name="(onboarding)/onboardingplan" options={{ headerShown: false, title: '' }} />
                             <Stack.Screen
                               name="(onboarding)/onboardingareas"
                               options={{

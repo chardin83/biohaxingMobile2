@@ -1,0 +1,84 @@
+diff --git a/node_modules/expo-splash-screen/ios/SplashScreenManager.swift b/node_modules/expo-splash-screen/ios/SplashScreenManager.swift
+--- a/node_modules/expo-splash-screen/ios/SplashScreenManager.swift
++++ b/node_modules/expo-splash-screen/ios/SplashScreenManager.swift
+@@ -17,6 +17,7 @@
+     }
+ 
+     self.rootView = rootView
++    RCTRegisterReloadCommandListener(self)
+     showSplashScreen()
+     NotificationCenter.default.addObserver(self, selector: #selector(onAppReady), name: Notification.Name("RCTContentDidAppearNotification"), object: nil)
+   }
+@@ -33,21 +34,23 @@
+     }
+ 
+     DispatchQueue.main.async { [weak self] in
+-      guard let self, let rootView, isLoadingViewVisible() else {
++      guard let self, let rootView, let loadingView, isLoadingViewVisible() else {
+         return
+       }
+       let duration = options.duration / 1000
+       if options.fade {
+         UIView.transition(with: rootView, duration: duration, options: .transitionCrossDissolve) {
+-          self.loadingView?.isHidden = true
++          loadingView.isHidden = true
+         } completion: { _ in
+-          self.loadingView?.removeFromSuperview()
+-          self.loadingView = nil
++          loadingView.removeFromSuperview()
++          if self.loadingView === loadingView {
++            self.loadingView = nil
++          }
+         }
+       } else {
+-        loadingView?.isHidden = true
+-        loadingView?.removeFromSuperview()
+-        loadingView = nil
++        loadingView.isHidden = true
++        loadingView.removeFromSuperview()
++        self.loadingView = nil
+       }
+     }
+   }
+@@ -56,7 +59,7 @@
+     self.options = options
+   }
+ 
+-  private func showSplashScreen() {
++  private func showSplashScreen(onReload: Bool = false) {
+     let splashScreenFilename = Bundle.main.object(forInfoDictionaryKey: "UILaunchStoryboardName") as? String ?? "SplashScreen"
+     // Prevents crashes in brownfield apps where the splash screen storyboard may not be present.
+     guard Bundle.main.path(forResource: splashScreenFilename, ofType: "storyboardc") != nil else {
+@@ -64,6 +67,7 @@
+     }
+ 
+     if let vc = UIStoryboard(name: splashScreenFilename, bundle: nil).instantiateInitialViewController() {
++      loadingView?.removeFromSuperview()
+       loadingView = vc.view
+       loadingView?.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+ 
+@@ -75,12 +79,23 @@
+       if let hostView = rootView as? RCTSurfaceHostingProxyRootView, let loadingView {
+         hostView.disableActivityIndicatorAutoHide(true)
+         hostView.loadingView = loadingView
++        if onReload {
++          // A reused host may already consider its loading view visible.
++          loadingView.layer.zPosition = 1
++          hostView.addSubview(loadingView)
++        }
+       }
+     }
+   }
+ 
+   func didReceiveReloadCommand() {
+-    showSplashScreen()
++    if Thread.isMainThread {
++      showSplashScreen(onReload: true)
++    } else {
++      DispatchQueue.main.async { [weak self] in
++        self?.showSplashScreen(onReload: true)
++      }
++    }
+   }
+ 
+   private func isLoadingViewVisible() -> Bool {

@@ -42,10 +42,17 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/native-splash-light.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#FCFAF5",
+          "dark": {
+            "image": "./assets/images/native-splash-dark.png",
+            "backgroundColor": "#10182F"
+          },
+          "android": {
+            "backgroundColor": "#FFE09B"
+          }
         }
       ],
       "./plugins/withLocalNotificationsOnly",
