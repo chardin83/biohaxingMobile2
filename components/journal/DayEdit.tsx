@@ -1,19 +1,22 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { useHabitTracking } from '@/hooks/useHabitTracking';
 import { tips } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
 
 import { ThemedText } from '../ThemedText';
+import { DeferredScreenContent } from '../ui/DeferredScreenContent';
 import JournalGoalAnchor, { JournalGoalFocusContext } from './JournalGoalAnchor';
 import { JournalHeaderActionContext } from './JournalHeaderAction';
-import NutritionLoggerTab from './NutritionLoggerTab';
-import OtherLoggerTab from './OtherLoggerTab';
-import { SupplementsLoggerTab } from './SupplementsLoggerTab';
-import { TrainingLoggerTab } from './TrainingLoggerTab';
+import { NutritionLoggerPlaceholder } from './NutritionLoggerPlaceholder';
+
+const NutritionLoggerTab = lazy(() => import('./NutritionLoggerTab'));
+const OtherLoggerTab = lazy(() => import('./OtherLoggerTab'));
+const SupplementsLoggerTab = lazy(() => import('./SupplementsLoggerTab').then(module => ({ default: module.SupplementsLoggerTab })));
+const TrainingLoggerTab = lazy(() => import('./TrainingLoggerTab').then(module => ({ default: module.TrainingLoggerTab })));
 
 export type DayEditTab = 'supplements' | 'meal' | 'training' | 'other';
 
@@ -314,9 +317,11 @@ const DayEdit: React.FC<DayEditProps> = ({
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.container}>
         {activeTab === 'supplements' && (
-          <JournalGoalAnchor tipId={goalFocus?.tipId ?? ''}>
-            <SupplementsLoggerTab selectedDate={selectedDate} preselectedSupplementId={preselectedSupplementId} />
-          </JournalGoalAnchor>
+          <Suspense fallback={null}>
+            <JournalGoalAnchor tipId={goalFocus?.tipId ?? ''}>
+              <SupplementsLoggerTab selectedDate={selectedDate} preselectedSupplementId={preselectedSupplementId} />
+            </JournalGoalAnchor>
+          </Suspense>
         )}
 
         {activeTab === 'meal' && (
@@ -325,20 +330,25 @@ const DayEdit: React.FC<DayEditProps> = ({
               mealLoggerOffsetYRef.current = event.nativeEvent.layout.y;
             }}
           >
-            <NutritionLoggerTab
-              selectedDate={selectedDate}
-              onTipCompleted={handleNutritionTipCompleted}
-              preview={preview}
-              reanalyzeTipId={reanalyzeTipId}
-              reanalyzeRequestId={reanalyzeRequestId}
-              onReanalyzeRequestHandled={onReanalyzeRequestHandled}
-            />
+            <Suspense fallback={<NutritionLoggerPlaceholder preview={preview} />}>
+              <DeferredScreenContent waitForPaint placeholder={<NutritionLoggerPlaceholder preview={preview} />}>
+                <NutritionLoggerTab
+                  selectedDate={selectedDate}
+                  onTipCompleted={handleNutritionTipCompleted}
+                  preview={preview}
+                  reanalyzeTipId={reanalyzeTipId}
+                  reanalyzeRequestId={reanalyzeRequestId}
+                  onReanalyzeRequestHandled={onReanalyzeRequestHandled}
+                />
+              </DeferredScreenContent>
+            </Suspense>
           </View>
         )}
 
-        {activeTab === 'training' && <TrainingLoggerTab selectedDate={selectedDate} />}
-
-        {activeTab === 'other' && <OtherLoggerTab selectedDate={selectedDate} />}
+        <Suspense fallback={null}>
+          {activeTab === 'training' && <TrainingLoggerTab selectedDate={selectedDate} />}
+          {activeTab === 'other' && <OtherLoggerTab selectedDate={selectedDate} />}
+        </Suspense>
       </View>
     </KeyboardAvoidingView>
   );
@@ -352,11 +362,7 @@ const DayEdit: React.FC<DayEditProps> = ({
       </>
     );
 
-  return (
-    <JournalHeaderActionContext.Provider value={headerActions}>
-      {renderLayout(tabs, content, headerAction)}
-    </JournalHeaderActionContext.Provider>
-  );
+  return <JournalHeaderActionContext.Provider value={headerActions}>{renderLayout(tabs, content, headerAction)}</JournalHeaderActionContext.Provider>;
 };
 
 const styles = StyleSheet.create({

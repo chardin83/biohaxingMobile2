@@ -1,11 +1,9 @@
-import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
-import type { ProgressCategory } from '@/src/context/storage/app/seenProgressStorage';
-import { useStorage } from '@/src/context/StorageContext';
 import DayEdit, { type DayEditTab } from '@/components/journal/DayEdit';
 import { JournalGoalFocusContext } from '@/components/journal/JournalGoalAnchor';
 import { JournalHeaderActionContext } from '@/components/journal/JournalHeaderAction';
@@ -13,6 +11,9 @@ import JournalHeaderAurora from '@/components/journal/JournalHeaderAurora';
 import JournalProgressSummary from '@/components/journal/JournalProgressSummary';
 import JournalComponent from '@/components/JournalComponent';
 import Container, { ContainerScrollRef } from '@/components/ui/Container';
+import { DeferredScreenContent } from '@/components/ui/DeferredScreenContent';
+import type { ProgressCategory } from '@/src/context/storage/app/seenProgressStorage';
+import { useStorage } from '@/src/context/StorageContext';
 import { fromDateKey } from '@/utils/dateUtils';
 
 const JOURNAL_SIDE_PADDING = 18;
@@ -168,7 +169,7 @@ export default function Journal() {
           if (finished && destination) {
             offset.setValue(0);
             setSelectedDate(destination);
-            }
+          }
           settlingSwipe.current = false;
           setShowDatePreviews(false);
         });
@@ -184,12 +185,7 @@ export default function Journal() {
 
   const renderDatePreview = (dateKey: string | undefined, left: number) =>
     dateKey && showDatePreviews ? (
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.datePreview, { width, left }]}
-      >
+      <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.datePreview, { width, left }]}>
         <JournalGoalFocusContext.Provider value={null}>
           <JournalHeaderActionContext.Provider value={previewHeaderActions}>
             <DayEdit selectedDate={dateKey} activeTab={activeDayEditTab} preview />
@@ -239,26 +235,37 @@ export default function Journal() {
                 </View>
               </View>
               {headerAction && <View style={styles.headerAction}>{headerAction}</View>}
-              {(['habits', 'training'] as const).map(category => (
-                <JournalProgressSummary
-                  key={category}
-                  category={category}
-                  active={category === progressCategory}
-                  journalFocused={isFocused}
-                  selectedDate={selectedDate}
-                  entryRequestId={category === progressCategory ? progressEntryRequestId : undefined}
-                  onSelectDate={handleDayPress}
-                  onCloseOlderDays={revealContent}
-                  onSelectGoal={(tipId, trackingKey) => setSummaryFocus({ tipId, trackingKey, date: selectedDate, tab: activeDayEditTab })}
-                />
-              ))}
-              <View style={styles.pager} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-                <Animated.View style={{ transform: [{ translateX: offset }] }}>
-                  {renderDatePreview(previousDate, -pageDistance)}
-                  {renderDatePreview(nextDate, pageDistance)}
-                  <View key={selectedDate}>{content}</View>
-                </Animated.View>
-              </View>
+              <DeferredScreenContent
+                defer={activeDayEditTab !== 'meal'}
+                placeholder={
+                  <View style={styles.skeleton} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                    <View style={[styles.skeletonHeading, { backgroundColor: colors.textWeak }]} />
+                    <View style={[styles.skeletonCard, { backgroundColor: colors.textWeak }]} />
+                    <View style={[styles.skeletonCard, { backgroundColor: colors.textWeak }]} />
+                  </View>
+                }
+              >
+                {(['habits', 'training'] as const).map(category => (
+                  <JournalProgressSummary
+                    key={category}
+                    category={category}
+                    active={category === progressCategory}
+                    journalFocused={isFocused}
+                    selectedDate={selectedDate}
+                    entryRequestId={category === progressCategory ? progressEntryRequestId : undefined}
+                    onSelectDate={handleDayPress}
+                    onCloseOlderDays={revealContent}
+                    onSelectGoal={(tipId, trackingKey) => setSummaryFocus({ tipId, trackingKey, date: selectedDate, tab: activeDayEditTab })}
+                  />
+                ))}
+                <View style={styles.pager} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+                  <Animated.View style={{ transform: [{ translateX: offset }] }}>
+                    {renderDatePreview(previousDate, -pageDistance)}
+                    {renderDatePreview(nextDate, pageDistance)}
+                    <View key={selectedDate}>{content}</View>
+                  </Animated.View>
+                </View>
+              </DeferredScreenContent>
             </Container>
           )}
         />
@@ -278,4 +285,7 @@ const styles = StyleSheet.create({
   },
   headerContent: { paddingHorizontal: JOURNAL_SIDE_PADDING + 2, paddingTop: 48 },
   headerAction: { paddingHorizontal: 2 },
+  skeleton: { paddingTop: 16, paddingHorizontal: 2, gap: 12 },
+  skeletonHeading: { height: 16, width: '35%', borderRadius: 8 },
+  skeletonCard: { height: 76, borderRadius: 16 },
 });

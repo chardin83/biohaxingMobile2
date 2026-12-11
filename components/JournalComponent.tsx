@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Calendar, type CalendarProps, LocaleConfig } from 'react-native-calendars';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useHabitTracking } from '@/hooks/useHabitTracking';
 import { tips } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { getFirstDayOfWeek, getLocalizedWeekdayLabels, toDateKey } from '@/utils/dateUtils';
 
 const addDays = (dateString: string, days: number): string => {
@@ -38,19 +38,11 @@ const buildIntlJournalLocale = (language: string, todayLabel: string) => {
 
   const normalizeShort = (value: string) => value.replaceAll('.', '');
 
-  const monthNames = Array.from({ length: 12 }, (_value, monthIndex) =>
-    new Intl.DateTimeFormat(language, {
-      month: 'long',
-    }).format(new Date(baseYear, monthIndex, 1))
-  );
-
-  const monthNamesShort = Array.from({ length: 12 }, (_value, monthIndex) =>
-    normalizeShort(
-      new Intl.DateTimeFormat(language, {
-        month: 'short',
-      }).format(new Date(baseYear, monthIndex, 1))
-    )
-  );
+  const longMonthFormat = new Intl.DateTimeFormat(language, { month: 'long' });
+  const shortMonthFormat = new Intl.DateTimeFormat(language, { month: 'short' });
+  const monthDates = Array.from({ length: 12 }, (_value, monthIndex) => new Date(baseYear, monthIndex, 1));
+  const monthNames = monthDates.map(date => longMonthFormat.format(date));
+  const monthNamesShort = monthDates.map(date => normalizeShort(shortMonthFormat.format(date)));
 
   // LocaleConfig förväntar sig
   // söndag först.
@@ -163,24 +155,25 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
     }
   }, [selectedDateProp, selectedDate]);
 
-  const otherTrackingKeys = useMemo(
-    () =>
-      new Set<string>(
-        plans.other.flatMap(plan => {
-          const tip = tips.find(candidate => candidate.id === plan.tipId);
+  const otherTrackingKeys = useMemo(() => {
+    if (!isExpanded) return new Set<string>();
 
-          return tip?.habitTargets?.map(target => target.trackingKey).filter(Boolean) ?? [];
-        })
-      ),
-    [plans.other]
-  );
+    return new Set<string>(
+      plans.other.flatMap(plan => {
+        const tip = tips.find(candidate => candidate.id === plan.tipId);
 
-  const manuallyTrackedOtherDates = useMemo(() => getTrackedDates(otherTrackingKeys), [getTrackedDates, otherTrackingKeys]);
+        return tip?.habitTargets?.map(target => target.trackingKey).filter(Boolean) ?? [];
+      })
+    );
+  }, [isExpanded, plans.other]);
 
-  const metricTrackedOtherDates = useMemo(
-    () => metricEntries.filter(entry => otherTrackingKeys.has(entry.metricId)).map(entry => toDateKey(new Date(entry.recordedAt))),
-    [metricEntries, otherTrackingKeys]
-  );
+  const manuallyTrackedOtherDates = useMemo(() => (isExpanded ? getTrackedDates(otherTrackingKeys) : []), [isExpanded, getTrackedDates, otherTrackingKeys]);
+
+  const metricTrackedOtherDates = useMemo(() => {
+    if (!isExpanded) return [];
+
+    return metricEntries.filter(entry => otherTrackingKeys.has(entry.metricId)).map(entry => toDateKey(new Date(entry.recordedAt)));
+  }, [isExpanded, metricEntries, otherTrackingKeys]);
 
   const otherActivityDates = useMemo(
     () => Array.from(new Set([...manuallyTrackedOtherDates, ...metricTrackedOtherDates])),
@@ -190,6 +183,8 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
   const otherActivityDateSet = useMemo(() => new Set(otherActivityDates), [otherActivityDates]);
 
   const dynamicMarkedDates = useMemo(() => {
+    if (!isExpanded) return undefined;
+
     const allDates = new Set<string>([
       ...Object.keys(dailyNutritionTracking),
       ...Object.keys(takenDates),
@@ -240,6 +235,7 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
 
     return markedDates;
   }, [
+    isExpanded,
     dailyNutritionTracking,
     takenDates,
     dailyTrainingTracking,
@@ -289,10 +285,6 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
   };
 
   const canGoToNextDay = !isAfterDate(addDays(selectedDate, 1), today);
-
-  if (!isLocaleReady) {
-    return null;
-  }
 
   const journalTheme: CalendarProps['theme'] = {
     calendarBackground: 'transparent',
@@ -367,7 +359,7 @@ const JournalComponent = forwardRef<JournalComponentRef, JournalComponentProps>(
         )}
       </View>
 
-      {isExpanded && (
+      {isExpanded && isLocaleReady && (
         <Calendar
           key={`${journalKey}-month`}
           current={selectedDate}

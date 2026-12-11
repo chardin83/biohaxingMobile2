@@ -1,14 +1,10 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import * as Haptics from 'expo-haptics';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
-import { willLogLargeMealForEntry } from '@/src/context/storage/lifeStyle/largeMealLifeStyle';
-import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { PREMIUM } from '@/constants/Premium';
 import { useMacros } from '@/hooks/nutrition/useMacros';
 import { useNutritionAnalysis } from '@/hooks/nutrition/useNutritionAnalysis';
@@ -19,6 +15,10 @@ import { getDrinkProduct } from '@/locales/drinkCatalog';
 import { tips } from '@/locales/tips';
 import type { DrinkType } from '@/services/gptServices';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
+import { willLogLargeMealForEntry } from '@/src/context/storage/lifeStyle/largeMealLifeStyle';
+import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import { roundToOneDecimal, type WeeklyTrackingSignals } from '@/utils/analyzeNutrition';
 import { toDateKey, toRecordedAt } from '@/utils/dateUtils';
@@ -59,6 +59,7 @@ import MealLoggerBottomSheet from './MealLoggerBottomSheet';
 import { MealNutritionCard } from './MealNutritionCard';
 import NutritionAnalysisBottomSheet from './NutritionAnalysisBottomSheet';
 import NutritionAnalysisReviewModal from './NutritionAnalysisReviewModal';
+import { journalMealLogButtonStyle } from './NutritionLoggerPlaceholder';
 import NutritionPlanTargetsSection from './NutritionPlanTargetsSection';
 import PackagingAnalysisModal from './PackagingAnalysisModal';
 import ProductAmountBottomSheet from './ProductAmountBottomSheet';
@@ -664,7 +665,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
         icon="camera"
         rightIcon="sparkles"
         content={isAnalyzing ? <AnalysisStatus /> : null}
-        style={styles.imagePickerButton}
+        style={journalMealLogButtonStyle}
       />
     ),
     [isAnalyzing, t]
@@ -719,7 +720,6 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
                 name: selectedNutritionName,
               })}
             </ThemedText>
-
             {selectedNutrition ? (
               <NutritionBreakdown nutrition={selectedNutrition} keyPrefix="meal" />
             ) : (
@@ -961,11 +961,6 @@ const styles = StyleSheet.create({
   copyAnalysisActions: { gap: 8, marginTop: 24, width: '100%' },
   container: {
     flex: 1,
-  },
-  imagePickerButton: {
-    alignSelf: 'center',
-    width: '87%',
-    marginBottom: 16,
   },
   futureDateHint: {
     textAlign: 'center',

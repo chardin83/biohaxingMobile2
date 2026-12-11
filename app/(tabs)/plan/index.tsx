@@ -1,9 +1,9 @@
 import BottomSheet from '@gorhom/bottom-sheet';
-import { useBottomTabBarHeight } from 'expo-router/js-tabs';
-import { useTheme } from 'expo-router/react-navigation';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useBottomTabBarHeight } from 'expo-router/js-tabs';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -11,6 +11,7 @@ import { Portal } from 'react-native-paper';
 
 import { Collapsible } from '@/components/Collapsible';
 import CreateTimeSlotBottomSheet from '@/components/CreateTimeSlotBottomSheet';
+import { CreatePlanCard } from '@/components/plan/CreatePlanCard';
 import PlanCategoryIcon from '@/components/plan/PlanCategoryIcon';
 import SaveMultivitaminBottomSheet from '@/components/SaveMultivitaminBottomSheet';
 import { NutritionPlanSection } from '@/components/sections/plan/NutritionPlanSection';
@@ -32,7 +33,6 @@ import Container, { type ContainerScrollRef } from '@/components/ui/Container';
 import DiscreetButton from '@/components/ui/DiscreetButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PlanEditActions from '@/components/ui/PlanEditActions';
-import { PressableCard } from '@/components/ui/PressableCard';
 import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
 import { useStorage } from '@/src/context/StorageContext';
 import { type Supplement } from '@/src/domain/Supplement';
@@ -191,18 +191,6 @@ export default function Plans() {
     reasonText: {
       marginBottom: 6,
     },
-    aiCard: {
-      marginTop: 60,
-    },
-    aiCardText: {
-      textAlign: 'center',
-      paddingHorizontal: 16,
-    },
-    aiCardDescription: {
-      textAlign: 'center',
-      opacity: 0.7,
-      marginTop: 4,
-    },
     reasonSummaryText: {
       opacity: 0.75,
       marginTop: 4,
@@ -255,12 +243,17 @@ export default function Plans() {
 
   const [supplement, setSupplement] = useState<SupplementPlanEntry | null>(null);
 
-  const { archiveSupplementPlan, archiveSupplement, saveSupplementToPlan, addSupplementPlan, customSupplements, plans, setCustomSupplements, setPlans, errorMessage } =
-    useStorage();
-
-  const handleGoToCreatePlan = () => {
-    router.push('/plan/create');
-  };
+  const {
+    archiveSupplementPlan,
+    archiveSupplement,
+    saveSupplementToPlan,
+    addSupplementPlan,
+    customSupplements,
+    plans,
+    setCustomSupplements,
+    setPlans,
+    errorMessage,
+  } = useStorage();
 
   const { t } = useTranslation(['common', 'areas', 'tips']);
 
@@ -543,14 +536,7 @@ export default function Plans() {
   return (
     <>
       <Container ref={containerRef} androidBlurTarget={androidBlurTarget} background="gradient">
-        <PressableCard style={styles.aiCard} onPress={handleGoToCreatePlan}>
-          <ThemedText type="title3" style={styles.aiCardText}>
-            ✨ {t('plan.aiCreateTitle')}
-          </ThemedText>
-          <ThemedText type="default" style={styles.aiCardDescription}>
-            {t('plan.aiCreateDescription')}
-          </ThemedText>
-        </PressableCard>
+        <CreatePlanCard />
         {!!plans.reasonSummary?.text && (
           <AppBox title={`${t('plan.latestAiCommentTitle')}`}>
             <>
@@ -722,7 +708,7 @@ export default function Plans() {
                 const notificationId = await scheduleSupplementNotification(savedPlan);
                 setPlans(prev => ({
                   ...prev,
-                  supplements: prev.supplements.map(plan => plan.id === savedPlan.id ? { ...plan, notificationId } : plan),
+                  supplements: prev.supplements.map(plan => (plan.id === savedPlan.id ? { ...plan, notificationId } : plan)),
                 }));
               }
             }

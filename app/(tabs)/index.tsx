@@ -1,12 +1,14 @@
-import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { DashboardBodyPlaceholder, DashboardHeader, DashboardXPPlaceholder } from '@/components/dashboard/DashboardPlaceholders';
+import Container from '@/components/ui/Container';
 
 import { useStorage } from '../../src/context/StorageContext';
 
 export default function IndexRedirector() {
-  const { hasCompletedOnboarding, isInitialized, onboardingStep } = useStorage();
+  const { hasCompletedOnboarding, isInitialized, myLevel, onboardingStep } = useStorage();
   const router = useRouter();
   const isFocused = useIsFocused();
   const { colors } = useTheme();
@@ -37,21 +39,13 @@ export default function IndexRedirector() {
     }
   }, [isInitialized, isFocused, hasCompletedOnboarding, onboardingStep, router]);
 
-  if (!isInitialized) {
-    return (
-      <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  if (!isFocused || (isInitialized && !hasCompletedOnboarding)) return null;
 
-  return null;
+  return (
+    <Container background="gradient" gradientKey="sunrise" gradientLocations={colors.gradients?.sunrise?.locations3 as any} centerContent>
+      <DashboardHeader level={isInitialized ? myLevel : undefined} />
+      <DashboardXPPlaceholder />
+      <DashboardBodyPlaceholder />
+    </Container>
+  );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});

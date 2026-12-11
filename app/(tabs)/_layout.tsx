@@ -1,11 +1,17 @@
-import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { BlurTargetView, BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router/js-tabs';
+import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorValue, Platform, StyleSheet, View } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
+import JournalHeaderAurora from '@/components/journal/JournalHeaderAurora';
+import { NutritionLoggerPlaceholder } from '@/components/journal/NutritionLoggerPlaceholder';
+import { PlanOpeningPlaceholder } from '@/components/plan/PlanOpeningPlaceholder';
+import { SearchOpeningPlaceholder } from '@/components/search/SearchOpeningPlaceholder';
+import { DeferredScreenContent } from '@/components/ui/DeferredScreenContent';
 import { IconSymbolName } from '@/components/ui/icon-symbol-map';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import TabBarBackground from '@/components/ui/TabBarBackground';
@@ -39,11 +45,58 @@ function AndroidTabBlurTarget({ children }: Readonly<{ children: React.ReactNode
     if (isFocused) setTarget?.(target);
   }, [isFocused, setTarget]);
 
-  return <BlurTargetView ref={target} style={styles.screen}>{children}</BlurTargetView>;
+  return (
+    <BlurTargetView ref={target} style={styles.screen}>
+      {children}
+    </BlurTargetView>
+  );
 }
 
-function renderAndroidTabScreen({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <AndroidTabBlurTarget>{children}</AndroidTabBlurTarget>;
+function JournalOpeningPlaceholder({ showMealContent }: Readonly<{ showMealContent: boolean }>) {
+  const { colors } = useTheme();
+  const { colors: gradientColors, locations1, start, end } = colors.gradients.sunrise;
+  const [top, middle, bottom] = gradientColors;
+  return (
+    <LinearGradient colors={[top, middle, bottom]} locations={[locations1[0], locations1[1], locations1[2]]} start={start} end={end} style={styles.screen}>
+      <View style={[styles.journalHeaderPlaceholder, { backgroundColor: top }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <JournalHeaderAurora />
+        <View style={[styles.journalDatePlaceholder, { backgroundColor: colors.textWeak }]} />
+        <View style={styles.journalTabsPlaceholder}>
+          {[0, 1, 2, 3].map(tab => (
+            <View key={tab} style={[styles.journalTabPlaceholder, { backgroundColor: colors.textWeak }]} />
+          ))}
+        </View>
+      </View>
+      {showMealContent && (
+        <View style={styles.journalPlaceholder}>
+          <NutritionLoggerPlaceholder />
+        </View>
+      )}
+    </LinearGradient>
+  );
+}
+
+function renderTabScreen({ children, route }: Readonly<{ children: React.ReactNode; route: { name: string; params?: object } }>) {
+  const isJournal = route.name === 'journal/index';
+  const isSearch = route.name === 'search/index';
+  const openTab = route.params && 'openTab' in route.params ? route.params.openTab : undefined;
+  let placeholder: React.ReactNode;
+  if (isJournal) {
+    placeholder = <JournalOpeningPlaceholder showMealContent={!openTab || openTab === 'meal'} />;
+  } else if (isSearch) {
+    placeholder = <SearchOpeningPlaceholder />;
+  } else if (route.name === 'plan/index') {
+    placeholder = <PlanOpeningPlaceholder />;
+  }
+  const content =
+    route.name === 'index' || route.name === 'dashboard/index' ? (
+      children
+    ) : (
+      <DeferredScreenContent fullScreen waitForPaint={placeholder !== undefined} placeholder={placeholder}>
+        {children}
+      </DeferredScreenContent>
+    );
+  return supportsAndroidBackdropBlur ? <AndroidTabBlurTarget>{content}</AndroidTabBlurTarget> : <>{content}</>;
 }
 
 function AndroidTabBarBackground() {
@@ -80,7 +133,7 @@ export default function TabLayout() {
 
   const tabs = (
     <Tabs
-      screenLayout={supportsAndroidBackdropBlur ? renderAndroidTabScreen : undefined}
+      screenLayout={renderTabScreen}
       // initialRouteName="dashboard" // kan lämnas bort om du vill att dashboard ska vara först
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
@@ -145,4 +198,9 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  journalPlaceholder: { paddingHorizontal: 20 },
+  journalHeaderPlaceholder: { paddingHorizontal: 20, paddingTop: 64, paddingBottom: 16, gap: 20 },
+  journalDatePlaceholder: { alignSelf: 'center', width: '45%', height: 18, borderRadius: 9 },
+  journalTabsPlaceholder: { flexDirection: 'row', gap: 12 },
+  journalTabPlaceholder: { flex: 1, height: 14, borderRadius: 7 },
 });

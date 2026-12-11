@@ -1,5 +1,5 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { BlurView } from 'expo-blur';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -12,10 +12,11 @@ type AIShortcutProps = Readonly<{
   label: string;
   bottomInset: number;
   onPress: () => void;
+  disabled?: boolean;
   androidBlurTarget?: React.RefObject<View | null>;
 }>;
 
-export default function AIShortcut({ label, bottomInset, onPress, androidBlurTarget }: AIShortcutProps) {
+export default function AIShortcut({ label, bottomInset, onPress, disabled = false, androidBlurTarget }: AIShortcutProps) {
   const { colors } = useTheme();
   const { fallbackBackground, icon, blurTint } = colors.aiShortcut;
   const canBlurAndroid = supportsAndroidBackdropBlur && !!androidBlurTarget;
@@ -25,6 +26,8 @@ export default function AIShortcut({ label, bottomInset, onPress, androidBlurTar
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={onPress}
         style={({ pressed }) => [styles.shortcutHalo, pressed && styles.shortcutPressed]}
       >

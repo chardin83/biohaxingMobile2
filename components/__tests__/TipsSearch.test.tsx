@@ -109,6 +109,29 @@ it('groups results by level, previews the next level with a lock, and counts hid
   expect(queryByText('tips:hidden-b')).toBeNull();
 });
 
+it('renders individual tips in batches and keeps their level collapsible', () => {
+  const { tips } = jest.requireMock('@/locales/tips');
+  const originalCount = tips.length;
+  for (let index = 0; index < 40; index++) {
+    const id = `extra-${String(index).padStart(2, '0')}`;
+    tips.push({ id, title: id, level: 2, description: { descriptionKey: `${id}.description` }, areas: [{ id: 'energy' }] });
+  }
+  try {
+    const screen = render(<TipsSearchScreen />);
+    const levelName = 'common:tipsList.levelTitle:2 · common:tipsList.yourLevel';
+    expect(screen.getByText('tips:extra-00')).toBeVisible();
+    expect(screen.queryByText('tips:extra-39')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: levelName }));
+    expect(screen.getByRole('button', { name: levelName }).props.accessibilityState.expanded).toBe(false);
+    expect(screen.queryByText('tips:extra-00')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: levelName }));
+    expect(screen.getByText('tips:extra-00')).toBeVisible();
+    screen.unmount();
+  } finally {
+    tips.length = originalCount;
+  }
+});
+
 it('shows the training introduction below filters when opened from a goal link', () => {
   Object.assign(mockParams, { planCategories: 'training', targetPeriods: 'daily,weekly', goalIntro: 'training' });
   const screen = render(<TipsSearchScreen />);

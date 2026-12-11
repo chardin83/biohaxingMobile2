@@ -1,11 +1,9 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { CloseButton } from '@/components/ui/CloseButton';
 import { CountdownCircle } from '@/components/ui/CountdownCircle';
@@ -14,6 +12,8 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import { ONBOARDING_FINISH_STEPS } from '@/constants/onboarding';
 import { isDashboardProgressPreviewEnabled } from '@/debugging/dashboardProgressPreview';
 import { getPlannedGoalCategories, type GoalCategory } from '@/services/targetProgress/plannedGoalCategories';
+import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { toDateKey } from '@/utils/dateUtils';
 import { getPendingNutritionSetupTipId } from '@/utils/pendingNutritionSetup';
 import { useWearable } from '@/wearables/wearableProvider';
@@ -140,7 +140,7 @@ function OnboardingSummary({ state }: Readonly<{ state: SummaryState }>) {
 }
 
 function SyncSummary({ state }: Readonly<{ state: SummaryState }>) {
-  const { cardBackground, cardBorder, iconBackground, accent, dismiss, isPending, headingIcon } = state;
+  const { cardBackground, cardBorder, iconBackground, accent, dismiss, headingIcon } = state;
   return (
     <View
       style={[
@@ -155,7 +155,7 @@ function SyncSummary({ state }: Readonly<{ state: SummaryState }>) {
     >
       <View style={styles.heading}>
         <View style={[styles.iconCircle, { backgroundColor: iconBackground }]}>
-          {isPending ? <ActivityIndicator color={accent} testID="dashboard-sync-spinner" /> : <IconSymbol name={headingIcon} size={30} color={accent} />}
+          <IconSymbol name={headingIcon} size={30} color={accent} />
         </View>
         <View style={styles.headingText}>
           <SummaryInformation state={state} />
@@ -362,7 +362,8 @@ function getSummaryHeading(isPending: boolean, hasError: boolean, isWelcome: boo
   else if (isWelcome) descriptionKey = 'dashboard.sync.welcomeDescription';
   else if (isUpToDate) descriptionKey = 'dashboard.sync.upToDateDescription';
   let headingIcon: IconSymbolName = 'firework';
-  if (isUpToDate) headingIcon = 'checkCircle';
+  if (isPending) headingIcon = 'sync';
+  else if (isUpToDate) headingIcon = 'checkCircle';
   else if (isWelcome) headingIcon = 'lotus';
   return { titleKey, descriptionKey, headingIcon };
 }

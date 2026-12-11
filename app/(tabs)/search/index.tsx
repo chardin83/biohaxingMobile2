@@ -1,11 +1,9 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
 import Badge from '@/components/ui/Badge';
@@ -17,8 +15,12 @@ import Notice from '@/components/ui/Notice';
 import { PressableCard } from '@/components/ui/PressableCard';
 import { type BodyPart, bodyParts as allBodyParts } from '@/locales/bodyParts';
 import { TargetPeriod, Tip, tips } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { PlanCategory } from '@/types/planCategory';
 import { getTipUserAge, matchesTipAge } from '@/utils/tipAge';
+
+type SearchResultRow = { kind: 'level'; level: number; count: number } | { kind: 'tip'; tip: Tip; lastInLevel: boolean };
 
 export default function TipsSearchScreen() {
   const { t } = useTranslation();
@@ -43,6 +45,8 @@ export default function TipsSearchScreen() {
   const [selectedTargetPeriods, setSelectedTargetPeriods] = useState<TargetPeriod[]>([]);
   const [hasTargetsFilter, setHasTargetsFilter] = useState<boolean | null>(null);
   const [inPlanFilter, setInPlanFilter] = useState<boolean | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<{ userLevel: number; levels: number[] }>();
+  const collapsedLevels = collapsedGroups?.userLevel === myLevel ? collapsedGroups.levels : undefined;
   useEffect(() => {
     if (params.inPlan === 'no') setInPlanFilter(false);
     else if (params.inPlan === 'yes') setInPlanFilter(true);
@@ -134,16 +138,19 @@ export default function TipsSearchScreen() {
             (tip.planCategory ?? ['other' as PlanCategory]).some(category => selectedPlanCategories.includes(category))) &&
           (selectedBodyParts.length === 0 || (tip.bodyParts ?? []).some(bodyPart => selectedBodyParts.includes(bodyPart))) &&
           (selectedTargetPeriods.length === 0 || (tip.targetPeriod ? selectedTargetPeriods.includes(tip.targetPeriod) : false)) &&
-          (inPlanFilter === null || plannedTipIds.has(tip.id) === inPlanFilter) &&
-          (!q ||
-            t('tips:' + tip.title)
-              .toLowerCase()
-              .includes(q) ||
-            t('tips:' + tip.description.descriptionKey)
-              .toLowerCase()
-              .includes(q))
+          (inPlanFilter === null || plannedTipIds.has(tip.id) === inPlanFilter)
       )
-      .sort((a, b) => t('tips:' + a.title).localeCompare(t('tips:' + b.title)));
+      .map(tip => ({ tip, title: t('tips:' + tip.title) }))
+      .filter(
+        ({ tip, title }) =>
+          !q ||
+          title.toLowerCase().includes(q) ||
+          t('tips:' + tip.description.descriptionKey)
+            .toLowerCase()
+            .includes(q)
+      )
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map(({ tip }) => tip);
   }, [
     query,
     t,
@@ -175,6 +182,15 @@ export default function TipsSearchScreen() {
       })
       .map(([level, levelTips]) => ({ level, levelTips }));
   }, [filteredTips, myLevel]);
+  const resultRows = useMemo(() => {
+    const rows: SearchResultRow[] = [];
+    for (const { level, levelTips } of groupedResults) {
+      rows.push({ kind: 'level', level, count: levelTips.length });
+      if (level > myLevel + 1 || collapsedLevels?.includes(level)) continue;
+      levelTips.forEach((tip, index) => rows.push({ kind: 'tip', tip, lastInLevel: index === levelTips.length - 1 }));
+    }
+    return rows;
+  }, [collapsedLevels, groupedResults, myLevel]);
   const matchCount = filteredTips.filter(tip => (tip.level ?? 1) <= myLevel + 1).length;
 
   const activeFilterCount =
@@ -504,10 +520,14 @@ export default function TipsSearchScreen() {
         {`${matchCount} tips`}
       </ThemedText>
       <FlatList
-        data={groupedResults}
-        keyExtractor={item => `${myLevel}-${item.level}`}
+        data={resultRows}
+        keyExtractor={item => (item.kind === 'level' ? `${myLevel}-level-${item.level}` : `${myLevel}-tip-${item.tip.id}`)}
         contentContainerStyle={styles.resultsListContent}
-        renderItem={({ item: { level, levelTips } }) => {
+        renderItem={({ item }) => {
+          if (item.kind === 'tip') {
+            return <Card style={[styles.levelTipRow, item.lastInLevel && styles.lastLevelTipRow]}>{renderTip(item.tip)}</Card>;
+          }
+          const { level, count } = item;
           let label = '';
           if (level === myLevel) {
             label = t('common:tipsList.yourLevel');
@@ -524,17 +544,25 @@ export default function TipsSearchScreen() {
                     {title}
                   </ThemedText>
                   <ThemedText type="caption" numberOfLines={1} style={{ color: colors.textMuted }}>
-                    🔒 {t('common:tipsList.lockedTips', { count: levelTips.length })}
+                    🔒 {t('common:tipsList.lockedTips', { count })}
                   </ThemedText>
                 </View>
               </Card>
             );
           }
+          const isOpen = !collapsedLevels?.includes(level);
           return (
-            <Card>
-              <Collapsible title={title} titleType="title3" initialCollapsed={false} contentStyle={styles.levelContent}>
-                {levelTips.map(renderTip)}
-              </Collapsible>
+            <Card style={isOpen && styles.openLevelHeader}>
+              <Collapsible
+                title={title}
+                titleType="title3"
+                isOpen={isOpen}
+                onOpenChange={open => {
+                  const previous = collapsedLevels ?? [];
+                  setCollapsedGroups({ userLevel: myLevel, levels: open ? previous.filter(value => value !== level) : [...previous, level] });
+                }}
+                contentStyle={styles.levelContent}
+              />
             </Card>
           );
         }}
@@ -553,6 +581,15 @@ const styles = StyleSheet.create({
   hiddenLevelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   hiddenLevelTitle: { flex: 1 },
   levelContent: { marginLeft: 0, marginTop: 12 },
+  openLevelHeader: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0, borderBottomWidth: 0, marginBottom: 0, paddingBottom: 0 },
+  levelTipRow: { borderRadius: 0, borderTopWidth: 0, borderBottomWidth: 0, marginVertical: 0, paddingVertical: 0 },
+  lastLevelTipRow: {
+    borderBottomLeftRadius: globalStyles.card.borderRadius,
+    borderBottomRightRadius: globalStyles.card.borderRadius,
+    borderBottomWidth: globalStyles.card.borderWidth,
+    marginBottom: globalStyles.card.marginVertical,
+    paddingBottom: globalStyles.card.padding,
+  },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',

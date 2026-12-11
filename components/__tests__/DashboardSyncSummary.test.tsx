@@ -107,10 +107,11 @@ it('replaces suggestions with clickable progress information after sync', () => 
   setSummary(false, 0);
   const screen = render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([healthTitle()]);
-  expect(screen.getByTestId('dashboard-sync-spinner')).toBeTruthy();
+  expect(screen.getByText('Synkar dina framsteg')).toBeTruthy();
+  expect(screen.queryByTestId('dashboard-sync-spinner')).toBeNull();
   setSummary(true, 1);
   screen.rerender(<DashboardSyncSummary />);
-  expect(screen.queryByTestId('dashboard-sync-spinner')).toBeNull();
+  expect(screen.queryByText('Synkar dina framsteg')).toBeNull();
   expect(screen.getByText('Nya framsteg!')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Träningsmål. Inga nya mål.' })).toBeTruthy();

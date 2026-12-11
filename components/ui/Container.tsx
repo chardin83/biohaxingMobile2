@@ -1,7 +1,7 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { BlurTargetView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, useWindowDimensions, View, ViewProps } from 'react-native';
@@ -32,6 +32,7 @@ type ContainerProps = ViewProps & {
   totalSteps?: number;
   footer?: React.ReactNode;
   syncWearableOnRefresh?: boolean;
+  showWearableRefreshIndicator?: boolean;
   onScroll?: ScrollViewProps['onScroll'];
   scrollEventThrottle?: number;
   stickyHeaderIndices?: ScrollViewProps['stickyHeaderIndices'];
@@ -70,6 +71,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
       totalSteps,
       footer,
       syncWearableOnRefresh,
+      showWearableRefreshIndicator = true,
       androidBlurTarget,
       ...rest
     },
@@ -144,7 +146,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
         refreshControl={
           syncWearableOnRefresh ? (
             <RefreshControl
-              refreshing={isSyncing}
+              refreshing={showWearableRefreshIndicator && isSyncing}
               onRefresh={() => {
                 sync()
                   .then(result => {
