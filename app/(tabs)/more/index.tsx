@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -9,6 +9,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { CardLinkList } from '@/components/ui/CardLinkList';
 import Container from '@/components/ui/Container';
 import { LANGUAGE_DISPLAY } from '@/constants/languages';
+import { getStoredPreferredTheme, subscribe, type ThemeChoice } from '@/src/context/themeEvents';
 
 const STORAGE_KEY = 'preferredLanguage';
 
@@ -17,7 +18,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const { colors } = useTheme();
   const [selectedLabel, setSelectedLabel] = React.useState<string>('');
-  const [themeLabel, setThemeLabel] = React.useState<string>(t('themeSelector.device'));
+  const [themeChoice, setThemeChoice] = React.useState<ThemeChoice>('device');
 
   React.useEffect(() => {
     const load = async () => {
@@ -36,16 +37,21 @@ export default function SettingsPage() {
   }, [t]);
 
   React.useEffect(() => {
-    const loadTheme = async () => {
-      const v = await AsyncStorage.getItem('preferredTheme');
-      if (v === 'light') setThemeLabel(t('themeSelector.light'));
-      else if (v === 'dark') setThemeLabel(t('themeSelector.dark'));
-      else setThemeLabel(t('themeSelector.device'));
-    };
-    loadTheme().catch(() => {
-      // Keep the current label if storage cannot be read.
+    let acceptInitialValue = true;
+    const unsubscribe = subscribe(choice => {
+      acceptInitialValue = false;
+      setThemeChoice(choice);
     });
-  }, [t]);
+    getStoredPreferredTheme()
+      .then(choice => {
+        if (acceptInitialValue) setThemeChoice(choice ?? 'device');
+      })
+      .catch(() => undefined);
+    return () => {
+      acceptInitialValue = false;
+      unsubscribe();
+    };
+  }, []);
 
   const onPressLanguage = () => {
     router.push('/(stack)/settings/language');
@@ -83,7 +89,7 @@ export default function SettingsPage() {
           {
             key: 'theme',
             title: t('themeSelector.title', { defaultValue: 'Theme' }),
-            value: themeLabel,
+            value: t(`themeSelector.${themeChoice}`),
             iconName: 'settings',
             onPress: () => router.push('/(stack)/settings/theme'),
           },

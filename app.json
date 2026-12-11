@@ -4,10 +4,14 @@
     "slug": "Biohaxing",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/dark_orange1024.png",
+    "icon": "./assets/images/app-icon-light.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "icon": {
+        "light": "./assets/images/app-icon-light.png",
+        "dark": "./assets/images/app-icon-dark.png"
+      },
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "Appen behöver kameratillgång för att du ska kunna ta bilder av tillskott.",
@@ -42,13 +46,20 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/native-splash-light.png",
+          "image": "./assets/images/native-splash-wordmark.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#FCFAF5",
           "dark": {
-            "image": "./assets/images/native-splash-dark.png",
+            "image": "./assets/images/native-splash-wordmark-dark.png",
             "backgroundColor": "#10182F"
+          },
+          "ios": {
+            "imageWidth": 320,
+            "image": "./assets/images/native-splash-wordmark-ios.png",
+            "dark": {
+              "image": "./assets/images/native-splash-wordmark-ios-dark.png"
+            }
           },
           "android": {
             "backgroundColor": "#FFE09B"

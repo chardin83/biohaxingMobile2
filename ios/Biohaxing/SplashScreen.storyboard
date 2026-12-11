@@ -18,19 +18,22 @@
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
                             <imageView id="EXPO-SplashArtwork" image="SplashScreenArtwork" contentMode="scaleToFill" userInteractionEnabled="false" translatesAutoresizingMaskIntoConstraints="false">
-                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                <rect key="frame" x="0.0" y="170.4" width="393" height="681.6"/>
                             </imageView>
                             <imageView id="EXPO-SplashScreen" userLabel="SplashScreenLogo" image="SplashScreenLogo" contentMode="scaleAspectFit" clipsSubviews="true" userInteractionEnabled="false" translatesAutoresizingMaskIntoConstraints="false">
-                                <rect key="frame" x="96.5" y="113" width="200" height="200"/>
+                                <rect key="frame" x="36.5" y="260.8" width="320" height="160"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Rmq-lb-GrQ"/>
                         <constraints>
                             <constraint firstItem="EXPO-SplashScreen" firstAttribute="centerX" secondItem="EXPO-ContainerView" secondAttribute="centerX" id="cad2ab56f97c5429bf29decf850647a4216861d4"/>
-                            <constraint firstItem="EXPO-SplashScreen" firstAttribute="centerY" secondItem="EXPO-ContainerView" secondAttribute="centerY" multiplier="0.5" id="1a145271b085b6ce89b1405a310f5b1bb7656595"/>
+                            <constraint firstItem="EXPO-SplashScreen" firstAttribute="centerY" secondItem="EXPO-ContainerView" secondAttribute="centerY" multiplier="0.8" id="1a145271b085b6ce89b1405a310f5b1bb7656595"/>
+                            <constraint firstItem="EXPO-SplashScreen" firstAttribute="width" constant="320" priority="750" id="SplashLogoWidth"/>
+                            <constraint firstItem="EXPO-SplashScreen" firstAttribute="width" relation="lessThanOrEqual" secondItem="EXPO-ContainerView" secondAttribute="width" constant="-32" id="SplashLogoMaxWidth"/>
+                            <constraint firstItem="EXPO-SplashScreen" firstAttribute="height" secondItem="EXPO-SplashScreen" secondAttribute="width" multiplier="0.5" id="SplashLogoAspect"/>
                             <constraint firstItem="EXPO-SplashArtwork" firstAttribute="leading" secondItem="EXPO-ContainerView" secondAttribute="leading" id="ArtworkLeading"/>
                             <constraint firstItem="EXPO-SplashArtwork" firstAttribute="trailing" secondItem="EXPO-ContainerView" secondAttribute="trailing" id="ArtworkTrailing"/>
-                            <constraint firstItem="EXPO-SplashArtwork" firstAttribute="top" secondItem="EXPO-ContainerView" secondAttribute="top" id="ArtworkTop"/>
+                            <constraint firstItem="EXPO-SplashArtwork" firstAttribute="top" secondItem="EXPO-ContainerView" secondAttribute="centerY" multiplier="0.4" id="ArtworkTop"/>
                             <constraint firstItem="EXPO-SplashArtwork" firstAttribute="bottom" secondItem="EXPO-ContainerView" secondAttribute="bottom" id="ArtworkBottom"/>
                         </constraints>
                         <color key="backgroundColor" name="SplashScreenBackground"/>
@@ -42,7 +45,7 @@
         </scene>
     </scenes>
     <resources>
-        <image name="SplashScreenLogo" width="200" height="200"/>
+        <image name="SplashScreenLogo" width="320" height="160"/>
         <image name="SplashScreenArtwork" width="600" height="1300"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>

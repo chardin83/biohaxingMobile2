@@ -2,9 +2,11 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item android:drawable="@color/splashscreen_background" />
   <item>
-    <bitmap
-      android:src="@drawable/splashscreen_logo"
-      android:gravity="center"
-      android:filter="true" />
+    <inset android:insetBottom="20%">
+      <bitmap
+        android:src="@drawable/splashscreen_logo"
+        android:gravity="center"
+        android:filter="true" />
+    </inset>
   </item>
 </layer-list>
