@@ -1,15 +1,15 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useTheme } from 'expo-router/react-navigation';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import AppButton from '@/components/ui/AppButton';
 import AppCard from '@/components/ui/AppCard';
 import Container from '@/components/ui/Container';
 import StepsContainer from '@/components/ui/StepsContainer';
 import { useSupplements } from '@/locales/supplements';
+import { useStorage } from '@/src/context/StorageContext';
 import { getSupplementTimeIcon } from '@/utils/supplementTimeIcon';
 
 const times = [

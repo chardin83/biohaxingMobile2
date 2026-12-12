@@ -2,8 +2,8 @@ import { useTheme } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { NutritionDistribution } from '@/src/context/storage/userProfile/userProfileTypes';
 import { useMacros } from '@/hooks/nutrition/useMacros';
+import type { NutritionDistribution } from '@/src/context/storage/userProfile/userProfileTypes';
 
 import { ThemedText } from './ThemedText';
 import { IconSymbol } from './ui/IconSymbol';

@@ -1,9 +1,9 @@
-import type { Message } from '@/src/domain/Message';
-import i18n from '@/src/i18n';
 import type { MetricChartConfig } from '@/components/metrics/metricChartConfig';
 import { PREMIUM } from '@/constants/Premium';
 import { type AnswerWithFollowUps, parseAnswerWithFollowUps } from '@/services/answerWithFollowUps';
 import { askGPT } from '@/services/gptServices';
+import type { Message } from '@/src/domain/Message';
+import i18n from '@/src/i18n';
 
 export function buildMetricAnalysisContext(config: MetricChartConfig, days: number, now = new Date()) {
   const end = now.toISOString().slice(0, 10);

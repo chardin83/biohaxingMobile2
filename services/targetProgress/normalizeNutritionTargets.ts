@@ -1,5 +1,5 @@
-import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { NutritionTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { hasProfileProteinTargets, hasValidProteinGoal, hasValidTargetWeight, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';
 
 type NutritionTip = {

@@ -1,9 +1,9 @@
-import { NutritionData, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 import { ALL_AMINO_ACID_KEYS, AminoAcidType } from '@/constants/aminoAcids';
 import { FIBER_CATEGORY_SUBTYPES, FIBER_TYPE_KEYS, type FiberSubtype } from '@/constants/fiber';
 import { MINERAL_TYPE_KEYS, MineralType } from '@/constants/minerals';
 import { POLYPHENOL_TYPE_KEYS, PolyphenolType } from '@/constants/polyphenols';
 import { VITAMIN_TYPE_KEYS, VitaminType } from '@/constants/vitamins';
+import { NutritionData, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 import { MicrobiomeSupportEntry } from '@/types/microbiome';
 
 import { handleNoMacroData, handleNoStructuredData } from '../components/nutritionAnalysisHelpers';

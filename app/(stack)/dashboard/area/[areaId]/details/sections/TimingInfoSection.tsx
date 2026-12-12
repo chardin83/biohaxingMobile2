@@ -1,13 +1,13 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { InformationCard } from '@/components/ui/InformationCard';
 import { InformationCardLink } from '@/components/ui/InformationCardLink';
 import ReadConfirmation from '@/components/ui/ReadConfirmation';
 import XPBadge from '@/components/ui/XPBadge';
 import { XP_FOR_TIMING_READ } from '@/constants/XP';
+import { useStorage } from '@/src/context/StorageContext';
 
 export type TimingInfoSectionProps = {
   tip: any;

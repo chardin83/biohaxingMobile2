@@ -1,10 +1,9 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 import { Pressable, Text } from 'react-native';
 
-import { Colors } from '@/src/theme/Colors';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import Notice from '@/components/ui/Notice';
+import { Colors } from '@/src/theme/Colors';
 
 jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: () => 'Förstått' }) }));

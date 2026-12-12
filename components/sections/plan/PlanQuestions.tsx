@@ -2,7 +2,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
-import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 import { ThemedText } from '@/components/ThemedText';
 import AIConversation from '@/components/ui/AIConversation';
 import { Card } from '@/components/ui/Card';
@@ -10,6 +9,7 @@ import type { ContainerScrollRef } from '@/components/ui/Container';
 import { useCoachQuestions } from '@/hooks/useCoachQuestions';
 import type { AnswerWithFollowUps } from '@/services/answerWithFollowUps';
 import { askPlanQuestion } from '@/services/gptServices';
+import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 
 export default function PlanQuestions({ scrollRef }: Readonly<{ scrollRef: React.RefObject<ContainerScrollRef | null> }>) {
   const { t } = useTranslation('common');

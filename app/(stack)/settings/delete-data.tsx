@@ -1,10 +1,17 @@
-import { useTheme } from 'expo-router/react-navigation';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, TouchableOpacity, View } from 'react-native';
 
+import { ThemedText } from '@/components/ThemedText';
+import AppButton from '@/components/ui/AppButton';
+import Container from '@/components/ui/Container';
+import InfoNotice from '@/components/ui/InfoNotice';
+import { Checkbox } from '@/components/ui/inputs/Checkbox';
+import Notice from '@/components/ui/Notice';
+import SettingIcon from '@/components/ui/SettingIcon';
 import { clearChat } from '@/src/context/chatEvents';
 import { getHealthSettingsStorageSize, getKnowledgeSettingsStorageSize, getSharingStorageSize } from '@/src/context/storage/app/appStorage';
 import { getDrinkStorageSize } from '@/src/context/storage/drinks/drinkStorage';
@@ -23,13 +30,6 @@ import { useStorage } from '@/src/context/StorageContext';
 import { resetPreferredTheme } from '@/src/context/themeEvents';
 import { type Supplement } from '@/src/domain/Supplement';
 import { type SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
-import { ThemedText } from '@/components/ThemedText';
-import AppButton from '@/components/ui/AppButton';
-import Container from '@/components/ui/Container';
-import InfoNotice from '@/components/ui/InfoNotice';
-import { Checkbox } from '@/components/ui/inputs/Checkbox';
-import Notice from '@/components/ui/Notice';
-import SettingIcon from '@/components/ui/SettingIcon';
 import { DEFAULT_PROFILE_SHARING } from '@/types/aiSharing';
 
 const DELETE_OPTION_KEYS = {

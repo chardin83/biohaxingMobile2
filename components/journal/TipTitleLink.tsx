@@ -1,5 +1,5 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 

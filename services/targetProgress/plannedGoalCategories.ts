@@ -1,5 +1,5 @@
-import type { PlansByCategory } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
+import type { PlansByCategory } from '@/src/context/storage/plans/planTypes';
 
 export const GOAL_CATEGORIES = ['training', 'nutrition', 'other'] as const;
 export type GoalCategory = (typeof GOAL_CATEGORIES)[number];

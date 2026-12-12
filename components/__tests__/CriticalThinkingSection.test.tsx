@@ -1,5 +1,4 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import React from 'react';
 
 import CriticalThinkingSection from '@/components/sections/details/CriticalThinkingSection';
 import { getInsightQuestionXP, MAX_TIP_EDUCATION_XP } from '@/constants/tipXP';

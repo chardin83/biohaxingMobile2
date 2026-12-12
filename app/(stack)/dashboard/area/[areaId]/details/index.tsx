@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -97,7 +97,7 @@ export default function AreaDetailScreen() {
     if (tip) recordTipView(tip.id);
   }, [recordTipView, tip]);
 
-  let infoText = '';
+  let infoText: string;
   if (myLevel < (tip?.level ?? 0)) {
     infoText = t('tipDetails.lockedTipInfo');
   } else if (tip?.level === 1) {

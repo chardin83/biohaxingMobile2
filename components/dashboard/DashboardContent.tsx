@@ -188,12 +188,10 @@ export default function DashboardContent() {
           const favoriteTipsList = getFavoriteTipsForArea(areaId);
           const plannedTipsList = getPlannedTipsForArea(areaId);
 
-          let description = '';
-          if (activeTab === 'coverage') {
-            description = plannedTipsList.length > 0 ? plannedTipsList.join('\n') : t('common:dashboard.noPlanned');
-          } else {
-            description = favoriteTipsList.length > 0 ? favoriteTipsList.join('\n') : t('common:dashboard.noFavorites');
-          }
+          const isCoverageTab = activeTab === 'coverage';
+          const tipsList = isCoverageTab ? plannedTipsList : favoriteTipsList;
+          const emptyTipsKey = isCoverageTab ? 'common:dashboard.noPlanned' : 'common:dashboard.noFavorites';
+          const description = tipsList.length > 0 ? tipsList.join('\n') : t(emptyTipsKey);
           const totalXPForArea = Math.round(areaXP.get(areaId) ?? 0);
 
           const hasAnyGoalInArea = [...plans.training, ...plans.nutrition, ...plans.other].some(entry => {

@@ -1,6 +1,6 @@
-import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import type { MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
 import type { MetricId } from '@/locales/metrics';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { toLocalDateKey } from './metricDateUtils';
 

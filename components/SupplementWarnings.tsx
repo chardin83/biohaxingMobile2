@@ -1,9 +1,8 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Supplement } from '@/src/domain/Supplement';
 import Notice from '@/components/ui/Notice';
 import { getSupplementWarningKeys } from '@/locales/supplementWarnings';
+import type { Supplement } from '@/src/domain/Supplement';
 
 export function SupplementWarnings({ supplement }: Readonly<{ supplement: Supplement | null | undefined }>) {
   const { t } = useTranslation('supplements');

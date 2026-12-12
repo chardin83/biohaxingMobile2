@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { microbiome } from '@/locales/microbiome';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import { InformationCardLink } from './InformationCardLink';
 import MicrobiomeCard from './MicrobiomeCard';

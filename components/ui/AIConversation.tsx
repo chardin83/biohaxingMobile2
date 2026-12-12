@@ -1,9 +1,9 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { ChatMessage } from '@/src/domain/Message';
 import ChatMessageContent from '@/components/ChatMessageContent';
 import { ThemedText } from '@/components/ThemedText';
+import type { ChatMessage } from '@/src/domain/Message';
 
 import AIChatBox from './AIChatBox';
 import type { ContainerScrollRef } from './Container';

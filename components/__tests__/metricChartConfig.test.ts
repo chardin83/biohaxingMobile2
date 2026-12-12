@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react-native';
 
-import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { useMetricConfig } from '@/components/metrics/metricChartConfig';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 let mockEntries: MetricEntry[] = [];
 const mockHistory = jest.fn((id: string) => mockEntries.filter(entry => entry.metricId === id));

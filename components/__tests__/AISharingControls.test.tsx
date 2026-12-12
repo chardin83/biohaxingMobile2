@@ -1,5 +1,4 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { DEFAULT_PROFILE_SHARING } from '@/types/aiSharing';

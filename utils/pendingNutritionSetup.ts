@@ -1,6 +1,6 @@
+import { tips } from '@/locales/tips';
 import type { PlansByCategory } from '@/src/context/storage/plans/planTypes';
 import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
-import { tips } from '@/locales/tips';
 
 import { getMissingNutritionSettings, getTipProteinGoal } from './resolveNutritionTip';
 

@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { type ArchivedPlanTipEntry } from '@/src/context/storage/plans/planTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { type PlanCategory } from '@/components/plan/PlanCategoryIcon';
 import ArchivedPlanSection, { type ArchivedSupplementGroup } from '@/components/sections/plan/ArchivedPlanSection';
 import { ThemedText } from '@/components/ThemedText';
 import Container from '@/components/ui/Container';
+import { type ArchivedPlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import { useStorage } from '@/src/context/StorageContext';
 
 const categories: PlanCategory[] = ['training', 'nutrition', 'supplement', 'other'];
 

@@ -1,8 +1,8 @@
-import type { DailyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
-import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
+import type { DailyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { getTipMacroGoals, getTipProteinGoal } from '@/utils/resolveNutritionTip';
 import { matchesTipAge } from '@/utils/tipAge';
 import { isNutritionTipUntracked } from '@/utils/untrackedNutritionTips';

@@ -1,11 +1,10 @@
 import { useTheme } from 'expo-router/react-navigation';
 import { t } from 'i18next';
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import AppCard from '@/components/ui/AppCard';
 import { Area, areas } from '@/locales/areas';
+import { useStorage } from '@/src/context/StorageContext';
 
 export default function Areas({ invalid = false, onboarding = false }: Readonly<{ invalid?: boolean; onboarding?: boolean }>) {
   const { myAreas, setMyAreas } = useStorage();

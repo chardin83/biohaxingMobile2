@@ -3,8 +3,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { metrics } from '@/locales/metrics';
+import type { TrainingLogEntry } from '@/src/context/storage/training/trainingTypes';
 import { summarizeTrainingDay } from '@/utils/trainingMetrics';
 
 import { ThemedText } from '../ThemedText';

@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { WeeklyNutritionValue } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 import { getTargetDates } from '@/services/targetProgress/dateRange';
+import type { WeeklyNutritionValue } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 

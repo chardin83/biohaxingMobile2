@@ -4,9 +4,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { isAlcohol } from '@/services/gptServices';
 import type { DrinkEntry } from '@/src/context/storage/drinks/drinkTypes';
 import { globalStyles } from '@/src/theme/globalStyles';
-import { isAlcohol } from '@/services/gptServices';
 
 import { Collapsible } from '../Collapsible';
 import { ThemedText } from '../ThemedText';

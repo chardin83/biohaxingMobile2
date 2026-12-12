@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TipProgressItem } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { useTargetProgressList } from '@/hooks/useTargetProgressList';
 import { tips } from '@/locales/tips';
 import { getNutritionCompletion, restoreCompletedNutritionTargets } from '@/services/targetProgress/completedNutritionProgress';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import type { NutritionTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
+import { TipProgressItem } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getTipMacroGoals, getTipProteinGoal } from '@/utils/resolveNutritionTip';
 

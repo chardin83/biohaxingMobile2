@@ -1,5 +1,5 @@
-import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import type { MetricId } from '@/locales/metrics';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { formatDate, toDateKey } from './dateUtils';
 import { translateMetricUnit } from './translateMetricUnit';

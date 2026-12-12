@@ -1,6 +1,6 @@
 import { BottomSheetFlatList, BottomSheetModal, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { useTheme } from 'expo-router/react-navigation';
-import React, { forwardRef, useMemo, useState } from 'react';
+import { forwardRef, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ImageSourcePropType, StyleSheet, View } from 'react-native';
 

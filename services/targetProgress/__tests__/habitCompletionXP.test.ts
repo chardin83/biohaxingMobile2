@@ -1,5 +1,5 @@
-import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { getHabitCompletionClaims, getUnreadHabitCompletionXP } from '@/services/targetProgress/habitCompletionXP';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 
 const plan = (tipId: string): PlanTipEntry => ({
   id: `plan-${tipId}`,

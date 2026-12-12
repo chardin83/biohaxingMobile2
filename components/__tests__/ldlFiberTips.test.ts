@@ -1,9 +1,9 @@
-import type { DailyNutritionSummary, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import enTips from '@/locales/en/tips.json';
 import svTips from '@/locales/sv/tips.json';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { getTargetProgress, type TargetProgressStorage } from '@/services/targetProgress/targetProgressService';
+import type { DailyNutritionSummary, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { type FoodKey,getFoodProduct } from '@/utils/foodProduct';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';

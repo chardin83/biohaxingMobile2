@@ -3,13 +3,13 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { CountdownCircle } from '@/components/ui/CountdownCircle';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useHabitTracking } from '@/hooks/useHabitTracking';
 import type { Tip } from '@/locales/tips';
 import { getActiveHabitTarget } from '@/services/targetProgress/habitResultStorage';
+import { useStorage } from '@/src/context/StorageContext';
 import { toDateKey } from '@/utils/dateUtils';
 
 export default function TipGoalConfirmation({ tip }: Readonly<{ tip: Tip }>) {

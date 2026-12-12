@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import LifeStyleLoggingInfoModal from '@/components/journal/LifeStyleLoggingInfoModal';
 

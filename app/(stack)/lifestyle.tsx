@@ -1,9 +1,8 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
 import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from '@/components/metrics/LifeStyleFactorBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
@@ -11,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import Container from '@/components/ui/Container';
 import OptionSelector from '@/components/ui/inputs/OptionSelector';
 import { LIFE_STYLE_ITEMS, type LifeStyleId } from '@/constants/lifeStyle';
+import { useStorage } from '@/src/context/StorageContext';
 import { formatDate, fromDateKey, toDateKey } from '@/utils/dateUtils';
 
 export default function LifeStylePage() {

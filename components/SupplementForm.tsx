@@ -4,11 +4,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Supplement } from '@/src/domain/Supplement';
 import SupplementDropdown from '@/components/SupplementsDropdown';
 import { SupplementWarnings } from '@/components/SupplementWarnings';
 import { ThemedText } from '@/components/ThemedText';
 import TextInput, { TextInputRow } from '@/components/ui/inputs/TextInput';
+import { Supplement } from '@/src/domain/Supplement';
 
 import AppButton from './ui/AppButton';
 import { useBottomSheetDesign } from './ui/BottomSheetDesign';

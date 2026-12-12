@@ -1,5 +1,4 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import NutritionFoodsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/NutritionFoodsSection';
 import type { Tip } from '@/locales/tips';

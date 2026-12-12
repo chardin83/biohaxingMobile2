@@ -1,5 +1,5 @@
-import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { METRIC_SOURCE_PRIORITIES, SLEEP_SOURCE_PRIORITY } from '@/constants/MetricSourcePriority';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { metricSourceRank, prioritizeSyncedMetrics, selectMetricSourcesByDay } from '../metricSourcePriority';
 import { normalizeSleep, type SleepInterval } from '../normalizeSleep';

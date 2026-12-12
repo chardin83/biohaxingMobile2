@@ -3,9 +3,9 @@ import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { type MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { ThemedText } from '@/components/ThemedText';
 import { MetricId, metrics } from '@/locales/metrics';
+import { type MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { translateMetricUnit } from '@/utils/translateMetricUnit';
 
 import { MetricValuesTableSection } from './MetricValuesTableSection';

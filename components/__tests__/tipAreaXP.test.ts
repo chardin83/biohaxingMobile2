@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getXpStorage, saveViewedTips } from '@/src/context/storage/xp/xpStorage';
 import { getAreaViewXP } from '@/constants/tipXP';
 import { XP_FOR_AREA_VIEW } from '@/constants/XP';
+import { getXpStorage, saveViewedTips } from '@/src/context/storage/xp/xpStorage';
 
 it('preserves claimed area rewards after reloading and allows other areas', async () => {
   await saveViewedTips([{ tipId: 'example', viewedAt: '2026-10-09', askedQuestions: [], viewedAreaIds: ['energy'], informationRead: true, timingRead: true, metricsRead: true, foodsRead: true, xpEarned: 15 }]);

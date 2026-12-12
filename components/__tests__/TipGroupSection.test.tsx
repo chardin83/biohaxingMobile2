@@ -1,5 +1,4 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import TipGroupSection from '@/components/sections/details/TipGroupSection';
 import enGroups from '@/locales/en/tipGroups.json';

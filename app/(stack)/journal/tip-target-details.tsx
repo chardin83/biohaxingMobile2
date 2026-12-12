@@ -1,21 +1,12 @@
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ImageSourcePropType } from 'react-native';
 import { Image, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import {
-  DailyNutritionSummary,
-  NutritionEntry,
-  NutritionTrackingContribution,
-  WeeklyNutritionValue,
-  WeeklyTrackingItem,
-} from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
-import { Supplement } from '@/src/domain/Supplement';
 import { Collapsible } from '@/components/Collapsible';
 import ProductAmountBottomSheet, { type ProductAmountBottomSheetRef } from '@/components/journal/ProductAmountBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
@@ -35,6 +26,15 @@ import { getTipTargetIconName, type NutrientTag, tips } from '@/locales/tips';
 import { getNutritionCompletion } from '@/services/targetProgress/completedNutritionProgress';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveDailyNutritionTargetDetails, toGrams, toMicrograms, toMilligrams } from '@/services/targetProgress/nutritionTargetProgress';
+import {
+  DailyNutritionSummary,
+  NutritionEntry,
+  NutritionTrackingContribution,
+  WeeklyNutritionValue,
+  WeeklyTrackingItem,
+} from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { Supplement } from '@/src/domain/Supplement';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES, type FoodServing } from '@/types/nutrition/foodProfiles';
 import { type NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
 import { formatMonthDayRange, fromDateKey, toDateKey } from '@/utils/dateUtils';

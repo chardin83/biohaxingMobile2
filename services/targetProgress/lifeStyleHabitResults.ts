@@ -1,7 +1,7 @@
+import { tips } from '@/locales/tips';
 import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
 import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
 import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
-import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';
 
 export function storeLifeStyleHabitResults(tracking: DailyHabitTracking, log: LifeStyleLog, plans: PlanTipEntry[], today = toDateKey(new Date())): DailyHabitTracking {

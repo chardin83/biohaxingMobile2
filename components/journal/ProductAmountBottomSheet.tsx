@@ -1,14 +1,14 @@
 import { BottomSheetModal, BottomSheetScrollView, type BottomSheetScrollViewMethods } from '@gorhom/bottom-sheet';
 import { useTheme } from 'expo-router/react-navigation';
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { PREMIUM } from '@/constants/Premium';
 import { getDrinkImage, getDrinkProduct } from '@/locales/drinkCatalog';
 import { getFreePhotoAnalysesRemaining } from '@/services/nutrition/photoAnalysisQuota';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getDefaultProductAmount, getProductQuantityLabel } from '@/utils/barcodeQuantity';
 import { getAlcoholPercent, withAlcoholPercent } from '@/utils/drinkAlcohol';
 import { getBarcodeFoodImage } from '@/utils/foodProduct';

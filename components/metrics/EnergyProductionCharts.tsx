@@ -4,8 +4,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { HRVMetric } from '@/components/metrics/HRVMetric';
 import { MetricTrendChart, type MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
 import { RestingHRMetric } from '@/components/metrics/RestingHRMetric';
@@ -15,6 +13,8 @@ import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/ui/Card';
 import { useHRVTrendSelector } from '@/hooks/useHRVTrendSelector';
 import { MetricId } from '@/locales/metrics';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { buildHRVDailyTrend } from '@/utils/hrvHistory';
 
 type ValidMetricId<T extends MetricId> = T;

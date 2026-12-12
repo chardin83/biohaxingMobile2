@@ -1,6 +1,6 @@
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
 import type { DetectedDrink } from '@/services/gptServices';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 
 const additiveFields = [

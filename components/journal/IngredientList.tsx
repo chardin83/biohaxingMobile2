@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { FOOD_IMAGES } from '@/types/nutrition/foodImages';

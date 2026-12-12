@@ -1,17 +1,17 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import type { LifeStyleId } from '@/constants/lifeStyle';
 import { useHabitTracking } from '@/hooks/useHabitTracking';
 import { useTargetProgressList } from '@/hooks/useTargetProgressList';
 import { HabitInputMode, tips } from '@/locales/tips';
 import { getTargetDates } from '@/services/targetProgress/dateRange';
 import { type HabitTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { formatDate, toDateKey } from '@/utils/dateUtils';
 import { getUnitLabel, getUnitLabelShort } from '@/utils/metrics';
 

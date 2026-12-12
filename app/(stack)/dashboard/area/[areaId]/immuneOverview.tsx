@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ImmuneStatusChart } from '@/components/metrics/ImmuneStatusChart';

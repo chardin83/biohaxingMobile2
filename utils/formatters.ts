@@ -1,6 +1,6 @@
-import i18n from '@/src/i18n';
 import { isMineralTargetTag, MINERAL_DISPLAY_UNITS } from '@/constants/minerals';
 import { isVitaminTargetTag, VITAMIN_DISPLAY_UNITS } from '@/constants/vitamins';
+import i18n from '@/src/i18n';
 
 const getTranslatedUnit = (unit: string): string => {
   return i18n.t(`common:general.targetUnits.${unit}`, {

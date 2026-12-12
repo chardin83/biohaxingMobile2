@@ -3,8 +3,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import type { TipTargetProgress } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import TipTarget from '@/components/TipTarget';
 import AppBox from '@/components/ui/AppBox';
@@ -15,6 +13,8 @@ import { isNutrientTargetTag } from '@/constants/nutrients';
 import { VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
 import type { Tip } from '@/locales/tips';
 import { getNutritionCompletion } from '@/services/targetProgress/completedNutritionProgress';
+import type { TipTargetProgress } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { NutritionTargetPeriod, NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
 import { getTipMacroGoals, getTipProteinGoal, hasProfileProteinTargets, hasValidProteinGoal, hasValidTargetWeight, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';
 

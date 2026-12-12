@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Portal } from 'react-native-paper';
 
-import { useStorage } from '@/src/context/StorageContext';
 import TrainingSettingsModal from '@/components/modals/TrainingSettingsModal';
 import { ThemedText } from '@/components/ThemedText';
 import AppBox from '@/components/ui/AppBox';
 import Badge from '@/components/ui/Badge';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PlanEditActions from '@/components/ui/PlanEditActions';
+import { useStorage } from '@/src/context/StorageContext';
 import { type TrainingActivityFilter, type TrainingIntensityFilter } from '@/types/training';
 import { toDateKey } from '@/utils/dateUtils';
 import { calculateTrainingWeeklyProgress } from '@/utils/trainingProgress';

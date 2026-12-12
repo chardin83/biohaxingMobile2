@@ -1,5 +1,5 @@
-import { syncAlcoholLifeStyle } from '@/src/context/storage/lifeStyle/alcoholLifeStyle';
 import { getDrinkProduct } from '@/locales/drinkCatalog';
+import { syncAlcoholLifeStyle } from '@/src/context/storage/lifeStyle/alcoholLifeStyle';
 import { getAlcoholPercent, withAlcoholPercent } from '@/utils/drinkAlcohol';
 
 it.each([['red_wine', 12.5], ['white_wine', 12], ['beer', 5], ['spirits', 40]] as const)('defaults %s to %s percent', (type, percent) => {

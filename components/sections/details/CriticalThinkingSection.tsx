@@ -2,7 +2,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 import { ThemedText } from '@/components/ThemedText';
 import AIConversation from '@/components/ui/AIConversation';
 import type { ContainerScrollRef } from '@/components/ui/Container';
@@ -11,6 +10,7 @@ import { getInsightQuestionXP, INSIGHT_QUESTION_TYPES, type InsightQuestionType 
 import { useCoachQuestions } from '@/hooks/useCoachQuestions';
 import type { AnswerWithFollowUps } from '@/services/answerWithFollowUps';
 import { askTipQuestion } from '@/services/gptServices';
+import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 
 const insightQuestions = {
   studies: { label: 'whatStudiesExist', icon: 'book' },

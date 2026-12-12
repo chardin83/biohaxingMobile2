@@ -1,11 +1,10 @@
-import { useTheme } from 'expo-router/react-navigation';
 import * as Crypto from 'expo-crypto';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import AIInfoPopup from '@/components/AllInfoPopup';
 import { Collapsible } from '@/components/Collapsible';
 import { LevelUpGoldLine } from '@/components/LevelUpGoldLine';
@@ -23,6 +22,7 @@ import TipDetailsBottomSheet from '@/components/ui/TipDetailsBottomSheet';
 import { ONBOARDING_FINISH_STEPS } from '@/constants/onboarding';
 import { tips } from '@/locales/tips';
 import { createPlan } from '@/services/gptServices';
+import { useStorage } from '@/src/context/StorageContext';
 import { getPlanProfile } from '@/utils/planProfile';
 import { resolvePlanTip } from '@/utils/resolvePlanTip';
 

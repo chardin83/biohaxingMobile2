@@ -138,7 +138,6 @@ it('includes independent GI references without adding them to USDA data', () => 
 });
 
 it('preserves GI and preparation-proxy flags in catalog products and portions', () => {
-  const { scaleNutritionComposition } = require('@/utils/nutritionComposition');
   for (const [key, gi] of [
     ['cookedCooledJasmineRice', 89],
     ['cookedCooledBasmatiRice', 67],

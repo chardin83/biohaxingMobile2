@@ -4,12 +4,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { MetricTrendChart, type MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
 import { MetricValuesBottomSheet } from '@/components/sections/metrics/MetricValuesBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/ui/Card';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import { StepsMetric } from './StepsMetric';
 import { TodaysIntensityMinutesMetric } from './TodaysIntensityMinutesMetric';

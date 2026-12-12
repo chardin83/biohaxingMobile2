@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 
 import Areas from '@/components/Areas';
 import Container from '@/components/ui/Container';

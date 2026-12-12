@@ -1,9 +1,7 @@
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import AppCard from '@/components/ui/AppCard';
 import DiscreetButton from '@/components/ui/DiscreetButton';
@@ -12,6 +10,8 @@ import Notice from '@/components/ui/Notice';
 import PremiumLink from '@/components/ui/PremiumLink';
 import ReferencedText from '@/components/ui/ReferencedText';
 import type { Tip } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import type { Reference } from '@/types/reference';
 import {
   getTipMacroGoals,

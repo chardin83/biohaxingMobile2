@@ -1,9 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getPlans, savePlans } from '@/src/context/storage/plans/planStorage';
-import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { createHabitTestPlans, seedHabitTestDataOnce } from '@/services/testData/temporaryHabitTestData';
+import { getPlans, savePlans } from '@/src/context/storage/plans/planStorage';
+import { EMPTY_PLANS } from '@/src/context/storage/plans/planTypes';
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,

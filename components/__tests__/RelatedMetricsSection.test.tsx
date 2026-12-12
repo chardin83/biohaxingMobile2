@@ -1,5 +1,4 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 
 import RelatedMetricsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/RelatedMetricsSection';
 import type { MetricId } from '@/locales/metrics';

@@ -1,6 +1,6 @@
 import BottomSheet from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ImageStyle, Platform, StyleSheet, View, type ViewStyle } from 'react-native';

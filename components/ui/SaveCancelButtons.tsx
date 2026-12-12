@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleProp, StyleSheet, useWindowDimensions, View, ViewStyle } from 'react-native';
 
 import { CancelButton } from './CancelButton';

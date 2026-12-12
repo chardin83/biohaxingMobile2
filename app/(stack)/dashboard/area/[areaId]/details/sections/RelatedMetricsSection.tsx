@@ -1,10 +1,8 @@
 import BottomSheet from '@gorhom/bottom-sheet';
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { MetricValuesBottomSheet } from '@/components/sections/metrics/MetricValuesBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
 import { InformationCardLink } from '@/components/ui/InformationCardLink';
@@ -12,6 +10,8 @@ import ReadConfirmation from '@/components/ui/ReadConfirmation';
 import XPBadge from '@/components/ui/XPBadge';
 import { XP_FOR_RELATED_METRICS_READ } from '@/constants/XP';
 import { type MetricId, metrics, tipMetricLinks } from '@/locales/metrics';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 export default function RelatedMetricsSection({ tipId }: Readonly<{ tipId: string | null }>) {
   const { colors } = useTheme();

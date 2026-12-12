@@ -1,10 +1,9 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 import { Animated } from 'react-native';
 
-import type { TipProgressItem } from '@/src/context/storage/nutrition/nutritionTypes';
 import NutritionPlanTargetsSection from '@/components/journal/NutritionPlanTargetsSection';
 import { type Tip, tips } from '@/locales/tips';
+import type { TipProgressItem } from '@/src/context/storage/nutrition/nutritionTypes';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }) }));

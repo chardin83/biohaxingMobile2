@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import type { NutritionTrackingContribution, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { useCatalogTracking } from '@/hooks/nutrition/useCatalogTracking';
 import { useSaveNutritionProduct } from '@/hooks/nutrition/useSaveNutritionProduct';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
+import type { NutritionTrackingContribution, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getFoodProduct } from '@/utils/foodProduct';
 
 const mockAddNutrition = jest.fn(() => ({ id: 'orange-entry' }));

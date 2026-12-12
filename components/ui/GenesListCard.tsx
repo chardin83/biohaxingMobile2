@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { genes } from '@/locales/genes';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import GeneCard from './GeneCard';
 import GeneDetailsBottomSheet from './GeneDetailsBottomSheet';

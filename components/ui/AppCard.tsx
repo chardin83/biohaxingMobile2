@@ -4,11 +4,11 @@ import React from 'react';
 import { type StyleProp, StyleSheet, TouchableOpacity, View, type ViewStyle } from 'react-native';
 import { Icon } from 'react-native-paper';
 
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import type { IconSymbolName } from '@/components/ui/icon-symbol-map';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import XPBadge from '@/components/ui/XPBadge';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 interface AppCardProps {
   icon?: string;

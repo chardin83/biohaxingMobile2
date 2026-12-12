@@ -1,7 +1,6 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { BlurView } from 'expo-blur';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import { useTheme } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 

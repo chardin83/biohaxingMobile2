@@ -1,6 +1,6 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { type RefObject } from 'react';
 import { Modal, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 

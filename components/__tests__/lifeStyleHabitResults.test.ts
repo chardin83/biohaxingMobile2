@@ -1,8 +1,8 @@
-import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
-import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { storeLifeStyleHabitResults } from '@/services/targetProgress/lifeStyleHabitResults';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
+import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 
 const date = '2026-10-15';
 const plans = [{ tipId: 'pre_sleep_wind_down', startedAt: '2026-10-01T12:00:00Z' }] as PlanTipEntry[];

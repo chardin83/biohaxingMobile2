@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { StyleSheet,View } from 'react-native';
 
 import { IconSymbolName } from './icon-symbol-map';

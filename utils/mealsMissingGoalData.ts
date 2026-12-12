@@ -1,5 +1,5 @@
-import type { MealEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
 import { tips } from '@/locales/tips';
+import type { MealEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
 import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 
 export function getMealGoalUpdates(

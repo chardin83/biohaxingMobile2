@@ -1,12 +1,10 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
-import type { TipTargetItem, WeeklyNutritionTracking, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { Collapsible } from '@/components/Collapsible';
 import DailyProgressWeek from '@/components/journal/progress/DailyProgressWeek';
 import PastWeeksProgress, { PastWeekProgress } from '@/components/journal/progress/PastWeekProgress';
@@ -22,6 +20,8 @@ import { useProgressWeeks } from '@/hooks/useWeekProgress';
 import { tips } from '@/locales/tips';
 import { getNutritionCompletion, restoreCompletedNutritionTargets } from '@/services/targetProgress/completedNutritionProgress';
 import { aggregateWeeklyNutritionTracking, getWeeklyNutritionValueCount } from '@/services/targetProgress/nutritionTracking';
+import type { TipTargetItem, WeeklyNutritionTracking, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { formatMonthDay, fromDateKey, toDateKey } from '@/utils/dateUtils';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';

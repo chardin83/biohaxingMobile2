@@ -1,6 +1,6 @@
-import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { getTipProteinGoal, hasWeightBasedTargets, resolveNutritionTip } from '@/utils/resolveNutritionTip';
 import { matchesTipAge } from '@/utils/tipAge';
 import { isNutritionTipUntracked } from '@/utils/untrackedNutritionTips';

@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { Switch } from 'react-native';
 
 type Props = Readonly<{

@@ -1,8 +1,12 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { ThemedModal } from '@/components/ThemedModal';
+import { ThemedText } from '@/components/ThemedText';
+import DiscreetButton from '@/components/ui/DiscreetButton';
+import { Checkbox } from '@/components/ui/inputs/Checkbox';
 import {
   getLifeStyleLoggingInfoHidden,
   hideLifeStyleLoggingInfo,
@@ -10,10 +14,6 @@ import {
 } from '@/src/context/storage/app/appStorage';
 import { useStorage } from '@/src/context/StorageContext';
 import { lifeStyleChartColors } from '@/src/theme/Colors';
-import { ThemedModal } from '@/components/ThemedModal';
-import { ThemedText } from '@/components/ThemedText';
-import DiscreetButton from '@/components/ui/DiscreetButton';
-import { Checkbox } from '@/components/ui/inputs/Checkbox';
 import { DEFAULT_BEDTIME } from '@/utils/sleepTimeUtils';
 
 export default function LifeStyleLoggingInfoModal({ requestKey, kind }: Readonly<{ requestKey: number; kind: LifeStyleLoggingInfoKind }>) {

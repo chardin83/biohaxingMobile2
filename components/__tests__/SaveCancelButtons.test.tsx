@@ -1,5 +1,4 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 import * as RN from 'react-native';
 
 import { SaveCancelButtons } from '../ui/SaveCancelButtons';

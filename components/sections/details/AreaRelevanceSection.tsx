@@ -1,11 +1,10 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import { useTheme } from 'expo-router/react-navigation';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Icon } from 'react-native-paper';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
 import { InformationCardLink } from '@/components/ui/InformationCardLink';
@@ -15,6 +14,7 @@ import { getAreaViewXP } from '@/constants/tipXP';
 import { XP_FOR_AREA_VIEW } from '@/constants/XP';
 import { areas } from '@/locales/areas';
 import type { Tip } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
 
 type Props = Readonly<{ tip?: Tip; areaId: string }>;
 const NUMBER_OF_LINES_FOR_SUBTITLE = 4;

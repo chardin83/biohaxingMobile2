@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { CardLinkList } from '@/components/ui/CardLinkList';
 import { InformationCardLink } from '@/components/ui/InformationCardLink';
 import type { TipGroupId } from '@/locales/tipGroups';
 import { type Tip, tips } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
 
 export default function TipGroupSection({ tip, fromPlan }: Readonly<{ tip?: Tip; fromPlan?: string }>) {
   const { t } = useTranslation();

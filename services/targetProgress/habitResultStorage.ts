@@ -1,8 +1,8 @@
+import { tips } from '@/locales/tips';
 import type { DailyHabitTracking, HabitEntry } from '@/src/context/storage/habits/habitTypes';
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
-import { tips } from '@/locales/tips';
 import { toDateKey } from '@/utils/dateUtils';
 
 import { getSleepScheduleAssessment } from './sleepScheduleProgress';

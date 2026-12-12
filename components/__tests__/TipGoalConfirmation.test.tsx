@@ -1,10 +1,9 @@
 import { act, render } from '@testing-library/react-native';
-import React from 'react';
 import { AppState } from 'react-native';
 
-import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 import { tips } from '@/locales/tips';
 import { withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
+import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
 
 import TipGoalConfirmation from '../metrics/TipGoalConfirmation';
 

@@ -1,5 +1,5 @@
-import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
 import { tips } from '@/locales/tips';
+import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
 import { extractStructuredAnalysis } from '@/utils/analyzeNutrition';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';

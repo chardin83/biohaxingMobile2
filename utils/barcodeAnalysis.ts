@@ -1,6 +1,6 @@
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import { VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { BarcodeAnalysisContext, BarcodeEnrichmentInput, KnownBarcodeNutrition } from '@/types/nutrition/barcodeAnalysis';
 import type { AiEstimatedNutrient } from '@/types/nutrition/nutrientProvenance';
 

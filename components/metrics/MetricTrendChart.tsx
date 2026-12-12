@@ -5,15 +5,15 @@ import { ActivityIndicator, LayoutChangeEvent, Pressable, StyleSheet, View } fro
 import { Menu } from 'react-native-paper';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import type { LifeStyleDay } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
-import { useStorage } from '@/src/context/StorageContext';
-import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
 import { CloseButton } from '@/components/ui/CloseButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { LIFE_STYLE_ITEMS, type LifeStyleId } from '@/constants/lifeStyle';
+import type { LifeStyleDay } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { getGlycemicIndexCoverage, type GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
 
 import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from './LifeStyleFactorBottomSheet';

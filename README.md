@@ -27,6 +27,10 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Linting
+
+Run `npm run lint` with Node.js 20.19.4 or later in the 20.x series, 22.13 or later in the 22.x series, or 24+. ESLint 10 uses replacement React and import plugins because the previous React Native config does not support ESLint 10. The migration removes its inline-style, Flow, JSX duplicate-prop and undefined-component, string-ref, and self-closing-component checks; the remaining rules are not identical.
+
 ## Get a fresh project
 
 When you're ready, run:

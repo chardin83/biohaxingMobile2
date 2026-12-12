@@ -1,6 +1,6 @@
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
+import { useTheme } from 'expo-router/react-navigation';
 import React, { forwardRef, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Keyboard, StyleSheet, View } from 'react-native';

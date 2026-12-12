@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 import type { TargetDefinition, TargetProgress } from '@/services/targetProgress/targetProgressTypes';
+import { useStorage } from '@/src/context/StorageContext';
 
 export const useTargetProgressList = <T extends TargetDefinition>(
   targets: T[],

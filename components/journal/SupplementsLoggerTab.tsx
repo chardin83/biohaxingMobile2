@@ -1,12 +1,12 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useSupplementMap } from '@/locales/supplements';
 import { useStorage } from '@/src/context/StorageContext';
 import { Supplement } from '@/src/domain/Supplement';
 import { SupplementTime } from '@/src/domain/SupplementTime';
-import { useSupplementMap } from '@/locales/supplements';
 
 import PlanSupplementsPicker from '../PlanSupplementsPicker';
 import SelectedSupplementsList from '../SelectedSupplementsList';

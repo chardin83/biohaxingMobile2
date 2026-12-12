@@ -2,6 +2,22 @@
 import * as Crypto from 'expo-crypto';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
+import { isMaxXpPreviewEnabled, levels, XP_FOR_VERDICT, XP_PER_CHAT_MESSAGE, type XpSource } from '@/constants/XP';
+import { resetSeenProgress } from '@/debugging/resetSeenProgress';
+import { useMacros } from '@/hooks/nutrition/useMacros';
+import { MetricId, metrics as metricDefinitions } from '@/locales/metrics';
+import { getAutomaticHabitGoalKeys, getNewAutomaticHabitGoalsByDay, type GoalProgressDay } from '@/services/targetProgress/automaticHabitSummary';
+import { getCurrentNutritionCompletions, getNutritionInputSignature } from '@/services/targetProgress/completedNutritionProgress';
+import { getHabitCompletionClaims, getUnreadHabitCompletionXP } from '@/services/targetProgress/habitCompletionXP';
+import { prepareManualHabitResult, storeAutomaticSleepResults, withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
+import { storeLifeStyleHabitResults } from '@/services/targetProgress/lifeStyleHabitResults';
+import {
+  getImportedTrainingCompletionKeys,
+  getTrainingCompletionClaims,
+  getTrainingGoalCompletions,
+  type TrainingGoalCompletion,
+} from '@/services/targetProgress/trainingCompletionXP';
 import { clearDeletedMetricKeys, isDeletedSyncedMetric, type MetricDeletionRange } from '@/src/context/storage/metrics/deletedMetricStorage';
 import { getLegacyMetricSyncKey, getMetricSyncKey, protectImportedMetrics } from '@/src/context/storage/metrics/metricProvenance';
 import { subscribeArchivedPlans, subscribePlans } from '@/src/context/storage/plans/planEvents';
@@ -24,17 +40,6 @@ import {
   type PlanTipInput,
   type TrainingPlanSettings,
 } from '@/src/context/storage/plans/planTypes';
-import { getAreaViewXP, getInsightQuestionXP, getTipReadingXP, TIP_READING_FIELDS, type TipReadingSection } from '@/constants/tipXP';
-import { isMaxXpPreviewEnabled, levels, XP_FOR_VERDICT, XP_PER_CHAT_MESSAGE, type XpSource } from '@/constants/XP';
-import { resetSeenProgress } from '@/debugging/resetSeenProgress';
-import { useMacros } from '@/hooks/nutrition/useMacros';
-import { MetricId, metrics as metricDefinitions } from '@/locales/metrics';
-import { getAutomaticHabitGoalKeys, getNewAutomaticHabitGoalsByDay, type GoalProgressDay } from '@/services/targetProgress/automaticHabitSummary';
-import { getCurrentNutritionCompletions, getNutritionInputSignature } from '@/services/targetProgress/completedNutritionProgress';
-import { getHabitCompletionClaims, getUnreadHabitCompletionXP } from '@/services/targetProgress/habitCompletionXP';
-import { prepareManualHabitResult, storeAutomaticSleepResults, withHRVGoalResults } from '@/services/targetProgress/habitResultStorage';
-import { storeLifeStyleHabitResults } from '@/services/targetProgress/lifeStyleHabitResults';
-import { getImportedTrainingCompletionKeys, getTrainingCompletionClaims, getTrainingGoalCompletions, type TrainingGoalCompletion } from '@/services/targetProgress/trainingCompletionXP';
 import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing';
 //import { seedHabitTestDataOnce } from '@/services/testData/temporaryHabitTestData';
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
@@ -1185,19 +1190,22 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
 
   const markProgressSeen = useCallback(
     (category: ProgressCategory, date?: string) => {
-      const current = category === 'habits'
-        ? getAutomaticHabitGoalKeys(date === undefined ? dailyHabitTrackingState : { [date]: dailyHabitTrackingState[date] ?? {} })
-        : importedTrainingGoals.filter(goal => date === undefined || goal.date === date).map(goal => goal.key);
-      const write = (seenProgressWrites.current[category] ?? Promise.resolve()).catch(() => undefined).then(async () => {
-        const progress = savedSeenProgress.current;
-        if (!progress) return;
-        const seen = progress[category];
-        const next = new Set([...seen, ...current]);
-        if (next.size === seen.size) return;
-        await saveSeenProgress(category, next);
-        savedSeenProgress.current = { ...(savedSeenProgress.current ?? progress), [category]: next };
-        setSeenProgress(savedSeenProgress.current);
-      });
+      const current =
+        category === 'habits'
+          ? getAutomaticHabitGoalKeys(date === undefined ? dailyHabitTrackingState : { [date]: dailyHabitTrackingState[date] ?? {} })
+          : importedTrainingGoals.filter(goal => date === undefined || goal.date === date).map(goal => goal.key);
+      const write = (seenProgressWrites.current[category] ?? Promise.resolve())
+        .catch(() => undefined)
+        .then(async () => {
+          const progress = savedSeenProgress.current;
+          if (!progress) return;
+          const seen = progress[category];
+          const next = new Set([...seen, ...current]);
+          if (next.size === seen.size) return;
+          await saveSeenProgress(category, next);
+          savedSeenProgress.current = { ...(savedSeenProgress.current ?? progress), [category]: next };
+          setSeenProgress(savedSeenProgress.current);
+        });
       seenProgressWrites.current[category] = write;
       return write;
     },

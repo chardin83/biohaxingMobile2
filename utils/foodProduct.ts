@@ -1,9 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { MealEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import englishFood from '@/locales/en/food.json';
 import swedishFood from '@/locales/sv/food.json';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
+import type { MealEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { CookingMethod } from '@/types/nutrition/foodCatalogTypes';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES, type FoodNutrientProfile } from '@/types/nutrition/foodProfiles';
 

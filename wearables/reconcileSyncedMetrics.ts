@@ -1,6 +1,6 @@
+import { METRIC_SOURCE_PRIORITIES } from '@/constants/MetricSourcePriority';
 import { getMetricOrigin } from '@/src/context/storage/metrics/metricProvenance';
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
-import { METRIC_SOURCE_PRIORITIES } from '@/constants/MetricSourcePriority';
 
 const SLEEP_METRICS = new Set(['sleep_duration', 'deep_sleep', 'rem_sleep', 'sleep_bedtime']);
 

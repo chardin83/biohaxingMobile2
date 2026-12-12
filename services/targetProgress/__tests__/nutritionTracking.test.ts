@@ -1,6 +1,6 @@
-import type { WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
 import { aggregateWeeklyNutritionTracking, getWeeklyNutritionValueCount } from '@/services/targetProgress/nutritionTracking';
+import type { WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getNutritionTrackingAnalysis } from '@/utils/nutritionTrackingPrompt';
 
 it('uses the same unique plant list and count for weekly history and journal targets', () => {

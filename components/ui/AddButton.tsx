@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import AppButton from './AppButton';

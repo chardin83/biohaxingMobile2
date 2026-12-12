@@ -1,13 +1,12 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { CardLinkList } from '@/components/ui/CardLinkList';
 import Container from '@/components/ui/Container';
 import { METRIC_GROUPS, type MetricId, metrics } from '@/locales/metrics';
+import { useStorage } from '@/src/context/StorageContext';
 import { formatLatestMetricValue, getLatestMetricEntries } from '@/utils/latestMetricOverview';
 
 export default function MyMetricsPage() {

@@ -1,13 +1,12 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { createInstance } from 'i18next';
-import React from 'react';
 import { AccessibilityInfo, Linking } from 'react-native';
 
 import TargetsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/TargetsSection';
-import { Colors } from '@/src/theme/Colors';
 import englishTips from '@/locales/en/tips.json';
 import swedishTips from '@/locales/sv/tips.json';
 import { tips } from '@/locales/tips';
+import { Colors } from '@/src/theme/Colors';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (...args: unknown[]) => mockPush(...args) } }));

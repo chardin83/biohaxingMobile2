@@ -1,11 +1,11 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { MineralType } from '@/constants/minerals';
 import type { PolyphenolType } from '@/constants/polyphenols';
 import type { VitaminType } from '@/constants/vitamins';
 import type { DrinkType } from '@/services/gptServices';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { hasCaffeine } from '@/utils/drinkCaffeine';
 import { scaleBarcodeMicronutrients } from '@/utils/openFoodFactsMicronutrients';
 

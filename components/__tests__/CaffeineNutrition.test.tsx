@@ -1,11 +1,10 @@
 import { fireEvent, render, renderHook } from '@testing-library/react-native';
-import React from 'react';
 
-import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/src/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import NutritionBreakdown from '@/components/NutritionBreakdown';
 import { useNutritionLoggerData } from '@/hooks/nutrition/useNutritionLoggerData';
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
+import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { extractStructuredAnalysis } from '@/utils/analyzeNutrition';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
 

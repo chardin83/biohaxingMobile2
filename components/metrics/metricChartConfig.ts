@@ -2,8 +2,8 @@ import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { type MetricId } from '@/locales/metrics';
+import { useStorage } from '@/src/context/StorageContext';
 import type { GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
 import { buildGlycemicIndexCoverage } from '@/utils/glycemicIndexMetrics';
 import { buildHRVDailyTrend } from '@/utils/hrvHistory';

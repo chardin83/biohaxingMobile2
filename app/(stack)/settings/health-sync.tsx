@@ -1,5 +1,3 @@
-import React from 'react';
-
 import HealthSyncSettings from '@/components/HealthSyncSettings';
 import Container from '@/components/ui/Container';
 

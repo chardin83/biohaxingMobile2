@@ -1,13 +1,11 @@
 import BottomSheet from '@gorhom/bottom-sheet';
-import { useTheme } from 'expo-router/react-navigation';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ImageSourcePropType } from 'react-native';
 import { Image, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { TipTargetProgress } from '@/src/context/storage/nutrition/nutritionTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import PlanCategoryIcon, { type PlanCategory } from '@/components/plan/PlanCategoryIcon';
 import { MetricsBottomSheet } from '@/components/sections/metrics/MetricsBottomSheet';
 import { NutritionPlanDetailsSection } from '@/components/sections/plan/NutritionPlanDetailsSection';
@@ -25,6 +23,8 @@ import { PressableCard } from '@/components/ui/PressableCard';
 import { useNutritionPlanProgress } from '@/hooks/nutrition/useNutritionPlanProgress';
 import { metrics, tipMetricLinks } from '@/locales/metrics';
 import { tips } from '@/locales/tips';
+import { TipTargetProgress } from '@/src/context/storage/nutrition/nutritionTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { FOOD_IMAGES } from '@/types/nutrition/foodImages';
 import { formatDate, toDateKey } from '@/utils/dateUtils';
 

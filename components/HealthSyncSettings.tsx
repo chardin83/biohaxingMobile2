@@ -2,13 +2,13 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import AppButton from '@/components/ui/AppButton';
 import { Checkbox } from '@/components/ui/inputs/Checkbox';
 import ThemedSwitch from '@/components/ui/inputs/ThemedSwitch';
 import Notice from '@/components/ui/Notice';
 import SettingIcon from '@/components/ui/SettingIcon';
 import { requestHealthConnectPermissions } from '@/services/healtConnectServices';
+import { useStorage } from '@/src/context/StorageContext';
 import HealthKitAdapter from '@/wearables/healthkitAdapter';
 import { useWearable } from '@/wearables/wearableProvider';
 

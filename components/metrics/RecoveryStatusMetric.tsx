@@ -1,11 +1,10 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { MetricContainer } from '@/components/metrics/MetricContainer';
 import { MetricStatusLabel } from '@/components/metrics/MetricStatusLabel';
 import { ThemedText } from '@/components/ThemedText';
+import { useStorage } from '@/src/context/StorageContext';
 import { getRecoveryLevel } from '@/utils/recoveryStatus';
 
 export function RecoveryStatusMetric({

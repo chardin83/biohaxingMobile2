@@ -1,13 +1,12 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import i18next from 'i18next';
-import React from 'react';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { Colors } from '@/src/theme/Colors';
 import JournalProgressSummary from '@/components/journal/JournalProgressSummary';
 import common from '@/locales/sv/common.json';
 import journal from '@/locales/sv/journal.json';
 import tips from '@/locales/sv/tips.json';
+import { useStorage } from '@/src/context/StorageContext';
+import { Colors } from '@/src/theme/Colors';
 
 jest.mock('expo-router/react-navigation', () => ({
   useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }),

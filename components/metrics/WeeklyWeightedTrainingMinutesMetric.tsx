@@ -1,12 +1,11 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { metrics } from '@/locales/metrics';
+import { useStorage } from '@/src/context/StorageContext';
 import { getCurrentWeekMetricTotal } from '@/utils/metricDateUtils';
 
 const MINIMUM_MINUTES = 150;

@@ -4,8 +4,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { DeepSleepMetric } from '@/components/metrics/DeepSleepMetric';
 import { MetricTrendChart, type MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
 import { RemSleepMetric } from '@/components/metrics/RemSleepMetric';
@@ -15,6 +13,8 @@ import { SleepMetric } from '@/components/metrics/SleepMetric';
 import { MetricValuesBottomSheet } from '@/components/sections/metrics/MetricValuesBottomSheet';
 import { ThemedText } from '@/components/ThemedText';
 import { MetricId } from '@/locales/metrics';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { buildTrendData } from '@/utils/metrics';
 
 import { Card } from '../ui/Card';

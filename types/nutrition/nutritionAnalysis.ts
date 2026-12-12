@@ -1,5 +1,5 @@
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { DetectedDrink } from '@/services/gptServices';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { WeeklyTrackingSignals } from '@/utils/analyzeNutrition';
 
 import type { BarcodeAnalysisContext } from './barcodeAnalysis';

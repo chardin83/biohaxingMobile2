@@ -1,13 +1,13 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { goldenGlowButtonFallback } from '@/src/theme/Colors';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { goldenGlowButtonFallback } from '@/src/theme/Colors';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 interface GoldenGlowButtonProps {
   title?: string;

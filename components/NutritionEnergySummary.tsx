@@ -1,15 +1,15 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { router } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import Notice from '@/components/ui/Notice';
 import SettingsCard from '@/components/ui/SettingsCard';
 import StepsContainer from '@/components/ui/StepsContainer';
+import { useStorage } from '@/src/context/StorageContext';
 import { calculateEnergyNeeds } from '@/utils/energyNeeds';
 
 import type { NutritionStepNavigation } from './nutritionStepNavigation';

@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react-native';
-import React from 'react';
 
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { toLocalDateKey } from '@/utils/metricDateUtils';

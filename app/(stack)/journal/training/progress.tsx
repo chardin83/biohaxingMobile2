@@ -1,10 +1,9 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import { useTheme } from 'expo-router/react-navigation';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { Collapsible } from '@/components/Collapsible';
 import DailyProgressWeek from '@/components/journal/progress/DailyProgressWeek';
 import PastWeeksProgress, { PastWeekProgress } from '@/components/journal/progress/PastWeekProgress';
@@ -17,6 +16,7 @@ import { useProgressWeeks } from '@/hooks/useWeekProgress';
 import { tips } from '@/locales/tips';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 import type { TargetPeriod, TrainingTargetDefinition } from '@/services/targetProgress/targetProgressTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { formatMonthDay, fromDateKey, toDateKey } from '@/utils/dateUtils';
 
 type TrainingTipHistoryItem = {

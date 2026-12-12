@@ -3,9 +3,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { PlanMeta } from '@/components/sections/plan/PlanMeta';
 import { ThemedText } from '@/components/ThemedText';
 import Badge from '@/components/ui/Badge';
@@ -14,6 +11,9 @@ import DiscreetButton from '@/components/ui/DiscreetButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useSupplementMap } from '@/locales/supplements';
 import { Tip, tips } from '@/locales/tips';
+import { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 type Props = {
   colors: any;

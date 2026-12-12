@@ -1,5 +1,5 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Calendar, type CalendarProps, LocaleConfig } from 'react-native-calendars';

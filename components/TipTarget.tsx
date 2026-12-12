@@ -3,8 +3,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { TipTargetItem, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 import { getTipTargetIconName } from '@/locales/tips';
+import { TipTargetItem, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 import { type NutritionTargetUnit } from '@/types/nutrition/nutritionTargets';
 import { toDateKey } from '@/utils/dateUtils';
 import { formatWithUnit } from '@/utils/formatters';

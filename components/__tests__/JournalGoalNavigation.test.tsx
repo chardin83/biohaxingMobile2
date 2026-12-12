@@ -1,5 +1,4 @@
 import { act, fireEvent, render, within } from '@testing-library/react-native';
-import React from 'react';
 
 import Journal from '@/app/(tabs)/journal';
 

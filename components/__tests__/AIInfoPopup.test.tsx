@@ -1,5 +1,4 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import React from 'react';
 import { ScrollView } from 'react-native';
 
 import AIInfoPopup from '../AllInfoPopup';

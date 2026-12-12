@@ -1,5 +1,4 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
 import AppButton from '@/components/ui/AppButton';

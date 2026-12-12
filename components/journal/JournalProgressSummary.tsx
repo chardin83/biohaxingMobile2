@@ -1,16 +1,16 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { ProgressCategory } from '@/src/context/storage/app/seenProgressStorage';
-import { useStorage } from '@/src/context/StorageContext';
 import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
 import { CloseButton } from '@/components/ui/CloseButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import type { GoalProgressDay } from '@/services/targetProgress/automaticHabitSummary';
 import { getCompletedHabitGoals } from '@/services/targetProgress/completedHabitGoals';
+import type { ProgressCategory } from '@/src/context/storage/app/seenProgressStorage';
+import { useStorage } from '@/src/context/StorageContext';
 import { formatMonthDay, fromDateKey, toDateKey } from '@/utils/dateUtils';
 
 import JournalTipCheck from './JournalTipCheck';

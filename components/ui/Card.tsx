@@ -2,8 +2,8 @@ import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 interface CardProps {
   title?: string;

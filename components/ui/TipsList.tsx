@@ -1,15 +1,15 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
-import { globalStyles } from '@/src/theme/globalStyles';
 import { Collapsible } from '@/components/Collapsible';
 import { Card } from '@/components/ui/Card';
 import { MAX_TIP_EDUCATION_XP } from '@/constants/tipXP';
 import { tips } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { NEGATIVE_VERDICTS, POSITIVE_VERDICTS, VerdictValue } from '@/types/verdict';
 
 import { ThemedText } from '../ThemedText';

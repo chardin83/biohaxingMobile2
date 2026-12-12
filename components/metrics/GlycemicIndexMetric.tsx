@@ -1,9 +1,8 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
+import { useStorage } from '@/src/context/StorageContext';
 import { toDateKey } from '@/utils/dateUtils';
 import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 import { getLatestMetricEntries } from '@/utils/latestMetricOverview';

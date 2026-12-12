@@ -1,5 +1,4 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import React from 'react';
 import { Image, Text } from 'react-native';
 
 import { CardLinkList } from '../ui/CardLinkList';

@@ -1,13 +1,11 @@
 import { MaterialIcons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useBottomTabBarHeight } from 'expo-router/js-tabs';
 import { useTheme } from 'expo-router/react-navigation';
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { t } from 'i18next';
 import React, { JSX, useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { subscribeToChatClear } from '@/src/context/chatEvents';
-import { globalStyles } from '@/src/theme/globalStyles';
 import AIInfoPopup from '@/components/AllInfoPopup';
 import BackButton from '@/components/BackButton';
 import ChatMessageContent from '@/components/ChatMessageContent';
@@ -20,6 +18,8 @@ import { useCoachQuestions } from '@/hooks/useCoachQuestions';
 import { useGPTFunctionHandler } from '@/hooks/useGPTFunctionHandler';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { askGPT, buildSystemPrompt } from '@/services/gptServices';
+import { subscribeToChatClear } from '@/src/context/chatEvents';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import { useStorage } from '../../../src/context/StorageContext';
 import { type ChatMessage, createChatMessage, type Message } from '../../../src/domain/Message';

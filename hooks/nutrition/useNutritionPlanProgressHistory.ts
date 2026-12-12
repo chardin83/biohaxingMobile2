@@ -1,9 +1,9 @@
 import React from 'react';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
+import { useStorage } from '@/src/context/StorageContext';
 import { getNutritionPlansForDate } from '@/utils/nutritionPlansForDate';
 import { getTipMacroGoals, getTipProteinGoal } from '@/utils/resolveNutritionTip';
 

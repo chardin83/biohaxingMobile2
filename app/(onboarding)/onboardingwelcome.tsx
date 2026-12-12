@@ -1,6 +1,5 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
-import React from 'react';
+import { useTheme } from 'expo-router/react-navigation';
 import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
 

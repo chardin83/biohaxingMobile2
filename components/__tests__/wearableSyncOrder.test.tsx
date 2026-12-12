@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { useWearableStorageSync } from '@/hooks/useWearableStorageSync';
+import { useStorage } from '@/src/context/StorageContext';
 import { syncWearableMetricsToStorage } from '@/wearables/syncMetricsToStorage';
 import type { WearableAdapter } from '@/wearables/types';
 import { useWearable, WearableProvider } from '@/wearables/wearableProvider';

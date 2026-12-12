@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { useNutritionPlanProgress } from '@/hooks/nutrition/useNutritionPlanProgress';
 import { useNutritionTipTargets } from '@/hooks/nutrition/useNutritionTipTargets';
 import { tips } from '@/locales/tips';
 import { getNutritionInputSignature } from '@/services/targetProgress/completedNutritionProgress';
 import { prepareManualHabitResult } from '@/services/targetProgress/habitResultStorage';
 import { logHabitTarget } from '@/services/targetProgress/habitTrackingService';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 
 const date = '2026-10-11';
 const mockStorage = {

@@ -1,7 +1,7 @@
-import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { storeAutomaticSleepResults } from '@/services/targetProgress/habitResultStorage';
 import { getSleepScheduleAssessment, getSleepScheduleValue } from '@/services/targetProgress/sleepScheduleProgress';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
+import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 const date = '2026-10-08';
 const entry = (value: number, recordedAt = '2026-10-08T12:00:00'): MetricEntry => ({ metricId: 'sleep_bedtime', value, unit: 'min_from_midnight', recordedAt });

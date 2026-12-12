@@ -1,16 +1,15 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import i18next from 'i18next';
-import React from 'react';
 import { Platform } from 'react-native';
 
-import { EMPTY_PLANS, type PlansByCategory, type PlanTipEntry } from '@/src/context/storage/plans/planTypes';
-import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import { DashboardSyncSummary } from '@/components/DashboardSyncSummary';
 import { isDashboardProgressPreviewEnabled } from '@/debugging/dashboardProgressPreview';
 import common from '@/locales/sv/common.json';
 import { tips } from '@/locales/tips';
 import { GOAL_CATEGORIES, type GoalCategory } from '@/services/targetProgress/plannedGoalCategories';
+import { EMPTY_PLANS, type PlansByCategory, type PlanTipEntry } from '@/src/context/storage/plans/planTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { useStorage } from '@/src/context/StorageContext';
 import { toDateKey } from '@/utils/dateUtils';
 import { useWearable } from '@/wearables/wearableProvider';
 

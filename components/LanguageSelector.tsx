@@ -1,15 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTheme } from 'expo-router/react-navigation';
 import * as Localization from 'expo-localization';
+import { useTheme } from 'expo-router/react-navigation';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import i18n from '@/src/i18n';
 import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import RadioButton from '@/components/ui/inputs/RadioButton';
 import { LANGUAGE_DISPLAY, LanguageCode } from '@/constants/languages';
+import i18n from '@/src/i18n';
 
 const STORAGE_KEY = 'preferredLanguage';
 

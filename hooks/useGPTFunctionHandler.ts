@@ -1,13 +1,13 @@
 import { t } from 'i18next';
 import { useCallback } from 'react';
 
+import { useSupplements } from '@/locales/supplements';
 import { useSession } from '@/src/context/SessionStorage';
 import { useStorage } from '@/src/context/StorageContext';
 import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 import { Supplement } from '@/src/domain/Supplement';
 import { SupplementPlan, SupplementPlanInput } from '@/src/domain/SupplementPlan';
 import { SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
-import { useSupplements } from '@/locales/supplements';
 
 export function useGPTFunctionHandler() {
   const { plans, shareHealthPlan, saveSupplementToPlan } = useStorage();

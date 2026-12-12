@@ -1,8 +1,8 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 
-import { Colors } from '@/src/theme/Colors';
 import Container from '@/components/ui/Container';
+import { Colors } from '@/src/theme/Colors';
 
 import CardioOverview from './cardioOverview';
 import DigestiveOverview from './digestiveOverview';

@@ -1,10 +1,9 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { globalStyles } from '@/src/theme/globalStyles';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/ui/Card';
+import { globalStyles } from '@/src/theme/globalStyles';
 
 import { WeeklyWeightedTrainingMinutesMetric } from './WeeklyWeightedTrainingMinutesMetric';
 

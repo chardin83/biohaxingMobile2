@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { ESSENTIAL_AMINO_ACID_KEYS, isAminoAcidTargetTag, OTHER_AMINO_ACID_KEYS } from '@/constants/aminoAcids';
 import { FIBER_CATEGORY_SUBTYPES, FIBER_TYPE_KEYS, type FiberSubtype, isFiberSubtypeTargetTag, isFiberTargetTag } from '@/constants/fiber';
 import { isMineralTargetTag, MINERAL_TYPE_KEYS } from '@/constants/minerals';
@@ -11,6 +10,7 @@ import { isPolyphenolTargetTag, POLYPHENOL_TYPE_KEYS } from '@/constants/polyphe
 import { PREMIUM } from '@/constants/Premium';
 import { isVitaminTargetTag, VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
 import { useFreePhotoAnalysesRemaining } from '@/hooks/nutrition/useFreePhotoAnalysesRemaining';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 
 import { Collapsible } from './Collapsible';
 import AlcoholInfoBottomSheet from './journal/AlcoholInfoBottomSheet';

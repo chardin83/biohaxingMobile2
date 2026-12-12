@@ -1,12 +1,12 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { router } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import { type ReactNode, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { useMacros } from '@/hooks/nutrition/useMacros';
+import { useStorage } from '@/src/context/StorageContext';
 
 import { Collapsible } from '../Collapsible';
 import { ThemedText } from '../ThemedText';

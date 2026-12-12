@@ -1,8 +1,8 @@
-import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { ESSENTIAL_AMINO_ACID_KEYS } from '@/constants/aminoAcids';
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { resolveNutritionTip } from '@/utils/resolveNutritionTip';
 
 const tip = tips.find(item => item.id === 'protein_rotation')!;

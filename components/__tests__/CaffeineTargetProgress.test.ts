@@ -1,8 +1,5 @@
 import { renderHook } from '@testing-library/react-native';
 
-import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/src/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
-import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
 import { useNutritionPlanProgress } from '@/hooks/nutrition/useNutritionPlanProgress';
 import { useNutritionTipTargets } from '@/hooks/nutrition/useNutritionTipTargets';
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
@@ -11,6 +8,9 @@ import { getCurrentNutritionCompletions as mockCurrentNutritionCompletions, getN
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveDailyNutritionTargetDetails } from '@/services/targetProgress/nutritionTargetProgress';
 import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
+import { addNutritionEntryToTracking, removeNutritionEntryFromTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { NutritionXpClaim } from '@/src/context/storage/xp/xpTyptes';
 
 const date = '2026-10-16';
 const tip = tips.find(item => item.id === 'coffee_polyphenols_longevity')!;

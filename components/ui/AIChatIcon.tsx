@@ -1,5 +1,4 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import React from 'react';
 import { ColorValue, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 export default function AIChatIcon({ size = 26, color, style }: Readonly<{ size?: number; color: ColorValue; style?: StyleProp<ViewStyle> }>) {

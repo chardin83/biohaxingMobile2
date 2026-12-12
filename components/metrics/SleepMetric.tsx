@@ -3,9 +3,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { ThemedText } from '@/components/ThemedText';
 import { useStorage } from '@/src/context/StorageContext';
 import { globalStyles } from '@/src/theme/globalStyles';
-import { ThemedText } from '@/components/ThemedText';
 import { getLatestEntryForToday } from '@/utils/metricDateUtils';
 
 import { MetricContainer } from './MetricContainer';

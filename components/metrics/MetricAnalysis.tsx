@@ -3,7 +3,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 import { ThemedModal } from '@/components/ThemedModal';
 import { ThemedText } from '@/components/ThemedText';
 import AIConversation from '@/components/ui/AIConversation';
@@ -15,6 +14,7 @@ import PremiumOffer from '@/components/ui/PremiumOffer';
 import { PREMIUM } from '@/constants/Premium';
 import { type MetricId, metrics } from '@/locales/metrics';
 import { analyzeMetric, askMetricQuestion, type MetricAnalysisResult } from '@/services/metricAnalysis';
+import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 
 export default function MetricAnalysis({
   context,

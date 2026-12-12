@@ -1,7 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
-import type { DailyNutritionTracking, NutritionEntry, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import { useNutritionLoggerData } from '@/hooks/nutrition/useNutritionLoggerData';
 import { useNutritionTipTargets } from '@/hooks/nutrition/useNutritionTipTargets';
@@ -9,6 +7,8 @@ import { useSaveNutritionProduct } from '@/hooks/nutrition/useSaveNutritionProdu
 import { tips } from '@/locales/tips';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
+import { addNutritionEntryToTracking } from '@/src/context/storage/nutrition/nutritionStorage';
+import type { DailyNutritionTracking, NutritionEntry, WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
 import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import { extractTypedTotals } from '@/utils/analyzeNutrition';
 import { getFoodProduct } from '@/utils/foodProduct';

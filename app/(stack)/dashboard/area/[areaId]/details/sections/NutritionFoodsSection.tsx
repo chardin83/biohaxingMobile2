@@ -3,7 +3,6 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
 
-import { useStorage } from '@/src/context/StorageContext';
 import { ThemedText } from '@/components/ThemedText';
 import { Card } from '@/components/ui/Card';
 import { IconSymbol } from '@/components/ui/IconSymbol';
@@ -13,6 +12,7 @@ import XPBadge from '@/components/ui/XPBadge';
 import { XP_FOR_RELATED_FOODS_READ } from '@/constants/XP';
 import { getDrinkImage } from '@/locales/drinkCatalog';
 import type { Tip } from '@/locales/tips';
+import { useStorage } from '@/src/context/StorageContext';
 import { FOOD_IMAGES } from '@/types/nutrition/foodImages';
 
 type Props = Readonly<{

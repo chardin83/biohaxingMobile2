@@ -1,7 +1,7 @@
-import { getMetricOrigin } from '@/src/context/storage/metrics/metricProvenance';
-import type { MetricEntry, SampleProvenance } from '@/src/context/storage/metrics/metricTypes';
 import { METRIC_SOURCE_PRIORITIES, type MetricSourceFamily } from '@/constants/MetricSourcePriority';
 import type { MetricId } from '@/locales/metrics';
+import { getMetricOrigin } from '@/src/context/storage/metrics/metricProvenance';
+import type { MetricEntry, SampleProvenance } from '@/src/context/storage/metrics/metricTypes';
 
 const PATTERNS: Record<MetricSourceFamily, RegExp> = {
   oura: /\boura(?:ring)?\b/i,

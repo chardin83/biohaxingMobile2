@@ -1,10 +1,10 @@
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
+import { askGPT, buildSystemPrompt } from '../services/gptServices';
 import { StorageProvider, useStorage } from '../src/context/StorageContext';
 import { Message } from '../src/domain/Message';
 import { SupplementPlan } from '../src/domain/SupplementPlan';
-import { askGPT, buildSystemPrompt } from '../services/gptServices';
 
 jest.mock('expo-router/react-navigation', () => ({
   ...jest.requireActual('expo-router/react-navigation'),

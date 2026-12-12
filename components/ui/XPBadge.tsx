@@ -1,5 +1,4 @@
 import { useTheme } from 'expo-router/react-navigation';
-import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';

@@ -4,12 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
-import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import { PREMIUM } from '@/constants/Premium';
 import { DRINK_TYPES, getDrinkNutritionData } from '@/locales/drinkCatalog';
 import { type DetectedDrink, type NutritionAnalysisResponse, NutritionAnalyze } from '@/services/gptServices';
 import { refundFreePhotoAnalysis, reserveFreePhotoAnalysis } from '@/services/nutrition/photoAnalysisQuota';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
+import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { BarcodeAnalysisContext } from '@/types/nutrition/barcodeAnalysis';
 import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import type { IdentifiedFood, PendingAnalysisReview, ReviewDrink, SelectedImageFile } from '@/types/nutrition/nutritionAnalysis';

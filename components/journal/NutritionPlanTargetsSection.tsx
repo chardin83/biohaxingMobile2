@@ -1,16 +1,16 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
+import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View } from 'react-native';
 
-import { TipProgressItem, TipTargetPeriod } from '@/src/context/storage/nutrition/nutritionTypes';
-import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
-import { globalStyles } from '@/src/theme/globalStyles';
 import TipTarget from '@/components/TipTarget';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PremiumLink from '@/components/ui/PremiumLink';
 import { type Tip, tips } from '@/locales/tips';
+import { TipProgressItem, TipTargetPeriod } from '@/src/context/storage/nutrition/nutritionTypes';
+import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { globalStyles } from '@/src/theme/globalStyles';
 import { formatMonthDay, toDateKey } from '@/utils/dateUtils';
 import { getTipProgressKey } from '@/utils/nutritionTipProgress';
 import { getMissingNutritionSettings, getTipProteinGoal } from '@/utils/resolveNutritionTip';

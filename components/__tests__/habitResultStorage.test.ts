@@ -1,8 +1,8 @@
+import { prepareManualHabitResult, storeAutomaticSleepResults } from '@/services/targetProgress/habitResultStorage';
+import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 import type { DailyHabitTracking } from '@/src/context/storage/habits/habitTypes';
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import type { PlanTipEntry } from '@/src/context/storage/plans/planTypes';
-import { prepareManualHabitResult, storeAutomaticSleepResults } from '@/services/targetProgress/habitResultStorage';
-import { getTargetProgress } from '@/services/targetProgress/targetProgressService';
 
 const plan = (tipId: string, start = '2020-01-02'): PlanTipEntry => ({
   id: `plan-${tipId}`,

@@ -1,5 +1,4 @@
 import { act, fireEvent, render, within } from '@testing-library/react-native';
-import React from 'react';
 
 import AreaRelevanceSection from '@/components/sections/details/AreaRelevanceSection';
 import type { Tip } from '@/locales/tips';

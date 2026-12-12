@@ -3,8 +3,8 @@ import React from 'react';
 
 import { AllProviders } from '@/test-utils/Providers';
 
-import * as StorageContext from '../../../context/StorageContext';
 import BiohackerDashboard from '../../../../app/(tabs)/dashboard';
+import * as StorageContext from '../../../context/StorageContext';
 
 // Mock expo-router
 jest.mock('expo-router', () => ({

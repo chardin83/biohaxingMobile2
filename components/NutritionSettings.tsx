@@ -1,12 +1,10 @@
-import { useFocusEffect, useTheme } from 'expo-router/react-navigation';
 import { router } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect, useTheme } from 'expo-router/react-navigation';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import type { NutritionDistribution, UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
-import { useStorage } from '@/src/context/StorageContext';
 import NumberStepper from '@/components/NumberStepper';
 import NutritionDistributionSelector from '@/components/NutritionDistributionSelector';
 import ProteinReferenceNotice from '@/components/ProteinReferenceNotice';
@@ -21,6 +19,8 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import PencilEditButton from '@/components/ui/PencilEditButton';
 import SettingsCard from '@/components/ui/SettingsCard';
 import { useMacros } from '@/hooks/nutrition/useMacros';
+import type { NutritionDistribution, UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
+import { useStorage } from '@/src/context/StorageContext';
 
 const RADIUS = 46;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
