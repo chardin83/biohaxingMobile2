@@ -1,0 +1,57 @@
+diff --git a/node_modules/react-native-health-connect/src/index.tsx b/node_modules/react-native-health-connect/src/index.tsx
+--- a/node_modules/react-native-health-connect/src/index.tsx
++++ b/node_modules/react-native-health-connect/src/index.tsx
+@@ -41,11 +41,10 @@
+     }
+   );
+ 
+-const HealthConnectModule = Platform.select({
+-  android: require('./NativeHealthConnect').default,
+-  ios: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR),
+-  default: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR),
+-});
++const HealthConnectModule =
++  Platform.OS === 'android'
++    ? require('./NativeHealthConnect').default
++    : moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR);
+ 
+ const HealthConnect = HealthConnectModule
+   ? HealthConnectModule
+diff --git a/node_modules/react-native-health-connect/lib/commonjs/index.js b/node_modules/react-native-health-connect/lib/commonjs/index.js
+--- a/node_modules/react-native-health-connect/lib/commonjs/index.js
++++ b/node_modules/react-native-health-connect/lib/commonjs/index.js
+@@ -77,11 +77,10 @@
+     throw new Error(message);
+   }
+ });
+-const HealthConnectModule = _reactNative.Platform.select({
+-  android: require('./NativeHealthConnect').default,
+-  ios: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR),
+-  default: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR)
+-});
++const HealthConnectModule =
++  _reactNative.Platform.OS === 'android'
++    ? require('./NativeHealthConnect').default
++    : moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR);
+ const HealthConnect = HealthConnectModule ? HealthConnectModule : moduleProxy(LINKING_ERROR);
+ const DEFAULT_PROVIDER_PACKAGE_NAME = 'com.google.android.apps.healthdata';
+ 
+diff --git a/node_modules/react-native-health-connect/lib/module/index.js b/node_modules/react-native-health-connect/lib/module/index.js
+--- a/node_modules/react-native-health-connect/lib/module/index.js
++++ b/node_modules/react-native-health-connect/lib/module/index.js
+@@ -10,11 +10,10 @@
+     throw new Error(message);
+   }
+ });
+-const HealthConnectModule = Platform.select({
+-  android: require('./NativeHealthConnect').default,
+-  ios: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR),
+-  default: moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR)
+-});
++const HealthConnectModule =
++  Platform.OS === 'android'
++    ? require('./NativeHealthConnect').default
++    : moduleProxy(PLATFORM_NOT_SUPPORTED_ERROR);
+ const HealthConnect = HealthConnectModule ? HealthConnectModule : moduleProxy(LINKING_ERROR);
+ const DEFAULT_PROVIDER_PACKAGE_NAME = 'com.google.android.apps.healthdata';
+ 

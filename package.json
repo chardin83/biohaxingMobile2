@@ -76,7 +76,7 @@
     "react-native-dropdown-picker": "^5.4.6",
     "react-native-gesture-handler": "~2.32.0",
     "react-native-health": "^1.19.0",
-    "react-native-health-connect": "^3.5.3",
+    "react-native-health-connect": "^5.2.0",
     "react-native-markdown-display": "^7.0.2",
     "react-native-paper": "^5.15.5",
     "react-native-popup-menu": "^0.19.0",
