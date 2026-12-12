@@ -1,0 +1,36 @@
+diff --git a/node_modules/react-native-dropdown-picker/src/components/Picker.js b/node_modules/react-native-dropdown-picker/src/components/Picker.js
+--- a/node_modules/react-native-dropdown-picker/src/components/Picker.js
++++ b/node_modules/react-native-dropdown-picker/src/components/Picker.js
+@@ -10,7 +10,6 @@
+ 
+ import {
+     View,
+-    SafeAreaView,
+     TouchableOpacity,
+     Text,
+     Image,
+@@ -24,6 +23,7 @@
+     Platform,
+     StyleSheet,
+ } from 'react-native';
++import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+ 
+ const { height: WINDOW_HEIGHT } = Dimensions.get('window');
+ 
+@@ -1759,10 +1759,12 @@
+      */
+     const DropDownModalComponent = useMemo(() => (
+         <Modal animationType={modalAnimationType} visible={open} presentationStyle="fullScreen" onRequestClose={onRequestCloseModal} {...modalProps}>
+-            <SafeAreaView style={_modalContentContainerStyle}>
+-                {SearchComponent}
+-                {DropDownFlatListComponent}
+-            </SafeAreaView>
++            <SafeAreaProvider>
++                <SafeAreaView style={_modalContentContainerStyle}>
++                    {SearchComponent}
++                    {DropDownFlatListComponent}
++                </SafeAreaView>
++            </SafeAreaProvider>
+         </Modal>
+     ), [open, SearchComponent, _modalContentContainerStyle, modalProps]);
+ 
