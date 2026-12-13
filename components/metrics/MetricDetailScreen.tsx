@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { type ImageStyle, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type ImageStyle, Platform, StyleSheet, View, type ViewInstance, type ViewStyle } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -86,8 +86,8 @@ export default function MetricDetailScreen() {
   const comparisonConfig = useMetricConfig({ metricId: comparisonMetricId || null });
 
   const containerRef = React.useRef<ContainerScrollRef>(null);
-  const androidBlurTarget = React.useRef<View>(null);
-  const analysisRef = React.useRef<View>(null);
+  const androidBlurTarget = React.useRef<ViewInstance>(null);
+  const analysisRef = React.useRef<ViewInstance>(null);
   const analysisVisibility = React.useRef({ scrollY: 0, viewportHeight: 0, analysisY: 0, analysisHeight: 0 });
   const [isAnalysisVisible, setIsAnalysisVisible] = React.useState(false);
 

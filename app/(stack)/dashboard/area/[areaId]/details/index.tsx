@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AreaRelevanceSection from '@/components/sections/details/AreaRelevanceSection';
@@ -54,9 +54,9 @@ export default function AreaDetailScreen() {
   const premiumSheetRef = React.useRef<PremiumBottomSheetRef>(null);
   const informationRef = React.useRef<InformationSectionRef>(null);
   const containerRef = React.useRef<ContainerScrollRef>(null);
-  const androidBlurTarget = React.useRef<View>(null);
-  const criticalThinkingRef = React.useRef<View>(null);
-  const scrollToReference = React.useCallback((target: View) => {
+  const androidBlurTarget = React.useRef<ViewInstance>(null);
+  const criticalThinkingRef = React.useRef<ViewInstance>(null);
+  const scrollToReference = React.useCallback((target: ViewInstance) => {
     containerRef.current?.scrollToElement(target);
   }, []);
   const { bottom: bottomInset } = useSafeAreaInsets();

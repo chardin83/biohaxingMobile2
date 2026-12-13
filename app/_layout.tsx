@@ -10,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { setBackgroundColorAsync } from 'expo-system-ui';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
-import { Platform, useColorScheme, View } from 'react-native';
+import { Platform, useColorScheme,View, type ViewInstance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PaperProvider } from 'react-native-paper';
 import { MenuProvider } from 'react-native-popup-menu';
@@ -80,7 +80,7 @@ function NativeSplashHandoff({ ready, backgroundColor }: Readonly<{ ready: boole
 }
 
 export default function RootLayout() {
-  const androidBlurTarget = useRef<View>(null);
+  const androidBlurTarget = useRef<ViewInstance>(null);
   const ScreenBackdrop = supportsAndroidBackdropBlur ? BlurTargetView : View;
   const [loaded, fontError] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),

@@ -1,7 +1,7 @@
 import { useTheme } from 'expo-router/react-navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, ScrollView, StyleSheet } from 'react-native';
+import { AccessibilityInfo, ScrollView, type ScrollViewInstance, StyleSheet } from 'react-native';
 
 import AISharingControls, { type RequiredSharingField } from '@/components/AISharingControls';
 import { ThemedText } from '@/components/ThemedText';
@@ -22,7 +22,7 @@ interface AIInfoPopupProps {
 const AIInfoPopup: React.FC<AIInfoPopupProps> = ({ visible, setVisible, requirePersonalDetails = false, busy = false, autoOpen = true, onConfirm }) => {
   const { t } = useTranslation('common');
   const { colors } = useTheme();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const positions = useRef<Partial<Record<RequiredSharingField, number>>>({});
   const scrollFrame = useRef<number | null>(null);
   const [showRequiredErrors, setShowRequiredErrors] = useState(false);

@@ -6,7 +6,7 @@ import { useBottomTabBarHeight } from 'expo-router/js-tabs';
 import { useTheme } from 'expo-router/react-navigation';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewInstance } from 'react-native';
 import { Portal } from 'react-native-paper';
 
 import { Collapsible } from '@/components/Collapsible';
@@ -96,14 +96,14 @@ export default function Plans() {
   }, []);
   const params = useLocalSearchParams<{ openCreate?: string; openSection?: string }>();
   const containerRef = React.useRef<ContainerScrollRef>(null);
-  const androidBlurTarget = React.useRef<View>(null);
-  const planQuestionsRef = React.useRef<View>(null);
+  const androidBlurTarget = React.useRef<ViewInstance>(null);
+  const planQuestionsRef = React.useRef<ViewInstance>(null);
   const tabBarHeight = useBottomTabBarHeight();
   const shortcutBottomInset = Platform.OS === 'ios' || supportsAndroidBackdropBlur ? tabBarHeight : 0;
   const scrollToPlanQuestions = () => {
     if (planQuestionsRef.current) containerRef.current?.scrollToElement(planQuestionsRef.current);
   };
-  const supplementSectionRef = React.useRef<View>(null);
+  const supplementSectionRef = React.useRef<ViewInstance>(null);
   const [supplementSectionOpen, setSupplementSectionOpen] = useState(false);
 
   useEffect(() => {

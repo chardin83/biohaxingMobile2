@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, findNodeHandle, type StyleProp, type TextStyle, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle,type StyleProp, type TextStyle, View, type ViewInstance } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 
@@ -15,7 +15,7 @@ function headingText(value: React.ReactNode): string {
 
 /** Focus the new step after its transition, only while a screen reader is active. */
 export default function StepHeading({ children, style }: Readonly<{ children: React.ReactNode; style?: StyleProp<TextStyle> }>) {
-  const ref = React.useRef<View>(null);
+  const ref = React.useRef<ViewInstance>(null);
   const label = headingText(children);
   React.useEffect(() => {
     let active = true;

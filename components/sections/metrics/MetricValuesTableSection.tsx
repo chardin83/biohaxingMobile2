@@ -175,7 +175,7 @@ export function MetricValuesTableSection({
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         ListFooterComponent={
-          count < entries.length ? <ActivityIndicator accessibilityRole="progressbar" color={colors.primary} style={styles.loadingIndicator} /> : null
+          count < entries.length ? <ActivityIndicator accessibilityRole="progressbar" color={colors.primary} style={styles.loadingIndicator} /> : undefined
         }
         keyExtractor={(entry: MetricValueEntry) => `${getMetricSyncKey(entry)}-${entry.value}`}
         renderItem={renderEntry}

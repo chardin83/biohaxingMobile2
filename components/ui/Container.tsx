@@ -4,8 +4,8 @@ import { router } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, RefreshControl, ScrollView, ScrollViewProps, StyleSheet, Text, useWindowDimensions, View, ViewProps } from 'react-native';
-import { type ComposedGesture, GestureDetector } from 'react-native-gesture-handler';
+import { Alert, RefreshControl, ScrollView, type ScrollViewInstance, ScrollViewProps, StyleSheet, Text, useWindowDimensions,View, type ViewInstance, ViewProps } from 'react-native';
+import { GestureDetector,type LegacyComposedGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BackButton from '@/components/BackButton';
@@ -37,14 +37,14 @@ type ContainerProps = ViewProps & {
   scrollEventThrottle?: number;
   stickyHeaderIndices?: ScrollViewProps['stickyHeaderIndices'];
   removeClippedSubviews?: ScrollViewProps['removeClippedSubviews'];
-  scrollGesture?: ComposedGesture;
-  androidBlurTarget?: React.RefObject<View | null>;
+  scrollGesture?: LegacyComposedGesture;
+  androidBlurTarget?: React.RefObject<ViewInstance | null>;
 };
 
 export type ContainerScrollRef = {
   scrollToEnd(options?: { animated?: boolean }): void;
   scrollTo(options: { x?: number; y?: number; animated?: boolean }): void;
-  scrollToElement(target: View, options?: { topOffset?: number; align?: 'top' | 'center' }): void;
+  scrollToElement(target: ViewInstance, options?: { topOffset?: number; align?: 'top' | 'center' }): void;
 };
 
 const getDefaultPaddingTop = (showBackButton: boolean, showStepIndicator: boolean) => {
@@ -77,7 +77,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
     },
     ref
   ) => {
-    const internalScrollRef = useRef<ScrollView>(null);
+    const internalScrollRef = useRef<ScrollViewInstance>(null);
     const { t } = useTranslation('common');
     const insets = useSafeAreaInsets();
     const { fontScale } = useWindowDimensions();
@@ -91,8 +91,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
       scrollToEnd: options => internalScrollRef.current?.scrollToEnd(options),
       scrollTo: options => internalScrollRef.current?.scrollTo(options),
       scrollToElement: (target, { topOffset = 0, align = 'center' } = {}) => {
-        // React Native exposes this native ref, but its ScrollView typings omit it.
-        const scrollView = internalScrollRef.current as (ScrollView & { getInnerViewRef(): View | null }) | null;
+        const scrollView = internalScrollRef.current;
         const contentView = scrollView?.getInnerViewRef();
         if (!scrollView || !contentView) return;
         target.measureLayout(contentView, (_x, y, _width, height) => {

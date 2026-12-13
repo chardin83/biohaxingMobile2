@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import AppCard from '@/components/ui/AppCard';
@@ -30,7 +30,7 @@ export default function TargetsSection({
   onShowJournal,
   onDiscoverPremium,
   onFocusReference,
-}: Readonly<{ tip?: Tip; colors: any; t: any; onShowJournal?: () => void; onDiscoverPremium?: () => void; onFocusReference?: (target: View) => void }>) {
+}: Readonly<{ tip?: Tip; colors: any; t: any; onShowJournal?: () => void; onDiscoverPremium?: () => void; onFocusReference?: (target: ViewInstance) => void }>) {
   const { userProfile, plans } = useStorage();
   const weightBased = hasWeightBasedTargets(tip);
   const weightMissing = weightBased && !hasValidTargetWeight(userProfile?.weightKg);
@@ -218,7 +218,7 @@ function TargetInfo({
   iconColor: string;
   infoLabel: string;
   referencesTitle: string;
-  onFocusReference?: (target: View) => void;
+  onFocusReference?: (target: ViewInstance) => void;
 }>) {
   const [openInfoTipId, setOpenInfoTipId] = useState<string>();
   const hasTargetInfo = Boolean(summary && description);

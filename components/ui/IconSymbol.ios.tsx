@@ -22,7 +22,7 @@ export function IconSymbol({
 
   const definition = ICON_SYMBOLS[name];
   if (definition && !('sf' in definition) && 'materialCommunity' in definition) {
-    return <MaterialCommunityIcons name={definition.materialCommunity} size={size} color={color} style={style} />;
+    return <MaterialCommunityIcons name={definition.materialCommunity} size={size} style={[{ color }, style]} />;
   }
   const sfName = definition && 'sf' in definition ? definition.sf : 'questionmark.circle';
 

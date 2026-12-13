@@ -4,7 +4,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ColorValue, Platform, StyleSheet, View } from 'react-native';
+import { ColorValue, Platform, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { HapticTab } from '@/components/HapticTab';
 import JournalHeaderAurora from '@/components/journal/JournalHeaderAurora';
@@ -30,7 +30,7 @@ const ChatTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="cha
 const SearchTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="search" color={color} />;
 const SettingsTabIcon = ({ color }: TabIconProps) => <IconSymbol size={28} name="ellipsis" color={color} />;
 
-type TabBlurTargetRef = React.RefObject<View | null>;
+type TabBlurTargetRef = React.RefObject<ViewInstance | null>;
 const TabBlurContext = createContext<{
   target: TabBlurTargetRef | undefined;
   setTarget: (target: TabBlurTargetRef) => void;
@@ -38,7 +38,7 @@ const TabBlurContext = createContext<{
 
 function AndroidTabBlurTarget({ children }: Readonly<{ children: React.ReactNode }>) {
   const isFocused = useIsFocused();
-  const target = useRef<View>(null);
+  const target = useRef<ViewInstance>(null);
   const setTarget = useContext(TabBlurContext)?.setTarget;
 
   useLayoutEffect(() => {

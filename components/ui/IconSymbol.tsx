@@ -18,9 +18,9 @@ export function IconSymbol({ name, size = 24, color, style }: Readonly<IconSymbo
 
   if (iconName && !('material' in iconName) && 'materialCommunity' in iconName) {
     return (
-      <MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={iconName.materialCommunity} size={size} color={color} style={style} />
+      <MaterialCommunityIcons accessible={false} importantForAccessibility="no" name={iconName.materialCommunity} size={size} style={[{ color }, style]} />
     );
   }
 
-  return <MaterialIcons accessible={false} importantForAccessibility="no" name={iconName && 'material' in iconName ? iconName.material : 'help'} size={size} color={color} style={style} />;
+  return <MaterialIcons accessible={false} importantForAccessibility="no" name={iconName && 'material' in iconName ? iconName.material : 'help'} size={size} style={[{ color }, style]} />;
 }

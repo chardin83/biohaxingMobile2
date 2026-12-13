@@ -1,6 +1,6 @@
 import { useTheme } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import type { View } from 'react-native';
+import type { ViewInstance } from 'react-native';
 
 import { ThemedText, type ThemedTextVariant } from '@/components/ThemedText';
 import type { Reference } from '@/types/reference';
@@ -18,7 +18,7 @@ export default function ReferencedText({
   references?: readonly Reference[];
   referencesTitle: string;
   textType?: ThemedTextVariant;
-  onFocusReference?: (target: View) => void;
+  onFocusReference?: (target: ViewInstance) => void;
 }>) {
   const { colors } = useTheme();
   const [referencesOpen, setReferencesOpen] = useState(false);

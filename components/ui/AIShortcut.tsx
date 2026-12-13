@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { supportsAndroidBackdropBlur } from '@/components/ui/tabbarUtils';
@@ -13,7 +13,7 @@ type AIShortcutProps = Readonly<{
   bottomInset: number;
   onPress: () => void;
   disabled?: boolean;
-  androidBlurTarget?: React.RefObject<View | null>;
+  androidBlurTarget?: React.RefObject<ViewInstance | null>;
 }>;
 
 export default function AIShortcut({ label, bottomInset, onPress, disabled = false, androidBlurTarget }: AIShortcutProps) {

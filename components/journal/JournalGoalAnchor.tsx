@@ -1,17 +1,17 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { View, type ViewInstance, type ViewProps } from 'react-native';
 
 export const JournalGoalFocusContext = createContext<{
   tipId?: string;
   trackingKey?: string;
   requestId?: string;
-  onFocus: (target: View) => void;
+  onFocus: (target: ViewInstance) => void;
 } | null>(null);
 
 /** Measures the requested goal after layout so the journal can center it. */
 export default function JournalGoalAnchor({ tipId, trackingKey, onLayout, ...props }: ViewProps & { tipId: string; trackingKey?: string }) {
   const focus = useContext(JournalGoalFocusContext);
-  const viewRef = useRef<View>(null);
+  const viewRef = useRef<ViewInstance>(null);
   const [hasLayout, setHasLayout] = useState(false);
 
   useEffect(() => {

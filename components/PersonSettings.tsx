@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import Container, { type ContainerScrollRef } from '@/components/ui/Container';
@@ -37,7 +37,7 @@ export function dateToClockTime(date: Date): ClockTime {
 export default function PersonSettings() {
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const containerRef = React.useRef<ContainerScrollRef>(null);
-  const bedtimeRef = React.useRef<View>(null);
+  const bedtimeRef = React.useRef<ViewInstance>(null);
   const { t, i18n } = useTranslation('common');
   const { colors } = useTheme();
   const { macros } = useMacros();

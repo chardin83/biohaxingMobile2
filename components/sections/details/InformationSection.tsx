@@ -1,7 +1,7 @@
 import { useIsFocused } from 'expo-router/react-navigation';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StyleSheet, useWindowDimensions,View } from 'react-native';
+import { AppState, StyleSheet, useWindowDimensions,View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import AppBox from '@/components/ui/AppBox';
@@ -11,13 +11,13 @@ import { useStorage } from '@/src/context/StorageContext';
 import type { ReferenceText } from '@/types/reference';
 
 export type InformationSectionRef = { checkVisibility: () => void };
-type Props = Readonly<{ tipId: string; description: ReferenceText; onFocusReference?: (target: View) => void }>;
+type Props = Readonly<{ tipId: string; description: ReferenceText; onFocusReference?: (target: ViewInstance) => void }>;
 
 const InformationSection = forwardRef<InformationSectionRef, Props>(({ tipId, description, onFocusReference }, ref) => {
   const { t } = useTranslation();
   const { viewedTips, claimTipReadingXP } = useStorage();
   const isRead = viewedTips.find(view => view.tipId === tipId)?.informationRead === true;
-  const footerRef = useRef<View>(null);
+  const footerRef = useRef<ViewInstance>(null);
   const { height: screenHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();

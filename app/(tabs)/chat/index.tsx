@@ -4,7 +4,7 @@ import { useBottomTabBarHeight } from 'expo-router/js-tabs';
 import { useTheme } from 'expo-router/react-navigation';
 import { t } from 'i18next';
 import React, { JSX, useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 
 import AIInfoPopup from '@/components/AllInfoPopup';
 import BackButton from '@/components/BackButton';
@@ -51,7 +51,7 @@ export default function ChatWithGPT4o(): JSX.Element {
 
   const tabBarHeight = useBottomTabBarHeight();
   const isKeyboardVisible = useKeyboardVisible();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const isNearBottom = useRef(true); // Håll koll på om användaren är nära botten
   const { plans, errorMessage, shareHealthPlan, addChatMessageXP } = useStorage();
 

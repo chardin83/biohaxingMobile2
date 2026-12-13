@@ -1,6 +1,6 @@
 import { useTheme } from 'expo-router/react-navigation';
 import { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Linking, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { Collapsible } from '@/components/Collapsible';
 import { ThemedText } from '@/components/ThemedText';
@@ -21,10 +21,10 @@ export default function ReferenceList({
   isOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   focusedNumbers?: readonly number[];
-  onFocusReference?: (target: View) => void;
+  onFocusReference?: (target: ViewInstance) => void;
 }>) {
   const { colors } = useTheme();
-  const firstFocusedRow = useRef<View>(null);
+  const firstFocusedRow = useRef<ViewInstance>(null);
   const firstFocusedNumber = focusedNumbers?.[0];
   useEffect(() => {
     if (!isOpen || !firstFocusedRow.current) return;

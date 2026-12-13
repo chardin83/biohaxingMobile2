@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, StyleSheet, useWindowDimensions,View, type ViewInstance } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
 import DayEdit, { type DayEditTab } from '@/components/journal/DayEdit';
@@ -74,7 +74,7 @@ export default function Journal() {
   const focusRequest = params.focusRequestId ?? params.focusTipId;
   const canFocusGoal = isFocused && readyToFocus && selectedDate === initialDate && activeDayEditTab === (params.openTab ?? 'meal');
   const handleGoalFocus = useCallback(
-    (target: View) => {
+    (target: ViewInstance) => {
       if (!canFocusGoal || !focusRequest || handledFocusRequest.current === focusRequest) return;
       handledFocusRequest.current = focusRequest;
       containerRef.current?.scrollToElement(target);
@@ -86,7 +86,7 @@ export default function Journal() {
       return {
         tipId: summaryFocus.tipId,
         trackingKey: summaryFocus.trackingKey,
-        onFocus: (target: View) => {
+        onFocus: (target: ViewInstance) => {
           containerRef.current?.scrollToElement(target);
           setSummaryFocus(current => (current === summaryFocus ? undefined : current));
         },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 
 import ChatMessageContent from '@/components/ChatMessageContent';
 import { ThemedText } from '@/components/ThemedText';
@@ -17,7 +17,7 @@ type AIConversationProps = React.ComponentProps<typeof AIChatBox> &
   }>;
 
 export default function AIConversation({ history, scrollRef, topOffset = 16, getAnswerContent, ...chatBoxProps }: AIConversationProps) {
-  const latestTurnRef = React.useRef<View>(null);
+  const latestTurnRef = React.useRef<ViewInstance>(null);
   const lastScrolledTurn = React.useRef<string | null>(null);
   const lastMessage = history.at(-1);
   const previousMessage = history.at(-2);

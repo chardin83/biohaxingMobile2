@@ -1,7 +1,7 @@
 import { useTheme } from 'expo-router/react-navigation';
 import { type RefObject, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import ThemedSwitch from '@/components/ui/inputs/ThemedSwitch';
@@ -14,7 +14,7 @@ import Sparks from './Sparks';
 import { useSparks } from './SparksContext';
 import { ThemedModal } from './ThemedModal';
 
-export default function GlobalLevelUpModal({ androidBlurTarget }: Readonly<{ androidBlurTarget?: RefObject<View | null> }>) {
+export default function GlobalLevelUpModal({ androidBlurTarget }: Readonly<{ androidBlurTarget?: RefObject<ViewInstance | null> }>) {
   const { colors } = useTheme();
   const { t } = useTranslation(['levels']);
   const { levelUpModalVisible, setLevelUpModalVisible, newLevelReached, clearNewLevelReached } = useStorage();

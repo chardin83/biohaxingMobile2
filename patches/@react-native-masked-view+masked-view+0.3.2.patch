@@ -1,0 +1,12 @@
+diff --git a/node_modules/@react-native-masked-view/masked-view/types/index.d.ts b/node_modules/@react-native-masked-view/masked-view/types/index.d.ts
+--- a/node_modules/@react-native-masked-view/masked-view/types/index.d.ts
++++ b/node_modules/@react-native-masked-view/masked-view/types/index.d.ts
+@@ -14,7 +14,7 @@
+  */
+ declare class MaskedViewComponent extends React.Component<MaskedViewProps> {}
+ declare const MaskedViewBase: Constructor<
+-  ReactNative.NativeMethods
++  ReactNative.HostInstance
+ > &
+   typeof MaskedViewComponent;
+ export default class MaskedView extends MaskedViewBase {}

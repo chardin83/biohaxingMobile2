@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from 'expo-router/react-navigation';
 import React, { type RefObject } from 'react';
-import { Modal, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Modal, StyleProp, StyleSheet, View, type ViewInstance, ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { globalStyles } from '@/src/theme/globalStyles';
@@ -16,7 +16,7 @@ interface ThemedModalProps {
   visible: boolean;
   title: React.ReactNode;
   backdropDecoration?: React.ReactNode;
-  androidBlurTarget?: RefObject<View | null>;
+  androidBlurTarget?: RefObject<ViewInstance | null>;
   headerAccessory?: React.ReactNode;
   titleColor?: string;
   iconName?: IconSymbolName;

@@ -4,6 +4,8 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 ## Get started
 
+Use the Node.js version specified in `.nvmrc`. With [nvm](https://github.com/nvm-sh/nvm), run `nvm install` and `nvm use` in the project directory before starting the app.
+
 1. Install dependencies
 
    ```bash
@@ -29,7 +31,7 @@ You can start developing by editing the files inside the **app** directory. This
 
 ## Linting
 
-Run `npm run lint` with Node.js 20.19.4 or later in the 20.x series, 22.13 or later in the 22.x series, or 24+. ESLint 10 uses replacement React and import plugins because the previous React Native config does not support ESLint 10. The migration removes its inline-style, Flow, JSX duplicate-prop and undefined-component, string-ref, and self-closing-component checks; the remaining rules are not identical.
+Run `npm run lint` with Node.js 22.13+ in the 22.x series, 24.3+ in the 24.x series, or 26+. ESLint 10 uses replacement React and import plugins because the previous React Native config does not support ESLint 10. The migration removes its inline-style, Flow, JSX duplicate-prop and undefined-component, string-ref, and self-closing-component checks; the remaining rules are not identical.
 
 ## Get a fresh project
 
