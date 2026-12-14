@@ -353,7 +353,7 @@ export default function ChatWithGPT4o(): JSX.Element {
                   styles.sendIcon,
                   {
                     color: colors.primary,
-                    shadowColor: colors.buttonGlow,
+                    textShadowColor: colors.buttonGlow,
                   },
                 ]}
               />
@@ -411,9 +411,8 @@ const styles = StyleSheet.create({
   sendIcon: {
     padding: 6,
     marginLeft: 1,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
   },
   xpIndicator: {
     position: 'absolute',

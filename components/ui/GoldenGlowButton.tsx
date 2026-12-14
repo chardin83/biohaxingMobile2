@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { goldenGlowButtonFallback } from '@/src/theme/Colors';
 import { globalStyles } from '@/src/theme/globalStyles';
+import { iosGlow } from '@/src/theme/iosGlow';
 
 interface GoldenGlowButtonProps {
   title?: string;
@@ -69,7 +70,7 @@ export const GoldenGlowButton: React.FC<GoldenGlowButtonProps> = ({
           {!loading && <IconSymbol name="chevron.right" size={22} color={filledColors.text} />}
         </LinearGradient>
       ) : (
-        <View style={[styles.glowWrap, getGlowShadowStyle(gold, dark)]}>
+        <View style={[styles.glowWrap, { borderRadius }, Platform.OS === 'ios' ? iosGlow(gold, dark ? 0.2 : 0.6, dark ? 24 : 18, 15) : styles.androidElevation]}>
           <View style={[styles.frame, { borderRadius }]}>
             {/* Gradient border */}
             <LinearGradient
@@ -109,19 +110,6 @@ export const GoldenGlowButton: React.FC<GoldenGlowButtonProps> = ({
     </Pressable>
   );
 };
-
-function getGlowShadowStyle(shadowColor: string, dark: boolean): StyleProp<ViewStyle> {
-  if (Platform.OS !== 'ios') return styles.androidElevation;
-
-  return [
-    styles.iosShadow,
-    {
-      shadowColor,
-      shadowOpacity: dark ? 0.2 : 0.6,
-      shadowRadius: dark ? 24 : 18,
-    },
-  ];
-}
 
 function rgbaFromAny(alpha: number, color: string = goldenGlowButtonFallback) {
   if (color.startsWith('rgba')) {
@@ -171,10 +159,5 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   androidElevation: { elevation: 12 },
-  iosShadow: {
-    shadowOffset: { width: 0, height: 15 },
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
-  },
   disabled: { opacity: 0.5 },
 });

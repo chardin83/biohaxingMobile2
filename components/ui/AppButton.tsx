@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { IconSymbolName } from '@/components/ui/icon-symbol-map';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { globalStyles } from '@/src/theme/globalStyles';
+import { iosGlow } from '@/src/theme/iosGlow';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'xp' | 'premium';
 
@@ -73,10 +74,7 @@ const AppButton: React.FC<AppButtonProps> = ({
               ...(Platform.OS === 'ios'
                 ? {
                     backgroundColor: colors.buttonGlowBackground,
-                    shadowColor: colors.buttonGlow,
-                    shadowOffset: { width: 0, height: 0 },
-                    shadowOpacity: 0.7,
-                    shadowRadius: 8,
+                    ...iosGlow(colors.buttonGlow, 0.7, 8),
                   }
                 : {
                     elevation: 20,

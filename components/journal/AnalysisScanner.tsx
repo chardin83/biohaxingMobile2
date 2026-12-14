@@ -1,6 +1,8 @@
 import { useTheme } from 'expo-router/react-navigation';
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+
+import { iosGlow } from '@/src/theme/iosGlow';
 
 interface AnalysisScannerProps {
   children: React.ReactNode;
@@ -66,7 +68,7 @@ export const AnalysisScanner: React.FC<AnalysisScannerProps> = ({ children, heig
           styles.scanner,
           {
             backgroundColor: colors.accentStrong,
-            shadowColor: colors.accentStrong,
+            ...(Platform.OS === 'ios' ? iosGlow(colors.accentStrong, 0.9, 8) : { shadowColor: colors.accentStrong }),
             transform: [{ translateY }],
           },
         ]}
@@ -89,13 +91,6 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     height: 2,
-
-    shadowOpacity: 0.9,
-    shadowRadius: 8,
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
 
     elevation: 8,
   },
