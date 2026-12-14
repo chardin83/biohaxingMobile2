@@ -2,9 +2,10 @@ import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { askGPT, buildSystemPrompt } from '../services/gptServices';
-import { StorageProvider, useStorage } from '../src/context/StorageContext';
+import { useStorage } from '../src/context/StorageContext';
 import { Message } from '../src/domain/Message';
 import { SupplementPlan } from '../src/domain/SupplementPlan';
+import { AllProviders } from '../test-utils/Providers';
 
 jest.mock('expo-router/react-navigation', () => ({
   ...jest.requireActual('expo-router/react-navigation'),
@@ -59,9 +60,9 @@ describe('Services Integration', () => {
       let contextValues: any = {};
 
       await render(
-        <StorageProvider>
+        <AllProviders>
           <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
-        </StorageProvider>
+        </AllProviders>
       );
 
       await waitFor(() => {
@@ -111,9 +112,9 @@ describe('Services Integration', () => {
       let contextValues: any = {};
 
       await render(
-        <StorageProvider>
+        <AllProviders>
           <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
-        </StorageProvider>
+        </AllProviders>
       );
 
       await waitFor(() => {
@@ -189,9 +190,9 @@ describe('Services Integration', () => {
       let contextValues: any = {};
 
       await render(
-        <StorageProvider>
+        <AllProviders>
           <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
-        </StorageProvider>
+        </AllProviders>
       );
 
       await waitFor(() => {

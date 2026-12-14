@@ -10,6 +10,11 @@ import { useWearable } from '@/wearables/wearableProvider';
 
 import { StorageProvider, useStorage } from '../StorageContext';
 
+jest.mock('@/constants/XP', () => ({
+  ...jest.requireActual('@/constants/XP'),
+  isMaxXpPreviewEnabled: () => false,
+}));
+
 jest.mock('expo-router/react-navigation', () => ({
   ...jest.requireActual('expo-router/react-navigation'),
   useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
@@ -136,6 +141,11 @@ describe('StorageContext', () => {
     try {
       const { rerender } = await render(content());
       await waitFor(() => expect(contextValues?.isReadyForHealthSync).toBe(true));
+      await act(() => {
+        contextValues!.setMetricEntries([
+          { metricId: 'sleep_duration', origin: 'healthconnect', value: 480, unit: 'min', recordedAt: new Date().toISOString() },
+        ]);
+      });
       expect(assessment).not.toHaveBeenCalled();
       expect(contextValues?.automaticHabitSummary.isReady).toBe(false);
 

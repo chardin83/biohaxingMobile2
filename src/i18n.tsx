@@ -78,7 +78,6 @@ const customLanguageDetector = {
       locales[0]?.languageTag?.split('-')[0] ??
       'en';
     const locale = rawLanguage.toLowerCase().startsWith('sv') ? 'sv' : 'en';
-    console.log('Language chosen for i18n:', locale);
     callback(locale);
   },
   init: () => {},

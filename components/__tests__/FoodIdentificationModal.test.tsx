@@ -102,11 +102,15 @@ test('marks uncertain ingredients and distinguishes user-supplied identities', a
   expect(screen.getAllByText('fromDescription')).toHaveLength(1);
   await fireEvent.press(screen.getByText('Rotfrukt'));
   await fireEvent.changeText(screen.getByLabelText('grams'), '75');
-  expect(screen.getByText('uncertain')).toBeTruthy();
+  expect(screen.queryByText('uncertain')).toBeNull();
+  expect(onChange).toHaveBeenLastCalledWith([
+    expect.objectContaining({ name: 'Rotfrukt', amount: 75, source: 'image', identificationConfidence: 'low', identificationReviewed: true }),
+    expect.objectContaining({ name: 'Morot', source: 'user' }),
+  ]);
   await fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Palsternacka');
   expect(screen.queryByText('uncertain')).toBeNull();
   expect(onChange).toHaveBeenLastCalledWith([
-    { name: 'Palsternacka', amount: 75, unit: 'g', identificationConfidence: 'high', source: 'user' },
+    { name: 'Palsternacka', amount: 75, unit: 'g', identificationConfidence: 'high', source: 'user', identificationReviewed: true },
     { name: 'Morot', amount: 40, unit: 'g', identificationConfidence: 'high', source: 'user' },
   ]);
 });
@@ -146,10 +150,11 @@ test('shows preparation separately and preserves edited preparation with the wei
   );
   expect(screen.getByText('(i gryta)')).toBeTruthy();
   await fireEvent.press(screen.getByText('Morot'));
-  expect(screen.getByLabelText('preparation').props.value).toBe('i gryta');
-  await fireEvent.changeText(screen.getByLabelText('preparation'), 'kokt');
+  await fireEvent.press(screen.getByRole('button', { name: 'boiled' }));
   await fireEvent.changeText(screen.getByLabelText('grams'), '75');
-  expect(onChange).toHaveBeenLastCalledWith([{ name: 'Morot', amount: 75, unit: 'g', preparation: 'kokt' }]);
+  expect(onChange).toHaveBeenLastCalledWith([
+    expect.objectContaining({ name: 'Morot', amount: 75, unit: 'g', cookingMethod: 'boiled', preparation: 'boiled' }),
+  ]);
 });
 
 test('shows and edits drinks in ml and lets manually added rows use ml', async () => {

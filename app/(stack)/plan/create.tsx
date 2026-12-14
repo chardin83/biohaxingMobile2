@@ -477,7 +477,6 @@ export default function CreatePlanScreen({ onboarding = false }: { onboarding?: 
       setLoading(true);
       const activeLanguage = (i18n.resolvedLanguage ?? i18n.language ?? 'en').toLowerCase();
       const locale: 'sv' | 'en' = activeLanguage.startsWith('sv') ? 'sv' : 'en';
-      console.log('[createPlan] goals:', goals);
       // Skicka både goals och myAreas till backend
       createPlan(plans, goals, myLevel, locale, myAreas, {
         userProfile,

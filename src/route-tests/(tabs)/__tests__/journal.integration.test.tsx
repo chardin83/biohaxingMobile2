@@ -1,13 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AllProviders } from '@/test-utils/Providers';
 
 import Journal from '../../../../app/(tabs)/journal';
 
-// Mock only external dependencies, not internal components
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
+  useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
+  useIsFocused: () => true,
+}));
+
 jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => ({}),
   useRouter: () => ({
     push: jest.fn(),
     back: jest.fn(),
@@ -35,12 +41,6 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn(() => Promise.resolve(null)),
-  setItem: jest.fn(() => Promise.resolve()),
-  removeItem: jest.fn(() => Promise.resolve()),
-}));
-
 jest.mock('@/locales/supplements', () => ({
   useSupplements: () => [
     { id: 'vit-d3', name: 'Vitamin D3', category: 'vitamins' },
@@ -48,9 +48,8 @@ jest.mock('@/locales/supplements', () => ({
   ],
 }));
 
-// Mock react-native-journals to use a simpler implementation
-jest.mock('react-native-journals', () => ({
-  Journal: ({ onDayPress, markedDates }: any) => {
+jest.mock('react-native-calendars', () => ({
+  Calendar: ({ onDayPress, markedDates }: any) => {
     const { View, Text, TouchableOpacity } = require('react-native');
     return (
       <View testID="real-journal">
@@ -62,7 +61,7 @@ jest.mock('react-native-journals', () => ({
           <Text>Jan 16</Text>
         </TouchableOpacity>
         {markedDates &&
-          Object.keys(markedDates).map(date => (
+          Object.keys(markedDates).filter(date => markedDates[date].marked).map(date => (
             <Text key={date} testID={`marked-${date}`}>
               Marked: {date}
             </Text>
@@ -76,264 +75,117 @@ jest.mock('react-native-journals', () => ({
   },
 }));
 
-// Mock DateTimePicker
-jest.mock('@react-native-community/datetimepicker', () => {
-  return ({ value, onChange }: any) => {
-    const { View, Text, TouchableOpacity } = require('react-native');
-    return (
-      <View testID="time-picker">
-        <Text>Time: {value.toTimeString().slice(0, 5)}</Text>
-        <TouchableOpacity testID="time-picker-change" onPress={() => onChange(null, new Date('2024-01-15T14:30:00'))}>
-          <Text>Change Time</Text>
-        </TouchableOpacity>
-      </View>
-    );
+// Jest runs in CommonJS. Stub only the deferred journal tabs.
+jest.mock('react', () => {
+  const react = jest.requireActual('react');
+  return {
+    ...react,
+    lazy: (load: () => Promise<unknown>) => {
+      const logger = String(load).match(/(Nutrition|Other|Supplements|Training)LoggerTab/)?.[1];
+      if (!logger) return react.lazy(load);
+      const { Text } = require('react-native');
+      return ({ selectedDate }: { selectedDate: string }) => (
+        <Text testID={logger.toLowerCase() + '-logger'}>{selectedDate}</Text>
+      );
+    },
   };
 });
 
-// Mock SupplementForm to simulate supplement selection
-jest.mock('@/components/SupplementForm', () => {
-  return ({ onSave, onCancel, preselectedSupplement }: any) => {
-    const { View, Text, TouchableOpacity } = require('react-native');
-    return (
-      <View testID="supplement-form">
-        <Text>Supplement Form</Text>
-        <Text>Editing: {preselectedSupplement?.name || 'New'}</Text>
-        <TouchableOpacity testID="save-vitamin-d3" onPress={() => onSave({ id: 'vit-d3', name: 'Vitamin D3', category: 'vitamins' })}>
-          <Text>Save Vitamin D3</Text>
-        </TouchableOpacity>
-        <TouchableOpacity testID="save-omega-3" onPress={() => onSave({ id: 'omega-3', name: 'Omega-3', category: 'fatty-acids' })}>
-          <Text>Save Omega-3</Text>
-        </TouchableOpacity>
-        <TouchableOpacity testID="cancel-form" onPress={onCancel}>
-          <Text>Cancel</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  };
-});
-
-// Mock NutritionLoggerTab
-jest.mock('@/components/journal/NutritionLoggerTab', () => {
-  return ({ selectedDate }: any) => {
-    const { View, Text } = require('react-native');
-    return (
-      <View testID="nutrition-logger">
-        <Text>Nutrition Logger for {selectedDate}</Text>
-      </View>
-    );
-  };
-});
-
-const renderWithProviders = async (children: React.ReactNode) => {
-  const result = await render(<>{children}</>, { wrapper: AllProviders });
-  // Flush initial effects within act to avoid warnings from useEffect updates.
-  await act(async () => {});
-  return result;
+const renderJournal = async () => {
+  await render(<GestureHandlerRootView><Journal /></GestureHandlerRootView>, { wrapper: AllProviders });
+  // DeferredScreenContent mounts after two animation frames.
+  await act(() => {
+    jest.advanceTimersToNextFrame();
+    jest.advanceTimersToNextFrame();
+  });
 };
 
-const expandJournal = async (getByLabelText: (label: string) => any) => {
-  await act(async () => {
-    await fireEvent.press(getByLabelText('Expand journal'));
-  });
+const expandJournal = async () => {
+  await fireEvent.press(screen.getByLabelText('Expand journal'));
+};
+
+const selectDate = async (date: string) => {
+  await expandJournal();
+  await fireEvent.press(screen.getByTestId(`journal-day-${date}`));
 };
 
 describe('Journal Integration Tests', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    jest.useFakeTimers();
     jest.clearAllMocks();
+    await AsyncStorage.clear();
   });
 
-  it('renders journal with real JournalComponent integration', async () => {
-    const { getByLabelText, getByTestId } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    await waitFor(() => {
-      expect(getByTestId('real-journal')).toBeTruthy();
-    });
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
-  it('integrates journal day selection with DayEdit component', async () => {
-    const { getByLabelText, getByTestId, queryByText } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day on the journal
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    // DayEdit should now be visible with tabs
-    await waitFor(() => {
-      expect(queryByText('Måltid')).toBeTruthy();
-      expect(queryByText('Tillskott')).toBeTruthy();
-    });
+  it('expands and collapses the calendar', async () => {
+    await renderJournal();
+    await expandJournal();
+    expect(screen.getByTestId('real-journal')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Collapse journal'));
+    expect(screen.queryByTestId('real-journal')).toBeNull();
   });
 
-  it('allows adding supplements through the full workflow', async () => {
-    const { getByLabelText, getByTestId, getByText, queryByText } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    // Wait for DayEdit to appear
-    await waitFor(() => {
-      expect(queryByText('Tillskott')).toBeTruthy();
-    });
-
-    // Verify selected date propagated to header after journal selection
-    await waitFor(() => {
-      expect(getByText('Mon, Jan 15, 2024')).toBeTruthy();
-    });
+  it('passes the selected day to the meal tab', async () => {
+    await renderJournal();
+    await selectDate('2024-01-15');
+    expect(screen.getByText('Måltid')).toBeTruthy();
+    expect(screen.getByText('Tillskott')).toBeTruthy();
+    expect(await screen.findByTestId('nutrition-logger')).toHaveTextContent('2024-01-15');
   });
 
-  it('manages supplement state through storage context', async () => {
-    const { getByLabelText, getByTestId, queryByText } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day and verify DayEdit appears
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    await waitFor(() => {
-      expect(queryByText('Tillskott')).toBeTruthy();
-    });
-
-    // Switch to another day
-    await expandJournal(getByLabelText);
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-16'));
-    });
-
-    // Go back to the first day
-    await expandJournal(getByLabelText);
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    // The DayEdit should still appear (showing state persistence)
-    await waitFor(() => {
-      expect(queryByText('Tillskott')).toBeTruthy();
-    });
+  it('shows the selected date after collapsing the calendar', async () => {
+    await renderJournal();
+    await selectDate('2024-01-15');
+    expect(screen.getByText('Mon, Jan 15, 2024')).toBeTruthy();
+    expect(screen.queryByTestId('real-journal')).toBeNull();
   });
 
-  it('integrates journal marking with supplement data', async () => {
-    const { getByLabelText, getByTestId, getByText } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    // Verify selected date propagated to header after journal selection
-    await waitFor(() => {
-      expect(getByText('Mon, Jan 15, 2024')).toBeTruthy();
-    });
+  it('keeps the supplement tab active when returning to an earlier date', async () => {
+    await renderJournal();
+    await fireEvent.press(screen.getByText('Tillskott'));
+    for (const date of ['2024-01-15', '2024-01-16', '2024-01-15']) {
+      await selectDate(date);
+      expect(await screen.findByTestId('supplements-logger')).toHaveTextContent(date);
+    }
   });
 
-  it('switches between supplement and meal tabs', async () => {
-    const { getByLabelText, getByTestId, getByText, queryByTestId } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    await waitFor(() => {
-      expect(getByText('Tillskott')).toBeTruthy();
-    });
-
-    // Switch to supplements tab
-    await act(async () => {
-      await fireEvent.press(getByText('Tillskott'));
-    });
-
-    // Meal logger should be hidden on supplements tab
-    await waitFor(() => {
-      expect(queryByTestId('nutrition-logger')).toBeNull();
-    });
-
-    // Switch back to meal tab
-    await act(async () => {
-      await fireEvent.press(getByText('Måltid'));
-    });
-
-    await waitFor(() => {
-      expect(getByTestId('nutrition-logger')).toBeTruthy();
-    });
+  it('does not mark a selected day without entries', async () => {
+    await renderJournal();
+    await selectDate('2024-01-15');
+    await expandJournal();
+    expect(screen.queryByTestId('marked-2024-01-15')).toBeNull();
   });
 
-  it('handles time changes in supplement workflow', async () => {
-    const { getByLabelText, getByTestId, getByText } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    await waitFor(() => {
-      expect(getByText('Tillskott')).toBeTruthy();
-    });
-
-    // Verify date selection updated selected day in header
-    await waitFor(() => {
-      expect(getByText('Mon, Jan 15, 2024')).toBeTruthy();
-    });
+  it('switches between supplement and meal tabs without losing the date', async () => {
+    await renderJournal();
+    await selectDate('2024-01-15');
+    await fireEvent.press(screen.getByText('Tillskott'));
+    expect(await screen.findByTestId('supplements-logger')).toHaveTextContent('2024-01-15');
+    expect(screen.queryByTestId('nutrition-logger')).toBeNull();
+    await fireEvent.press(screen.getByText('Måltid'));
+    expect(await screen.findByTestId('nutrition-logger')).toHaveTextContent('2024-01-15');
   });
 
-  it('handles supplement editing workflow', async () => {
-    const { getByLabelText, getByTestId, getByText } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Select a day
-    await act(async () => {
-      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
-    });
-
-    await waitFor(() => {
-      expect(getByText('Tillskott')).toBeTruthy();
-    });
-
-    // Verify tab UI remains accessible after date selection
-    await waitFor(() => {
-      expect(getByText('Tillskott')).toBeTruthy();
-    });
+  it.each([
+    ['Previous day', '2024-01-14'],
+    ['Next day', '2024-01-16'],
+  ])('updates the supplement date with %s', async (button, date) => {
+    await renderJournal();
+    await selectDate('2024-01-15');
+    await fireEvent.press(screen.getByText('Tillskott'));
+    await fireEvent.press(screen.getByLabelText(button));
+    expect(await screen.findByTestId('supplements-logger')).toHaveTextContent(date);
   });
 
-  it('shows date is marked if storage contains supplements for that date', async () => {
-    // Mocka getItem så att just "takenDates" returnerar markerat datum
-    const getItemMock = AsyncStorage.getItem as jest.MockedFunction<typeof AsyncStorage.getItem>;
-    getItemMock.mockImplementation((key: string) => {
-      if (key === 'takenDates') {
-        return Promise.resolve(
-          JSON.stringify({
-            '2024-01-15': [{ id: 'vit-d3', name: 'Vitamin D3', category: 'vitamins' }],
-          })
-        );
-      }
-      return Promise.resolve(null);
-    });
-
-    const { getByLabelText, getByTestId } = await renderWithProviders(<Journal />);
-
-    await expandJournal(getByLabelText);
-
-    // Kalendern ska visa markering för 2024-01-15
-    await waitFor(() => {
-      expect(getByTestId('marked-2024-01-15')).toBeTruthy();
-    });
+  it('marks dates with stored supplements', async () => {
+    await AsyncStorage.setItem('takenDates', JSON.stringify({
+      '2024-01-15': [{ id: 'vit-d3', name: 'Vitamin D3', category: 'vitamins' }],
+    }));
+    await renderJournal();
+    await expandJournal();
+    expect(await screen.findByTestId('marked-2024-01-15')).toBeTruthy();
   });
 });

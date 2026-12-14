@@ -60,7 +60,7 @@ it('puts the current area first, shows only its subtitle and opens each area inf
   expect(mockClaimTipAreaXP).toHaveBeenCalledWith('example', 'energy');
   expect(within(screen.getByTestId('sheet')).getByText('areas:energy.title')).toBeTruthy();
   expect(within(screen.getByTestId('sheet')).getByText('tips:example.areas.energy')).toBeTruthy();
-  await fireEvent.press(within(screen.getByTestId('sheet')).getByRole('button'));
+  await fireEvent.press(within(screen.getByTestId('sheet')).getByRole('button', { name: 'common:areaRelevanceSection.openArea' }));
   expect(mockDismiss).toHaveBeenCalledTimes(1);
   expect(mockReplace).not.toHaveBeenCalled();
   await fireEvent(screen.getByTestId('sheet'), 'dismiss');

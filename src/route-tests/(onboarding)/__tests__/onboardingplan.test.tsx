@@ -135,8 +135,10 @@ jest.mock('@/components/ui/AppButton', () => ({ title, onPress, disabled }: any)
     </Pressable>
   );
 });
+let mockGeneratePress: () => void;
 jest.mock('@/components/ui/GoldenGlowButton', () => ({
   GoldenGlowButton: ({ title, onPress, disabled, loading }: any) => {
+    mockGeneratePress = onPress;
     const { Pressable, Text } = require('react-native');
     return (
       <Pressable testID="generate-plan-button" onPress={onPress} disabled={disabled} accessibilityState={{ disabled, busy: loading }}>
@@ -314,10 +316,12 @@ it('blocks duplicate requests even before React has rendered the loading state',
         resolve = done;
       })
   );
-  const screen = await renderPlanWithGoal();
-  const press = () => fireEvent.press(screen.getByTestId('generate-plan-button'));
+  await renderPlanWithGoal();
+  // Invoke the same handler twice before React commits the disabled state.
+  const press = mockGeneratePress;
   await act(() => {
-    return Promise.all([press(), press()]);
+    press();
+    press();
   });
   expect(mockGenerate).toHaveBeenCalledTimes(1);
   await act(async () => resolve({ plans: mockPlans }));

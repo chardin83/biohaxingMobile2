@@ -6,6 +6,11 @@ import { AllProviders } from '@/test-utils/Providers';
 import BiohackerDashboard from '../../../../app/(tabs)/dashboard';
 import * as StorageContext from '../../../context/StorageContext';
 
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
+  useTheme: () => ({ colors: require('@/src/theme/Colors').Colors.light, dark: false }),
+}));
+
 // Mock expo-router
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(() => ({
@@ -20,6 +25,7 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => {
       const translations: { [key: string]: string } = {
+        'general.level': 'Level',
         'common:dashboard.appTitle': 'BIOHAXING',
         'common:dashboard.level': 'Level',
         'common:dashboard.xp': 'XP',
@@ -74,6 +80,7 @@ jest.mock('@/locales/areas', () => ({
 }));
 
 jest.mock('@/constants/XP', () => ({
+  isMaxXpPreviewEnabled: () => false,
   levels: [
     { level: 1, requiredXP: 0, titleKey: 'biohacker' },
     { level: 2, requiredXP: 500, titleKey: 'advanced_biohacker' },
@@ -197,8 +204,8 @@ describe('BiohackerDashboard', () => {
   });
 
   it('shows XP progress correctly', async () => {
-    const { getByTestId } = await renderWithProviders(<BiohackerDashboard />);
-    const progressLabel = getByTestId('progress-label');
+    const { findByTestId } = await renderWithProviders(<BiohackerDashboard />);
+    const progressLabel = await findByTestId('progress-label');
     await waitFor(() => {
       expect(progressLabel.props.children).toBe('250 / 500 XP');
     });
@@ -225,15 +232,15 @@ describe('BiohackerDashboard', () => {
   //   });
   //   await waitFor(() => {
   //     const { getByTestId, getByText } = renderWithProviders(<BiohackerDashboard />);
-  //     expect(getByTestId('dashboard-image')).toBeTruthy();
+  //     expect(await findByTestId('dashboard-image')).toBeTruthy();
   //     expect(getByText(/LEVEL\s*1/)).toBeTruthy();
   //     expect(getByText('Biohacker')).toBeTruthy();
   //    });
   // });
 
   it('calculates progress percentage correctly', async () => {
-    const { getByTestId } = await renderWithProviders(<BiohackerDashboard />);
-    const progressValue = getByTestId('progress-value');
+    const { findByTestId } = await renderWithProviders(<BiohackerDashboard />);
+    const progressValue = await findByTestId('progress-value');
     // 250 XP out of 500 XP = 50%
     await waitFor(() => {
       expect(progressValue.props.children).toEqual([50, '%']);
@@ -241,9 +248,7 @@ describe('BiohackerDashboard', () => {
   });
 
   it('renders dashboard image correctly', async () => {
-    const { getByTestId } = await renderWithProviders(<BiohackerDashboard />);
-    await waitFor(() => {
-      expect(getByTestId('dashboard-image')).toBeTruthy();
-    });
+    const { findByTestId } = await renderWithProviders(<BiohackerDashboard />);
+    expect(await findByTestId('dashboard-image')).toBeTruthy();
   });
 });

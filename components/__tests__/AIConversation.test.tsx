@@ -21,13 +21,13 @@ it('scrolls to the initial analysis and then to each answered question once', as
   const props = { scrollRef, onQuestionPress: jest.fn(), topOffset: 100 };
   const screen = await render(<AIConversation {...props} history={[initialAnswer]} />);
 
-  await fireEvent(screen.getByText(initialAnswer.content), 'layout');
+  await fireEvent(screen.getByText(initialAnswer.content).parent!, 'layout');
   expect(scrollToElement).toHaveBeenCalledTimes(1);
 
   await screen.rerender(<AIConversation {...props} history={[initialAnswer, question, answer]} />);
-  const heading = screen.getByRole('header', { name: question.content });
-  await fireEvent(heading, 'layout');
-  await fireEvent(heading, 'layout');
+  const questionView = screen.getByRole('header', { name: question.content }).parent!;
+  await fireEvent(questionView, 'layout');
+  await fireEvent(questionView, 'layout');
 
   expect(scrollToElement).toHaveBeenCalledTimes(2);
   expect(scrollToElement).toHaveBeenLastCalledWith(expect.any(Object), { align: 'top', topOffset: 100 });

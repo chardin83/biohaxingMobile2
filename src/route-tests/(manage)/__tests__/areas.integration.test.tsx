@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
@@ -70,12 +71,6 @@ jest.mock('i18next', () => ({
   },
 }));
 
-jest.mock('@react-native-async-storage/async-storage', () => ({
-  getItem: jest.fn(() => Promise.resolve(null)),
-  setItem: jest.fn(() => Promise.resolve()),
-  removeItem: jest.fn(() => Promise.resolve()),
-}));
-
 jest.mock('@/locales/supplements', () => ({
   useSupplements: () => [
     { id: 'vit-d3', name: 'Vitamin D3', category: 'vitamins' },
@@ -102,8 +97,9 @@ const renderWithProviders = async (children: React.ReactNode) => {
 };
 
 describe('Areas Integration Tests', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
+    await AsyncStorage.clear();
   });
 
   it('persists selected goals in storage context', async () => {

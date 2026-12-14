@@ -1,12 +1,12 @@
+import { ThemeProvider } from 'expo-router/react-navigation';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { AllProviders } from '@/test-utils/Providers';
+import { MyLightTheme } from '@/src/theme/AppTheme';
 
 import AppCard from '../AppCard';
 
-  const renderWithProviders = async (ui: React.ReactElement) =>
-    await render(ui, { wrapper: AllProviders });
+const renderWithProviders = (ui: React.ReactElement) => render(<ThemeProvider value={MyLightTheme}>{ui}</ThemeProvider>);
 
 // Mock react-native-paper Icon
 jest.mock('react-native-paper', () => ({
@@ -27,19 +27,6 @@ jest.mock('../IconSymbol', () => ({
   },
 }));
 
-// Mock Colors
-jest.mock('@/src/theme/Colors', () => ({
-  Colors: {
-    dark: {
-      primary: '#00FF00',
-      secondary: '#222222',
-      border: '#444444',
-      borderLight: '#666666',
-      textLight: '#AAAAAA',
-      checkmarkSupplement: '#00FFFF',
-    },
-  },
-}));
 
 describe('AppCard', () => {
   const defaultProps = {

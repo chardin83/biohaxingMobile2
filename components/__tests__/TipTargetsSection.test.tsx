@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { createInstance } from 'i18next';
 import { AccessibilityInfo, Linking } from 'react-native';
+import { initReactI18next } from 'react-i18next';
 
 import TargetsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/TargetsSection';
 import englishTips from '@/locales/en/tips.json';
@@ -50,7 +51,7 @@ jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 
 const testI18n = createInstance();
 beforeAll(async () => {
-  await testI18n.init({ lng: 'en', fallbackLng: 'en', resources: { en: { tips: englishTips }, sv: { tips: swedishTips } } });
+  await testI18n.use(initReactI18next).init({ appendNamespaceToMissingKey: true, lng: 'en', fallbackLng: 'en', resources: { en: { tips: englishTips }, sv: { tips: swedishTips } } });
 });
 
 const t = (key: string | string[], options?: { defaultValue?: string; returnObjects?: boolean; lng?: string }) => {

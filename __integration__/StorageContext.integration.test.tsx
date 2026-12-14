@@ -2,8 +2,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { StorageProvider, useStorage } from '../src/context/StorageContext';
+import { useStorage } from '../src/context/StorageContext';
+import { getNutritionStorage } from '../src/context/storage/nutrition/nutritionStorage';
 import { SupplementPlan } from '../src/domain/SupplementPlan';
+import { AllProviders } from '../test-utils/Providers';
+
+jest.mock('@/constants/XP', () => ({
+  ...jest.requireActual('@/constants/XP'),
+  isMaxXpPreviewEnabled: () => false,
+}));
 
 jest.mock('expo-router/react-navigation', () => ({
   ...jest.requireActual('expo-router/react-navigation'),
@@ -58,9 +65,9 @@ describe('StorageContext Integration', () => {
     };
 
     await render(
-      <StorageProvider>
+      <AllProviders>
         <TestComponent />
-      </StorageProvider>
+      </AllProviders>
     );
 
     await waitFor(() => {
@@ -108,9 +115,9 @@ describe('StorageContext Integration', () => {
     };
 
     await render(
-      <StorageProvider>
+      <AllProviders>
         <TestComponent />
-      </StorageProvider>
+      </AllProviders>
     );
 
     await waitFor(() => {
@@ -144,9 +151,9 @@ describe('StorageContext Integration', () => {
 
   it('should handle XP and level progression with real persistence', async () => {
     await render(
-      <StorageProvider>
+      <AllProviders>
         <TestComponent />
-      </StorageProvider>
+      </AllProviders>
     );
 
     await waitFor(() => {
@@ -187,9 +194,9 @@ describe('StorageContext Integration', () => {
     await AsyncStorage.setItem('myXP', '50');
 
     await render(
-      <StorageProvider>
+      <AllProviders>
         <TestComponent />
-      </StorageProvider>
+      </AllProviders>
     );
 
     // Wait for initialization and data loading
@@ -202,32 +209,25 @@ describe('StorageContext Integration', () => {
   });
 
   it('should handle nutrition summaries persistence', async () => {
-    const nutritionSummary = {
-      '2024-01-01': {
-        date: '2024-01-01',
-        meals: [],
-        totals: { protein: 50, calories: 1500, carbohydrates: 200, fat: 50, fiber: 25 },
-        goalsMet: { protein: true, calories: true, carbohydrates: true, fat: true, fiber: true },
-      },
-    };
-
-     await render(
-      <StorageProvider>
-        <TestComponent />
-      </StorageProvider>
-    );
+    const date = '2024-01-01';
+    const totals = { protein: 50, calories: 1500, carbohydrates: 200, fat: 50, fiber: 25 };
+    await render(<TestComponent />, { wrapper: AllProviders });
+    await waitFor(() => expect(contextValuesRef.current.isInitialized).toBe(true));
 
     await act(() => {
-      contextValuesRef.current.setDailyNutritionSummaries(nutritionSummary);
+      contextValuesRef.current.addNutritionEntry(date, {
+        type: 'meal',
+        name: 'Lunch',
+        recordedAt: date + 'T12:00:00Z',
+        ...totals,
+      });
     });
 
-    await waitFor(() => {
-      expect(contextValuesRef.current.dailyNutritionSummaries).toEqual(nutritionSummary);
+    const summary = contextValuesRef.current.dailyNutritionTracking[date];
+    expect(summary).toMatchObject({ date, totals, entries: [{ name: 'Lunch' }] });
+    await waitFor(async () => {
+      const { dailyNutritionTracking } = await getNutritionStorage();
+      expect(dailyNutritionTracking[date]).toEqual(summary);
     });
-
-    await new Promise(resolve => setTimeout(resolve, 100));
-
-    const storedSummaries = await AsyncStorage.getItem('dailyNutritionSummary');
-    expect(JSON.parse(storedSummaries || '{}')).toEqual(nutritionSummary);
   });
 });

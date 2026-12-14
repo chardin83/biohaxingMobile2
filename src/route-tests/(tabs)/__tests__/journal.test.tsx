@@ -1,11 +1,18 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AllProviders } from '@/test-utils/Providers';
 
 import Journal from '../../../../app/(tabs)/journal';
 
 export const addMarkForDateMock = jest.fn();
+
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
+  useIsFocused: () => true,
+  useTheme: () => ({ colors: require('@/src/theme/Colors').Colors.light }),
+}));
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -40,12 +47,12 @@ jest.mock('@/components/JournalComponent', () => {
         mockReact.createElement(Text, null, 'Mock Journal'),
         mockReact.createElement(
           TouchableOpacity,
-          { testID: 'day-2024-01-15', onPress: () => onDayPress?.({ dateString: '2024-01-15' }) },
+          { testID: 'day-2024-01-15', onPress: () => onDayPress?.('2024-01-15') },
           mockReact.createElement(Text, null, 'Jan 15')
         ),
         mockReact.createElement(
           TouchableOpacity,
-          { testID: 'day-2024-01-16', onPress: () => onDayPress?.({ dateString: '2024-01-16' }) },
+          { testID: 'day-2024-01-16', onPress: () => onDayPress?.('2024-01-16') },
           mockReact.createElement(Text, null, 'Jan 16')
         )
       );
@@ -58,19 +65,21 @@ jest.mock('@/components/journal/DayEdit', () => {
   const mockReact = require('react');
   const { View, Text } = require('react-native');
 
-  return function MockDayEdit({ selectedDate, selectedSupplement }: any) {
+  return function MockDayEdit({ selectedDate, preselectedSupplementId, renderLayout }: any) {
     const dateString = typeof selectedDate === 'string' ? selectedDate : selectedDate?.dateString || '';
 
-    return mockReact.createElement(
+    const content = mockReact.createElement(
       View,
       { testID: 'day-edit' },
       mockReact.createElement(Text, { testID: 'selected-date' }, 'Date: ', dateString),
-      mockReact.createElement(Text, { testID: 'selected-supplement' }, 'Supplement: ', selectedSupplement || 'None')
+      mockReact.createElement(Text, { testID: 'selected-supplement' }, 'Supplement: ', preselectedSupplementId || 'None')
     );
+    return renderLayout(null, content, null);
   };
 });
 
-const renderWithProviders = async (ui: React.ReactElement) => await render(ui, { wrapper: AllProviders });
+const renderWithProviders = async (ui: React.ReactElement) =>
+  await render(<GestureHandlerRootView>{ui}</GestureHandlerRootView>, { wrapper: AllProviders });
 
 describe('Journal', () => {
   beforeEach(() => {
@@ -129,9 +138,7 @@ describe('Journal', () => {
   it('renders with proper safe area and scroll view structure', async () => {
     const { getByTestId } = await renderWithProviders(<Journal />);
 
-    // Verify main components are rendered
-    await waitFor(() => {
-      expect(getByTestId('journal-component')).toBeTruthy();
-    });
+    expect(getByTestId('container-scroll').props.stickyHeaderIndices).toEqual([0]);
+    expect(getByTestId('journal-sticky-header')).toContainElement(getByTestId('journal-component'));
   });
 });

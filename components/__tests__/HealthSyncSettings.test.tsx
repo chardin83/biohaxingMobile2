@@ -3,6 +3,11 @@ import { Linking, Platform } from 'react-native';
 
 import HealthSyncSettings from '../HealthSyncSettings';
 
+jest.mock('expo-router/react-navigation', () => ({
+  ...jest.requireActual('expo-router/react-navigation'),
+  useTheme: () => jest.requireActual('@/src/theme/AppTheme').MyLightTheme,
+}));
+
 const mockSave = jest.fn().mockResolvedValue(undefined);
 let mockHidden = false;
 let mockConnected = false;
@@ -88,7 +93,7 @@ it('runs HealthKit authorization before recording the first connection', async (
     mockConnected = true;
     await screen.rerender(<HealthSyncSettings />);
     expect(screen.getByText('settings:healthSync.openApple')).toBeTruthy();
-    expect(screen.getByText('settings:healthSync.manageAppleData')).toBeTruthy();
+    expect(screen.getByText('settings:healthSync.permissionsSteps')).toBeTruthy();
   } finally { replacement.restore(); }
 });
 it('does not record connection history when authorization fails', async () => {

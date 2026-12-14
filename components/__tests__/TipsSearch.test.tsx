@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 import TipsSearchScreen from '@/app/(tabs)/search';
 
@@ -44,6 +44,7 @@ jest.mock('../ui/inputs/TextInput', () => ({
 }));
 
 beforeEach(() => {
+  jest.useFakeTimers();
   mockStorage.myLevel = 2;
   mockStorage.userProfile = {};
   mockTranslate.mockClear();
@@ -54,6 +55,17 @@ beforeEach(() => {
   delete mockParams.fromPlan;
   delete mockParams.inPlan;
   delete mockParams.filterRequestId;
+});
+
+afterEach(async () => {
+  try {
+    // Finish pending VirtualizedList batches inside React's update scope.
+    await act(async () => {
+      await jest.runOnlyPendingTimersAsync();
+    });
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 it('defaults add-goal searches to unplanned tips and reapplies it on a new add request', async () => {
