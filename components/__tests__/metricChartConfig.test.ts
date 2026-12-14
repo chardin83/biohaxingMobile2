@@ -11,17 +11,17 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 
 beforeEach(() => mockHistory.mockClear());
 
-it.each(['hrv_rmssd', 'hrv_sdnn'] as const)('uses the explicit %s chart selector without querying a nonexistent metric', metricId => {
+it.each(['hrv_rmssd', 'hrv_sdnn'] as const)('uses the explicit %s chart selector without querying a nonexistent metric', async metricId => {
   mockEntries = [{ metricId, value: 45, unit: 'ms', recordedAt: new Date().toISOString() }];
-  const { result } = renderHook(() => useMetricConfig({ metricId }));
+  const { result } = await renderHook(() => useMetricConfig({ metricId }));
   expect(result.current?.metricName).toBe(`metrics:${metricId}.name`);
   expect(result.current?.data).toEqual([expect.objectContaining({ value: 45 })]);
   expect(result.current?.unit).toBe('ms');
   expect(mockHistory).not.toHaveBeenCalledWith('hrv');
 });
 
-it('configures automatic GI history with a period average line', () => {
+it('configures automatic GI history with a period average line', async () => {
   mockEntries = [{ metricId: 'glycemic_index', value: 52, unit: 'index', recordedAt: new Date().toISOString() }];
-  const { result } = renderHook(() => useMetricConfig({ metricId: 'glycemic_index' }));
+  const { result } = await renderHook(() => useMetricConfig({ metricId: 'glycemic_index' }));
   expect(result.current).toMatchObject({ unit: 'GI', showPeriodAverage: true, data: [expect.objectContaining({ value: 52 })] });
 });

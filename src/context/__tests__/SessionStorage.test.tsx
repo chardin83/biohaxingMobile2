@@ -4,7 +4,7 @@ import React from 'react';
 import { SessionProvider, useSession } from '../SessionStorage';
 
 describe('SessionStorage', () => {
-  it('provides default value and allows updating forceOpenPopup', () => {
+  it('provides default value and allows updating forceOpenPopup', async () => {
     const contextRef = React.createRef<ReturnType<typeof useSession>>();
     const TestComponent = () => {
       const ctx = useSession();
@@ -14,13 +14,13 @@ describe('SessionStorage', () => {
       });
       return null;
     };
-    render(
+    await render(
       <SessionProvider>
         <TestComponent />
       </SessionProvider>
     );
     expect(contextRef.current?.forceOpenPopup).toBe(false);
-    act(() => {
+    await act(() => {
       contextRef.current?.setForceOpenPopup(true);
     });
     // Wait for the state update to propagate

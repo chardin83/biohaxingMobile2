@@ -70,7 +70,7 @@ jest.mock('@/components/journal/DayEdit', () => {
   };
 });
 
-const renderWithProviders = (ui: React.ReactElement) => render(ui, { wrapper: AllProviders });
+const renderWithProviders = async (ui: React.ReactElement) => await render(ui, { wrapper: AllProviders });
 
 describe('Journal', () => {
   beforeEach(() => {
@@ -78,7 +78,7 @@ describe('Journal', () => {
   });
 
   it('renders journal component', async () => {
-    const { getByTestId } = renderWithProviders(<Journal />);
+    const { getByTestId } = await renderWithProviders(<Journal />);
 
     await waitFor(() => {
       expect(getByTestId('journal-component')).toBeTruthy();
@@ -86,17 +86,17 @@ describe('Journal', () => {
   });
 
   it('shows DayEdit initially for today', async () => {
-    const { getByTestId } = renderWithProviders(<Journal />);
+    const { getByTestId } = await renderWithProviders(<Journal />);
     await waitFor(() => {
       expect(getByTestId('day-edit')).toBeTruthy();
     });
   });
 
   it('shows DayEdit when a date is selected', async () => {
-    const { getByTestId } = renderWithProviders(<Journal />);
+    const { getByTestId } = await renderWithProviders(<Journal />);
 
     const dayButton = getByTestId('day-2024-01-15');
-    fireEvent.press(dayButton);
+    await fireEvent.press(dayButton);
 
     await waitFor(() => {
       expect(getByTestId('day-edit')).toBeTruthy();
@@ -104,9 +104,9 @@ describe('Journal', () => {
   });
 
   it('displays selected date in DayEdit', async () => {
-    const { getByTestId } = renderWithProviders(<Journal />);
+    const { getByTestId } = await renderWithProviders(<Journal />);
     const dayButton = getByTestId('day-2024-01-15');
-    fireEvent.press(dayButton);
+    await fireEvent.press(dayButton);
 
     await waitFor(() => {
       const selectedDateText = getByTestId('selected-date');
@@ -115,10 +115,10 @@ describe('Journal', () => {
   });
 
   it('initially shows no supplement selected', async () => {
-    const { getByTestId } = renderWithProviders(<Journal />);
+    const { getByTestId } = await renderWithProviders(<Journal />);
 
     const dayButton = getByTestId('day-2024-01-15');
-    fireEvent.press(dayButton);
+    await fireEvent.press(dayButton);
 
     await waitFor(() => {
       const selectedSupplementText = getByTestId('selected-supplement');
@@ -127,7 +127,7 @@ describe('Journal', () => {
   });
 
   it('renders with proper safe area and scroll view structure', async () => {
-    const { getByTestId } = renderWithProviders(<Journal />);
+    const { getByTestId } = await renderWithProviders(<Journal />);
 
     // Verify main components are rendered
     await waitFor(() => {

@@ -54,7 +54,7 @@ describe('StorageContext', () => {
       context = value;
     };
     const mount = async () => {
-      const screen = render(
+      const screen = await render(
         <StorageProvider>
           <TestComponent callback={capture} />
         </StorageProvider>
@@ -66,7 +66,7 @@ describe('StorageContext', () => {
     try {
       const initial = await mount();
       expect(context.automaticHabitSummary.newGoalsCount).toBe(0);
-      initial.unmount();
+      await initial.unmount();
 
       await saveDailyValue('dailyHabitTracking', date, { newHabit: habit });
       await saveDailyValue('dailyHabitTracking', '2020-01-08', { newHabit: habit });
@@ -87,7 +87,7 @@ describe('StorageContext', () => {
       const withProgress = await mount();
       expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 4, newTrainingGoalsCount: 1, newTrainingGoalsByDay: [{ date, count: 1 }] });
       await waitFor(() => expect(context.automaticHabitSummary).toMatchObject({ newGoalsXP: 25, newHabitGoalsXP: 0, newTrainingGoalsXP: 25 }));
-      withProgress.unmount();
+      await withProgress.unmount();
 
       const reopened = await mount();
       expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 4, newTrainingGoalsCount: 1 });
@@ -100,7 +100,7 @@ describe('StorageContext', () => {
           { date: '2020-01-08', count: 1 },
         ],
       });
-      reopened.unmount();
+      await reopened.unmount();
 
       const afterHabits = await mount();
       expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 3, newTrainingGoalsCount: 1 });
@@ -110,11 +110,11 @@ describe('StorageContext', () => {
         await Promise.all([context.markProgressSeen('habits', '2020-01-08'), context.markProgressSeen('habits')]);
       });
       expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 0, newTrainingGoalsCount: 0, newGoalsXP: 0 });
-      afterHabits.unmount();
+      await afterHabits.unmount();
 
       const afterTraining = await mount();
       expect(context.automaticHabitSummary).toMatchObject({ newGoalsCount: 0, newTrainingGoalsCount: 0 });
-      afterTraining.unmount();
+      await afterTraining.unmount();
     } finally {
       await AsyncStorage.clear();
     }
@@ -134,28 +134,28 @@ describe('StorageContext', () => {
       </StorageProvider>
     );
     try {
-      const { rerender } = render(content());
+      const { rerender } = await render(content());
       await waitFor(() => expect(contextValues?.isReadyForHealthSync).toBe(true));
       expect(assessment).not.toHaveBeenCalled();
       expect(contextValues?.automaticHabitSummary.isReady).toBe(false);
 
       wearable.isSyncing = true;
-      rerender(content());
+      await rerender(content());
       expect(assessment).not.toHaveBeenCalled();
 
       wearable.isSyncing = false;
       wearable.hasCompletedInitialSync = true;
-      rerender(content());
+      await rerender(content());
       await waitFor(() => expect(assessment).toHaveBeenCalled());
       expect(contextValues?.automaticHabitSummary.isReady).toBe(true);
       assessment.mockClear();
 
       wearable.isSyncing = true;
-      rerender(content());
+      await rerender(content());
       expect(assessment).not.toHaveBeenCalled();
       expect(contextValues?.automaticHabitSummary.isReady).toBe(false);
       wearable.isSyncing = false;
-      rerender(content());
+      await rerender(content());
       await waitFor(() => expect(assessment).toHaveBeenCalled());
     } finally {
       assessment.mockRestore();
@@ -166,7 +166,7 @@ describe('StorageContext', () => {
   it('provides default values and allows updating plans', async () => {
     let contextValues: any = {};
 
-    render(
+    await render(
       <StorageProvider>
         <TestComponent
           callback={ctx => {
@@ -182,7 +182,7 @@ describe('StorageContext', () => {
     });
 
     // Uppdatera plans
-    act(() => {
+    await act(() => {
       contextValues.setPlans({
         supplements: [{ name: 'Plan 1', supplements: [], prefferedTime: '08:00', notify: false }],
         training: [],
@@ -201,7 +201,7 @@ describe('StorageContext', () => {
   it('can set and get myAreas', async () => {
     let contextValues: any = {};
 
-    render(
+    await render(
       <StorageProvider>
         <TestComponent
           callback={ctx => {
@@ -217,7 +217,7 @@ describe('StorageContext', () => {
     });
 
     // Uppdatera myAreas
-    act(() => {
+    await act(() => {
       contextValues.setMyAreas(['area1', 'area2']);
     });
 
@@ -230,7 +230,7 @@ describe('StorageContext', () => {
   it('can set and get XP and level', async () => {
     let contextValues: any = {};
 
-    render(
+    await render(
       <StorageProvider>
         <TestComponent
           callback={ctx => {
@@ -246,7 +246,7 @@ describe('StorageContext', () => {
     });
 
     // Uppdatera XP och level
-    act(() => {
+    await act(() => {
       contextValues.setMyXP(100);
       contextValues.setMyLevel(2);
     });
@@ -267,7 +267,7 @@ describe('StorageContext', () => {
 
 it('records opening a tip without awarding XP and still rewards reading once', async () => {
   let context: ReturnType<typeof useStorage> | undefined;
-  render(
+  await render(
     <StorageProvider>
       <TestComponent
         callback={value => {
@@ -278,43 +278,43 @@ it('records opening a tip without awarding XP and still rewards reading once', a
   );
   await waitFor(() => expect(context?.isReadyForHealthSync).toBe(true));
   const initialXP = context!.myXP;
-  act(() => {
+  await act(() => {
     context!.recordTipView('reading-reward-test');
   });
   expect(context!.myXP).toBe(initialXP);
   expect(context!.viewedTips.find(tip => tip.tipId === 'reading-reward-test')?.xpEarned).toBe(0);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test');
   });
   expect(context!.myXP).toBe(initialXP + 5);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test');
   });
   expect(context!.myXP).toBe(initialXP + 5);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test', 'timing');
   });
   expect(context!.myXP).toBe(initialXP + 10);
   expect(context!.viewedTips.find(tip => tip.tipId === 'reading-reward-test')?.timingRead).toBe(true);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test', 'timing');
   });
   expect(context!.myXP).toBe(initialXP + 10);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test', 'metrics');
   });
   expect(context!.myXP).toBe(initialXP + 15);
   expect(context!.viewedTips.find(tip => tip.tipId === 'reading-reward-test')?.metricsRead).toBe(true);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test', 'metrics');
   });
   expect(context!.myXP).toBe(initialXP + 15);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test', 'foods');
   });
   expect(context!.myXP).toBe(initialXP + 20);
   expect(context!.viewedTips.find(tip => tip.tipId === 'reading-reward-test')?.foodsRead).toBe(true);
-  act(() => {
+  await act(() => {
     context!.claimTipReadingXP('reading-reward-test', 'foods');
   });
   expect(context!.myXP).toBe(initialXP + 20);

@@ -48,7 +48,7 @@ async function renderDashboardContent() {
 
 it('shows the image and level before revealing hidden areas with earned XP', async () => {
   mockStorage.viewedTips = [{ tipId: 'example', xpEarned: 5 }];
-  const screen = render(<DashboardScreen />);
+  const screen = await render(<DashboardScreen />);
   expect(screen.getByTestId('dashboard-image')).toBeVisible();
   expect(screen.getByText('GENERAL.LEVEL 1')).toBeVisible();
   expect(screen.getByText('Syncing in progress')).toBeVisible();
@@ -56,31 +56,31 @@ it('shows the image and level before revealing hidden areas with earned XP', asy
   await renderDashboardContent();
   expect(await screen.findByText('common:dashboard.hiddenAreasXP')).toBeTruthy();
   expect(screen.queryByText('areas:sleepQuality.title')).toBeNull();
-  fireEvent.press(screen.getByText('common:dashboard.hiddenAreasXP'));
+  await fireEvent.press(screen.getByText('common:dashboard.hiddenAreasXP'));
   expect(screen.queryByText('common:dashboard.hiddenAreasXP')).toBeNull();
   expect(screen.getByText('areas:energy.title')).toBeTruthy();
   expect(screen.getByText('areas:sleepQuality.title')).toBeTruthy();
-  fireEvent.press(screen.getByText('areas:sleepQuality.title'));
+  await fireEvent.press(screen.getByText('areas:sleepQuality.title'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/dashboard/area/[areaId]', params: { areaId: 'sleepQuality' } });
 });
 
 it('also includes XP earned from goals', async () => {
   mockStorage.nutritionXpClaims = { example: { tipId: 'example', xp: 10 } };
-  const screen = render(<DashboardScreen />);
+  const screen = await render(<DashboardScreen />);
   await renderDashboardContent();
   expect(await screen.findByText('common:dashboard.hiddenAreasXP')).toBeTruthy();
-  fireEvent.press(screen.getByText('common:dashboard.hiddenAreasXP'));
+  await fireEvent.press(screen.getByText('common:dashboard.hiddenAreasXP'));
   expect(screen.getByText('areas:sleepQuality.title')).toBeTruthy();
   expect(screen.getAllByText('10 XP')).toHaveLength(2);
 });
 
 it('hides the notice when hidden areas have no XP or all earned areas are selected', async () => {
-  const screen = render(<DashboardScreen />);
+  const screen = await render(<DashboardScreen />);
   await renderDashboardContent();
   expect(await screen.findByText('areas:energy.title')).toBeTruthy();
   expect(screen.queryByText('common:dashboard.hiddenAreasXP')).toBeNull();
   mockStorage.viewedTips = [{ tipId: 'example', xpEarned: 5 }];
   mockStorage.myAreas = ['energy', 'sleepQuality'];
-  screen.rerender(<DashboardScreen />);
+  await screen.rerender(<DashboardScreen />);
   expect(screen.queryByText('common:dashboard.hiddenAreasXP')).toBeNull();
 });

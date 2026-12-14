@@ -12,25 +12,25 @@ jest.mock('../ui/IconSymbol', () => ({ IconSymbol: ({ name }: any) => {
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
-it('waits for reading time and manual confirmation before displaying the check', () => {
+it('waits for reading time and manual confirmation before displaying the check', async () => {
   const onConfirm = jest.fn();
-  const screen = render(<ReadConfirmation read={false} active onConfirm={onConfirm} />);
+  const screen = await render(<ReadConfirmation read={false} active onConfirm={onConfirm} />);
   expect(screen.getByText('+5 XP')).toBeTruthy();
   expect(screen.queryByText('common:tipDetails.iHaveRead')).toBeNull();
-  act(() => jest.advanceTimersByTime(5000));
+  await act(() => jest.advanceTimersByTime(5000));
   expect(onConfirm).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
+  await fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
   expect(onConfirm).toHaveBeenCalledTimes(1);
-  screen.rerender(<ReadConfirmation read active onConfirm={onConfirm} />);
+  await screen.rerender(<ReadConfirmation read active onConfirm={onConfirm} />);
   expect(screen.getByText('checkCircle')).toBeTruthy();
   expect(screen.queryByText('+5 XP')).toBeNull();
   expect(screen.queryByText('common:tipDetails.iHaveRead')).toBeNull();
 });
 
-it('does not count down while its sheet is closed', () => {
+it('does not count down while its sheet is closed', async () => {
   const onConfirm = jest.fn();
-  const screen = render(<ReadConfirmation read={false} active={false} onConfirm={onConfirm} />);
-  act(() => jest.advanceTimersByTime(10000));
+  const screen = await render(<ReadConfirmation read={false} active={false} onConfirm={onConfirm} />);
+  await act(() => jest.advanceTimersByTime(10000));
   expect(screen.queryByText('common:tipDetails.iHaveRead')).toBeNull();
   expect(onConfirm).not.toHaveBeenCalled();
 });

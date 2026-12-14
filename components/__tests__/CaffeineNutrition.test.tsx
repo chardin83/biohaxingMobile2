@@ -75,18 +75,18 @@ it('stores caffeine as whole milligrams in both entries and daily totals', () =>
   expect(tracking[date].totals.caffeineMg).toBe(21);
 });
 
-it('sums food and drink caffeine once and recalculates after removal', () => {
+it('sums food and drink caffeine once and recalculates after removal', async () => {
   mockTracking = addNutritionEntryToTracking(addNutritionEntryToTracking({}, date, food), date, drink);
   expect(mockTracking[date].totals.caffeineMg).toBe(110);
-  const { result, rerender } = renderHook(() => useNutritionLoggerData(date));
+  const { result, rerender } = await renderHook(() => useNutritionLoggerData(date));
   expect(result.current.dailyNutrition.caffeineMg).toBe(110);
   mockTracking = removeNutritionEntryFromTracking(mockTracking, date, 'drink');
-  rerender({});
+  await rerender({});
   expect(result.current.dailyNutrition.caffeineMg).toBe(20);
 });
 
-it('shows caffeine before the extra nutrition panel', () => {
-  const screen = render(<NutritionBreakdown nutrition={{ ...food, polyphenolByType: { polyphenols_total: 100 } }} keyPrefix="test" />);
+it('shows caffeine before the extra nutrition panel', async () => {
+  const screen = await render(<NutritionBreakdown nutrition={{ ...food, polyphenolByType: { polyphenols_total: 100 } }} keyPrefix="test" />);
   expect(screen.getByText('Koffein')).toBeTruthy();
   expect(screen.getByText('20 mg')).toBeTruthy();
   const output = JSON.stringify(screen.toJSON());
@@ -99,42 +99,42 @@ it('preserves caffeine values returned for analyzed food', () => {
   expect(extractStructuredAnalysis({ nutrition: { calories: 100 }, nutritionDetails: { caffeineMg: 20 } }, null)?.caffeineMg).toBe(20);
 });
 
-it('tracks alcohol portions, daily totals and removal', () => {
+it('tracks alcohol portions, daily totals and removal', async () => {
   const wine: NutritionEntry = { ...drink, id: 'wine', ...getDrinkNutritionData('red_wine', 'Wine', 150) };
   expect(wine.alcoholGrams).toBe(14.8);
   expect(scaleNutritionComposition(wine, 2).alcoholGrams).toBe(29.6);
   mockTracking = addNutritionEntryToTracking({}, date, wine);
   expect(mockTracking[date].totals.alcoholGrams).toBe(14.8);
-  const { result, rerender } = renderHook(() => useNutritionLoggerData(date));
+  const { result, rerender } = await renderHook(() => useNutritionLoggerData(date));
   expect(result.current.dailyNutrition.alcoholGrams).toBe(14.8);
-  const screen = render(<NutritionBreakdown nutrition={wine} keyPrefix="alcohol" />);
+  const screen = await render(<NutritionBreakdown nutrition={wine} keyPrefix="alcohol" />);
   expect(screen.getByText('Alkohol')).toBeTruthy();
   expect(screen.getByText('14.8 g')).toBeTruthy();
   mockTracking = removeNutritionEntryFromTracking(mockTracking, date, 'wine');
-  rerender({});
+  await rerender({});
   expect(result.current.dailyNutrition.alcoholGrams ?? 0).toBe(0);
 });
 
-it('shows grams with the Swedish standard drink equivalent below', () => {
-  const screen = render(<NutritionBreakdown nutrition={getDrinkNutritionData('white_wine', 'Wine', 150)} keyPrefix="wine" />);
+it('shows grams with the Swedish standard drink equivalent below', async () => {
+  const screen = await render(<NutritionBreakdown nutrition={getDrinkNutritionData('white_wine', 'Wine', 150)} keyPrefix="wine" />);
   expect(screen.getByText('1.2')).toBeTruthy();
 });
 
-it('opens and closes the standard drink explanation from the alcohol info button', () => {
-  const screen = render(<NutritionBreakdown nutrition={food} keyPrefix="info" />);
+it('opens and closes the standard drink explanation from the alcohol info button', async () => {
+  const screen = await render(<NutritionBreakdown nutrition={food} keyPrefix="info" />);
   expect(screen.queryByText('journal:nutritionLogger.alcoholInfo.description')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.alcoholInfo.title' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.alcoholInfo.title' }));
   expect(screen.getByText('journal:nutritionLogger.alcoholInfo.description')).toBeTruthy();
-  fireEvent.press(screen.getByText('common:general.understood'));
+  await fireEvent.press(screen.getByText('common:general.understood'));
   expect(screen.queryByText('journal:nutritionLogger.alcoholInfo.description')).toBeNull();
 });
 
-it('shows carbohydrate-based GI coverage in the daily nutrition summary', () => {
+it('shows carbohydrate-based GI coverage in the daily nutrition summary', async () => {
   mockTracking = addNutritionEntryToTracking({}, date, { ...food, id: 'known-gi', carbohydrates: 20, glycemicIndex: 50 });
   mockTracking = addNutritionEntryToTracking(mockTracking, date, { ...food, id: 'unknown-gi', carbohydrates: 80 });
-  const { result } = renderHook(() => useNutritionLoggerData(date));
+  const { result } = await renderHook(() => useNutritionLoggerData(date));
   expect(result.current.dailyNutrition.glycemicIndex).toBe(50);
   expect(result.current.dailyNutrition.glycemicIndexCoverage).toBe(20);
-  const screen = render(<NutritionBreakdown nutrition={result.current.dailyNutrition} keyPrefix="coverage" />);
+  const screen = await render(<NutritionBreakdown nutrition={result.current.dailyNutrition} keyPrefix="coverage" />);
   expect(screen.getByText('metrics:glycemic_index.coverage')).toBeTruthy();
 });

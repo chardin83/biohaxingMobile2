@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react-native';
-import { ActivityIndicator } from 'react-native';
 
 import IndexRedirector from '../../../../app/(tabs)/index';
 
@@ -24,33 +23,33 @@ beforeEach(() => {
   mockStep = 5;
   mockInitialized = true;
 });
-it('shows the dashboard artwork without a spinner while startup storage loads', () => {
+it('shows the dashboard artwork without a spinner while startup storage loads', async () => {
   mockInitialized = false;
   mockFocused = true;
-  const screen = render(<IndexRedirector />);
+  const screen = await render(<IndexRedirector />);
   expect(screen.getByTestId('dashboard-image')).toBeVisible();
-  expect(screen.UNSAFE_queryAllByType(ActivityIndicator)).toHaveLength(0);
+  expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
   expect(screen.queryByText('GENERAL.LEVEL 1')).toBeNull();
   expect(mockReplace).not.toHaveBeenCalled();
 
   mockInitialized = true;
-  screen.rerender(<IndexRedirector />);
+  await screen.rerender(<IndexRedirector />);
   expect(screen.getByText('GENERAL.LEVEL 1')).toBeVisible();
   expect(mockReplace).toHaveBeenCalledWith('/dashboard');
 });
-it('does not override health configuration navigation when onboarding status changes offscreen', () => {
-  const screen = render(<IndexRedirector />);
+it('does not override health configuration navigation when onboarding status changes offscreen', async () => {
+  const screen = await render(<IndexRedirector />);
   mockStep = 7;
-  screen.rerender(<IndexRedirector />);
+  await screen.rerender(<IndexRedirector />);
   expect(mockReplace).not.toHaveBeenCalled();
 });
-it('redirects to the dashboard only when the entry screen is focused', () => {
+it('redirects to the dashboard only when the entry screen is focused', async () => {
   mockFocused = true;
-  const screen = render(<IndexRedirector />);
+  const screen = await render(<IndexRedirector />);
   expect(mockReplace).toHaveBeenCalledWith('/dashboard');
   mockReplace.mockClear();
   mockFocused = false;
   mockStep = 7;
-  screen.rerender(<IndexRedirector />);
+  await screen.rerender(<IndexRedirector />);
   expect(mockReplace).not.toHaveBeenCalled();
 });

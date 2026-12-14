@@ -1,5 +1,7 @@
 import { MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
 
+import type { MetricTranslator } from './translateMetricUnit';
+
 /**
  * Bygger trenddata för valfritt metricId, grupperat per dag.
  * @param entries Array av metric-entries (från getMetricHistory)
@@ -22,13 +24,13 @@ export function buildTrendData(
   return Array.from(byDate.values());
 }
 
-export const getUnitLabel = (unit: string, t: (key: string, options?: Record<string, unknown>) => string) => {
+export const getUnitLabel = (unit: string, t: MetricTranslator) => {
   return t(`metrics:units.${unit}`, {
     defaultValue: unit,
   });
 };
 
-export const getUnitLabelShort = (unit: string, t: (key: string, options?: Record<string, unknown>) => string) => {
+export const getUnitLabelShort = (unit: string, t: MetricTranslator) => {
   if (unit === 'hours') {
     return t(`metrics:units.hours_short`);
   } else if (unit === 'minutes') {

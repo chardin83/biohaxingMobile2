@@ -41,14 +41,14 @@ it.each([[1, 90, false], [2, 180, false], [3, 270, true]] as const)('tracks %s s
   expect(progress).toMatchObject({ current: amount, target: 270, isFulfilled: fulfilled });
 });
 
-it('counts food and drinks once and updates the plan and journal when an entry is removed', () => {
+it('counts food and drinks once and updates the plan and journal when an entry is removed', async () => {
   mockTracking = addNutritionEntryToTracking({}, date, { ...coffee, ...getDrinkNutritionData('coffee', 'Coffee', 600) });
-  const { result, rerender } = renderHook(() => ({ plan: useNutritionPlanProgress(date), journal: useNutritionTipTargets([date]) }));
+  const { result, rerender } = await renderHook(() => ({ plan: useNutritionPlanProgress(date), journal: useNutritionTipTargets([date]) }));
   expect(result.current.plan[0].targets.find(target => target.tag === 'caffeine')).toMatchObject({ actual: 270, isMet: true });
   expect(result.current.journal[date][tip.id].find(target => target.tag === 'caffeine')).toMatchObject({ actual: 270, isMet: true, label: 'journal:nutritionLogger.nutrientLabels.caffeine' });
   expect(result.current.plan[0].isFulfilled).toBe(true);
   mockTracking = removeNutritionEntryFromTracking(mockTracking, date, 'coffee');
-  rerender({});
+  await rerender({});
   expect(result.current.plan[0].targets.find(target => target.tag === 'caffeine')).toMatchObject({ actual: 0, isMet: false });
   expect(result.current.journal[date][tip.id].find(target => target.tag === 'caffeine')).toMatchObject({ actual: 0, isMet: false });
 });
@@ -62,27 +62,27 @@ it('adds caffeine from food and keeps unrelated days separate', () => {
   expect(resolveDailyNutritionTargetDetails({ target, dateKey: '2026-10-15', dailyNutritionTracking: tracking }).actual).toBe(0);
 });
 
-it('preserves the saved goal and result after the tip changes, without carrying it to another day', () => {
+it('preserves the saved goal and result after the tip changes, without carrying it to another day', async () => {
   mockTracking = addNutritionEntryToTracking({}, date, coffee);
   mockClaims[`${tip.id}|daily|${date}`] = {
     inputSignature: getNutritionInputSignature('daily', date, { dailyNutritionTracking: mockTracking, weeklyNutritionTracking: {}, takenDates: {} }),
     tipId: tip.id, period: 'daily', periodKey: date, xp: 10, awardedAt: `${date}T12:00:00Z`,
     targets: [{ tag: 'caffeine', amount: 50, actual: 90, foodActual: 90, supplementActual: 0, unit: 'mg', period: 'daily', label: 'Caffeine', isMet: true }],
   };
-  const { result, rerender } = renderHook(({ day }: { day: string }) => ({ plan: useNutritionPlanProgress(day), journal: useNutritionTipTargets([day]) }), { initialProps: { day: date } });
+  const { result, rerender } = await renderHook(({ day }: { day: string }) => ({ plan: useNutritionPlanProgress(day), journal: useNutritionTipTargets([day]) }), { initialProps: { day: date } });
   expect(result.current.plan[0]).toMatchObject({ isFulfilled: true, progress: 1, totalCount: 1 });
   expect(result.current.plan[0].targets[0]).toMatchObject({ amount: 50, actual: 90, isMet: true });
   expect(result.current.journal[date][tip.id][0]).toMatchObject({ amount: 50, actual: 90, isMet: true });
   mockTracking = addNutritionEntryToTracking(mockTracking, '2026-10-15', coffee);
-  rerender({ day: date });
+  await rerender({ day: date });
   expect(result.current.plan[0].targets[0]).toMatchObject({ amount: 50, actual: 90, isMet: true });
   mockTracking = removeNutritionEntryFromTracking(mockTracking, date, 'coffee');
-  rerender({ day: date });
+  await rerender({ day: date });
   expect(result.current.plan[0].isFulfilled).toBe(false);
   expect(result.current.plan[0].targets.find(target => target.tag === 'caffeine')).toMatchObject({ amount: 270, actual: 0, isMet: false });
   expect(result.current.journal[date][tip.id].find(target => target.tag === 'caffeine')).toMatchObject({ amount: 270, actual: 0, isMet: false });
   expect(mockClaims[`${tip.id}|daily|${date}`].xp).toBe(10);
-  rerender({ day: '2026-10-17' });
+  await rerender({ day: '2026-10-17' });
   expect(result.current.plan[0].targets.find(target => target.tag === 'caffeine')).toMatchObject({ amount: 270, actual: 0, isMet: false });
 });
 

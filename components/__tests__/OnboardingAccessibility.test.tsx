@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { AccessibilityInfo, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
 
 import AppButton from '@/components/ui/AppButton';
 import AppCard from '@/components/ui/AppCard';
@@ -39,18 +39,18 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-it('exposes selectable cards with a name and checked state', () => {
+it('exposes selectable cards with a name and checked state', async () => {
   const select = jest.fn();
-  const screen = render(<AppCard title="Sömn" description="Sov bättre" showCheckbox onPress={select} />);
+  const screen = await render(<AppCard title="Sömn" description="Sov bättre" showCheckbox onPress={select} />);
   const card = screen.getByRole('checkbox', { name: 'Sömn. Sov bättre', checked: false });
-  fireEvent.press(card);
+  await fireEvent.press(card);
   expect(select).toHaveBeenCalledTimes(1);
-  screen.rerender(<AppCard title="Sömn" description="Sov bättre" showCheckbox isActive onPress={select} />);
+  await screen.rerender(<AppCard title="Sömn" description="Sov bättre" showCheckbox isActive onPress={select} />);
   expect(screen.getByRole('checkbox', { name: 'Sömn. Sov bättre', checked: true })).toBeTruthy();
 });
 
-it('exposes disabled checkboxes and busy buttons to assistive technology', () => {
-  const screen = render(
+it('exposes disabled checkboxes and busy buttons to assistive technology', async () => {
+  const screen = await render(
     <>
       <Checkbox checked label="Dela ålder" onPress={jest.fn()} disabled />
       <AppButton title="Sparar" onPress={jest.fn()} disabled busy />
@@ -60,12 +60,12 @@ it('exposes disabled checkboxes and busy buttons to assistive technology', () =>
   expect(screen.getByRole('button', { name: 'Sparar', disabled: true, busy: true })).toBeTruthy();
 });
 
-it('announces error notices on iOS and exposes an alert for screen readers', () => {
+it('announces error notices on iOS and exposes an alert for screen readers', async () => {
   const original = Platform.OS;
   Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
   try {
-    const screen = render(<Notice variant="error" message="Välj minst 1 område för att fortsätta" />);
+    const screen = await render(<Notice variant="error" message="Välj minst 1 område för att fortsätta" />);
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(announce).toHaveBeenCalledWith('Välj minst 1 område för att fortsätta');
   } finally {
@@ -76,7 +76,7 @@ it('announces error notices on iOS and exposes an alert for screen readers', () 
 
 it.each([false, true])('themes the step header and single footer for dark=%s', async dark => {
   mockDark = dark;
-  const screen = render(
+  const screen = await render(
     <Container showBackButton currentStep={1} totalSteps={7} footer={<Text>Continue</Text>}>
       <Text>Content</Text>
     </Container>
@@ -91,14 +91,14 @@ it.each([false, true])('themes the step header and single footer for dark=%s', a
     footer.props.onLayout({ nativeEvent: { layout: { height: 260 } } });
     header.props.onLayout({ nativeEvent: { layout: { height: 170 } } });
   });
-  const contentStyle = StyleSheet.flatten(screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle);
+  const contentStyle = StyleSheet.flatten(screen.getByTestId('container-scroll').props.contentContainerStyle);
   expect(contentStyle.paddingBottom).toBe(284);
   expect(contentStyle.paddingTop).toBe(190);
 });
 
-it('keeps the footer in the scrollable content when system text is enlarged', () => {
+it('keeps the footer in the scrollable content when system text is enlarged', async () => {
   jest.mocked(ReactNative.useWindowDimensions).mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
-  const screen = render(
+  const screen = await render(
     <Container showBackButton currentStep={1} totalSteps={7} footer={<Text>Continue</Text>}>
       <Text>Content</Text>
     </Container>
@@ -106,8 +106,8 @@ it('keeps the footer in the scrollable content when system text is enlarged', ()
   const footer = screen.getByTestId('container-footer');
   expect(StyleSheet.flatten(footer.props.style).position).toBe('relative');
   expect(screen.getAllByText('Continue')).toHaveLength(1);
-  const scroll = screen.UNSAFE_getByType(ScrollView);
-  expect(scroll.findAllByProps({ testID: 'container-footer' }).length).toBeGreaterThan(0);
+  const scroll = screen.getByTestId('container-scroll');
+  expect(scroll.queryAll(node => node.props.testID === 'container-footer').length).toBeGreaterThan(0);
 });
 
 it('moves screen reader focus to the heading when a step changes', async () => {
@@ -116,13 +116,13 @@ it('moves screen reader focus to the heading when a step changes', async () => {
   jest.spyOn(ReactNative, 'findNodeHandle').mockReturnValue(123);
   const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockImplementation(() => {});
   try {
-    const screen = render(<StepHeading>Personliga uppgifter</StepHeading>);
+    const screen = await render(<StepHeading>Personliga uppgifter</StepHeading>);
     await act(async () => {
       jest.advanceTimersByTime(350);
     });
     expect(focus).toHaveBeenCalledWith(123);
     focus.mockClear();
-    screen.rerender(<StepHeading>Aktivitetsnivå</StepHeading>);
+    await screen.rerender(<StepHeading>Aktivitetsnivå</StepHeading>);
     expect(screen.getByRole('header', { name: 'Aktivitetsnivå' })).toBeTruthy();
     await act(async () => {
       jest.advanceTimersByTime(350);

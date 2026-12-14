@@ -42,10 +42,10 @@ jest.mock('../sections/metrics/MetricValuesBottomSheet', () => ({
   },
 }));
 
-it('opens the selected metric table only after the source list closes', () => {
+it('opens the selected metric table only after the source list closes', async () => {
   mockClose.mockClear();
   mockOpenValues.mockClear();
-  const { getByText, getByTestId } = render(
+  const { getByText, getByTestId } = await render(
     <MetricSourcesBottomSheet
       bottomSheetRef={React.createRef()}
       title="Registered values"
@@ -56,15 +56,15 @@ it('opens the selected metric table only after the source list closes', () => {
       ]}
     />
   );
-  fireEvent(getByTestId('sources'), 'change', -1);
+  await fireEvent(getByTestId('sources'), 'change', -1);
   expect(mockOpenValues).not.toHaveBeenCalled();
   expect(getByTestId('link-HRV SDNN').props.showIcon).toBe(false);
-  fireEvent.press(getByText('HRV SDNN'));
+  await fireEvent.press(getByText('HRV SDNN'));
   expect(mockClose).toHaveBeenCalledTimes(1);
   expect(getByText('Table: hrv_sdnn HRV SDNN')).toBeTruthy();
   expect(mockOpenValues).not.toHaveBeenCalled();
-  fireEvent(getByTestId('sources'), 'change', -1);
+  await fireEvent(getByTestId('sources'), 'change', -1);
   expect(mockOpenValues).toHaveBeenCalledWith(1);
-  fireEvent(getByTestId('sources'), 'change', -1);
+  await fireEvent(getByTestId('sources'), 'change', -1);
   expect(mockOpenValues).toHaveBeenCalledTimes(1);
 });

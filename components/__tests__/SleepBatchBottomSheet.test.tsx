@@ -20,10 +20,10 @@ jest.mock('@gorhom/bottom-sheet', () => {
   };
 });
 
-it('saves durations and notes through the shared inputs and save button', () => {
+it('saves durations and notes through the shared inputs and save button', async () => {
   const setMetricEntries = jest.fn();
   const onClose = jest.fn();
-  const screen = render(
+  const screen = await render(
     <SleepBatchBottomSheet
       sheetIndex={0}
       bottomSheetRef={React.createRef()}
@@ -33,10 +33,10 @@ it('saves durations and notes through the shared inputs and save button', () => 
       handleCloseSleepBatchSheet={onClose}
     />
   );
-  fireEvent.changeText(screen.getAllByLabelText('sleepBatchBottomSheet.hours')[1], '1');
-  fireEvent.changeText(screen.getAllByLabelText('sleepBatchBottomSheet.minutes')[2], '45');
-  fireEvent.changeText(screen.getByLabelText('sleepBatchBottomSheet.notesLabel'), 'Sov bra');
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await fireEvent.changeText(screen.getAllByLabelText('sleepBatchBottomSheet.hours')[1], '1');
+  await fireEvent.changeText(screen.getAllByLabelText('sleepBatchBottomSheet.minutes')[2], '45');
+  await fireEvent.changeText(screen.getByLabelText('sleepBatchBottomSheet.notesLabel'), 'Sov bra');
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   const entries = setMetricEntries.mock.calls[0][0]([]);
   expect(entries.map((entry: any) => [entry.metricId, entry.value]).slice(1)).toEqual([
     ['sleep_duration', 480],

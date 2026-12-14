@@ -29,7 +29,7 @@ export default function NutritionDistributionSelector({
       {distributionChoices.map((choice, index) => {
         const title = t(`nutritionGoals.distributions.${choice}`);
         const percentages = choice === 'custom' ? undefined : distributionForAge(choice, birthDate);
-        const description = choice === 'custom' ? t('nutritionGoals.customDescription') : t('nutritionGoals.distributionRatio', percentages);
+        const description = choice === 'custom' ? t('nutritionGoals.customDescription') : t('nutritionGoals.distributionRatio', percentages ?? {});
         return (
           <RadioButton
             key={choice}

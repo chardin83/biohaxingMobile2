@@ -26,7 +26,7 @@ it('shows a disabled meal button before starting the nutrition logger and while 
     );
     const Logger = lazy(loadLogger);
     const placeholder = <NutritionLoggerPlaceholder />;
-    const screen = render(
+    const screen = await render(
       <Suspense fallback={placeholder}>
         <DeferredScreenContent waitForPaint placeholder={placeholder}>
           <Logger />
@@ -42,7 +42,7 @@ it('shows a disabled meal button before starting the nutrition logger and while 
     expect(screen.getByText('journal:nutritionLogger.periodWeekly')).toBeVisible();
     expect(loadLogger).not.toHaveBeenCalled();
 
-    act(() => frames.shift()?.(0));
+    await act(() => frames.shift()?.(0));
     expect(loadLogger).not.toHaveBeenCalled();
 
     await act(async () => frames.shift()?.(16));
@@ -52,9 +52,9 @@ it('shows a disabled meal button before starting the nutrition logger and while 
     const openMealLogger = jest.fn();
     await act(async () => finishLoading({ default: () => <AppButton title={buttonName} onPress={openMealLogger} /> }));
     await waitFor(() => expect(screen.getByRole('button', { name: buttonName })).toBeEnabled());
-    fireEvent.press(screen.getByRole('button', { name: buttonName }));
+    await fireEvent.press(screen.getByRole('button', { name: buttonName }));
     expect(openMealLogger).toHaveBeenCalledTimes(1);
-    screen.unmount();
+    await screen.unmount();
   } finally {
     requestFrame.mockRestore();
     cancelFrame.mockRestore();

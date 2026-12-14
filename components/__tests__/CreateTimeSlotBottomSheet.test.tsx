@@ -71,37 +71,37 @@ it.each([
 
 it('updates the automatic name when the time changes and saves the selected time', async () => {
   const onCreate = jest.fn();
-  const { getByLabelText, getByText } = render(<CreateTimeSlotBottomSheet {...props} onCreate={onCreate} />);
+  const { getByLabelText, getByText } = await render(<CreateTimeSlotBottomSheet {...props} onCreate={onCreate} />);
   expect(getByLabelText('Name').props.value).toBe('plan.defaultPlan.morning');
-  fireEvent.press(getByText('Change to evening'));
+  await fireEvent.press(getByText('Change to evening'));
   expect(getByLabelText('Name').props.value).toBe('plan.defaultPlan.evening');
-  fireEvent.press(getByText('general.save'));
+  await fireEvent.press(getByText('general.save'));
   await waitFor(() => expect(onCreate).toHaveBeenCalledWith({ name: 'plan.defaultPlan.evening', prefferedTime: '20:00', notify: false }));
 });
 
-it('preserves manually entered names through time changes', () => {
-  const { getByLabelText, getByText } = render(<CreateTimeSlotBottomSheet {...props} />);
-  fireEvent.changeText(getByLabelText('Name'), 'After exercise');
-  fireEvent.press(getByText('Change to evening'));
+it('preserves manually entered names through time changes', async () => {
+  const { getByLabelText, getByText } = await render(<CreateTimeSlotBottomSheet {...props} />);
+  await fireEvent.changeText(getByLabelText('Name'), 'After exercise');
+  await fireEvent.press(getByText('Change to evening'));
   expect(getByLabelText('Name').props.value).toBe('After exercise');
 });
 
-it('preserves existing names and resets automatic naming when reopened for a new slot', () => {
-  const { getByLabelText, getByText, rerender } = render(<CreateTimeSlotBottomSheet {...props} initialName="My routine" />);
-  fireEvent.press(getByText('Change to evening'));
+it('preserves existing names and resets automatic naming when reopened for a new slot', async () => {
+  const { getByLabelText, getByText, rerender } = await render(<CreateTimeSlotBottomSheet {...props} initialName="My routine" />);
+  await fireEvent.press(getByText('Change to evening'));
   expect(getByLabelText('Name').props.value).toBe('My routine');
-  rerender(<CreateTimeSlotBottomSheet {...props} visible={false} />);
-  rerender(<CreateTimeSlotBottomSheet {...props} />);
+  await rerender(<CreateTimeSlotBottomSheet {...props} visible={false} />);
+  await rerender(<CreateTimeSlotBottomSheet {...props} />);
   expect(getByLabelText('Name').props.value).toBe('plan.defaultPlan.morning');
 });
 
-it('expands to the larger snap point when the clock opens on iPhone', () => {
+it('expands to the larger snap point when the clock opens on iPhone', async () => {
   const originalOS = Platform.OS;
   Platform.OS = 'ios';
   mockSnapToIndex.mockClear();
   try {
-    const { getByText } = render(<CreateTimeSlotBottomSheet {...props} />);
-    fireEvent.press(getByText('Open clock'));
+    const { getByText } = await render(<CreateTimeSlotBottomSheet {...props} />);
+    await fireEvent.press(getByText('Open clock'));
     expect(mockSnapToIndex).toHaveBeenCalledWith(1);
   } finally {
     Platform.OS = originalOS;

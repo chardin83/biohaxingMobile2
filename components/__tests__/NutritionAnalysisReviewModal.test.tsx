@@ -15,8 +15,8 @@ jest.mock('../ui/AddButton', () => () => null);
 jest.mock('../ui/inputs/DateTimeInput', () => ({ DateTimeInput: () => null }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 
-test('shows the confirmed ingredient names and exact weights instead of AI prose', () => {
-  const screen = render(
+test('shows the confirmed ingredient names and exact weights instead of AI prose', async () => {
+  const screen = await render(
     <NutritionAnalysisReviewModal
       visible
       pendingReview={{
@@ -53,8 +53,8 @@ test('shows the confirmed ingredient names and exact weights instead of AI prose
   expect(screen.queryByText('AI Interpretation')).toBeNull();
 });
 
-test.each(['drink', 'food'] as const)('preserves the confirmed barcode product type %s in the review', productType => {
-  const screen = render(
+test.each(['drink', 'food'] as const)('preserves the confirmed barcode product type %s in the review', async productType => {
+  const screen = await render(
     <NutritionAnalysisReviewModal
       visible
       pendingReview={{

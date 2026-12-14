@@ -18,7 +18,7 @@ jest.mock('../metrics/MetricDataStatus', () => ({ MetricDataStatus: () => null }
 describe('HRVMetric', () => {
   it.each(['hrv_rmssd', 'hrv_sdnn'] as const)('displays %s', async metricId => {
     mockEntries = [{ metricId, value: 45, unit: 'ms', recordedAt: new Date().toISOString() }];
-    const { getByText } = render(<HRVMetric />);
+    const { getByText } = await render(<HRVMetric />);
     await waitFor(() => expect(getByText('45')).toBeTruthy());
     expect(getByText(`metrics:${metricId}.shortName`)).toBeTruthy();
   });
@@ -31,7 +31,7 @@ describe('HRVMetric', () => {
       { metricId: 'hrv_sdnn', value: 100, unit: 'ms', recordedAt: yesterday },
       { metricId: 'hrv_rmssd', value: 60, unit: 'ms', recordedAt: today },
     ];
-    const { getByText, queryByText } = render(<HRVMetric />);
+    const { getByText, queryByText } = await render(<HRVMetric />);
     await waitFor(() => expect(getByText('+50%')).toBeTruthy());
     expect(queryByText('-40%')).toBeNull();
   });

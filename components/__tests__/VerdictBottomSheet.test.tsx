@@ -29,15 +29,15 @@ jest.mock('../VerdictSelector', () => ({
   },
 }));
 
-it('starts without presenting and dismisses after choosing a verdict', () => {
+it('starts without presenting and dismisses after choosing a verdict', async () => {
   const ref = React.createRef<any>();
   const onVerdictPress = jest.fn();
   const onDismiss = jest.fn();
-  const { getByText } = render(<VerdictBottomSheet verdictSheetRef={ref} onVerdictPress={onVerdictPress} onDismiss={onDismiss} />);
+  const { getByText } = await render(<VerdictBottomSheet verdictSheetRef={ref} onVerdictPress={onVerdictPress} onDismiss={onDismiss} />);
   expect(mockPresent).not.toHaveBeenCalled();
   expect(mockModalProps.enableDynamicSizing).toBe(false);
   expect(mockModalProps.onDismiss).toBe(onDismiss);
-  fireEvent.press(getByText('Choose verdict'));
+  await fireEvent.press(getByText('Choose verdict'));
   expect(onVerdictPress).toHaveBeenCalledWith('interested');
   expect(mockDismiss).toHaveBeenCalledTimes(1);
 });

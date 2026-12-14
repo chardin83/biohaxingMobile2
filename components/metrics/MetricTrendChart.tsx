@@ -182,7 +182,7 @@ export function MetricTrendChart(props: Readonly<MetricTrendChartProps>) {
       <View style={[styles.container, { borderTopColor: colors.borderLight }]}>
         <ThemedText type="title3">{t('trendChart.title', { metric: props.metricName })}</ThemedText>
         <View style={[styles.loadingChart, { minHeight: props.height ?? 180 }]} accessibilityState={{ busy: true }}>
-          <ActivityIndicator size="large" color={props.accentColor ?? colors.primary} />
+          <ActivityIndicator accessible accessibilityRole="progressbar" size="large" color={props.accentColor ?? colors.primary} />
         </View>
       </View>
     );
@@ -589,7 +589,7 @@ function MetricTrendChartContent({
             ))}
           </View>
 
-          <View onLayout={handleLayout} style={[styles.chartFrame, dynamicStyles.chartFrame, styles.emptyChartFrame]}>
+          <View testID="metric-chart-frame" onLayout={handleLayout} style={[styles.chartFrame, dynamicStyles.chartFrame, styles.emptyChartFrame]}>
             {chartWidth > 0 && (
               <Svg width={chartWidth} height={height}>
                 {emptyGridLineRows.map(index => {
@@ -702,7 +702,7 @@ function MetricTrendChartContent({
             </ThemedText>
           ))}
         </View>
-        <View onLayout={handleLayout} style={[styles.chartFrame, dynamicStyles.chartFrame]}>
+        <View testID="metric-chart-frame" onLayout={handleLayout} style={[styles.chartFrame, dynamicStyles.chartFrame]}>
           {chartGeometry && (
             <Svg width={chartWidth} height={height}>
               <Defs>

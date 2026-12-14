@@ -29,15 +29,15 @@ describe('MacroGoalsCard', () => {
     jest.clearAllMocks();
   });
 
-  it('offers setup when no targets are saved', () => {
-    const { getByText } = render(<MacroGoalsCard />);
-    fireEvent.press(getByText('nutritionGoals.logger.setGoals'));
+  it('offers setup when no targets are saved', async () => {
+    const { getByText } = await render(<MacroGoalsCard />);
+    await fireEvent.press(getByText('nutritionGoals.logger.setGoals'));
     expect(mockPush).toHaveBeenCalledWith('/settings/nutrition');
   });
 
-  it('shows saved goals and allows editing them', () => {
+  it('shows saved goals and allows editing them', async () => {
     mockProfile = { nutritionGoals: goals };
-    const { getByText, getByLabelText } = render(<MacroGoalsCard totals={{ calories: 750, protein: 35, carbohydrates: 80, fat: 22.5 }} />);
+    const { getByText, getByLabelText } = await render(<MacroGoalsCard totals={{ calories: 750, protein: 35, carbohydrates: 80, fat: 22.5 }} />);
     expect(getByText('750')).toBeTruthy();
     expect(getByText('/ 2030 kcal')).toBeTruthy();
     expect(getByText('kcal')).toBeTruthy();
@@ -45,20 +45,20 @@ describe('MacroGoalsCard', () => {
     expect(getByText('35 / 100 g')).toBeTruthy();
     expect(getByText('80 / 250 g')).toBeTruthy();
     expect(getByText('22.5 / 70 g')).toBeTruthy();
-    fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
-    fireEvent.press(getByLabelText('nutritionGoals.logger.edit'));
+    await fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
+    await fireEvent.press(getByLabelText('nutritionGoals.logger.edit'));
     expect(mockPush).toHaveBeenCalledWith('/settings/nutrition-goals');
   });
 
   it('opts out without deleting existing targets and hides them', async () => {
     mockProfile = { nutritionGoals: goals };
     mockUpdate.mockResolvedValueOnce({ ...mockProfile, trackMacros: false });
-    const { getByLabelText, getByText, queryByText, rerender } = render(<MacroGoalsCard />);
-    fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
-    fireEvent(getByLabelText('nutritionGoals.logger.track'), 'valueChange', false);
+    const { getByLabelText, getByText, queryByText, rerender } = await render(<MacroGoalsCard />);
+    await fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
+    await fireEvent(getByLabelText('nutritionGoals.logger.track'), 'valueChange', false);
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ trackMacros: false }));
     mockProfile = { nutritionGoals: goals, trackMacros: false };
-    rerender(<MacroGoalsCard />);
+    await rerender(<MacroGoalsCard />);
     expect(getByText('nutritionGoals.logger.disabled')).toBeTruthy();
     expect(queryByText('100 g')).toBeNull();
     expect(queryByText('nutritionGoals.logger.setGoals')).toBeNull();
@@ -67,30 +67,30 @@ describe('MacroGoalsCard', () => {
   it('allows opting back in', async () => {
     mockProfile = { nutritionGoals: goals, trackMacros: false };
     mockUpdate.mockResolvedValueOnce({ ...mockProfile, trackMacros: true });
-    const { getByLabelText } = render(<MacroGoalsCard />);
-    fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
-    fireEvent(getByLabelText('nutritionGoals.logger.track'), 'valueChange', true);
+    const { getByLabelText } = await render(<MacroGoalsCard />);
+    await fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
+    await fireEvent(getByLabelText('nutritionGoals.logger.track'), 'valueChange', true);
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith({ trackMacros: true }));
   });
-  it('shows zero intake for an empty day and updates when the selected day changes', () => {
+  it('shows zero intake for an empty day and updates when the selected day changes', async () => {
     mockProfile = { nutritionGoals: goals };
-    const { getByText, rerender } = render(<MacroGoalsCard />);
+    const { getByText, rerender } = await render(<MacroGoalsCard />);
     expect(getByText('0 / 100 g')).toBeTruthy();
     expect(getByText('0')).toBeTruthy();
-    rerender(<MacroGoalsCard totals={{ calories: 900, protein: 120, carbohydrates: 30, fat: 15 }} />);
+    await rerender(<MacroGoalsCard totals={{ calories: 900, protein: 120, carbohydrates: 30, fat: 15 }} />);
     expect(getByText('120 / 100 g')).toBeTruthy();
     expect(getByText('900')).toBeTruthy();
-    rerender(<MacroGoalsCard />);
+    await rerender(<MacroGoalsCard />);
     expect(getByText('0 / 100 g')).toBeTruthy();
   });
-  it('keeps the tracking toggle in the expanded panel and closes it with the close button', () => {
+  it('keeps the tracking toggle in the expanded panel and closes it with the close button', async () => {
     mockProfile = { nutritionGoals: goals };
-    const { getByLabelText, queryByLabelText, getByText } = render(<MacroGoalsCard />);
+    const { getByLabelText, queryByLabelText, getByText } = await render(<MacroGoalsCard />);
     expect(getByText('nutritionGoals.logger.on')).toBeTruthy();
     expect(queryByLabelText('nutritionGoals.logger.track')).toBeNull();
-    fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
+    await fireEvent.press(getByLabelText('nutritionGoals.logger.options'));
     expect(getByLabelText('nutritionGoals.logger.track')).toBeTruthy();
-    fireEvent.press(getByText('general.close'));
+    await fireEvent.press(getByText('general.close'));
     expect(queryByLabelText('nutritionGoals.logger.track')).toBeNull();
   });
 });

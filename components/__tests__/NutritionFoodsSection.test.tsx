@@ -31,8 +31,8 @@ const tip: Tip = {
   nutritionFoods: [{ key: 'broccoli', detailsKey: 'vegetableInfo' }, { key: 'salmon' }],
 };
 
-it('shows food images and descriptions without an add-to-plan button', () => {
-  const screen = render(<NutritionFoodsSection tip={tip} />);
+it('shows food images and descriptions without an add-to-plan button', async () => {
+  const screen = await render(<NutritionFoodsSection tip={tip} />);
   expect(screen.getByText('common:tipDetails.relatedFoodsTitle (2)')).toBeTruthy();
   expect(screen.getByText('common:tipDetails.relatedFoodsTitle')).toBeTruthy();
   expect(screen.getByText('Broccoli')).toBeTruthy();
@@ -43,21 +43,21 @@ it('shows food images and descriptions without an add-to-plan button', () => {
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-it('awards foods XP only after reading and confirming', () => {
+it('awards foods XP only after reading and confirming', async () => {
   jest.useFakeTimers();
   try {
-    const screen = render(<NutritionFoodsSection tip={tip} />);
-    fireEvent(screen.getByTestId('foods-sheet'), 'sheetChange', 0);
-    act(() => jest.advanceTimersByTime(5000));
+    const screen = await render(<NutritionFoodsSection tip={tip} />);
+    await fireEvent(screen.getByTestId('foods-sheet'), 'sheetChange', 0);
+    await act(() => jest.advanceTimersByTime(5000));
     expect(mockClaimReadingXP).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
+    await fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
     expect(mockClaimReadingXP).toHaveBeenCalledWith('example', 'foods');
   } finally {
     jest.useRealTimers();
   }
 });
 
-it('hides the section when the tip has no related foods', () => {
-  const screen = render(<NutritionFoodsSection tip={{ ...tip, nutritionFoods: [] }} />);
+it('hides the section when the tip has no related foods', async () => {
+  const screen = await render(<NutritionFoodsSection tip={{ ...tip, nutritionFoods: [] }} />);
   expect(screen.queryByText('common:tipDetails.relatedFoodsTitle')).toBeNull();
 });

@@ -22,7 +22,7 @@ afterEach(async () => {
 
 it('updates the displayed theme while the More screen stays mounted', async () => {
   await setPreferredTheme('light');
-  const screen = render(<SettingsPage />);
+  const screen = await render(<SettingsPage />);
 
   await waitFor(() => expect(screen.getByText('themeSelector.light')).toBeVisible());
   await act(async () => setPreferredTheme('dark'));
@@ -31,5 +31,5 @@ it('updates the displayed theme while the More screen stays mounted', async () =
 
   await act(async () => resetPreferredTheme());
   expect(screen.getByText('themeSelector.device')).toBeVisible();
-  screen.unmount();
+  await screen.unmount();
 });

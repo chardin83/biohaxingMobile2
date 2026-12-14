@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, userEvent } from '@testing-library/react-native';
 import React from 'react';
 
 import { RegisterMetricBottomSheet } from '../RegisterMetricBottomSheet';
@@ -13,7 +13,10 @@ jest.mock('../ui/inputs/BottomSheetTextInput', () => ({ label, errorText }: any)
   const { TextInput } = require('react-native');
   return <TextInput accessibilityLabel={label} accessibilityHint={errorText} />;
 });
-jest.mock('../ui/Notice', () => ({ __esModule: true, default: ({ message }: any) => <>{message}</> }));
+jest.mock('../ui/Notice', () => ({ __esModule: true, default: ({ message }: any) => {
+  const { Text } = require('react-native');
+  return <Text>{message}</Text>;
+} }));
 jest.mock('@gorhom/bottom-sheet', () => {
   const mockReact = require('react');
   const { View } = require('react-native');
@@ -36,11 +39,12 @@ it('blocks save, cancel and swipe dismissal until the actual save completes', as
   let complete!: () => void;
   const onSave = jest.fn(() => new Promise<void>(resolve => { complete = resolve; }));
   const options = props(onSave);
-  const screen = render(<RegisterMetricBottomSheet {...options} />);
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  const screen = await render(<RegisterMetricBottomSheet {...options} />);
+  // Press through the native responder so the save can remain pending.
+  await userEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(screen.getByRole('button', { name: 'general.save' }).props.accessibilityState.busy).toBe(true);
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
-  fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
   expect(onSave).toHaveBeenCalledTimes(1);
   expect(options.onClose).not.toHaveBeenCalled();
   expect(screen.getByTestId('sheet').props.enablePanDownToClose).toBe(false);
@@ -50,16 +54,16 @@ it('blocks save, cancel and swipe dismissal until the actual save completes', as
 });
 
 it('releases the controls after a failed save', async () => {
-  const screen = render(<RegisterMetricBottomSheet {...props(jest.fn().mockRejectedValue(new Error('failed')))} />);
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'general.save' })));
+  const screen = await render(<RegisterMetricBottomSheet {...props(jest.fn().mockRejectedValue(new Error('failed')))} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(screen.getByRole('button', { name: 'general.save' }).props.accessibilityState.busy).toBe(false);
   expect(screen.getByRole('button', { name: 'general.cancel' }).props.accessibilityState.disabled).toBe(false);
 });
 
 it.each(['', ' ', 'NaN', '12abc', 'Infinity'])('rejects invalid required value %s and marks the value field', async metricValue => {
   const onSave = jest.fn().mockResolvedValue(undefined);
-  const screen = render(<RegisterMetricBottomSheet {...props(onSave)} metricValue={metricValue} />);
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'general.save' })));
+  const screen = await render(<RegisterMetricBottomSheet {...props(onSave)} metricValue={metricValue} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).not.toHaveBeenCalled();
   expect(screen.getByLabelText('registration.value').props.accessibilityHint).toBe('registration.valueError');
 });
@@ -67,13 +71,13 @@ it.each(['', ' ', 'NaN', '12abc', 'Infinity'])('rejects invalid required value %
 it('requires a unit and clears validation after correcting it', async () => {
   const onSave = jest.fn().mockResolvedValue(undefined);
   const options = props(onSave);
-  const screen = render(<RegisterMetricBottomSheet {...options} metricUnit="" />);
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'general.save' })));
+  const screen = await render(<RegisterMetricBottomSheet {...options} metricUnit="" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).not.toHaveBeenCalled();
   expect(screen.getByLabelText('registration.unit').props.accessibilityHint).toBe('registration.unitError');
-  screen.rerender(<RegisterMetricBottomSheet {...options} metricValue="10,5" />);
+  await screen.rerender(<RegisterMetricBottomSheet {...options} metricValue="10,5" />);
   expect(screen.getByLabelText('registration.unit').props.accessibilityHint).toBeUndefined();
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'general.save' })));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).toHaveBeenCalledTimes(1);
 });
 
@@ -87,16 +91,16 @@ it.each([
   ['sleep_bedtime', '1440', false],
 ] as const)('preserves the validation limits for %s = %s', async (metricId, metricValue, valid) => {
   const onSave = jest.fn().mockResolvedValue(undefined);
-  const screen = render(<RegisterMetricBottomSheet {...props(onSave)} metricId={metricId} metricValue={metricValue} metricUnit="" />);
-  await act(async () => fireEvent.press(screen.getByRole('button', { name: 'general.save' })));
+  const screen = await render(<RegisterMetricBottomSheet {...props(onSave)} metricId={metricId} metricValue={metricValue} metricUnit="" />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).toHaveBeenCalledTimes(valid ? 1 : 0);
 });
 
-it('uses radio options for distinct units and forwards the selected unit', () => {
+it('uses radio options for distinct units and forwards the selected unit', async () => {
   const options = props(jest.fn().mockResolvedValue(undefined));
-  const screen = render(<RegisterMetricBottomSheet {...options} units={[{ unit: 'kg', system: 'metric' }, { unit: 'lb', system: 'imperial' }, { unit: 'kg', system: 'duplicate' }]} />);
+  const screen = await render(<RegisterMetricBottomSheet {...options} units={[{ unit: 'kg', system: 'metric' }, { unit: 'lb', system: 'imperial' }, { unit: 'kg', system: 'duplicate' }]} />);
   expect(screen.getByRole('radio', { name: 'registration.unit: units.kg (metric)', checked: true })).toBeTruthy();
   expect(screen.getAllByRole('radio')).toHaveLength(2);
-  fireEvent.press(screen.getByRole('radio', { name: 'registration.unit: units.lb (imperial)' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'registration.unit: units.lb (imperial)' }));
   expect(options.setMetricUnit).toHaveBeenCalledWith('lb');
 });

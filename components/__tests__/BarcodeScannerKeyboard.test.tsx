@@ -28,11 +28,11 @@ it('lets the user close the numeric keyboard and search the entered barcode', as
   const product = { barcode: '90162602', name: 'Red Bull' };
   jest.mocked(getProductByBarcode).mockResolvedValue(product as any);
   const found = jest.fn();
-  const screen = render(<BarcodeScannerBottomSheet onProductFound={found} />);
-  fireEvent.changeText(screen.getByLabelText('journal:nutritionLogger.barcodeScanner.barcode'), '90162602');
+  const screen = await render(<BarcodeScannerBottomSheet onProductFound={found} />);
+  await fireEvent.changeText(screen.getByLabelText('journal:nutritionLogger.barcodeScanner.barcode'), '90162602');
   expect(screen.getByDisplayValue('90162602')).toBeTruthy();
   expect(screen.queryByText('journal:nutritionLogger.barcodeScanner.hideKeyboard')).toBeNull();
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeScanner.search'));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeScanner.search'));
   await waitFor(() => expect(found).toHaveBeenCalledWith(product));
   expect(getProductByBarcode).toHaveBeenCalledWith('90162602');
   expect(dismiss).toHaveBeenCalledTimes(1);

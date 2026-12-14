@@ -77,25 +77,25 @@ test('sends the selected barcode product and portion to Premium analysis without
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
   const onAnalyzePremium = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} onAnalyzePremium={onAnalyzePremium} />);
-  act(() => ref.current?.present(product));
-  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.barcodeProduct.amount'));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} onAnalyzePremium={onAnalyzePremium} />);
+  await act(() => ref.current?.present(product));
+  await fireEvent.press(screen.getByLabelText('journal:nutritionLogger.barcodeProduct.amount'));
   await act(async () => {
-    fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.analyzePremium'));
+    await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.analyzePremium'));
   });
   expect(onAnalyzePremium).toHaveBeenCalledWith(product, 200, 'food', expect.any(Date));
   expect(onSave).not.toHaveBeenCalled();
 });
 
-test('normal barcode saving stays available and catalog foods do not offer barcode enrichment', () => {
+test('normal barcode saving stays available and catalog foods do not offer barcode enrichment', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} onAnalyzePremium={jest.fn()} />);
-  act(() => ref.current?.present(product));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} onAnalyzePremium={jest.fn()} />);
+  await act(() => ref.current?.present(product));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenCalledWith(product, 100, 'food', undefined);
-  act(() => ref.current?.present({ ...product, fromCatalog: true }));
+  await act(() => ref.current?.present({ ...product, fromCatalog: true }));
   expect(screen.queryByText('journal:nutritionLogger.barcodeProduct.analyzePremium')).toBeNull();
 });
 
@@ -104,10 +104,10 @@ test('opens the Premium purchase sheet instead of analyzing when all trials are 
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const analyze = jest.fn();
   const discover = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} onDiscoverPremium={discover} />);
-  act(() => ref.current?.present(product));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} onDiscoverPremium={discover} />);
+  await act(() => ref.current?.present(product));
   await act(async () => {
-    fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.analyzePremium'));
+    await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.analyzePremium'));
   });
   expect(discover).toHaveBeenCalledTimes(1);
   expect(analyze).not.toHaveBeenCalled();
@@ -119,24 +119,24 @@ test('Premium users can analyze even with no trials remaining', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const analyze = jest.fn();
   const discover = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} onDiscoverPremium={discover} />);
-  act(() => ref.current?.present(product));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} onDiscoverPremium={discover} />);
+  await act(() => ref.current?.present(product));
   await act(async () => {
-    fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.analyzePremium'));
+    await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.analyzePremium'));
   });
   expect(analyze).toHaveBeenCalledTimes(1);
   expect(discover).not.toHaveBeenCalled();
 });
 
-test('warns about conflicting energy and saves the manually entered kcal value', () => {
+test('warns about conflicting energy and saves the manually entered kcal value', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
-  act(() => ref.current?.present({ ...product, nutrition: { ...product.nutrition, caloriesPer100g: 463, energyKjPer100g: 194 } }));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  await act(() => ref.current?.present({ ...product, nutrition: { ...product.nutrition, caloriesPer100g: 463, energyKjPer100g: 194 } }));
   expect(screen.getByText('journal:nutritionLogger.barcodeProduct.energyConflict')).toBeTruthy();
-  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.barcodeProduct.editCalories'));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await fireEvent.press(screen.getByLabelText('journal:nutritionLogger.barcodeProduct.editCalories'));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({ nutrition: expect.objectContaining({ caloriesPer100g: 200, energyKjPer100g: expect.any(Number) }) }),
     100,
@@ -144,23 +144,23 @@ test('warns about conflicting energy and saves the manually entered kcal value',
     undefined
   );
   expect(onSave.mock.calls[0][0].nutrition.energyKjPer100g).toBeCloseTo(836.8);
-  act(() => ref.current?.present(product));
+  await act(() => ref.current?.present(product));
   expect(screen.queryByText('journal:nutritionLogger.barcodeProduct.energyConflict')).toBeNull();
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenLastCalledWith(product, 100, 'food', undefined);
 });
 
 test.each([
   { quantityValue: 250, quantityUnit: 'ml', expected: 250 },
   { servingSize: '12 OZA (355 ml)', expected: 355 },
-])('starts a scanned drink at its known volume: $expected ml', ({ expected, ...volume }) => {
+])('starts a scanned drink at its known volume: $expected ml', async ({ expected, ...volume }) => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
-  act(() => ref.current?.present({ ...product, productType: 'drink', ...volume }));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  await act(() => ref.current?.present({ ...product, productType: 'drink', ...volume }));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining(volume), expected, 'drink', expect.any(Date));
 });
 
@@ -169,37 +169,37 @@ test('keeps Premium clickable and marks and scrolls to the required type after s
   mockRemaining = 0;
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const analyze = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} />);
-  act(() => ref.current?.present({ ...product, productType: undefined }));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} />);
+  await act(() => ref.current?.present({ ...product, productType: undefined }));
   const buttonName = 'journal:nutritionLogger.barcodeProduct.analyzePremium';
   expect(screen.getByRole('button', { name: buttonName }).props.accessibilityState.disabled).toBe(false);
   expect(screen.queryByText('labeledInput.requiredError')).toBeNull();
-  fireEvent(screen.getByText('journal:nutritionLogger.barcodeProduct.type').parent!, 'layout', { nativeEvent: { layout: { y: 420 } } });
-  await act(async () => fireEvent.press(screen.getByText(buttonName)));
+  await fireEvent(screen.getByText('journal:nutritionLogger.barcodeProduct.type').parent!, 'layout', { nativeEvent: { layout: { y: 420 } } });
+  await fireEvent.press(screen.getByText(buttonName));
   expect(analyze).not.toHaveBeenCalled();
   expect(screen.getByText('labeledInput.requiredError')).toBeTruthy();
   expect(screen.getByText('journal:nutritionLogger.barcodeProduct.type').props.style).toEqual({ color: '#ff0000' });
   expect(mockScrollTo).toHaveBeenCalledWith({ y: 404, animated: true });
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.drink'));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.drink'));
   expect(screen.queryByText('labeledInput.requiredError')).toBeNull();
-  await act(async () => fireEvent.press(screen.getByText(buttonName)));
+  await fireEvent.press(screen.getByText(buttonName));
   expect(analyze).toHaveBeenCalledWith(expect.objectContaining({ barcode: product.barcode }), 100, 'drink', expect.any(Date));
 });
 
-test('validates missing type on Add and clears validation for a newly opened product', () => {
+test('validates missing type on Add and clears validation for a newly opened product', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const save = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={save} />);
-  act(() => ref.current?.present({ ...product, productType: undefined }));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={save} />);
+  await act(() => ref.current?.present({ ...product, productType: undefined }));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(save).not.toHaveBeenCalled();
   expect(screen.getByText('labeledInput.requiredError')).toBeTruthy();
-  act(() => ref.current?.present({ ...product, productType: undefined }));
+  await act(() => ref.current?.present({ ...product, productType: undefined }));
   expect(screen.queryByText('labeledInput.requiredError')).toBeNull();
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.meal'));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.meal'));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(save).toHaveBeenCalledWith(expect.anything(), 100, 'food', undefined);
 });
 
@@ -207,60 +207,60 @@ test('keeps actions clickable with zero amount and shows inline validation on su
   mockAmount = 0;
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const analyze = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} />);
-  act(() => ref.current?.present(product));
-  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.barcodeProduct.amount'));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={jest.fn()} onAnalyzePremium={analyze} />);
+  await act(() => ref.current?.present(product));
+  await fireEvent.press(screen.getByLabelText('journal:nutritionLogger.barcodeProduct.amount'));
   const buttonName = 'journal:nutritionLogger.barcodeProduct.analyzePremium';
   expect(screen.getByRole('button', { name: buttonName }).props.accessibilityState.disabled).toBe(false);
-  await act(async () => fireEvent.press(screen.getByText(buttonName)));
+  await fireEvent.press(screen.getByText(buttonName));
   expect(analyze).not.toHaveBeenCalled();
   expect(screen.getByText('journal:nutritionLogger.barcodeProduct.enterPositiveAmount')).toBeTruthy();
 });
 
-test('blocks rapid repeated saves until a new product is presented', () => {
+test('blocks rapid repeated saves until a new product is presented', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
-  act(() => ref.current?.present(product));
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  await act(() => ref.current?.present(product));
   const button = screen.getByText('journal:nutritionLogger.barcodeProduct.add');
-  act(() => {
-    fireEvent.press(button);
-    fireEvent.press(button);
+  await act(async () => {
+    await fireEvent.press(button);
+    await fireEvent.press(button);
   });
   expect(onSave).not.toHaveBeenCalled();
   expect(screen.getByTestId('nutrition-product-saving')).toBeTruthy();
   const lockedButton = screen.getByTestId('nutrition-product-save-locked');
   expect(lockedButton.props.onPress).toBeUndefined();
-  fireEvent.press(lockedButton);
-  fireEvent.press(lockedButton);
+  await fireEvent.press(lockedButton);
+  await fireEvent.press(lockedButton);
   expect(onSave).not.toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'journal:nutritionLogger.barcodeProduct.add' }).props.accessibilityState.disabled).toBe(true);
-  act(() => jest.advanceTimersByTime(50));
+  await act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenCalledTimes(1);
-  act(() => ref.current?.present(product));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await act(() => ref.current?.present(product));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
   expect(onSave).toHaveBeenCalledTimes(2);
 });
 
-test('raises drink carbohydrates to the sugar amount and blocks a lower total', () => {
+test('raises drink carbohydrates to the sugar amount and blocks a lower total', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
-  act(() => ref.current?.present({
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  await act(() => ref.current?.present({
     ...product,
     productType: 'drink',
     nutrition: { carbohydratesPer100g: 10, sugarsPer100g: 8 },
   }));
 
   expect(screen.queryByLabelText('journal:nutritionLogger.sugarsPer100ml')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
   mockAmount = 12;
-  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.sugarsPer100ml'));
+  await fireEvent.press(screen.getByLabelText('journal:nutritionLogger.sugarsPer100ml'));
   mockAmount = 9;
-  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.carbohydratesPer100ml'));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await fireEvent.press(screen.getByLabelText('journal:nutritionLogger.carbohydratesPer100ml'));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
 
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({ nutrition: expect.objectContaining({ carbohydratesPer100g: 12, sugarsPer100g: 12 }) }),
@@ -270,21 +270,21 @@ test('raises drink carbohydrates to the sugar amount and blocks a lower total', 
   );
 });
 
-test('edits sugars and carbohydrates per 100 g in catalog food composition', () => {
+test('edits sugars and carbohydrates per 100 g in catalog food composition', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
-  act(() => ref.current?.present({
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  await act(() => ref.current?.present({
     ...product,
     fromCatalog: true,
     composition: { calories: 60, protein: 4, carbohydrates: 10, fat: 0, fiber: 0, sugarsGrams: 8 },
   }));
 
-  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
   mockAmount = 12;
-  fireEvent.press(screen.getByLabelText('journal:nutritionLogger.sugarsPer100g'));
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await fireEvent.press(screen.getByLabelText('journal:nutritionLogger.sugarsPer100g'));
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
 
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({ composition: expect.objectContaining({ carbohydrates: 12, sugarsGrams: 12 }) }),
@@ -295,22 +295,22 @@ test('edits sugars and carbohydrates per 100 g in catalog food composition', () 
 });
 
 
-test('prefills scanned food sugars from its label and saves a correction', () => {
+test('prefills scanned food sugars from its label and saves a correction', async () => {
   const ref = React.createRef<ProductAmountBottomSheetRef>();
   const onSave = jest.fn();
-  const screen = render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
-  act(() => ref.current?.present({
+  const screen = await render(<ProductAmountBottomSheet ref={ref} onSave={onSave} />);
+  await act(() => ref.current?.present({
     ...product,
     nutrition: { carbohydratesPer100g: 18, sugarsPer100g: 14.2 },
   }));
 
-  fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'journal:nutritionLogger.carbohydratesAndSugars' }));
   const sugars = screen.getByLabelText('journal:nutritionLogger.sugarsPer100g');
   expect(sugars).toHaveTextContent('14.2');
   mockAmount = 9.5;
-  fireEvent.press(sugars);
-  fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
-  act(() => jest.advanceTimersByTime(50));
+  await fireEvent.press(sugars);
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.barcodeProduct.add'));
+  await act(() => jest.advanceTimersByTime(50));
 
   expect(onSave).toHaveBeenCalledWith(
     expect.objectContaining({ nutrition: expect.objectContaining({ carbohydratesPer100g: 18, sugarsPer100g: 9.5 }) }),

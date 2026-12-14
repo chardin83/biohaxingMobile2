@@ -5,8 +5,8 @@ import { AllProviders } from '@/test-utils/Providers';
 
 import AppCard from '../AppCard';
 
-  const renderWithProviders = (ui: React.ReactElement) =>
-    render(ui, { wrapper: AllProviders });
+  const renderWithProviders = async (ui: React.ReactElement) =>
+    await render(ui, { wrapper: AllProviders });
 
 // Mock react-native-paper Icon
 jest.mock('react-native-paper', () => ({
@@ -52,35 +52,35 @@ describe('AppCard', () => {
   });
 
   it('renders title correctly', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} />);
     await waitFor(() => {
       expect(getByText('Test Card')).toBeTruthy();
     });
   });
 
   it('renders description when provided', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} description="Test description" />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} description="Test description" />);
     await waitFor(() => {
       expect(getByText('Test description')).toBeTruthy();
     });
   });
 
   it('does not render description when not provided', async () => {
-    const { queryByText } = renderWithProviders(<AppCard {...defaultProps} />);
+    const { queryByText } = await renderWithProviders(<AppCard {...defaultProps} />);
     await waitFor(() => {
       expect(queryByText('Test description')).toBeNull();
     });
   });
 
   it('renders icon when provided', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} icon="home" />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} icon="home" />);
     await waitFor(() => {
       expect(getByText('home')).toBeTruthy();
     });
   });
 
   it('does not render icon when not provided', async () => {
-    const { queryByText } = renderWithProviders(<AppCard {...defaultProps} />);
+    const { queryByText } = await renderWithProviders(<AppCard {...defaultProps} />);
     await waitFor(() => {
       expect(queryByText('home')).toBeNull();
     });
@@ -88,16 +88,16 @@ describe('AppCard', () => {
 
   it('calls onPress when pressed', async () => {
     const mockOnPress = jest.fn();
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} onPress={mockOnPress} />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} onPress={mockOnPress} />);
 
     await act(async () => {
-      fireEvent.press(getByText('Test Card'));
+      await fireEvent.press(getByText('Test Card'));
     });
     expect(mockOnPress).toHaveBeenCalledTimes(1);
   });
 
   it('applies active styling when isActive is true', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} isActive={true} />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} isActive={true} />);
 
     // Just verify that the card renders with active state
     await waitFor(() => {
@@ -106,7 +106,7 @@ describe('AppCard', () => {
   });
 
   it('does not apply active styling when isActive is false', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} isActive={false} />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} isActive={false} />);
 
     // Just verify that the card renders in inactive state
     await waitFor(() => {
@@ -115,7 +115,7 @@ describe('AppCard', () => {
   });
 
   it('shows check icon when isActive is true', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} isActive={true} showCheckbox />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} isActive={true} showCheckbox />);
 
     await waitFor(() => {
       expect(getByText('checkCircle')).toBeTruthy();
@@ -123,7 +123,7 @@ describe('AppCard', () => {
   });
 
   it('does not show check icon when isActive is false', async () => {
-    const { queryByText, getByText } = renderWithProviders(<AppCard {...defaultProps} isActive={false} showCheckbox />);
+    const { queryByText, getByText } = await renderWithProviders(<AppCard {...defaultProps} isActive={false} showCheckbox />);
 
     await waitFor(() => {
       expect(queryByText('checkCircle')).toBeNull();
@@ -132,7 +132,7 @@ describe('AppCard', () => {
   });
 
   it('renders with all props together', async () => {
-    const { getByText } = renderWithProviders(
+    const { getByText } = await renderWithProviders(
       <AppCard {...defaultProps} icon="star" description="Full card test" isActive={true} showCheckbox />
     );
 
@@ -145,7 +145,7 @@ describe('AppCard', () => {
   });
 
   it('has proper accessibility structure', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} description="Accessible card" />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} description="Accessible card" />);
 
     // Verify the card renders and is accessible
     await waitFor(() => {
@@ -155,7 +155,7 @@ describe('AppCard', () => {
   });
 
   it('maintains consistent layout with icon and text wrapper', async () => {
-    const { getByText } = renderWithProviders(<AppCard {...defaultProps} icon="home" description="Layout test" />);
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} icon="home" description="Layout test" />);
 
     // Check that title and description are rendered together
     await waitFor(() => {

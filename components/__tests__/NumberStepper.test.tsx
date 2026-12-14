@@ -15,70 +15,70 @@ jest.mock('@gorhom/bottom-sheet', () => ({
 }));
 
 describe('NumberStepper', () => {
-  it.each(['1..2', '1,2.3', '1-2', '--2', '1e3', '1'.repeat(10000) + 'x'])('rejects malformed numeric input', input => {
+  it.each(['1..2', '1,2.3', '1-2', '--2', '1e3', '1'.repeat(10000) + 'x'])('rejects malformed numeric input', async input => {
     const onChange = jest.fn();
-    const { getByLabelText } = render(<NumberStepper value={10} onChange={onChange} accessibilityLabel="Amount" />);
-    fireEvent.changeText(getByLabelText('Amount'), input);
+    const { getByLabelText } = await render(<NumberStepper value={10} onChange={onChange} accessibilityLabel="Amount" />);
+    await fireEvent.changeText(getByLabelText('Amount'), input);
     expect(onChange).not.toHaveBeenCalled();
   });
-  it('increments and decrements by one by default', () => {
+  it('increments and decrements by one by default', async () => {
     const onChange = jest.fn();
-    const { getByLabelText, rerender } = render(<NumberStepper value={100} onChange={onChange} />);
-    fireEvent.press(getByLabelText('+1'));
+    const { getByLabelText, rerender } = await render(<NumberStepper value={100} onChange={onChange} />);
+    await fireEvent.press(getByLabelText('+1'));
     expect(onChange).toHaveBeenLastCalledWith(101);
-    rerender(<NumberStepper value={101} onChange={onChange} />);
-    rerender(<NumberStepper value={100} onChange={onChange} />);
-    fireEvent.press(getByLabelText('-1'));
+    await rerender(<NumberStepper value={101} onChange={onChange} />);
+    await rerender(<NumberStepper value={100} onChange={onChange} />);
+    await fireEvent.press(getByLabelText('-1'));
     expect(onChange).toHaveBeenLastCalledWith(99);
   });
 
-  it('supports custom steps and decimal amounts', () => {
+  it('supports custom steps and decimal amounts', async () => {
     const onChange = jest.fn();
-    const { getByLabelText, rerender } = render(<NumberStepper value={12.5} onChange={onChange} step={10} />);
-    fireEvent.press(getByLabelText('+10'));
+    const { getByLabelText, rerender } = await render(<NumberStepper value={12.5} onChange={onChange} step={10} />);
+    await fireEvent.press(getByLabelText('+10'));
     expect(onChange).toHaveBeenLastCalledWith(22.5);
-    rerender(<NumberStepper value={22.5} onChange={onChange} step={10} />);
-    rerender(<NumberStepper value={12.5} onChange={onChange} step={10} />);
-    fireEvent.press(getByLabelText('-10'));
+    await rerender(<NumberStepper value={22.5} onChange={onChange} step={10} />);
+    await rerender(<NumberStepper value={12.5} onChange={onChange} step={10} />);
+    await fireEvent.press(getByLabelText('-10'));
     expect(onChange).toHaveBeenLastCalledWith(2.5);
   });
 
-  it('clamps to both limits when a step crosses them', () => {
+  it('clamps to both limits when a step crosses them', async () => {
     const onChange = jest.fn();
-    const { getByLabelText, rerender } = render(<NumberStepper value={997} onChange={onChange} min={0} max={1000} step={5} />);
-    fireEvent.press(getByLabelText('+5'));
+    const { getByLabelText, rerender } = await render(<NumberStepper value={997} onChange={onChange} min={0} max={1000} step={5} />);
+    await fireEvent.press(getByLabelText('+5'));
     expect(onChange).toHaveBeenLastCalledWith(1000);
-    rerender(<NumberStepper value={2} onChange={onChange} min={0} max={1000} step={5} />);
-    fireEvent.press(getByLabelText('-5'));
+    await rerender(<NumberStepper value={2} onChange={onChange} min={0} max={1000} step={5} />);
+    await fireEvent.press(getByLabelText('-5'));
     expect(onChange).toHaveBeenLastCalledWith(0);
   });
 
-  it('stays at the limits when pressed again', () => {
+  it('stays at the limits when pressed again', async () => {
     const onChange = jest.fn();
-    const { getByLabelText, rerender } = render(<NumberStepper value={0} onChange={onChange} min={0} max={1000} step={5} />);
-    fireEvent.press(getByLabelText('-5'));
+    const { getByLabelText, rerender } = await render(<NumberStepper value={0} onChange={onChange} min={0} max={1000} step={5} />);
+    await fireEvent.press(getByLabelText('-5'));
     expect(onChange).toHaveBeenLastCalledWith(0);
-    rerender(<NumberStepper value={1000} onChange={onChange} min={0} max={1000} step={5} />);
-    fireEvent.press(getByLabelText('+5'));
+    await rerender(<NumberStepper value={1000} onChange={onChange} min={0} max={1000} step={5} />);
+    await fireEvent.press(getByLabelText('+5'));
     expect(onChange).toHaveBeenLastCalledWith(1000);
   });
 
-  it('shows the current controlled value after it changes', () => {
+  it('shows the current controlled value after it changes', async () => {
     const onChange = jest.fn();
-    const { getByDisplayValue, rerender } = render(<NumberStepper value={100} onChange={onChange} />);
+    const { getByDisplayValue, rerender } = await render(<NumberStepper value={100} onChange={onChange} />);
     expect(getByDisplayValue('100')).toBeTruthy();
-    rerender(<NumberStepper value={105} onChange={onChange} />);
+    await rerender(<NumberStepper value={105} onChange={onChange} />);
     expect(getByDisplayValue('105')).toBeTruthy();
   });
 
-  it('blocks both buttons while disabled', () => {
+  it('blocks both buttons while disabled', async () => {
     const onChange = jest.fn();
-    const { getByLabelText } = render(<NumberStepper value={100} onChange={onChange} disabled />);
-    fireEvent.press(getByLabelText('+1'));
-    fireEvent.press(getByLabelText('-1'));
+    const { getByLabelText } = await render(<NumberStepper value={100} onChange={onChange} disabled />);
+    await fireEvent.press(getByLabelText('+1'));
+    await fireEvent.press(getByLabelText('-1'));
     expect(onChange).not.toHaveBeenCalled();
   });
-  it('updates decimal values immediately and preserves a decimal comma while typing', () => {
+  it('updates decimal values immediately and preserves a decimal comma while typing', async () => {
     const onChange = jest.fn();
     function ControlledStepper() {
       const [value, setValue] = React.useState(100);
@@ -94,45 +94,45 @@ describe('NumberStepper', () => {
         />
       );
     }
-    const { getByLabelText, getByDisplayValue } = render(<ControlledStepper />);
-    fireEvent.changeText(getByLabelText('Protein'), '12,');
+    const { getByLabelText, getByDisplayValue } = await render(<ControlledStepper />);
+    await fireEvent.changeText(getByLabelText('Protein'), '12,');
     expect(onChange).toHaveBeenLastCalledWith(12);
     expect(getByDisplayValue('12,')).toBeTruthy();
-    fireEvent.changeText(getByLabelText('Protein'), '12,5');
+    await fireEvent.changeText(getByLabelText('Protein'), '12,5');
     expect(onChange).toHaveBeenLastCalledWith(12.5);
-    fireEvent.press(getByLabelText('Protein, +1'));
+    await fireEvent.press(getByLabelText('Protein, +1'));
     expect(onChange).toHaveBeenLastCalledWith(13.5);
   });
 
-  it('allows clearing the input and normalizes it on blur', () => {
+  it('allows clearing the input and normalizes it on blur', async () => {
     const onChange = jest.fn();
-    const { getByLabelText, getByDisplayValue } = render(<NumberStepper value={100} onChange={onChange} min={0} accessibilityLabel="Protein" />);
-    fireEvent.changeText(getByLabelText('Protein'), '');
+    const { getByLabelText, getByDisplayValue } = await render(<NumberStepper value={100} onChange={onChange} min={0} accessibilityLabel="Protein" />);
+    await fireEvent.changeText(getByLabelText('Protein'), '');
     expect(onChange).toHaveBeenLastCalledWith(0);
     expect(getByDisplayValue('')).toBeTruthy();
-    fireEvent(getByLabelText('Protein'), 'blur');
+    await fireEvent(getByLabelText('Protein'), 'blur');
     expect(getByDisplayValue('0')).toBeTruthy();
   });
 
-  it('rejects invalid text and clamps typed values to the limits', () => {
+  it('rejects invalid text and clamps typed values to the limits', async () => {
     const onChange = jest.fn();
-    const { getByLabelText, getByDisplayValue } = render(<NumberStepper value={100} onChange={onChange} min={0} max={1000} accessibilityLabel="Protein" />);
-    fireEvent.changeText(getByLabelText('Protein'), 'abc');
+    const { getByLabelText, getByDisplayValue } = await render(<NumberStepper value={100} onChange={onChange} min={0} max={1000} accessibilityLabel="Protein" />);
+    await fireEvent.changeText(getByLabelText('Protein'), 'abc');
     expect(onChange).not.toHaveBeenCalled();
-    fireEvent.changeText(getByLabelText('Protein'), '1005');
+    await fireEvent.changeText(getByLabelText('Protein'), '1005');
     expect(onChange).toHaveBeenLastCalledWith(1000);
     expect(getByDisplayValue('1000')).toBeTruthy();
-    fireEvent.changeText(getByLabelText('Protein'), '-5');
+    await fireEvent.changeText(getByLabelText('Protein'), '-5');
     expect(onChange).toHaveBeenLastCalledWith(0);
   });
 
-  it('uses a bottom sheet input when requested and disables typing', () => {
+  it('uses a bottom sheet input when requested and disables typing', async () => {
     const onChange = jest.fn();
-    const { queryByTestId, getByLabelText, rerender } = render(<NumberStepper value={100} onChange={onChange} />);
+    const { queryByTestId, getByLabelText, rerender } = await render(<NumberStepper value={100} onChange={onChange} />);
     expect(queryByTestId('sheet-input')).toBeNull();
-    rerender(<NumberStepper value={100} onChange={onChange} inBottomSheet disabled accessibilityLabel="Amount" />);
+    await rerender(<NumberStepper value={100} onChange={onChange} inBottomSheet disabled accessibilityLabel="Amount" />);
     expect(queryByTestId('sheet-input')?.props.editable).toBe(false);
-    fireEvent.changeText(getByLabelText('Amount'), '200');
+    await fireEvent.changeText(getByLabelText('Amount'), '200');
     expect(onChange).not.toHaveBeenCalled();
   });
 });

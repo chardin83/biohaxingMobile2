@@ -20,27 +20,27 @@ jest.mock('@gorhom/bottom-sheet', () => {
   };
 });
 
-it('shows the remaining questions and opens premium information', () => {
-  const screen = render(<CoachOverview remaining={1} total={3} onDiscoverPremium={mockPresent} />);
+it('shows the remaining questions and opens premium information', async () => {
+  const screen = await render(<CoachOverview remaining={1} total={3} onDiscoverPremium={mockPresent} />);
   expect(screen.getByText('1 / 3')).toBeTruthy();
   expect(screen.getByTestId('quota-progress').props.progress).toBeCloseTo(1 / 3);
   expect(screen.getByText('chat.questionsReset')).toBeTruthy();
   expect(screen.queryByText('chat.premiumTitle')).toBeNull();
   expect(screen.queryByRole('button', { name: 'chat.discoverPremium' })).toBeNull();
-  screen.rerender(<CoachOverview remaining={0} total={3} onDiscoverPremium={mockPresent} />);
+  await screen.rerender(<CoachOverview remaining={0} total={3} onDiscoverPremium={mockPresent} />);
   expect(screen.queryByText('chat.weeklyQuestions')).toBeNull();
   expect(screen.queryByTestId('quota-progress')).toBeNull();
   expect(screen.getByText('chat.premiumTitle')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'chat.discoverPremium' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'chat.discoverPremium' }));
   expect(mockPresent).toHaveBeenCalledTimes(1);
 });
 
-it('allows closing the weekly and premium cards independently', () => {
-  const screen = render(<CoachOverview remaining={1} total={3} onDiscoverPremium={mockPresent} />);
-  fireEvent.press(screen.getByRole('button', { name: 'general.close' }));
+it('allows closing the weekly and premium cards independently', async () => {
+  const screen = await render(<CoachOverview remaining={1} total={3} onDiscoverPremium={mockPresent} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.close' }));
   expect(screen.queryByText('chat.weeklyQuestions')).toBeNull();
-  screen.rerender(<CoachOverview remaining={0} total={3} onDiscoverPremium={mockPresent} />);
+  await screen.rerender(<CoachOverview remaining={0} total={3} onDiscoverPremium={mockPresent} />);
   expect(screen.getByText('chat.premiumTitle')).toBeTruthy();
-  fireEvent.press(screen.getAllByRole('button', { name: 'general.close' })[0]);
+  await fireEvent.press(screen.getAllByRole('button', { name: 'general.close' })[0]);
   expect(screen.queryByText('chat.premiumTitle')).toBeNull();
 });

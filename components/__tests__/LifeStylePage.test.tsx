@@ -36,43 +36,43 @@ jest.mock('@/src/context/StorageContext', () => ({ useStorage: () => ({
 
 beforeEach(() => mockSave.mockReset().mockResolvedValue(undefined));
 
-it('opens a lifestyle factor’s information without recording an answer', () => {
-  const screen = render(<LifeStylePage />);
-  fireEvent.press(screen.getByRole('button', { name: 'About common:lifeStyle.items.caffeine.name' }), { stopPropagation: jest.fn() });
+it('opens a lifestyle factor’s information without recording an answer', async () => {
+  const screen = await render(<LifeStylePage />);
+  await fireEvent.press(screen.getByRole('button', { name: 'About common:lifeStyle.items.caffeine.name' }), { stopPropagation: jest.fn() });
   expect(screen.getByText('lifeStyle.items.caffeine.description')).toBeTruthy();
   expect(screen.getByText('lifeStyle.items.caffeine.loggingReason')).toBeTruthy();
   expect(mockSave).not.toHaveBeenCalled();
 });
 
 it.each(['caffeine', 'caffeineBeforeSleep', 'intenseExerciseBeforeSleep'])('logs %s as a lifestyle entry', async id => {
-  const screen = render(<LifeStylePage />);
-  fireEvent.press(screen.getByLabelText(`common:lifeStyle.items.${id}.name: common:filter.yes`));
+  const screen = await render(<LifeStylePage />);
+  await fireEvent.press(screen.getByLabelText(`common:lifeStyle.items.${id}.name: common:filter.yes`));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(toDateKey(new Date()), id, true));
 });
 
 it('saves yes and no for the selected day and navigates back to today', async () => {
-  const screen = render(<LifeStylePage />);
-  fireEvent.press(screen.getByLabelText('common:lifeStyle.items.dimmedLights.name: common:filter.no'));
+  const screen = await render(<LifeStylePage />);
+  await fireEvent.press(screen.getByLabelText('common:lifeStyle.items.dimmedLights.name: common:filter.no'));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(toDateKey(new Date()), 'dimmedLights', false));
   await waitFor(() => expect(screen.getByLabelText('common:lifeStyle.items.dimmedLights.name: common:filter.no').props.accessibilityState.disabled).toBe(false));
-  fireEvent.press(screen.getByRole('button', { name: 'general.previousPeriod' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.previousPeriod' }));
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
-  fireEvent.press(screen.getByLabelText('common:lifeStyle.items.calmActivity.name: common:filter.yes'));
+  await fireEvent.press(screen.getByLabelText('common:lifeStyle.items.calmActivity.name: common:filter.yes'));
   await waitFor(() => expect(mockSave).toHaveBeenCalledWith(toDateKey(yesterday), 'calmActivity', true));
-  fireEvent.press(screen.getByRole('button', { name: 'general.nextPeriod' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.nextPeriod' }));
   await waitFor(() => expect(screen.getByLabelText('common:lifeStyle.items.calmActivity.name: common:filter.no').props.accessibilityState.disabled).toBe(false));
-  fireEvent.press(screen.getByRole('button', { name: 'general.nextPeriod' }));
-  fireEvent.press(screen.getByLabelText('common:lifeStyle.items.calmActivity.name: common:filter.no'));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.nextPeriod' }));
+  await fireEvent.press(screen.getByLabelText('common:lifeStyle.items.calmActivity.name: common:filter.no'));
   await waitFor(() => expect(mockSave).toHaveBeenLastCalledWith(toDateKey(new Date()), 'calmActivity', false));
 });
 
 it('shows a save error and lets the user retry', async () => {
   mockSave.mockRejectedValueOnce(new Error('Storage failed'));
-  const screen = render(<LifeStylePage />);
-  fireEvent.press(screen.getByLabelText('common:lifeStyle.items.reducedScreens.name: common:filter.yes'));
+  const screen = await render(<LifeStylePage />);
+  await fireEvent.press(screen.getByLabelText('common:lifeStyle.items.reducedScreens.name: common:filter.yes'));
   await waitFor(() => expect(screen.getByText('common:lifeStyle.saveError')).toBeTruthy());
-  fireEvent.press(screen.getByLabelText('common:lifeStyle.items.reducedScreens.name: common:filter.no'));
+  await fireEvent.press(screen.getByLabelText('common:lifeStyle.items.reducedScreens.name: common:filter.no'));
   await waitFor(() => expect(screen.queryByText('common:lifeStyle.saveError')).toBeNull());
   expect(mockSave).toHaveBeenLastCalledWith(toDateKey(new Date()), 'reducedScreens', false);
 });

@@ -137,6 +137,7 @@ const Container = forwardRef<ContainerScrollRef, ContainerProps>(
 
     const scrollContent = (
       <ScrollView
+        testID="container-scroll"
         ref={internalScrollRef}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

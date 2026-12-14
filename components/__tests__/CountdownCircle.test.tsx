@@ -7,21 +7,21 @@ jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: je
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => jest.useRealTimers());
 
-it('awards only when the full reading time has passed', () => {
+it('awards only when the full reading time has passed', async () => {
   const onComplete = jest.fn();
-  const screen = render(<CountdownCircle seconds={5} color="#abcdef" onComplete={onComplete} />);
-  act(() => jest.advanceTimersByTime(4000));
+  const screen = await render(<CountdownCircle seconds={5} color="#abcdef" onComplete={onComplete} />);
+  await act(() => jest.advanceTimersByTime(4000));
   expect(onComplete).not.toHaveBeenCalled();
   expect(screen.getByTestId('countdown-circle').props.accessibilityValue.now).toBe(1);
-  act(() => jest.advanceTimersByTime(2000));
+  await act(() => jest.advanceTimersByTime(2000));
   expect(onComplete).toHaveBeenCalledTimes(1);
 });
 
-it('cancels the reward when the reading countdown is removed', () => {
+it('cancels the reward when the reading countdown is removed', async () => {
   const onComplete = jest.fn();
-  const screen = render(<CountdownCircle onComplete={onComplete} />);
-  act(() => jest.advanceTimersByTime(2000));
-  screen.unmount();
-  act(() => jest.advanceTimersByTime(5000));
+  const screen = await render(<CountdownCircle onComplete={onComplete} />);
+  await act(() => jest.advanceTimersByTime(2000));
+  await screen.unmount();
+  await act(() => jest.advanceTimersByTime(5000));
   expect(onComplete).not.toHaveBeenCalled();
 });

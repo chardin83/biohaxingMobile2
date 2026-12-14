@@ -126,7 +126,7 @@ jest.mock('@/components/journal/NutritionLoggerTab', () => {
 });
 
 const renderWithProviders = async (children: React.ReactNode) => {
-  const result = render(<>{children}</>, { wrapper: AllProviders });
+  const result = await render(<>{children}</>, { wrapper: AllProviders });
   // Flush initial effects within act to avoid warnings from useEffect updates.
   await act(async () => {});
   return result;
@@ -134,7 +134,7 @@ const renderWithProviders = async (children: React.ReactNode) => {
 
 const expandJournal = async (getByLabelText: (label: string) => any) => {
   await act(async () => {
-    fireEvent.press(getByLabelText('Expand journal'));
+    await fireEvent.press(getByLabelText('Expand journal'));
   });
 };
 
@@ -160,7 +160,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day on the journal
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     // DayEdit should now be visible with tabs
@@ -177,7 +177,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     // Wait for DayEdit to appear
@@ -198,7 +198,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day and verify DayEdit appears
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     await waitFor(() => {
@@ -208,13 +208,13 @@ describe('Journal Integration Tests', () => {
     // Switch to another day
     await expandJournal(getByLabelText);
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-16'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-16'));
     });
 
     // Go back to the first day
     await expandJournal(getByLabelText);
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     // The DayEdit should still appear (showing state persistence)
@@ -230,7 +230,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     // Verify selected date propagated to header after journal selection
@@ -246,7 +246,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     await waitFor(() => {
@@ -255,7 +255,7 @@ describe('Journal Integration Tests', () => {
 
     // Switch to supplements tab
     await act(async () => {
-      fireEvent.press(getByText('Tillskott'));
+      await fireEvent.press(getByText('Tillskott'));
     });
 
     // Meal logger should be hidden on supplements tab
@@ -265,7 +265,7 @@ describe('Journal Integration Tests', () => {
 
     // Switch back to meal tab
     await act(async () => {
-      fireEvent.press(getByText('Måltid'));
+      await fireEvent.press(getByText('Måltid'));
     });
 
     await waitFor(() => {
@@ -280,7 +280,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     await waitFor(() => {
@@ -300,7 +300,7 @@ describe('Journal Integration Tests', () => {
 
     // Select a day
     await act(async () => {
-      fireEvent.press(getByTestId('journal-day-2024-01-15'));
+      await fireEvent.press(getByTestId('journal-day-2024-01-15'));
     });
 
     await waitFor(() => {

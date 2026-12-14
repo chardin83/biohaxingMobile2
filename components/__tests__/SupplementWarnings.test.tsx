@@ -16,16 +16,16 @@ jest.mock('../ui/Notice', () => ({
 
 const supplement = (id: string, components?: Supplement[]): Supplement => ({ id, name: id, quantity: '15', unit: 'mg', components });
 
-it.each(['zinc', 'zincPicolinate', 'zincBisglycinate', 'zincCitrate'])('shows the warning for %s', id => {
-  const { getByText } = render(<SupplementWarnings supplement={supplement(id)} />);
+it.each(['zinc', 'zincPicolinate', 'zincBisglycinate', 'zincCitrate'])('shows the warning for %s', async id => {
+  const { getByText } = await render(<SupplementWarnings supplement={supplement(id)} />);
   expect(getByText('warning: warnings.zinc.title: warnings.zinc.message')).toBeTruthy();
 });
 
-it('hides warnings for no selection and unrelated supplements', () => {
+it('hides warnings for no selection and unrelated supplements', async () => {
   expect(getSupplementWarningKeys(null)).toEqual([]);
-  const { queryByText, rerender } = render(<SupplementWarnings supplement={null} />);
+  const { queryByText, rerender } = await render(<SupplementWarnings supplement={null} />);
   expect(queryByText(/warnings.zinc/)).toBeNull();
-  rerender(<SupplementWarnings supplement={supplement('vitaminD')} />);
+  await rerender(<SupplementWarnings supplement={supplement('vitaminD')} />);
   expect(queryByText(/warnings.zinc/)).toBeNull();
 });
 

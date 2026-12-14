@@ -26,7 +26,7 @@ beforeAll(async () => {
   await i18next.init({ lng: 'sv', resources: { sv: { common, journal, tips } }, defaultNS: 'journal', interpolation: { escapeValue: false } });
 });
 
-it('marks the dashboard landing date once and keeps the intro until another date is shown', () => {
+it('marks the dashboard landing date once and keeps the intro until another date is shown', async () => {
   const markProgressSeen = jest.fn().mockResolvedValue(undefined);
   const remainingDay = { date: '2026-12-05', count: 2 };
   const storage = {
@@ -42,7 +42,7 @@ it('marks the dashboard landing date once and keeps the intro until another date
   } as unknown as ReturnType<typeof useStorage>;
   jest.mocked(useStorage).mockReturnValue(storage);
   const props = { active: true, journalFocused: true, onSelectDate: jest.fn(), onSelectGoal: jest.fn(), onCloseOlderDays: jest.fn() };
-  const screen = render(<JournalProgressSummary {...props} selectedDate="2026-12-06" entryRequestId="dashboard-entry" />);
+  const screen = await render(<JournalProgressSummary {...props} selectedDate="2026-12-06" entryRequestId="dashboard-entry" />);
   expect(markProgressSeen).toHaveBeenCalledWith('habits', '2026-12-06');
   const xpAmount = screen.getByText('+150 XP');
   expect(xpAmount).toHaveStyle({ color: Colors.light.dashboardSync.xpBadgeText });
@@ -52,18 +52,18 @@ it('marks the dashboard landing date once and keeps the intro until another date
     ...storage,
     automaticHabitSummary: { isReady: true, newGoalsCount: 2, newHabitGoalsByDay: [remainingDay], newHabitGoalsXP: 50 },
   });
-  screen.rerender(<JournalProgressSummary {...props} selectedDate="2026-12-06" entryRequestId="dashboard-entry" />);
+  await screen.rerender(<JournalProgressSummary {...props} selectedDate="2026-12-06" entryRequestId="dashboard-entry" />);
   expect(screen.getByText('5 nya måluppfyllelser')).toBeTruthy();
   expect(screen.getByText('+150 XP')).toBeTruthy();
   expect(screen.getByText('Automatiskt registrerade för fler dagar')).toBeTruthy();
   expect(screen.queryByText('2 återstår att granska')).toBeNull();
   expect(markProgressSeen).toHaveBeenCalledTimes(1);
 
-  screen.rerender(<JournalProgressSummary {...props} selectedDate="2026-12-05" />);
+  await screen.rerender(<JournalProgressSummary {...props} selectedDate="2026-12-05" />);
   expect(screen.getByText('2 återstår att granska')).toBeTruthy();
 });
 
-it('shows training completions with the running icon and opens the training goal', () => {
+it('shows training completions with the running icon and opens the training goal', async () => {
   const onSelectGoal = jest.fn();
   const markProgressSeen = jest.fn().mockResolvedValue(undefined);
   jest.mocked(useStorage).mockReturnValue({
@@ -81,7 +81,7 @@ it('shows training completions with the running icon and opens the training goal
     },
   } as unknown as ReturnType<typeof useStorage>);
 
-  const screen = render(
+  const screen = await render(
     <JournalProgressSummary
       active
       journalFocused
@@ -99,14 +99,14 @@ it('shows training completions with the running icon and opens the training goal
   expect(screen.queryByText('+150 XP')).toBeNull();
   expect(screen.queryByText('+4 mål')).toBeNull();
   expect(screen.getByText('Automatiskt registrerade för fler dagar')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'Zon 2 / långsam löpning' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Zon 2 / långsam löpning' }));
   expect(onSelectGoal).toHaveBeenCalledWith('zone2_slow_running', undefined);
-  fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
   expect(markProgressSeen).toHaveBeenCalledWith('training');
   expect(screen.queryByText('1 ny måluppfyllelse')).toBeNull();
 });
 
-it('shows only habit completions by day and keeps the summary readable after acknowledgment', () => {
+it('shows only habit completions by day and keeps the summary readable after acknowledgment', async () => {
   jest.useFakeTimers({ now: new Date(2026, 11, 7, 12) });
   const onSelectDate = jest.fn();
   const onSelectGoal = jest.fn();
@@ -135,7 +135,7 @@ it('shows only habit completions by day and keeps the summary readable after ack
   } as unknown as ReturnType<typeof useStorage>;
   try {
     jest.mocked(useStorage).mockReturnValue(storage);
-    const screen = render(
+    const screen = await render(
       <JournalProgressSummary
         active
         journalFocused
@@ -153,14 +153,14 @@ it('shows only habit completions by day and keeps the summary readable after ack
     expect(screen.getByText('+4 mål')).toHaveStyle({ color: Colors.light.dashboardSync.journalGoalCount });
     expect(screen.getByText('Registrera dagens HRV.')).toBeTruthy();
     expect(screen.getByText('Granska din återhämtningsstatus varje dag')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Granska din återhämtningsstatus varje dag' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Granska din återhämtningsstatus varje dag' }));
     expect(onSelectGoal).toHaveBeenCalledWith('hrv_recovery_monitoring', 'hrv_recovery_review');
-    fireEvent.press(screen.getByRole('button', { name: /7 dec – Idag/, expanded: true }));
+    await fireEvent.press(screen.getByRole('button', { name: /7 dec – Idag/, expanded: true }));
     expect(screen.queryByText('Registrera dagens HRV.')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: /7 dec – Idag/, expanded: false }));
+    await fireEvent.press(screen.getByRole('button', { name: /7 dec – Idag/, expanded: false }));
     expect(screen.getByText('Registrera dagens HRV.')).toBeTruthy();
     expect(screen.queryByText('5 dec')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: /6 dec · Igår/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /6 dec · Igår/ }));
     expect(onSelectDate).toHaveBeenCalledWith('2026-12-06');
     expect(onCloseOlderDays).not.toHaveBeenCalled();
 
@@ -175,7 +175,7 @@ it('shows only habit completions by day and keeps the summary readable after ack
         ],
       },
     });
-    screen.rerender(
+    await screen.rerender(
       <JournalProgressSummary
         active
         journalFocused
@@ -189,16 +189,16 @@ it('shows only habit completions by day and keeps the summary readable after ack
     expect(screen.getByText('4 återstår att granska')).toBeTruthy();
     expect(screen.queryByText('Registrera dagens HRV.')).toBeNull();
     expect(screen.getByText('Inga uppnådda vanemål den här dagen.')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Visa fler dagar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Visa fler dagar' }));
     expect(screen.getByText('5 dec')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: /5 dec/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /5 dec/ }));
     expect(onSelectDate).toHaveBeenLastCalledWith('2026-12-05');
     expect(onCloseOlderDays).toHaveBeenCalledTimes(1);
-    fireEvent.press(screen.getByRole('button', { name: 'Visa färre dagar' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Visa färre dagar' }));
     expect(onCloseOlderDays).toHaveBeenCalledTimes(2);
     expect(screen.queryByText('5 dec')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: 'Visa fler dagar' }));
-    screen.rerender(
+    await fireEvent.press(screen.getByRole('button', { name: 'Visa fler dagar' }));
+    await screen.rerender(
       <JournalProgressSummary
         active
         journalFocused
@@ -212,7 +212,7 @@ it('shows only habit completions by day and keeps the summary readable after ack
     expect(onCloseOlderDays).toHaveBeenCalledTimes(2);
     expect(screen.queryByText('5 dec')).toBeNull();
     expect(screen.getByRole('button', { name: /7 dec – Idag/, expanded: true, selected: true })).toBeTruthy();
-    screen.rerender(
+    await screen.rerender(
       <JournalProgressSummary
         active
         journalFocused={false}
@@ -222,7 +222,7 @@ it('shows only habit completions by day and keeps the summary readable after ack
         onCloseOlderDays={onCloseOlderDays}
       />
     );
-    screen.rerender(
+    await screen.rerender(
       <JournalProgressSummary
         active
         journalFocused
@@ -235,7 +235,7 @@ it('shows only habit completions by day and keeps the summary readable after ack
     expect(screen.getByText('4 nya måluppfyllelser')).toBeTruthy();
     expect(screen.getByText('Automatiskt registrerade för fler dagar')).toBeTruthy();
     expect(screen.queryByText('6 dec · Igår')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
     expect(markProgressSeen).toHaveBeenCalledWith('habits');
     expect(screen.queryByText('4 nya måluppfyllelser')).toBeNull();
     expect(onCloseOlderDays).toHaveBeenCalledTimes(2);

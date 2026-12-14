@@ -40,7 +40,7 @@ export const InfoButtonWithText: React.FC<InfoButtonWithTextProps> = ({
       {show && (
         <View style={styles.infoTextWrap}>
           <ThemedText type="explainer" style={styles.infoText}>
-            {t(infoTextKey, infoTextValues)}
+            {t(infoTextKey, infoTextValues ?? {})}
           </ThemedText>
         </View>
       )}

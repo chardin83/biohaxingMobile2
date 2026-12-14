@@ -97,8 +97,8 @@ jest.mock('@/locales/areas', () => ({
     { id: 'nervousSystem', title: 'nervousSystem.title', description: 'nervousSystem.description', icon: 'emoticon-neutral' },
   ],
 }));
-const renderWithProviders = (children: React.ReactNode) => {
-  return render(<>{children}</>, { wrapper: AllProviders });
+const renderWithProviders = async (children: React.ReactNode) => {
+  return await render(<>{children}</>, { wrapper: AllProviders });
 };
 
 describe('Areas Integration Tests', () => {
@@ -107,14 +107,14 @@ describe('Areas Integration Tests', () => {
   });
 
   it('persists selected goals in storage context', async () => {
-    const { getByTestId, rerender } = renderWithProviders(<Areas />);
+    const { getByTestId, rerender } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByTestId('area-card-energy')).toBeTruthy();
     });
     await act(async () => {
-      fireEvent.press(getByTestId('area-card-energy'));
+      await fireEvent.press(getByTestId('area-card-energy'));
     });
-    rerender(
+    await rerender(
       <StorageProvider>
         <Areas />
       </StorageProvider>
@@ -125,12 +125,12 @@ describe('Areas Integration Tests', () => {
   });
 
   it('handles goal deselection through real component interactions', async () => {
-    const { getByTestId } = renderWithProviders(<Areas />);
+    const { getByTestId } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByTestId('area-card-energy')).toBeTruthy();
     });
     await act(async () => {
-      fireEvent.press(getByTestId('area-card-sleepQuality'));
+      await fireEvent.press(getByTestId('area-card-sleepQuality'));
     });
     await waitFor(() => {
       expect(getByTestId('area-card-sleepQuality')).toBeTruthy();
@@ -138,17 +138,17 @@ describe('Areas Integration Tests', () => {
   });
 
   it('updates storage when goals are modified', async () => {
-    const { getByTestId } = renderWithProviders(<Areas />);
+    const { getByTestId } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByTestId('area-card-strength')).toBeTruthy();
     });
     await act(async () => {
-      fireEvent.press(getByTestId('area-card-strength'));
+      await fireEvent.press(getByTestId('area-card-strength'));
     });
   });
 
   it('displays area options from real data sources', async () => {
-    const { getByTestId } = renderWithProviders(<Areas />);
+    const { getByTestId } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByTestId('area-card-energy')).toBeTruthy();
       expect(getByTestId('area-card-sleepQuality')).toBeTruthy();
@@ -157,19 +157,19 @@ describe('Areas Integration Tests', () => {
   });
 
   it('maintains goal state across component remounts', async () => {
-    const { getByTestId, unmount } = renderWithProviders(<Areas />);
+    const { getByTestId, unmount } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByTestId('area-card-energy')).toBeTruthy();
     });
-    unmount();
-    const { getByTestId: getByTestIdRemount } = renderWithProviders(<Areas />);
+    await unmount();
+    const { getByTestId: getByTestIdRemount } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByTestIdRemount('area-card-energy')).toBeTruthy();
     });
   });
 
   it('integrates correctly with the app theme and styling', async () => {
-    const { getByTestId } = renderWithProviders(<Areas />);
+    const { getByTestId } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       const goalElement = getByTestId('area-card-energy');
       expect(goalElement).toBeTruthy();

@@ -1,4 +1,4 @@
-type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+export type MetricTranslator = (...args: [key: string] | [key: string, options: Record<string, unknown>]) => string;
 
 function normalizeMetricUnitKey(unit: string): string {
   let unitKey = unit
@@ -20,7 +20,7 @@ function normalizeMetricUnitKey(unit: string): string {
 
 export function translateMetricUnit(
   unit: string,
-  t: TranslateFn,
+  t: MetricTranslator,
   keyPrefix = 'units'
 ): string {
   const unitKey = normalizeMetricUnitKey(unit);

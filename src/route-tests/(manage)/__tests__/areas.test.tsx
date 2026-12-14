@@ -64,34 +64,34 @@ jest.mock('@/locales/areas', () => ({
 }));
 
 describe('Areas Screen', () => {
-  const renderWithProviders = (ui: React.ReactNode) =>
-    render(ui, { wrapper: AllProviders });
+  const renderWithProviders = async (ui: React.ReactNode) =>
+    await render(ui, { wrapper: AllProviders });
 
   it('renders the screen title correctly', async () => {
-    const { getByText } = renderWithProviders(<Areas />);
+    const { getByText } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getByText('Select Areas')).toBeTruthy();
     });
   });
 
   it('renders all AppCards', async () => {
-    const { getAllByTestId } = renderWithProviders(<Areas />);
+    const { getAllByTestId } = await renderWithProviders(<Areas />);
     await waitFor(() => {
       expect(getAllByTestId(/app-card-/).length).toBe(2);
     });
   });
 
   it('toggles goal active state on press', async () => {
-    const { getByTestId, getAllByTestId } = renderWithProviders(<Areas />);
+    const { getByTestId, getAllByTestId } = await renderWithProviders(<Areas />);
     const card = getByTestId('app-card-cardio');
     await act(async () => {
-      fireEvent.press(card);
+      await fireEvent.press(card);
     });
     expect(getAllByTestId('card-active')[0].props.children).toMatch(/active|inactive/);
   });
 
   it('applies correct styling to the container', async () => {
-    const { getByText } = renderWithProviders(<Areas />);
+    const { getByText } = await renderWithProviders(<Areas />);
     const titleElement = getByText('Select Areas');
     // Slå ihop alla style-objekt i arrayen
     const mergedStyle = Array.isArray(titleElement.props.style)

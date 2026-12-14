@@ -270,7 +270,7 @@ export function MetricValuesBottomSheet({
           ) : (
             <BottomSheetView style={styles.contentContainer} accessibilityState={{ busy: true }}>
               <ThemedText type="title3">{resolvedMetricName}</ThemedText>
-              <ActivityIndicator size="large" color={colors.primary} style={styles.loadingIndicator} />
+              <ActivityIndicator accessible accessibilityRole="progressbar" size="large" color={colors.primary} style={styles.loadingIndicator} />
             </BottomSheetView>
           )}
         </BottomSheet>

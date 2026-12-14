@@ -161,93 +161,93 @@ beforeEach(() => {
 });
 
 it.each([true, false])('saves macro tracking %s and navigates to the corresponding step', async track => {
-  const screen = render(<OnboardingAreas />);
-  fireEvent.press(screen.getByText('onboarding.continue'));
+  const screen = await render(<OnboardingAreas />);
+  await fireEvent.press(screen.getByText('onboarding.continue'));
   expect(mockComplete).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText(track ? 'onboarding.yes' : 'onboarding.no'));
+  await fireEvent.press(screen.getByText(track ? 'onboarding.yes' : 'onboarding.no'));
   if (track) {
     await waitFor(() => expect(screen.getByText('NutritionPersonalDetails')).toBeTruthy());
     expect(mockPush).not.toHaveBeenCalled();
     expect(screen.getByText('3/9')).toBeTruthy();
-    fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
     expect(screen.getByText('4/9')).toBeTruthy();
-    fireEvent.press(screen.getByText('Back macro'));
+    await fireEvent.press(screen.getByText('Back macro'));
     expect(screen.getByText('NutritionPersonalDetails')).toBeTruthy();
-    fireEvent.press(screen.getByText('Next macro'));
-    fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
     expect(screen.getByText('5/9')).toBeTruthy();
-    fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
     expect(screen.getByText('6/9')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
     expect(mockPush).toHaveBeenCalledWith('/(onboarding)/onboardingsupplements');
     expect(mockComplete).not.toHaveBeenCalled();
   } else {
     await waitFor(() => expect(screen.getByText('NutritionPersonalDetails')).toBeTruthy());
     expect(screen.getByText('3/7')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
     expect(screen.getByText('NutritionActivitySettings')).toBeTruthy();
     expect(screen.getByText('4/7')).toBeTruthy();
-    fireEvent.press(screen.getByText('Next macro'));
+    await fireEvent.press(screen.getByText('Next macro'));
     expect(screen.queryByText('NutritionEnergySummary')).toBeNull();
     expect(mockPush).toHaveBeenCalledWith('/(onboarding)/onboardingsupplements');
   }
   expect(mockUpdate).toHaveBeenCalledWith({ trackMacros: track });
 });
 
-it('continues to AI plans without completing onboarding when supplements are declined', () => {
-  const screen = render(<OnboardingSupplements />);
-  fireEvent.press(screen.getByText('onboarding.no'));
+it('continues to AI plans without completing onboarding when supplements are declined', async () => {
+  const screen = await render(<OnboardingSupplements />);
+  await fireEvent.press(screen.getByText('onboarding.no'));
   expect(mockPlans).not.toHaveBeenCalled();
   expect(mockComplete).not.toHaveBeenCalled();
   expect(mockReplace).toHaveBeenCalledWith('/(onboarding)/onboardingplan');
 });
 
-it('saves supplements separately for each selected time', () => {
-  const screen = render(<OnboardingSupplements />);
-  fireEvent.press(screen.getByText('onboarding.yes'));
-  fireEvent.press(screen.getByText('onboarding.breakfast'));
-  fireEvent.press(screen.getByText('onboarding.evening'));
-  fireEvent.press(screen.getByText('onboarding.continue'));
-  fireEvent.press(screen.getByText('Magnesium'));
-  fireEvent.press(screen.getByText('onboarding.continue'));
+it('saves supplements separately for each selected time', async () => {
+  const screen = await render(<OnboardingSupplements />);
+  await fireEvent.press(screen.getByText('onboarding.yes'));
+  await fireEvent.press(screen.getByText('onboarding.breakfast'));
+  await fireEvent.press(screen.getByText('onboarding.evening'));
+  await fireEvent.press(screen.getByText('onboarding.continue'));
+  await fireEvent.press(screen.getByText('Magnesium'));
+  await fireEvent.press(screen.getByText('onboarding.continue'));
   expect(mockComplete).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Magnesium'));
-  fireEvent.press(screen.getByText('onboarding.continue'));
+  await fireEvent.press(screen.getByText('Magnesium'));
+  await fireEvent.press(screen.getByText('onboarding.continue'));
   const saved = mockPlans.mock.calls.map(([plan]) => plan);
   expect(saved.map((plan: any) => plan.prefferedTime)).toEqual(['08:00', '21:00']);
   expect(saved.every((plan: any) => plan.supplements[0].supplement.id === 'magnesium')).toBe(true);
   expect(mockComplete).not.toHaveBeenCalled();
 });
 
-it('filters the catalog while keeping selected supplements visible', () => {
-  const screen = render(<OnboardingSupplements />);
-  fireEvent.press(screen.getByText('onboarding.yes'));
-  fireEvent.press(screen.getByText('onboarding.breakfast'));
-  fireEvent.press(screen.getByText('onboarding.continue'));
+it('filters the catalog while keeping selected supplements visible', async () => {
+  const screen = await render(<OnboardingSupplements />);
+  await fireEvent.press(screen.getByText('onboarding.yes'));
+  await fireEvent.press(screen.getByText('onboarding.breakfast'));
+  await fireEvent.press(screen.getByText('onboarding.continue'));
   const search = screen.getByPlaceholderText('onboarding.searchSupplements');
-  fireEvent.changeText(search, 'no match');
+  await fireEvent.changeText(search, 'no match');
   expect(screen.queryByText('Magnesium')).toBeNull();
-  fireEvent.changeText(search, 'mag');
-  fireEvent.press(screen.getByText('Magnesium'));
-  fireEvent.changeText(search, 'no match');
+  await fireEvent.changeText(search, 'mag');
+  await fireEvent.press(screen.getByText('Magnesium'));
+  await fireEvent.changeText(search, 'no match');
   expect(screen.getByText('Magnesium')).toBeTruthy();
-  fireEvent.press(screen.getByText('Magnesium'));
+  await fireEvent.press(screen.getByText('Magnesium'));
   expect(screen.queryByText('Magnesium')).toBeNull();
 });
 
-it('requires an area and clears the validation when an area is selected', () => {
+it('requires an area and clears the validation when an area is selected', async () => {
   mockAreas = [];
-  const screen = render(<OnboardingAreas />);
-  fireEvent.press(screen.getByText('onboarding.continue'));
+  const screen = await render(<OnboardingAreas />);
+  await fireEvent.press(screen.getByText('onboarding.continue'));
   expect(screen.getByText('onboarding.selectAtLeastOneArea')).toBeTruthy();
   expect(screen.getByText('Invalid areas')).toBeTruthy();
   expect(screen.queryByText('onboarding.yes')).toBeNull();
   mockAreas = ['nutrition'];
-  screen.rerender(<OnboardingAreas />);
+  await screen.rerender(<OnboardingAreas />);
   expect(screen.queryByText('onboarding.selectAtLeastOneArea')).toBeNull();
   expect(screen.getByText('Areas')).toBeTruthy();
-  fireEvent.press(screen.getByText('onboarding.continue'));
+  await fireEvent.press(screen.getByText('onboarding.continue'));
   expect(screen.getByText('onboarding.yes')).toBeTruthy();
 });

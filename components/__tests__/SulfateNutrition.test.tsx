@@ -25,16 +25,16 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 const date = '2026-10-17';
 const entry: NutritionEntry = { id: 'meal', type: 'meal', recordedAt: `${date}T12:00:00Z`, name: 'Meal', calories: 100, protein: 5, fat: 0, carbohydrates: 0, fiber: 0, aminoAcidsByType: { methionine: 50, cysteine: 30 } };
 
-it('removes sulfate from minerals and preserves separate food amino acid amounts', () => {
+it('removes sulfate from minerals and preserves separate food amino acid amounts', async () => {
   expect(MINERAL_TYPE_KEYS).not.toContain('sulfate');
   mockTracking = addNutritionEntryToTracking({}, date, entry);
-  const { result } = renderHook(() => useNutritionLoggerData(date));
+  const { result } = await renderHook(() => useNutritionLoggerData(date));
   expect(result.current.dailyNutrition.aminoAcidsByType).toMatchObject({ methionine: 50, cysteine: 30 });
   expect(extractTypedTotals({ nutritionDetails: { aminoAcids: { methionine: 50, cysteine: 30 } } }, null).aminoAcidsByType).toMatchObject({ methionine: 50, cysteine: 30 });
 });
-it('does not create nutrition goals from a group identifier', () => {
+it('does not create nutrition goals from a group identifier', async () => {
   expect(tips.find(item => item.id === 'sulfate')).toBeUndefined();
-  const { result } = renderHook(() => useNutritionTipTargets([date]));
+  const { result } = await renderHook(() => useNutritionTipTargets([date]));
   expect(result.current[date]?.sulfate).toBeUndefined();
 });
 
@@ -56,7 +56,7 @@ it('reads sulfur-rich vegetable classification from the food catalog', () => {
   expect(getFoodProduct('broccoli', 'Broccoli').composition).not.toHaveProperty('sulfurRichVegetable');
 });
 
-it.each(['cauliflower', 'cabbage', 'garlic', 'onions', 'leeks', 'brusselsSprouts'] as const)('saves %s nutrition without barcode sulfur tracking', key => {
+it.each(['cauliflower', 'cabbage', 'garlic', 'onions', 'leeks', 'brusselsSprouts'] as const)('saves %s nutrition without barcode sulfur tracking', async key => {
   mockPlanTips = [{ tipId: 'sulfate' }];
   mockSetWeekly.mockClear();
   mockAddNutrition.mockClear();
@@ -65,8 +65,8 @@ it.each(['cauliflower', 'cabbage', 'garlic', 'onions', 'leeks', 'brusselsSprouts
   expect(product.composition?.aminoAcidsByType?.methionine).toBeGreaterThan(0);
   expect(product.composition?.aminoAcidsByType?.cysteine).toBeGreaterThan(0);
   expect(product.servings?.length).toBeGreaterThan(0);
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate: date, onFoodSaved: jest.fn() }));
-  act(() => result.current(product, 100, 'food'));
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate: date, onFoodSaved: jest.fn() }));
+  await act(() => result.current(product, 100, 'food'));
   expect(mockAddNutrition).toHaveBeenCalledWith(date, expect.objectContaining({ aminoAcidsByType: product.composition?.aminoAcidsByType }));
   expect(mockSetWeekly).not.toHaveBeenCalled();
 });
@@ -97,10 +97,10 @@ it.each(['cauliflower', 'cabbage', 'garlic', 'onions', 'leeks', 'brusselsSprouts
   expect(half.fiberSubtypeTotals?.inulin_type_fructans).toBeCloseTo(composition.fiberSubtypeTotals!.inulin_type_fructans! / 2);
 });
 
-it('sums and tracks the documented fermentable fraction without counting fructans twice', () => {
+it('sums and tracks the documented fermentable fraction without counting fructans twice', async () => {
   const onion = getFoodProduct('onions', 'Onion').composition!;
   mockTracking = addNutritionEntryToTracking({}, date, { ...entry, ...onion, id: 'onion' });
-  const { result } = renderHook(() => useNutritionLoggerData(date));
+  const { result } = await renderHook(() => useNutritionLoggerData(date));
   expect(result.current.dailyNutrition.fiberByType?.fiber_fermentable).toBeCloseTo(1.97);
   expect(result.current.dailyNutrition.fiberSubtypeTotals?.inulin_type_fructans).toBeCloseTo(1.97);
   const target = { source: 'nutrition' as const, trackingKey: 'fiber_fermentable', amount: 1, unit: 'g' as const, period: 'daily' as const };

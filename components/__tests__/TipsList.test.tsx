@@ -51,41 +51,41 @@ beforeEach(() => {
   mockStorage.viewedTips = [];
 });
 
-it('shows unlocked tips and the next level, then counts higher levels without revealing their tips', () => {
-  const { getByText, queryByText, rerender } = render(<TipsList areaId="energy" />);
-  fireEvent.press(getByText('tipsList.levelTitle:1'));
+it('shows unlocked tips and the next level, then counts higher levels without revealing their tips', async () => {
+  const { getByText, queryByText, rerender } = await render(<TipsList areaId="energy" />);
+  await fireEvent.press(getByText('tipsList.levelTitle:1'));
   expect(getByText('lower')).toBeTruthy();
   expect(getByText('current')).toBeTruthy();
-  fireEvent.press(getByText('tipsList.levelTitle:4 · tipsList.exploreNextLevel'));
+  await fireEvent.press(getByText('tipsList.levelTitle:4 · tipsList.exploreNextLevel'));
   expect(getByText('🔒 next')).toBeTruthy();
   expect(queryByText('🔒 future-a')).toBeNull();
   expect(getByText('tipsList.levelTitle:5')).toBeTruthy();
-  fireEvent.press(getByText('tipsList.levelTitle:5'));
+  await fireEvent.press(getByText('tipsList.levelTitle:5'));
   expect(getByText('🔒 tipsList.lockedTips:2')).toBeTruthy();
   expect(getByText('tipsList.levelTitle:6')).toBeTruthy();
   mockStorage.myLevel = 4;
-  rerender(<TipsList areaId="energy" />);
+  await rerender(<TipsList areaId="energy" />);
   expect(getByText('next')).toBeTruthy();
-  fireEvent.press(getByText('tipsList.levelTitle:5 · tipsList.exploreNextLevel'));
+  await fireEvent.press(getByText('tipsList.levelTitle:5 · tipsList.exploreNextLevel'));
   expect(getByText('🔒 future-a')).toBeTruthy();
   expect(queryByText('tipsList.levelTitle:5 · tipsList.exploreNextLevel')).toBeTruthy();
 });
 
-it('opens the selected tip after verdict filtering and keeps higher levels hidden when showing all', () => {
+it('opens the selected tip after verdict filtering and keeps higher levels hidden when showing all', async () => {
   mockStorage.viewedTips = [{ tipId: 'lower', verdict: VerdictValue.NotInterested, askedQuestions: [], xpEarned: 0 }];
-  const { getByText, queryByText } = render(<TipsList areaId="energy" />);
+  const { getByText, queryByText } = await render(<TipsList areaId="energy" />);
   expect(queryByText('lower')).toBeNull();
-  fireEvent.press(getByText('current'));
+  await fireEvent.press(getByText('current'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/dashboard/area/[areaId]/details', params: { areaId: 'energy', tipId: 'current' } });
-  fireEvent.press(getByText('tipsList.showAll:1'));
-  fireEvent.press(getByText('tipsList.levelTitle:1'));
+  await fireEvent.press(getByText('tipsList.showAll:1'));
+  await fireEvent.press(getByText('tipsList.levelTitle:1'));
   expect(getByText('lower')).toBeTruthy();
   expect(queryByText('🔒 future-a')).toBeNull();
   expect(getByText('tipsList.levelTitle:5')).toBeTruthy();
 });
 
-it('starts with only the current level expanded and lets each level toggle', () => {
-  const { getByRole, getByText, queryByText } = render(<TipsList areaId="energy" />);
+it('starts with only the current level expanded and lets each level toggle', async () => {
+  const { getByRole, getByText, queryByText } = await render(<TipsList areaId="energy" />);
   expect(getByRole('button', { name: 'tipsList.levelTitle:3 · tipsList.yourLevel' }).props.accessibilityState.expanded).toBe(true);
   for (const title of ['tipsList.levelTitle:1', 'tipsList.levelTitle:4 · tipsList.exploreNextLevel', 'tipsList.levelTitle:5', 'tipsList.levelTitle:6']) {
     expect(getByRole('button', { name: title }).props.accessibilityState.expanded).toBe(false);
@@ -93,10 +93,10 @@ it('starts with only the current level expanded and lets each level toggle', () 
   expect(getByText('current')).toBeTruthy();
   expect(queryByText('lower')).toBeNull();
   expect(queryByText('🔒 next')).toBeNull();
-  fireEvent.press(getByText('tipsList.levelTitle:1'));
+  await fireEvent.press(getByText('tipsList.levelTitle:1'));
   expect(getByText('lower')).toBeTruthy();
-  fireEvent.press(getByText('tipsList.levelTitle:1'));
+  await fireEvent.press(getByText('tipsList.levelTitle:1'));
   expect(queryByText('lower')).toBeNull();
-  fireEvent.press(getByText('tipsList.levelTitle:3 · tipsList.yourLevel'));
+  await fireEvent.press(getByText('tipsList.levelTitle:3 · tipsList.yourLevel'));
   expect(queryByText('current')).toBeNull();
 });

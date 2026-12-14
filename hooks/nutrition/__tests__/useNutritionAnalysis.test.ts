@@ -50,9 +50,9 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
         { name: 'Potatis', amount: 150, unit: 'g' as const },
       ],
     });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
   const label = { ...file, uri: 'file:///label.jpg' };
-  act(() => result.current.handleAnalyzePackaging(file, '', label));
+  await act(() => result.current.handleAnalyzePackaging(file, '', label));
   await waitFor(() =>
     expect(result.current.foodReviewFoods).toEqual([
       { name: 'Lax', amount: 125, unit: 'g' as const },
@@ -65,13 +65,13 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
   );
   expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
   expect(extractAndValidateNutritionAnalysis).not.toHaveBeenCalled();
-  act(() =>
+  await act(() =>
     result.current.setFoodReviewFoods([
       { name: 'Tofu', amount: 100, unit: 'g' as const },
       { name: 'Potatis', amount: 150, unit: 'g' as const },
     ])
   );
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.confirmFoods());
   await waitFor(() => expect(NutritionAnalyze).toHaveBeenCalledTimes(2));
   expect(jest.mocked(NutritionAnalyze).mock.lastCall?.[0]).not.toHaveProperty('uri');
   expect(jest.mocked(NutritionAnalyze).mock.lastCall?.[0]).not.toHaveProperty('ingredientListUri');
@@ -91,11 +91,11 @@ test('waits for confirmation and sends corrected foods only in the nutrition req
 
 test('canceling identification never starts nutrition analysis', async () => {
   jest.mocked(NutritionAnalyze).mockResolvedValueOnce({ type: 'identification', mealName: 'Nötköttsgryta med potatismos', detectedFoods: [] });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).toEqual([]));
-  act(() => result.current.confirmFoods());
-  act(() => result.current.setFoodReviewFoods(null));
+  await act(() => result.current.confirmFoods());
+  await act(() => result.current.setFoodReviewFoods(null));
   expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
   expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
 });
@@ -123,22 +123,22 @@ test('keeps edited weights and added ingredients in the final review and when re
         { name: 'Rödvin', amount: 175, unit: 'ml' as const },
       ],
     });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).not.toBeNull());
   const corrected = [
     { name: 'Nötfärs', amount: 200, unit: 'g' as const, preparation: 'i gryta' },
     { name: 'Olivolja', amount: 12.5, unit: 'g' as const, preparation: 'tillsatt efter tillagning' },
     { name: 'Rödvin', amount: 175, unit: 'ml' as const },
   ];
-  act(() => result.current.setFoodReviewFoods(corrected));
-  act(() => result.current.setFoodReviewMealName('Min nötköttsgryta med potatismos'));
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.setFoodReviewFoods(corrected));
+  await act(() => result.current.setFoodReviewMealName('Min nötköttsgryta med potatismos'));
+  await act(() => result.current.confirmFoods());
   await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
   expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ confirmedFoods: corrected, mealName: 'Min nötköttsgryta med potatismos' }));
   expect(result.current.pendingAnalysisReview?.analyzedFoods).toEqual(corrected);
   expect(result.current.pendingAnalysisReview?.analysis?.analysisTier).toBe('trial');
-  act(() => result.current.handleReAnalyze());
+  await act(() => result.current.handleReAnalyze());
   expect(result.current.foodReviewFoods).toEqual(corrected);
   expect(result.current.foodReviewMealName).toBe('Min nötköttsgryta med potatismos');
   expect(NutritionAnalyze).toHaveBeenCalledTimes(2);
@@ -156,10 +156,10 @@ test.each([undefined, [{ name: 'Lax', amount: 999, unit: 'g' as const }], [{ nam
         detectedFoods: [{ name: 'Lax', amount: 125, unit: 'g' as const }],
       })
       .mockResolvedValueOnce({ type: 'nutrition', analyzedFoods });
-    const { result } = renderHook(() => useNutritionAnalysis(params));
-    act(() => result.current.handleAnalyzePackaging(file, '', null));
+    const { result } = await renderHook(() => useNutritionAnalysis(params));
+    await act(() => result.current.handleAnalyzePackaging(file, '', null));
     await waitFor(() => expect(result.current.foodReviewFoods).not.toBeNull());
-    act(() => result.current.confirmFoods());
+    await act(() => result.current.confirmFoods());
     await waitFor(() => expect(result.current.analysisResult).toBe('journal:nutritionLogger.analysisIngredientsMismatch'));
     expect(result.current.pendingAnalysisReview?.analysis).toBeNull();
     expect(extractAndValidateNutritionAnalysis).not.toHaveBeenCalled();
@@ -177,10 +177,10 @@ test('rejects a response that dropped the confirmed preparation', async () => {
       detectedFoods: [{ name: 'Morot', amount: 60, unit: 'g' as const, preparation: 'i gryta' }],
     })
     .mockResolvedValueOnce({ type: 'nutrition', analyzedFoods: [{ name: 'Morot', amount: 60, unit: 'g' as const }] });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).not.toBeNull());
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.confirmFoods());
   await waitFor(() => expect(result.current.analysisResult).toBe('journal:nutritionLogger.analysisIngredientsMismatch'));
   expect(extractAndValidateNutritionAnalysis).not.toHaveBeenCalled();
   errorLog.mockRestore();
@@ -192,10 +192,10 @@ test('does not request a trial analysis when all three attempts have been used',
   jest
     .mocked(NutritionAnalyze)
     .mockResolvedValueOnce({ type: 'identification', mealName: 'Lunch', detectedFoods: [{ name: 'Morot', amount: 100, unit: 'g' }] });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).not.toBeNull());
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.confirmFoods());
   await waitFor(() => expect(result.current.analysisResult).toBe('journal:nutritionLogger.mealLogger.noAnalysesRemaining'));
   expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
   expect(alert).toHaveBeenCalled();
@@ -236,9 +236,9 @@ test('enriches a barcode serving directly, preserving label values and the chose
     aiResponseDescription: null,
     evidenceMessage: '',
   });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
   const time = new Date('2026-10-20T12:00:00Z');
-  act(() => result.current.handleAnalyzeBarcodeProduct(product, 250, 'drink', time));
+  await act(() => result.current.handleAnalyzeBarcodeProduct(product, 250, 'drink', time));
   await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
   expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
   expect(NutritionAnalyze).toHaveBeenCalledWith(
@@ -265,8 +265,8 @@ test('reviews a single catalog drink without requesting a second analysis', asyn
     detectedDrinks: [{ type: 'coffee', name: 'Kaffe', confidence: 'high' }],
   });
 
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
 
   await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
   expect(result.current.foodReviewFoods).toBeNull();
@@ -296,12 +296,12 @@ test('reviews a catalog drink alongside food and adds its nutrition after analyz
     evidenceMessage: '',
   });
 
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).toEqual([food]));
   expect(result.current.foodReviewDrinks).toEqual([{ ...drink, catalogMatched: true, confirmed: true }]);
 
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.confirmFoods());
   await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
   expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'analyze', confirmedFoods: [food] }));
   expect(result.current.pendingAnalysisReview?.detectedDrinks).toEqual([{ ...drink, catalogMatched: true, confirmed: true }]);
@@ -315,11 +315,11 @@ test('uses the catalog for matched broccoli and skips the second AI request', as
     mealName: 'Broccoli',
     detectedFoods: [broccoli],
   });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).toEqual([broccoli]));
 
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.confirmFoods());
   expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ calories: 35, protein: 2.4 });
   expect(NutritionAnalyze).toHaveBeenCalledTimes(1);
   expect(reserveFreePhotoAnalysis).not.toHaveBeenCalled();
@@ -339,11 +339,11 @@ test('sends only unmatched ingredients and adds matched broccoli once', async ()
     aiResponseDescription: '',
     evidenceMessage: '',
   });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() => expect(result.current.foodReviewFoods).toEqual([broccoli, sauce]));
 
-  act(() => result.current.confirmFoods());
+  await act(() => result.current.confirmFoods());
   await waitFor(() => expect(result.current.pendingAnalysisReview?.analysis?.calories).toBe(135));
   expect(result.current.pendingAnalysisReview?.analysis?.vitaminLikeByType?.coq10).toBeCloseTo(0.25 + 100 / 150);
   expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'analyze', confirmedFoods: [sauce] }));
@@ -357,8 +357,8 @@ test('matches an exact catalog name and preparation even at medium identificatio
     mealName: 'Paprika',
     detectedFoods: [food],
   });
-  const { result } = renderHook(() => useNutritionAnalysis(params));
-  act(() => result.current.handleAnalyzePackaging(file, '', null));
+  const { result } = await renderHook(() => useNutritionAnalysis(params));
+  await act(() => result.current.handleAnalyzePackaging(file, '', null));
   await waitFor(() =>
     expect(result.current.foodReviewFoods).toEqual([
       { ...food, catalogFoodKey: 'redBellPepper', preparation: 'journal:nutritionLogger.foodIdentification.cookingMethods.raw' },
@@ -380,13 +380,13 @@ test('rechecks only missing copy targets using saved ingredients without a photo
     evidenceMessage: '',
   });
 
-  const { result } = renderHook(() =>
+  const { result } = await renderHook(() =>
     useNutritionAnalysis({
       ...params,
       trackingTargets: [target, otherTarget],
     })
   );
-  act(() => result.current.handleAnalyzeCopiedMeal(foods, analysis, { other: 1 }, new Set([target.key])));
+  await act(() => result.current.handleAnalyzeCopiedMeal(foods, analysis, { other: 1 }, new Set([target.key])));
   await waitFor(() => expect(result.current.isAnalysisReviewModalVisible).toBe(true));
   expect(NutritionAnalyze).toHaveBeenCalledWith(
     expect.objectContaining({

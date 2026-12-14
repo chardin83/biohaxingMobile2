@@ -97,7 +97,7 @@ jest.mock('@/components/Collapsible', () => ({
     return <Collapsible {...props} />;
   },
 }));
-jest.mock('@/components/ui/Card', () => ({ Card: ({ children }: any) => children }));
+jest.mock('@/components/ui/Card', () => ({ Card: ({ children, style }: any) => { const { View } = require("react-native"); return <View testID="plan-card" style={style}>{children}</View>; } }));
 jest.mock('@/components/ui/inputs/Checkbox', () => ({
   Checkbox: ({ label, accessibilityLabel, onPress, checked }: any) => {
     const { Text, Pressable } = require('react-native');
@@ -154,15 +154,15 @@ beforeEach(() => {
   mockShareArchivedPlans = false;
 });
 
-function renderPlanWithGoal() {
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByRole('checkbox', { name: 'Sova bättre' }));
+async function renderPlanWithGoal() {
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Sova bättre' }));
   return screen;
 }
 
-it('shows a goal error and stops generation when no goal was entered', () => {
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByTestId('generate-plan-button'));
+it('shows a goal error and stops generation when no goal was entered', async () => {
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByTestId('generate-plan-button'));
   expect(screen.getByRole('alert', { name: 'createPlan.goals.required' })).toBeTruthy();
   expect(mockGenerate).not.toHaveBeenCalled();
   expect(screen.queryByText('Confirm AI sharing')).toBeNull();
@@ -170,114 +170,114 @@ it('shows a goal error and stops generation when no goal was entered', () => {
 
 it('accepts an entered custom goal without selecting a tile', async () => {
   mockGenerate.mockResolvedValue({ plans: mockPlans });
-  const screen = render(<OnboardingPlan />);
-  fireEvent.changeText(screen.getByPlaceholderText('common:createPlan.goals.customPlaceholder'), '  Orka vandra  ');
-  fireEvent.press(screen.getByTestId('generate-plan-button'));
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.changeText(screen.getByPlaceholderText('common:createPlan.goals.customPlaceholder'), '  Orka vandra  ');
+  await fireEvent.press(screen.getByTestId('generate-plan-button'));
   await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith({ ...mockPlans, requestedGoals: ['Orka vandra'] }));
   expect(mockGenerate.mock.calls[0][1]).toEqual(['Orka vandra']);
 });
 
-it('lets users select and deselect multiple goal tiles independently', () => {
-  const screen = render(<OnboardingPlan />);
+it('lets users select and deselect multiple goal tiles independently', async () => {
+  const screen = await render(<OnboardingPlan />);
   const sleep = () => screen.getByRole('checkbox', { name: 'Sova bättre' });
   const energy = () => screen.getByRole('checkbox', { name: 'Få mer energi' });
 
-  fireEvent.press(sleep());
-  fireEvent.press(energy());
+  await fireEvent.press(sleep());
+  await fireEvent.press(energy());
   expect(sleep().props.accessibilityState.checked).toBe(true);
   expect(energy().props.accessibilityState.checked).toBe(true);
 
-  fireEvent.press(sleep());
+  await fireEvent.press(sleep());
   expect(sleep().props.accessibilityState.checked).toBe(false);
   expect(energy().props.accessibilityState.checked).toBe(true);
 });
-it('finishes onboarding when the AI step is skipped', () => {
-  const screen = render(<OnboardingPlan />);
+it('finishes onboarding when the AI step is skipped', async () => {
+  const screen = await render(<OnboardingPlan />);
   expect(screen.getByText('7/7')).toBeTruthy();
   expect(mockComplete).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('onboarding.skipAIPlan'));
+  await fireEvent.press(screen.getByText('onboarding.skipAIPlan'));
   expect(mockComplete).toHaveBeenCalledWith(true);
   expect(mockReplace).toHaveBeenCalledWith('/dashboard');
 });
-it('returns to supplements without completing onboarding', () => {
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByText('Back'));
+it('returns to supplements without completing onboarding', async () => {
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByText('Back'));
   expect(mockComplete).not.toHaveBeenCalled();
   expect(mockReplace).toHaveBeenCalledWith('/(onboarding)/onboardingsupplements');
 });
 it('only completes onboarding after accepting the generated plan', async () => {
   const generated = { ...mockPlans, training: [{ tipId: 'daily_walk' }] };
   mockGenerate.mockResolvedValue({ plans: generated });
-  const screen = renderPlanWithGoal();
-  fireEvent.press(screen.getByRole('checkbox', { name: 'Få mer energi' }));
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await renderPlanWithGoal();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Få mer energi' }));
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   const draft = { ...generated, requestedGoals: ['Sova bättre', 'Få mer energi'] };
   await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith(draft));
   expect(mockGenerate.mock.calls[0][5].userProfile).toMatchObject({ birthDate: '1990-01-01', biologicalSex: 'female' });
   expect(mockComplete).not.toHaveBeenCalled();
   mockTempPlans = draft;
-  screen.rerender(<OnboardingPlan />);
+  await screen.rerender(<OnboardingPlan />);
   const goalsHeader = screen.getByRole('button', { name: 'createPlan.goals.title, Sova bättre, Få mer energi', expanded: false });
   expect(screen.queryByTestId('generate-plan-button')).toBeNull();
   expect(screen.getByText('createPlan.resultTitle')).toBeTruthy();
-  fireEvent.press(goalsHeader);
+  await fireEvent.press(goalsHeader);
   expect(screen.getByTestId('generate-plan-button').props.accessibilityState.disabled).toBe(true);
-  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+  await fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockSetPlans).toHaveBeenCalled();
   expect(mockAddPlanTip).toHaveBeenCalledWith(expect.objectContaining({ tipId: 'daily_walk', planCategory: 'training' }));
   expect(mockComplete).toHaveBeenCalledWith(true);
 });
 it('shows an error and allows retry when generation fails', async () => {
   mockGenerate.mockRejectedValue(new Error('offline'));
-  const screen = renderPlanWithGoal();
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await renderPlanWithGoal();
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(screen.getByText('onboarding.aiPlanError')).toBeTruthy());
   expect(mockComplete).not.toHaveBeenCalled();
   mockGenerate.mockResolvedValueOnce({ plans: mockPlans });
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(mockSetTempPlans).toHaveBeenCalledWith({ ...mockPlans, requestedGoals: ['Sova bättre'] }));
 });
 
-it('shows the translated tip title in a generated plan', () => {
+it('shows the translated tip title in a generated plan', async () => {
   mockTempPlans = { ...mockPlans, training: [{ tipId: 'daily_walk' }] };
-  const screen = render(<OnboardingPlan />);
+  const screen = await render(<OnboardingPlan />);
   expect(screen.getByText('tips:daily_walk.title')).toBeTruthy();
   expect(screen.queryByText('daily_walk')).toBeNull();
 });
 
-it('opens and closes tip details without accepting the plan', () => {
+it('opens and closes tip details without accepting the plan', async () => {
   mockTempPlans = { ...mockPlans, training: [{ tipId: 'daily_walk' }] };
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByLabelText('createPlan.tipDetails'));
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByLabelText('createPlan.tipDetails'));
   expect(screen.getByText('Details: daily_walk')).toBeTruthy();
   expect(mockSetPlans).not.toHaveBeenCalled();
   expect(mockComplete).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Close details'));
+  await fireEvent.press(screen.getByText('Close details'));
   expect(screen.queryByText('Details: daily_walk')).toBeNull();
 });
 
-it('does not send a plan request without separate permission for personal details', () => {
+it('does not send a plan request without separate permission for personal details', async () => {
   mockSharePersonalDetails = false;
-  const screen = renderPlanWithGoal();
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await renderPlanWithGoal();
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockGenerate).not.toHaveBeenCalled();
   expect(screen.getByText('aiSharing.requiredForPlan')).toBeTruthy();
-  fireEvent.press(screen.getByText('onboarding.skipAIPlan'));
+  await fireEvent.press(screen.getByText('onboarding.skipAIPlan'));
   expect(mockComplete).toHaveBeenCalledWith(true);
 });
 
 it.each([true, false])('only provides archives when the optional permission is %s', async share => {
   mockShareArchivedPlans = share;
   mockGenerate.mockResolvedValue({ plans: mockPlans });
-  const screen = renderPlanWithGoal();
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await renderPlanWithGoal();
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   await waitFor(() => expect(mockGenerate).toHaveBeenCalled());
   expect(mockGenerate.mock.calls[0][5].archivedPlans).toEqual(share ? mockArchives : undefined);
 });
-it('does not generate without interests consent', () => {
+it('does not generate without interests consent', async () => {
   mockShareInterests = false;
-  const screen = renderPlanWithGoal();
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await renderPlanWithGoal();
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockGenerate).not.toHaveBeenCalled();
 });
 
@@ -290,17 +290,17 @@ it('shows loading and disables the page button immediately after modal confirmat
       })
   );
   mockShareInterests = false;
-  const screen = renderPlanWithGoal();
-  fireEvent.press(screen.getByTestId('generate-plan-button'));
+  const screen = await renderPlanWithGoal();
+  await fireEvent.press(screen.getByTestId('generate-plan-button'));
   expect(screen.getByText('Confirm AI sharing')).toBeTruthy();
   mockShareInterests = true;
-  screen.rerender(<OnboardingPlan />);
-  fireEvent.press(screen.getByText('Confirm AI sharing'));
+  await screen.rerender(<OnboardingPlan />);
+  await fireEvent.press(screen.getByText('Confirm AI sharing'));
   expect(screen.queryByText('Confirm AI sharing')).toBeNull();
   expect(screen.getByTestId('generate-plan-button').props.accessibilityState.disabled).toBe(true);
   expect(screen.getByTestId('generate-plan-button').props.accessibilityState.busy).toBe(true);
   expect(screen.getAllByText('createPlan.creatingAIPlan').length).toBeGreaterThan(0);
-  fireEvent.press(screen.getByTestId('generate-plan-button'));
+  await fireEvent.press(screen.getByTestId('generate-plan-button'));
   expect(mockGenerate).toHaveBeenCalledTimes(1);
   await act(async () => resolve({ plans: mockPlans }));
   expect(screen.getByTestId('generate-plan-button').props.accessibilityState.disabled).toBe(false);
@@ -314,21 +314,20 @@ it('blocks duplicate requests even before React has rendered the loading state',
         resolve = done;
       })
   );
-  const screen = renderPlanWithGoal();
-  const press = screen.UNSAFE_getByType(require('@/components/ui/GoldenGlowButton').GoldenGlowButton).props.onPress;
-  act(() => {
-    press();
-    press();
+  const screen = await renderPlanWithGoal();
+  const press = () => fireEvent.press(screen.getByTestId('generate-plan-button'));
+  await act(() => {
+    return Promise.all([press(), press()]);
   });
   expect(mockGenerate).toHaveBeenCalledTimes(1);
   await act(async () => resolve({ plans: mockPlans }));
 });
 
-it.each([true, false])('selects the dashboard welcome based on whether an AI tip was accepted: %s', approved => {
+it.each([true, false])('selects the dashboard welcome based on whether an AI tip was accepted: %s', async approved => {
   mockTempPlans = { ...mockPlans, training: [{ tipId: 'daily_walk' }] };
-  const screen = render(<OnboardingPlan />);
-  if (!approved) fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
-  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+  const screen = await render(<OnboardingPlan />);
+  if (!approved) await fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
+  await fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   if (approved) {
     expect(mockSetOnboardingStep).toHaveBeenCalledWith(5);
     expect(mockReplace).toHaveBeenCalledWith('/dashboard');
@@ -336,45 +335,45 @@ it.each([true, false])('selects the dashboard welcome based on whether an AI tip
     expect(mockSetPlans).not.toHaveBeenCalled();
     expect(mockSetOnboardingStep).not.toHaveBeenCalled();
     expect(mockComplete).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByText('onboarding.skipAIPlan'));
+    await fireEvent.press(screen.getByText('onboarding.skipAIPlan'));
     expect(mockSetOnboardingStep).toHaveBeenCalledWith(6);
     expect(mockReplace).toHaveBeenCalledWith('/dashboard');
   }
 });
 
-it('cannot accept an empty generated plan', () => {
+it('cannot accept an empty generated plan', async () => {
   mockTempPlans = mockPlans;
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockSetPlans).not.toHaveBeenCalled();
   expect(mockComplete).not.toHaveBeenCalled();
 });
 
-it('marks tip cards red after accepting without selections and clears errors when a tip is selected', () => {
+it('marks tip cards red after accepting without selections and clears errors when a tip is selected', async () => {
   mockTempPlans = { ...mockPlans, training: [{ tipId: 'daily_walk' }] };
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
   expect(screen.queryByText('createPlan.selectAtLeastOne')).toBeNull();
-  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+  await fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(screen.getByText('createPlan.selectAtLeastOne')).toBeTruthy();
-  const cards = () => screen.UNSAFE_getAllByType(require('@/components/ui/Card').Card);
+  const cards = () => screen.getAllByTestId('plan-card');
   expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === Colors.light.error)).toHaveLength(1);
   expect(mockComplete).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
+  await fireEvent.press(screen.getByLabelText('createPlan.selectTip'));
   expect(screen.queryByText('createPlan.selectAtLeastOne')).toBeNull();
   expect(cards().filter(card => StyleSheet.flatten(card.props.style)?.borderColor === Colors.light.error)).toHaveLength(0);
-  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+  await fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
   expect(mockComplete).toHaveBeenCalledWith(true);
 });
 
-it('skips a supplement already present in another plan when accepting a draft', () => {
+it('skips a supplement already present in another plan when accepting a draft', async () => {
   const supplement = { id: 'magnesium', name: 'Magnesium', quantity: '1', unit: 'capsule' };
   const evening = { name: 'Kväll', prefferedTime: '22:00', notify: false, supplements: [{ supplement }] };
   const morning = { ...evening, name: 'Morgon', prefferedTime: '08:00' };
   mockTempPlans = { ...mockPlans, supplements: [morning] };
 
-  const screen = render(<OnboardingPlan />);
-  fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
+  const screen = await render(<OnboardingPlan />);
+  await fireEvent.press(screen.getByText('createPlan.acceptAIPlan'));
 
   const updatePlans = mockSetPlans.mock.calls[0][0];
   expect(updatePlans({ ...mockPlans, supplements: [evening] }).supplements).toEqual([evening]);

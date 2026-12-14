@@ -7,7 +7,7 @@ import { useFreePhotoAnalysesRemaining } from '../useFreePhotoAnalysesRemaining'
 
 it('updates access after the last trial is used and after a failed analysis refunds it', async () => {
   await AsyncStorage.setItem('premiumTrialPhotoAnalysesUsed', '2');
-  const { result } = renderHook(() => useFreePhotoAnalysesRemaining());
+  const { result } = await renderHook(() => useFreePhotoAnalysesRemaining());
   await waitFor(() => expect(result.current).toBe(1));
 
   await act(async () => {

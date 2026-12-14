@@ -13,52 +13,52 @@ jest.mock('expo-haptics', () => ({ impactAsync: jest.fn().mockResolvedValue(unde
 
 beforeEach(() => jest.clearAllMocks());
 
-it('saves the selected drink time to both the drink and its nutrition entry on the journal day', () => {
+it('saves the selected drink time to both the drink and its nutrition entry on the journal day', async () => {
   const selectedDate = '2026-10-15';
   const time = new Date(2026, 9, 16, 20, 51);
   const product = getDrinkProduct('coffee', 'Coffee');
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
-  act(() => result.current(product, 200, 'drink', time));
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  await act(() => result.current(product, 200, 'drink', time));
   const recordedAt = toRecordedAt(selectedDate, time);
   expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type: 'drink', recordedAt }));
   expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type: 'coffee', nutritionEntryId: 'nutrition-coffee', recordedAt }));
 });
 
-it('defaults to the current time when no time was provided', () => {
+it('defaults to the current time when no time was provided', async () => {
   jest.useFakeTimers();
   try {
     jest.setSystemTime(new Date(2026, 9, 16, 12, 34));
-    const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
-    act(() => result.current(getDrinkProduct('coffee', 'Coffee'), 200, 'drink'));
+    const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
+    await act(() => result.current(getDrinkProduct('coffee', 'Coffee'), 200, 'drink'));
     expect(mockAddDrink).toHaveBeenCalledWith('2026-10-16', expect.objectContaining({ recordedAt: new Date().toISOString() }));
   } finally {
     jest.useRealTimers();
   }
 });
 
-it.each(['tea', 'energy_drink', 'sugar_free_energy_drink'] as const)('preserves caffeine information when logging %s', type => {
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
-  act(() => result.current(getDrinkProduct(type, type), 200, 'drink'));
+it.each(['tea', 'energy_drink', 'sugar_free_energy_drink'] as const)('preserves caffeine information when logging %s', async type => {
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
+  await act(() => result.current(getDrinkProduct(type, type), 200, 'drink'));
   expect(mockAddDrink).toHaveBeenCalledWith('2026-10-16', expect.objectContaining({ type, caffeinated: true }));
 });
 
-it('logs sugar-free energy drink macros and caffeine together', () => {
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
-  act(() => result.current(getDrinkProduct('sugar_free_energy_drink', 'Sugar-free energy drink'), 250, 'drink'));
+it('logs sugar-free energy drink macros and caffeine together', async () => {
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
+  await act(() => result.current(getDrinkProduct('sugar_free_energy_drink', 'Sugar-free energy drink'), 250, 'drink'));
   expect(mockAddNutrition).toHaveBeenCalledWith('2026-10-16', expect.objectContaining({ carbohydrates: 0, caffeineMg: 80, glycemicIndex: undefined }));
   expect(mockAddDrink).toHaveBeenCalledWith('2026-10-16', expect.objectContaining({ type: 'sugar_free_energy_drink', caffeinated: true, amountMl: 250 }));
 });
 
-it('keeps a catalog drink GI reference unchanged while scaling its carbs', () => {
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
-  act(() => result.current(getDrinkProduct('juice', 'Juice'), 200, 'drink'));
+it('keeps a catalog drink GI reference unchanged while scaling its carbs', async () => {
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate: '2026-10-16', onFoodSaved: jest.fn() }));
+  await act(() => result.current(getDrinkProduct('juice', 'Juice'), 200, 'drink'));
   expect(mockAddNutrition).toHaveBeenCalledWith('2026-10-16', expect.objectContaining({ carbohydrates: 21, glycemicIndex: 50, glycemicIndexIsEstimate: true }));
 });
 
-it('logs catalog milk as a drink with vitamin D and minerals scaled to the serving volume', () => {
+it('logs catalog milk as a drink with vitamin D and minerals scaled to the serving volume', async () => {
   const selectedDate = '2026-10-16';
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
-  act(() => result.current(getDrinkProduct('milk', 'Mjölk'), 250, 'drink'));
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  await act(() => result.current(getDrinkProduct('milk', 'Mjölk'), 250, 'drink'));
 
   expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({
     type: 'drink',
@@ -71,10 +71,10 @@ it('logs catalog milk as a drink with vitamin D and minerals scaled to the servi
 it.each([
   ['oat_drink', 0.0033, 312.5, 8.5],
   ['almond_drink', 0.001625, 375, 0.25],
-] as const)('logs %s using Livsmedelsverket vitamin D and calcium values', (type, vitaminD, calcium, sugarsGrams) => {
+] as const)('logs %s using Livsmedelsverket vitamin D and calcium values', async (type, vitaminD, calcium, sugarsGrams) => {
   const selectedDate = '2026-10-16';
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
-  act(() => result.current(getDrinkProduct(type, type), 250, 'drink'));
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  await act(() => result.current(getDrinkProduct(type, type), 250, 'drink'));
 
   expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({
     type: 'drink',
@@ -89,12 +89,12 @@ it.each([
 it.each([
   ['coffee_with_milk', 68],
   ['tea_with_milk', 34],
-] as const)('logs the selected milk volume and mixed nutrition for %s', (type, caffeineMg) => {
+] as const)('logs the selected milk volume and mixed nutrition for %s', async (type, caffeineMg) => {
   const selectedDate = '2026-10-16';
-  const { result } = renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
+  const { result } = await renderHook(() => useSaveNutritionProduct({ selectedDate, onFoodSaved: jest.fn() }));
   expect(getDrinkProduct(type, type).milkAmountMl).toBe(30);
 
-  act(() => result.current(getDrinkProduct(type, type, 200, 50), 200, 'drink'));
+  await act(() => result.current(getDrinkProduct(type, type, 200, 50), 200, 'drink'));
 
   expect(mockAddDrink).toHaveBeenCalledWith(selectedDate, expect.objectContaining({ type, amountMl: 200, milkAmountMl: 50 }));
   expect(mockAddNutrition).toHaveBeenCalledWith(selectedDate, expect.objectContaining({

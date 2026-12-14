@@ -56,42 +56,42 @@ beforeEach(() => {
   delete mockParams.filterRequestId;
 });
 
-it('defaults add-goal searches to unplanned tips and reapplies it on a new add request', () => {
+it('defaults add-goal searches to unplanned tips and reapplies it on a new add request', async () => {
   Object.assign(mockParams, { inPlan: 'no', filterRequestId: 'first' });
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.queryByText('tips:current')).toBeNull();
   expect(screen.getByText('tips:basic')).toBeTruthy();
   expect(screen.getByText('common:filter.inPlan: common:filter.no')).toBeTruthy();
-  fireEvent.press(screen.getByText('common:filter.clearAll'));
+  await fireEvent.press(screen.getByText('common:filter.clearAll'));
   expect(screen.getByText('tips:current')).toBeTruthy();
   mockParams.filterRequestId = 'second';
-  screen.rerender(<TipsSearchScreen />);
+  await screen.rerender(<TipsSearchScreen />);
   expect(screen.queryByText('tips:current')).toBeNull();
 });
 
-it('preserves the plan origin when opening a tip from search', () => {
+it('preserves the plan origin when opening a tip from search', async () => {
   mockParams.fromPlan = '1';
-  const screen = render(<TipsSearchScreen />);
-  fireEvent.press(screen.getByText('tips:current'));
+  const screen = await render(<TipsSearchScreen />);
+  await fireEvent.press(screen.getByText('tips:current'));
   expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ params: { tipId: 'current', expandAreas: '1', fromPlan: '1' } }));
 });
 
-it('filters planned and unplanned tips and clears the plan filter', () => {
-  const screen = render(<TipsSearchScreen />);
-  fireEvent.press(screen.getByText('Filter'));
-  fireEvent.press(screen.getByText('common:filter.yes'));
+it('filters planned and unplanned tips and clears the plan filter', async () => {
+  const screen = await render(<TipsSearchScreen />);
+  await fireEvent.press(screen.getByText('Filter'));
+  await fireEvent.press(screen.getByText('common:filter.yes'));
   expect(screen.getByText('tips:current')).toBeTruthy();
   expect(screen.queryByText('tips:basic')).toBeNull();
-  fireEvent.press(screen.getByText('common:filter.no'));
+  await fireEvent.press(screen.getByText('common:filter.no'));
   expect(screen.queryByText('tips:current')).toBeNull();
   expect(screen.getByText('tips:basic')).toBeTruthy();
-  fireEvent.press(screen.getByText('common:filter.clearAll'));
+  await fireEvent.press(screen.getByText('common:filter.clearAll'));
   expect(screen.getByText('tips:current')).toBeTruthy();
   expect(screen.getByText('tips:basic')).toBeTruthy();
 });
 
-it('groups results by level, previews the next level with a lock, and counts hidden tips per level', () => {
-  const { getByText, queryByText, getByRole, queryByRole } = render(<TipsSearchScreen />);
+it('groups results by level, previews the next level with a lock, and counts hidden tips per level', async () => {
+  const { getByText, queryByText, getByRole, queryByRole } = await render(<TipsSearchScreen />);
   expect(getByText('tips:current')).toBeTruthy();
   expect(getByText('tips:basic')).toBeTruthy();
   expect(getByRole('button', { name: 'common:tipsList.levelTitle:2 · common:tipsList.yourLevel' }).props.accessibilityState.expanded).toBe(true);
@@ -99,7 +99,7 @@ it('groups results by level, previews the next level with a lock, and counts hid
   expect(getByRole('button', { name: 'common:tipsList.levelTitle:1' }).props.accessibilityState.expanded).toBe(true);
   expect(getByRole('button', { name: 'common:tipsList.levelTitle:3 · common:tipsList.exploreNextLevel' }).props.accessibilityState.expanded).toBe(true);
   expect(getByText('🔒 tips:advanced')).toBeTruthy();
-  fireEvent.press(getByText('🔒 tips:advanced'));
+  await fireEvent.press(getByText('🔒 tips:advanced'));
   expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ params: { tipId: 'advanced', expandAreas: '1' } }));
   expect(getByText('🔒 common:tipsList.lockedTips:2')).toBeTruthy();
   expect(getByText('🔒 common:tipsList.lockedTips:1')).toBeTruthy();
@@ -108,7 +108,7 @@ it('groups results by level, previews the next level with a lock, and counts hid
   expect(queryByText('tips:hidden-b')).toBeNull();
 });
 
-it('renders individual tips in batches and keeps their level collapsible', () => {
+it('renders individual tips in batches and keeps their level collapsible', async () => {
   const { tips } = jest.requireMock('@/locales/tips');
   const originalCount = tips.length;
   for (let index = 0; index < 40; index++) {
@@ -116,55 +116,55 @@ it('renders individual tips in batches and keeps their level collapsible', () =>
     tips.push({ id, title: id, level: 2, description: { descriptionKey: `${id}.description` }, areas: [{ id: 'energy' }] });
   }
   try {
-    const screen = render(<TipsSearchScreen />);
+    const screen = await render(<TipsSearchScreen />);
     const levelName = 'common:tipsList.levelTitle:2 · common:tipsList.yourLevel';
     expect(screen.getByText('tips:extra-00')).toBeVisible();
     expect(screen.queryByText('tips:extra-39')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: levelName }));
+    await fireEvent.press(screen.getByRole('button', { name: levelName }));
     expect(screen.getByRole('button', { name: levelName }).props.accessibilityState.expanded).toBe(false);
     expect(screen.queryByText('tips:extra-00')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: levelName }));
+    await fireEvent.press(screen.getByRole('button', { name: levelName }));
     expect(screen.getByText('tips:extra-00')).toBeVisible();
-    screen.unmount();
+    await screen.unmount();
   } finally {
     tips.length = originalCount;
   }
 });
 
-it('shows the training introduction below filters when opened from a goal link', () => {
+it('shows the training introduction below filters when opened from a goal link', async () => {
   Object.assign(mockParams, { planCategories: 'training', targetPeriods: 'daily,weekly', goalIntro: 'training' });
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.getByText('common:search.goalIntro.training.title')).toBeTruthy();
   expect(screen.getByText('common:search.goalIntro.training.message')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'general.understood' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.understood' }));
   expect(screen.queryByText('common:search.goalIntro.training.title')).toBeNull();
 });
 
-it('does not show a plan introduction for ordinary searches', () => {
+it('does not show a plan introduction for ordinary searches', async () => {
   mockParams.planCategories = 'training';
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.queryByText('common:search.goalIntro.training.title')).toBeNull();
 });
 
-it.each(['daily', 'weekly'])('shows the same introduction for a journal %s goal link', period => {
+it.each(['daily', 'weekly'])('shows the same introduction for a journal %s goal link', async period => {
   Object.assign(mockParams, { planCategories: 'training', targetPeriods: period, goalIntro: 'training' });
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.getByText('common:search.goalIntro.training.title')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'general.understood' })).toBeTruthy();
 });
 
-it('hides an outdated introduction when the category changes', () => {
+it('hides an outdated introduction when the category changes', async () => {
   Object.assign(mockParams, { planCategories: 'training', goalIntro: 'training' });
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.getByText('common:search.goalIntro.training.title')).toBeTruthy();
   mockParams.planCategories = 'nutrition';
-  screen.rerender(<TipsSearchScreen />);
+  await screen.rerender(<TipsSearchScreen />);
   expect(screen.queryByText('common:search.goalIntro.training.title')).toBeNull();
 });
 
-it('counts hidden search matches without revealing their title or description', () => {
-  const { getByTestId, getByText, queryByText } = render(<TipsSearchScreen />);
-  fireEvent.changeText(getByTestId('search-input'), 'hidden-a');
+it('counts hidden search matches without revealing their title or description', async () => {
+  const { getByTestId, getByText, queryByText } = await render(<TipsSearchScreen />);
+  await fireEvent.changeText(getByTestId('search-input'), 'hidden-a');
   expect(getByText('common:tipsList.levelTitle:4')).toBeTruthy();
   expect(getByText('🔒 common:tipsList.lockedTips:1')).toBeTruthy();
   expect(getByText('0 tips')).toBeTruthy();
@@ -173,26 +173,26 @@ it('counts hidden search matches without revealing their title or description', 
   expect(queryByText('common:tipsList.levelTitle:5')).toBeNull();
 });
 
-it('updates level groups when the level changes and opens an unlocked tip', () => {
-  const { getByText, queryByText, rerender } = render(<TipsSearchScreen />);
-  fireEvent.press(getByText('tips:current'));
+it('updates level groups when the level changes and opens an unlocked tip', async () => {
+  const { getByText, queryByText, rerender } = await render(<TipsSearchScreen />);
+  await fireEvent.press(getByText('tips:current'));
   expect(mockPush).toHaveBeenCalledWith(
     expect.objectContaining({ pathname: '/dashboard/area/energy/details', params: { tipId: 'current', expandAreas: '1' } })
   );
   mockStorage.myLevel = 3;
-  rerender(<TipsSearchScreen />);
+  await rerender(<TipsSearchScreen />);
   expect(getByText('tips:advanced')).toBeTruthy();
   expect(getByText('tips:current')).toBeTruthy();
   expect(getByText('common:tipsList.levelTitle:4 · common:tipsList.exploreNextLevel')).toBeTruthy();
   mockStorage.myLevel = 1;
-  rerender(<TipsSearchScreen />);
+  await rerender(<TipsSearchScreen />);
   expect(getByText('tips:basic')).toBeTruthy();
   expect(queryByText('tips:advanced')).toBeNull();
   expect(getByText('🔒 tips:current')).toBeTruthy();
 });
 
-it('puts the current level first and all remaining levels in ascending order', () => {
-  const { getAllByText, rerender } = render(<TipsSearchScreen />);
+it('puts the current level first and all remaining levels in ascending order', async () => {
+  const { getAllByText, rerender } = await render(<TipsSearchScreen />);
   const levelOrder = () => getAllByText(/^common:tipsList.levelTitle:/).map(node => node.props.children);
   expect(levelOrder()).toEqual([
     'common:tipsList.levelTitle:2 · common:tipsList.yourLevel',
@@ -202,7 +202,7 @@ it('puts the current level first and all remaining levels in ascending order', (
     'common:tipsList.levelTitle:5',
   ]);
   mockStorage.myLevel = 3;
-  rerender(<TipsSearchScreen />);
+  await rerender(<TipsSearchScreen />);
   expect(levelOrder()).toEqual([
     'common:tipsList.levelTitle:3 · common:tipsList.yourLevel',
     'common:tipsList.levelTitle:1',
@@ -212,10 +212,10 @@ it('puts the current level first and all remaining levels in ascending order', (
   ]);
 });
 
-it('opens an unlocked result through the real card after entering a search query', () => {
-  const screen = render(<TipsSearchScreen />);
-  fireEvent.changeText(screen.getByTestId('search-input'), 'current');
-  fireEvent.press(screen.getByText('tips:current'));
+it('opens an unlocked result through the real card after entering a search query', async () => {
+  const screen = await render(<TipsSearchScreen />);
+  await fireEvent.changeText(screen.getByTestId('search-input'), 'current');
+  await fireEvent.press(screen.getByText('tips:current'));
   expect(mockPush).toHaveBeenCalledTimes(1);
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/dashboard/area/energy/details',
@@ -223,46 +223,46 @@ it('opens an unlocked result through the real card after entering a search query
   });
 });
 
-it('filters by age by default and allows turning the age filter off and on', () => {
+it('filters by age by default and allows turning the age filter off and on', async () => {
   mockStorage.userProfile = { birthDate: '1980-01-01' };
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.queryByText('tips:current')).toBeNull();
   expect(screen.getByText('tips:basic')).toBeTruthy();
-  fireEvent.press(screen.getByText('Filter'));
+  await fireEvent.press(screen.getByText('Filter'));
   const toggle = screen.getByRole('checkbox', { name: 'common:filter.ageMatching' });
   expect(toggle.props.accessibilityState.checked).toBe(true);
-  fireEvent.press(toggle);
+  await fireEvent.press(toggle);
   expect(screen.getByText('tips:current')).toBeTruthy();
-  fireEvent.press(screen.getByRole('checkbox', { name: 'common:filter.ageMatching' }));
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'common:filter.ageMatching' }));
   expect(screen.queryByText('tips:current')).toBeNull();
-  fireEvent.press(screen.getByText('common:filter.clearAll'));
+  await fireEvent.press(screen.getByText('common:filter.clearAll'));
   expect(screen.getByText('tips:current')).toBeTruthy();
 });
 
-it('shows age-targeted tips for older users and handles a missing birth date without guessing', () => {
+it('shows age-targeted tips for older users and handles a missing birth date without guessing', async () => {
   mockStorage.userProfile = { birthDate: '1950-01-01' };
-  const screen = render(<TipsSearchScreen />);
+  const screen = await render(<TipsSearchScreen />);
   expect(screen.getByText('tips:current')).toBeTruthy();
   mockStorage.userProfile = {};
-  screen.rerender(<TipsSearchScreen />);
+  await screen.rerender(<TipsSearchScreen />);
   expect(screen.getByText('tips:current')).toBeTruthy();
-  fireEvent.press(screen.getByText('Filter'));
+  await fireEvent.press(screen.getByText('Filter'));
   expect(screen.getByText('common:filter.ageUnknown')).toBeTruthy();
 });
 
-it('filters tips with and without targets and resets the filter', () => {
-  const screen = render(<TipsSearchScreen />);
-  fireEvent.press(screen.getByText('Filter'));
-  fireEvent.press(screen.getByText('common:filter.withTargets'));
+it('filters tips with and without targets and resets the filter', async () => {
+  const screen = await render(<TipsSearchScreen />);
+  await fireEvent.press(screen.getByText('Filter'));
+  await fireEvent.press(screen.getByText('common:filter.withTargets'));
   expect(screen.getByText('tips:basic')).toBeTruthy();
   expect(screen.queryByText('tips:current')).toBeNull();
-  fireEvent.press(screen.getByText('common:filter.withoutTargets'));
+  await fireEvent.press(screen.getByText('common:filter.withoutTargets'));
   expect(screen.queryByText('tips:basic')).toBeNull();
   expect(screen.getByText('tips:current')).toBeTruthy();
-  fireEvent.press(screen.getByText('common:filter.allTips'));
+  await fireEvent.press(screen.getByText('common:filter.allTips'));
   expect(screen.getByText('tips:basic')).toBeTruthy();
   expect(screen.getByText('tips:current')).toBeTruthy();
-  fireEvent.press(screen.getByText('common:filter.withTargets'));
-  fireEvent.press(screen.getByText('common:filter.clearAll'));
+  await fireEvent.press(screen.getByText('common:filter.withTargets'));
+  await fireEvent.press(screen.getByText('common:filter.clearAll'));
   expect(screen.getByText('tips:current')).toBeTruthy();
 });

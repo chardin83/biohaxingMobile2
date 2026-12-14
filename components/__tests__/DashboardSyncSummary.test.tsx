@@ -98,27 +98,27 @@ const trainingTitle = 'Lägg till ditt första träningsmål';
 const manualTitle = 'Kom ihåg att logga manuellt.';
 const healthTitle = () => (Platform.OS === 'android' ? 'Koppla Health Connect' : 'Koppla Apple Hälsa');
 
-function actionTitles(screen: ReturnType<typeof render>): string[] {
+function actionTitles(screen: Awaited<ReturnType<typeof render>>): string[] {
   return screen.queryAllByTestId('dashboard-summary-action').map(node => node.props.accessibilityLabel);
 }
 
-it('replaces suggestions with clickable progress information after sync', () => {
+it('replaces suggestions with clickable progress information after sync', async () => {
   setSummary(false, 0);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([healthTitle()]);
   expect(screen.getByText('Synkar dina framsteg')).toBeTruthy();
   expect(screen.queryByTestId('dashboard-sync-spinner')).toBeNull();
   setSummary(true, 1);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(screen.queryByText('Synkar dina framsteg')).toBeNull();
   expect(screen.getByText('Nya framsteg!')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Träningsmål. Inga nya mål.' })).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
-  fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
+  await fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
   expect(mockPush).toHaveBeenCalledWith(todayInJournal('other'));
   setSummary(true, 2);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(screen.getByRole('button', { name: 'Goda vanor. 2 nya mål.' })).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
 });
@@ -130,18 +130,18 @@ function todayInJournal(openTab: 'other' | 'training', selectedDate = toDateKey(
   };
 }
 
-it('splits synced progress across both categories and opens the corresponding journal tabs for today', () => {
+it('splits synced progress across both categories and opens the corresponding journal tabs for today', async () => {
   setSummary(true, 4, null, plansFor(GOAL_CATEGORIES), undefined, false, false, 3);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(screen.getByText('1')).toBeTruthy();
   expect(screen.getByText('3')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' }));
   expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other'));
-  fireEvent.press(screen.getByRole('button', { name: 'Träningsmål. 3 nya mål.' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Träningsmål. 3 nya mål.' }));
   expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('training'));
 });
 
-it('opens the newest unread day in each category and skips reviewed completions', () => {
+it('opens the newest unread day in each category and skips reviewed completions', async () => {
   setSummary(true, 4, null, plansFor(GOAL_CATEGORIES), undefined, false, false, 2);
   const storage = useStorage();
   jest.mocked(useStorage).mockReturnValue({
@@ -157,41 +157,41 @@ it('opens the newest unread day in each category and skips reviewed completions'
       trainingGoalCompletions: [{ key: 'run', tipId: 'zone2_slow_running', date: '2020-01-04', imported: false }],
     },
   });
-  const screen = render(<DashboardSyncSummary />);
-  fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
+  const screen = await render(<DashboardSyncSummary />);
+  await fireEvent.press(screen.getByRole('button', { name: /Nya framsteg!/ }));
   expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other', '2020-01-03'));
-  fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 2 nya mål.' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 2 nya mål.' }));
   expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other', '2020-01-03'));
-  fireEvent.press(screen.getByRole('button', { name: 'Träningsmål. 2 nya mål.' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Träningsmål. 2 nya mål.' }));
   expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('training', '2020-01-02'));
 
   jest.mocked(useStorage).mockReturnValue({
     ...useStorage(),
     automaticHabitSummary: { ...useStorage().automaticHabitSummary, newGoalsCount: 3, newHabitGoalsByDay: [{ date: '2020-01-01', count: 1 }] },
   });
-  screen.rerender(<DashboardSyncSummary />);
-  fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' }));
+  await screen.rerender(<DashboardSyncSummary />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Goda vanor. 1 nytt mål.' }));
   expect(mockPush).toHaveBeenLastCalledWith(todayInJournal('other', '2020-01-01'));
 });
 
-it('shows sample progress after a fresh mount when the development preview is enabled', () => {
+it('shows sample progress after a fresh mount when the development preview is enabled', async () => {
   jest.mocked(isDashboardProgressPreviewEnabled).mockReturnValue(true);
   setSummary(false, 0);
-  const firstMount = render(<DashboardSyncSummary />);
+  const firstMount = await render(<DashboardSyncSummary />);
   expect(firstMount.getByRole('button', { name: 'Goda vanor. 2 nya mål.' })).toBeTruthy();
   expect(firstMount.getByText('Intjänade XP')).toBeTruthy();
   expect(firstMount.getByText('+50 XP')).toBeTruthy();
-  firstMount.unmount();
+  await firstMount.unmount();
 
   setSummary(true, 0);
-  const nextMount = render(<DashboardSyncSummary />);
+  const nextMount = await render(<DashboardSyncSummary />);
   expect(nextMount.getByRole('button', { name: 'Träningsmål. 2 nya mål.' })).toBeTruthy();
 });
 
-it.each([false, true])('prioritizes meal and health above all missing goals, ready=%s', ready => {
+it.each([false, true])('prioritizes meal and health above all missing goals, ready=%s', async ready => {
   mockNutritionEntries = [];
   setSummary(ready, 0, null, EMPTY_PLANS, 7);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, healthTitle()]);
 });
 
@@ -202,32 +202,32 @@ it.each([
   { categories: ['nutrition', 'other'] as GoalCategory[], hidden: true, expected: () => [trainingTitle] },
   { categories: ['other'] as GoalCategory[], hidden: true, expected: () => [nutritionTitle, trainingTitle] },
   { categories: [...GOAL_CATEGORIES], hidden: true, expected: () => [manualTitle] },
-])('selects at most two actions in priority order for $categories, health hidden=$hidden', ({ categories, hidden, expected }) => {
+])('selects at most two actions in priority order for $categories, health hidden=$hidden', async ({ categories, hidden, expected }) => {
   setSummary(false, 0, null, plansFor(categories), 7, true, hidden);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual(expected());
   setSummary(true, 0, null, plansFor(categories), 7, true, hidden);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual(expected());
 });
 
-it.each([5, 6, 7])('uses the same priorities for onboarding state %s', step => {
+it.each([5, 6, 7])('uses the same priorities for onboarding state %s', async step => {
   mockNutritionEntries = [];
   setSummary(false, 0, null, EMPTY_PLANS, step);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, healthTitle()]);
   setSummary(true, 0, null, EMPTY_PLANS, step);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, healthTitle()]);
   expect(screen.queryByText('Lägg till ditt första tips')).toBeNull();
 });
 
-it('shows missing habit goals before sync completes without adding any new actions at completion', () => {
+it('shows missing habit goals before sync completes without adding any new actions at completion', async () => {
   setSummary(false, 0, null, plansFor(['nutrition']), 7, true, true);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([habitsTitle, trainingTitle]);
   setSummary(true, 0, null, plansFor(['nutrition']), 7, true, true);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([habitsTitle, trainingTitle]);
 });
 
@@ -235,164 +235,164 @@ it.each([
   ['training', trainingTitle],
   ['nutrition', nutritionTitle],
   ['other', habitsTitle],
-] as const)('links the %s action to its specific search filters', (missing, title) => {
+] as const)('links the %s action to its specific search filters', async (missing, title) => {
   setSummary(false, 0, null, plansFor(GOAL_CATEGORIES.filter(category => category !== missing)), 7, false, true);
-  const screen = render(<DashboardSyncSummary />);
-  fireEvent.press(screen.getByRole('button', { name: title }));
+  const screen = await render(<DashboardSyncSummary />);
+  await fireEvent.press(screen.getByRole('button', { name: title }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/(tabs)/search', params: { planCategories: missing, targetPeriods: 'daily,weekly', goalIntro: missing } });
 });
 
-it.each(['ios', 'android'] as const)('links health configuration on %s even when sync is enabled', platform => {
+it.each(['ios', 'android'] as const)('links health configuration on %s even when sync is enabled', async platform => {
   const replacement = jest.replaceProperty(Platform, 'OS', platform);
   try {
     setSummary(false, 0, null, plansFor(GOAL_CATEGORIES), 7, true);
-    const screen = render(<DashboardSyncSummary />);
-    fireEvent.press(screen.getByRole('button', { name: healthTitle() }));
+    const screen = await render(<DashboardSyncSummary />);
+    await fireEvent.press(screen.getByRole('button', { name: healthTitle() }));
     expect(mockPush).toHaveBeenCalledWith('/(stack)/settings/health-sync');
   } finally {
     replacement.restore();
   }
 });
 
-it('respects hide health and promotes the next goal in the queue', () => {
+it('respects hide health and promotes the next goal in the queue', async () => {
   mockNutritionEntries = [];
   setSummary(false, 0, null, EMPTY_PLANS, 7);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, healthTitle()]);
   setSummary(false, 0, null, EMPTY_PLANS, 7, false, true);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, nutritionTitle]);
 });
 
-it.each(['meal', 'food'] as const)('removes the first-meal action after a %s entry but does not count drinks', type => {
+it.each(['meal', 'food'] as const)('removes the first-meal action after a %s entry but does not count drinks', async type => {
   mockNutritionEntries = [{ type: 'drink' }];
   setSummary(false, 0, null, EMPTY_PLANS, 7);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, healthTitle()]);
-  fireEvent.press(screen.getByRole('button', { name: mealTitle }));
+  await fireEvent.press(screen.getByRole('button', { name: mealTitle }));
   const today = new Date();
   const selectedDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/(tabs)/journal', params: { openTab: 'meal', selectedDate } });
   mockNutritionEntries = [{ type }];
   setSummary(false, 0, null, EMPTY_PLANS, 7);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([healthTitle(), nutritionTitle]);
 });
 
-it('does not count unmeasurable tips as an existing goal', () => {
+it('does not count unmeasurable tips as an existing goal', async () => {
   const plans = plansFor(GOAL_CATEGORIES);
   plans.other = [{ ...plans.other[0], tipId: tips.find(tip => !tip.targetPeriod)!.id }];
   setSummary(false, 0, null, plans, 7, false, true);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([habitsTitle]);
 });
 
-it('retains the welcome during its visit, consumes it once, and restores ordinary status on restart', () => {
+it('retains the welcome during its visit, consumes it once, and restores ordinary status on restart', async () => {
   setSummary(false, 0, null, plansFor(GOAL_CATEGORIES), 5);
-  const firstVisit = render(<DashboardSyncSummary />);
+  const firstVisit = await render(<DashboardSyncSummary />);
   expect(firstVisit.getByText('Välkommen!')).toBeTruthy();
   expect(firstVisit.getByText('Din AI-plan är redo. Utforska dagboken – logga måltider och vanor.')).toBeTruthy();
   expect(mockSetOnboardingStep).toHaveBeenCalledWith(7);
   mockSetOnboardingStep.mockClear();
-  fireEvent.press(firstVisit.getByRole('button', { name: healthTitle() }));
+  await fireEvent.press(firstVisit.getByRole('button', { name: healthTitle() }));
   expect(mockSetOnboardingStep).not.toHaveBeenCalled();
   setSummary(true, 0, null, plansFor(GOAL_CATEGORIES), 7);
-  firstVisit.rerender(<DashboardSyncSummary />);
+  await firstVisit.rerender(<DashboardSyncSummary />);
   expect(firstVisit.getByText('Välkommen!')).toBeTruthy();
-  firstVisit.unmount();
-  const nextVisit = render(<DashboardSyncSummary />);
+  await firstVisit.unmount();
+  const nextVisit = await render(<DashboardSyncSummary />);
   expect(nextVisit.queryByText('Välkommen!')).toBeNull();
   expect(nextVisit.getByText('Allt är uppdaterat!')).toBeTruthy();
 });
 
-it('uses the non-AI welcome text when the AI plan was skipped', () => {
+it('uses the non-AI welcome text when the AI plan was skipped', async () => {
   setSummary(false, 0, null, EMPTY_PLANS, 6);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(screen.getByText('Välkommen!')).toBeTruthy();
   expect(screen.getByText('Kom igång med att välja ditt första mål.')).toBeTruthy();
 });
 
-it('only shows the manual action when there are no other suggestions, and counts down after sync', () => {
+it('only shows the manual action when there are no other suggestions, and counts down after sync', async () => {
   jest.useFakeTimers();
   try {
     setSummary(false, 0, null, plansFor(GOAL_CATEGORIES), 7, true, true);
-    const screen = render(<DashboardSyncSummary />);
+    const screen = await render(<DashboardSyncSummary />);
     expect(actionTitles(screen)).toEqual([manualTitle]);
-    fireEvent.press(screen.getByRole('button', { name: manualTitle }));
+    await fireEvent.press(screen.getByRole('button', { name: manualTitle }));
     expect(mockPush).toHaveBeenCalledWith('/(tabs)/journal');
-    act(() => jest.advanceTimersByTime(6000));
+    await act(() => jest.advanceTimersByTime(6000));
     expect(screen.getByTestId('dashboard-sync-summary')).toBeTruthy();
     expect(screen.queryByText('5')).toBeNull();
     setSummary(true, 0, null, plansFor(GOAL_CATEGORIES), 7, true, true);
-    screen.rerender(<DashboardSyncSummary />);
+    await screen.rerender(<DashboardSyncSummary />);
     expect(screen.getByText('5')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(1000));
+    await act(() => jest.advanceTimersByTime(1000));
     expect(screen.getByText('4')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(4000));
+    await act(() => jest.advanceTimersByTime(4000));
     expect(screen.queryByTestId('dashboard-sync-summary')).toBeNull();
   } finally {
     jest.useRealTimers();
   }
 });
 
-it('cancels the closing timer when a higher-priority action becomes available', () => {
+it('cancels the closing timer when a higher-priority action becomes available', async () => {
   jest.useFakeTimers();
   try {
     setSummary(true, 0, null, plansFor(GOAL_CATEGORIES), 7, true, true);
-    const screen = render(<DashboardSyncSummary />);
-    act(() => jest.advanceTimersByTime(3000));
+    const screen = await render(<DashboardSyncSummary />);
+    await act(() => jest.advanceTimersByTime(3000));
     setSummary(true, 0, null, plansFor(GOAL_CATEGORIES), 7, true, false);
-    screen.rerender(<DashboardSyncSummary />);
+    await screen.rerender(<DashboardSyncSummary />);
     expect(actionTitles(screen)).toEqual([healthTitle()]);
     expect(screen.queryByText('5')).toBeNull();
-    act(() => jest.advanceTimersByTime(6000));
+    await act(() => jest.advanceTimersByTime(6000));
     expect(screen.getByTestId('dashboard-sync-summary')).toBeTruthy();
   } finally {
     jest.useRealTimers();
   }
 });
 
-it('keeps sync failures in the heading and never auto-dismisses them', () => {
+it('keeps sync failures in the heading and never auto-dismisses them', async () => {
   jest.useFakeTimers();
   try {
     setSummary(false, 0, null, plansFor(GOAL_CATEGORIES), 7, true, true);
-    const screen = render(<DashboardSyncSummary />);
+    const screen = await render(<DashboardSyncSummary />);
     const initialActions = actionTitles(screen);
     setSummary(true, 0, 'offline', plansFor(GOAL_CATEGORIES), 7, true, true);
-    screen.rerender(<DashboardSyncSummary />);
+    await screen.rerender(<DashboardSyncSummary />);
     expect(screen.getByText('Synkningen kunde inte slutföras')).toBeTruthy();
     expect(screen.getByText('Vi visar framsteg från sparad data. Dra nedåt för att försöka synka igen.')).toBeTruthy();
     expect(actionTitles(screen)).toEqual(initialActions);
     expect(screen.queryByText('5')).toBeNull();
-    act(() => jest.advanceTimersByTime(6000));
+    await act(() => jest.advanceTimersByTime(6000));
     expect(screen.getByTestId('dashboard-sync-summary')).toBeTruthy();
   } finally {
     jest.useRealTimers();
   }
 });
 
-it('closes the whole summary with the close button', () => {
+it('closes the whole summary with the close button', async () => {
   setSummary(false, 0);
-  const screen = render(<DashboardSyncSummary />);
-  fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+  const screen = await render(<DashboardSyncSummary />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
   expect(screen.queryByTestId('dashboard-sync-summary')).toBeNull();
   expect(mockPush).not.toHaveBeenCalled();
 });
 
-it('keeps progress visible without suggestion buttons or automatic dismissal even when only the manual fallback was eligible', () => {
+it('keeps progress visible without suggestion buttons or automatic dismissal even when only the manual fallback was eligible', async () => {
   jest.useFakeTimers();
   try {
     setSummary(true, 0, null, plansFor(GOAL_CATEGORIES), 7, true, true);
-    const screen = render(<DashboardSyncSummary />);
+    const screen = await render(<DashboardSyncSummary />);
     expect(screen.getByText('5')).toBeTruthy();
-    act(() => jest.advanceTimersByTime(3000));
+    await act(() => jest.advanceTimersByTime(3000));
     setSummary(true, 2, null, plansFor(GOAL_CATEGORIES), 7, true, true);
-    screen.rerender(<DashboardSyncSummary />);
+    await screen.rerender(<DashboardSyncSummary />);
     expect(actionTitles(screen)).toEqual([]);
     expect(screen.queryByText('5')).toBeNull();
-    act(() => jest.advanceTimersByTime(6000));
+    await act(() => jest.advanceTimersByTime(6000));
     expect(screen.getByText('Nya framsteg!')).toBeTruthy();
-    fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
     expect(screen.queryByTestId('dashboard-sync-summary')).toBeNull();
     expect(mockPush).not.toHaveBeenCalled();
   } finally {
@@ -400,15 +400,15 @@ it('keeps progress visible without suggestion buttons or automatic dismissal eve
   }
 });
 
-it('prioritizes actual progress over the onboarding welcome and keeps a normal status noninteractive', () => {
+it('prioritizes actual progress over the onboarding welcome and keeps a normal status noninteractive', async () => {
   mockNutritionEntries = [];
   setSummary(true, 1, null, EMPTY_PLANS, 5);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(screen.getByRole('button', { name: /Nya framsteg!/ })).toBeTruthy();
   expect(actionTitles(screen)).toEqual([]);
-  screen.unmount();
+  await screen.unmount();
   setSummary(false, 0);
-  const loading = render(<DashboardSyncSummary />);
+  const loading = await render(<DashboardSyncSummary />);
   expect(loading.queryByRole('button', { name: /Synkar dina framsteg/ })).toBeNull();
 });
 
@@ -417,15 +417,15 @@ function plansWithNutritionTip(tipId: string): PlansByCategory {
   return { ...plans, nutrition: [{ ...plans.nutrition[0], tipId }] };
 }
 
-it('puts missing personal setup before meals and health, and links to that untracked goal in the journal', () => {
+it('puts missing personal setup before meals and health, and links to that untracked goal in the journal', async () => {
   mockUserProfile = {};
   mockNutritionEntries = [];
   const plans = plansWithNutritionTip('protein_rotation');
   setSummary(false, 0, null, plans, 7);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual(['Slutför inställningar', mealTitle]);
   expect(screen.getByText('Ange uppgifter som behövs för personliga mål')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'Slutför inställningar' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Slutför inställningar' }));
   expect(mockPush).toHaveBeenCalledWith({
     pathname: '/(tabs)/journal',
     params: {
@@ -436,37 +436,37 @@ it('puts missing personal setup before meals and health, and links to that untra
     },
   });
   setSummary(true, 0, null, plans, 7);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual(['Slutför inställningar', mealTitle]);
   mockUserProfile = { ...completeProfile };
   setSummary(true, 0, null, plans, 7);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)).toEqual([mealTitle, healthTitle()]);
 });
 
-it('does not promote goals that are untracked only because of Premium', () => {
+it('does not promote goals that are untracked only because of Premium', async () => {
   const tip = tips.find(item => item.id === 'plant_diversity_30_week')!;
   mockUserProfile = {};
   setSummary(true, 0, null, plansWithNutritionTip(tip.id), 7, true, true);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(screen.queryByText('Slutför inställningar')).toBeNull();
 });
 
-it('keeps required setup above other suggestions even when new progress is shown', () => {
+it('keeps required setup above other suggestions even when new progress is shown', async () => {
   mockUserProfile = {};
   setSummary(true, 1, null, plansWithNutritionTip('protein_rotation'), 7);
-  const screen = render(<DashboardSyncSummary />);
+  const screen = await render(<DashboardSyncSummary />);
   expect(screen.getByText('Nya framsteg!')).toBeTruthy();
   expect(actionTitles(screen)).toEqual(['Slutför inställningar']);
 });
 
-it('restores a dismissed summary when a newly added goal needs setup', () => {
+it('restores a dismissed summary when a newly added goal needs setup', async () => {
   setSummary(true, 0);
-  const screen = render(<DashboardSyncSummary />);
-  fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+  const screen = await render(<DashboardSyncSummary />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
   expect(screen.queryByTestId('dashboard-sync-summary')).toBeNull();
   mockUserProfile = {};
   setSummary(true, 0, null, plansWithNutritionTip('protein_rotation'), 7);
-  screen.rerender(<DashboardSyncSummary />);
+  await screen.rerender(<DashboardSyncSummary />);
   expect(actionTitles(screen)[0]).toBe('Slutför inställningar');
 });

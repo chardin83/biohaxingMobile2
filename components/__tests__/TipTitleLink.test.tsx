@@ -21,31 +21,31 @@ jest.mock('@/components/ui/TipDetailsBottomSheet', () => ({ tipId, onDismiss }: 
 
 beforeEach(() => jest.clearAllMocks());
 
-it('opens the existing info sheet for the selected tip and can reopen it after dismissal', () => {
-  const screen = render(<TipTitleLink tipId="protein_rotation" title="Variera ditt protein" />);
+it('opens the existing info sheet for the selected tip and can reopen it after dismissal', async () => {
+  const screen = await render(<TipTitleLink tipId="protein_rotation" title="Variera ditt protein" />);
   expect(screen.queryByText('Information: protein_rotation')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Variera ditt protein' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Variera ditt protein' }));
   expect(screen.getByText('Information: protein_rotation')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Stäng' }));
   expect(screen.queryByText('Information: protein_rotation')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'Variera ditt protein' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Variera ditt protein' }));
   expect(screen.getByText('Information: protein_rotation')).toBeTruthy();
 });
 
-it('keeps the title in the normal text color and only colors the chevron primary', () => {
-  const screen = render(<TipTitleLink tipId="protein_rotation" title="Variera ditt protein" />);
+it('keeps the title in the normal text color and only colors the chevron primary', async () => {
+  const screen = await render(<TipTitleLink tipId="protein_rotation" title="Variera ditt protein" />);
   expect(StyleSheet.flatten(screen.getByText('Variera ditt protein').props.style).color).toBe('#111111');
   expect(jest.mocked(IconSymbol).mock.calls[0][0]).toMatchObject({ name: 'chevron.right', color: '#00abcd' });
 });
 
-it('opens the information for the correct title when several tips are displayed', () => {
-  const screen = render(
+it('opens the information for the correct title when several tips are displayed', async () => {
+  const screen = await render(
     <>
       <TipTitleLink tipId="protein_rotation" title="Protein" />
       <TipTitleLink tipId="zone2_slow_running" title="Träning" />
     </>
   );
-  fireEvent.press(screen.getByRole('button', { name: 'Träning' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Träning' }));
   expect(screen.getByText('Information: zone2_slow_running')).toBeTruthy();
   expect(screen.queryByText('Information: protein_rotation')).toBeNull();
 });

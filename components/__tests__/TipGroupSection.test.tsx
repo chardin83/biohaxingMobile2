@@ -37,37 +37,37 @@ it('keeps all groups separate from tips, with valid membership and translations'
   }
 });
 
-it('shows group information and other members, and navigates after the sheet closes', () => {
+it('shows group information and other members, and navigates after the sheet closes', async () => {
   const tip = tips.find(item => item.id === 'reishi_mushroom')!;
-  const screen = render(<TipGroupSection tip={tip} fromPlan="1" />);
+  const screen = await render(<TipGroupSection tip={tip} fromPlan="1" />);
   expect(screen.getByText('tipGroups:medicinal_mushrooms.title')).toBeTruthy();
   expect(screen.getByText('tipGroups:medicinal_mushrooms.description')).toBeTruthy();
   expect(screen.queryByText('tips:reishi_mushroom.title')).toBeNull();
   expect(screen.queryByText('tips:rhodiola_adaptogen.title')).toBeNull();
-  fireEvent.press(screen.getByText('tips:lions_mane_mushroom.title'));
+  await fireEvent.press(screen.getByText('tips:lions_mane_mushroom.title'));
   expect(mockDismiss).toHaveBeenCalledTimes(1);
   expect(mockPush).not.toHaveBeenCalled();
   mockOnDismiss();
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/dashboard/area/[areaId]/details', params: { areaId: 'mind', tipId: 'lions_mane_mushroom', fromPlan: '1' } });
 });
 
-it('keeps higher-level group members locked', () => {
+it('keeps higher-level group members locked', async () => {
   mockLevel = 6;
-  const screen = render(<TipGroupSection tip={tips.find(item => item.id === 'reishi_mushroom')} />);
+  const screen = await render(<TipGroupSection tip={tips.find(item => item.id === 'reishi_mushroom')} />);
   expect(screen.queryByText('tips:lions_mane_mushroom.title')).toBeNull();
-  fireEvent.press(screen.getAllByText('common:tipGroupSection.locked:8')[0]);
+  await fireEvent.press(screen.getAllByText('common:tipGroupSection.locked:8')[0]);
   expect(mockDismiss).not.toHaveBeenCalled();
   expect(mockPush).not.toHaveBeenCalled();
 });
 
-it('does not show a group for a tip without membership', () => {
-  const screen = render(<TipGroupSection tip={tips.find(item => !item.groupIds?.length)} />);
+it('does not show a group for a tip without membership', async () => {
+  const screen = await render(<TipGroupSection tip={tips.find(item => !item.groupIds?.length)} />);
   expect(screen.queryByText('common:tipGroupSection.title')).toBeNull();
 });
 
-it('shows both groups for GlyNAC and keeps it free of nutrition targets', () => {
+it('shows both groups for GlyNAC and keeps it free of nutrition targets', async () => {
   const tip = tips.find(item => item.id === 'glynac')!;
-  const screen = render(<TipGroupSection tip={tip} />);
+  const screen = await render(<TipGroupSection tip={tip} />);
   expect(screen.getByText('tipGroups:sulfate.title')).toBeTruthy();
   expect(screen.getByText('tipGroups:amino_acids.title')).toBeTruthy();
   expect(screen.getByText('tips:msm_joint_health.title')).toBeTruthy();

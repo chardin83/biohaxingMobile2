@@ -35,7 +35,7 @@ jest.mock('expo-crypto', () => {
 it('keeps the starter questions, disables them for the visit and offers three follow-up questions', async () => {
   const onQuestionAnswered = jest.fn();
   const props = { tipTitle: 'Tip', tipDescription: 'Description', onQuestionAnswered };
-  const screen = render(<CriticalThinkingSection {...props} askedQuestions={[]} />);
+  const screen = await render(<CriticalThinkingSection {...props} askedQuestions={[]} />);
   expect(screen.getAllByText('+5 XP')).toHaveLength(3);
   for (const icon of ['book', 'person', 'warning']) {
     expect(screen.getByText(icon)).toBeTruthy();
@@ -48,7 +48,7 @@ it('keeps the starter questions, disables them for the visit and offers three fo
   expect(screen.queryByText('aiChatBox.followUpTitle')).toBeNull();
   for (const [titleKey, type] of rows) {
     const name = `common:tipDetails.${titleKey}`;
-    fireEvent.press(screen.getByRole('button', { name }));
+    await fireEvent.press(screen.getByRole('button', { name }));
     await waitFor(() => expect(onQuestionAnswered).toHaveBeenLastCalledWith(type));
     expect(screen.getByRole('button', { name })).toBeDisabled();
   }
@@ -59,15 +59,15 @@ it('keeps the starter questions, disables them for the visit and offers three fo
     expect(screen.getByRole('button', { name: question })).toBeEnabled();
   }
 
-  fireEvent.press(screen.getByRole('button', { name: 'common:tipDetails.whatStudiesExist' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'common:tipDetails.whatStudiesExist' }));
   expect(mockAskTipQuestion).toHaveBeenCalledTimes(3);
-  fireEvent.press(screen.getByRole('button', { name: followUpQuestions[0] }));
+  await fireEvent.press(screen.getByRole('button', { name: followUpQuestions[0] }));
   await waitFor(() => expect(mockAskTipQuestion).toHaveBeenCalledTimes(4));
   await waitFor(() => expect(screen.queryByText('aiChatBox.answering')).toBeNull());
   expect(onQuestionAnswered).toHaveBeenCalledTimes(3);
 
-  screen.unmount();
-  const nextVisit = render(<CriticalThinkingSection {...props} askedQuestions={['studies']} />);
+  await screen.unmount();
+  const nextVisit = await render(<CriticalThinkingSection {...props} askedQuestions={['studies']} />);
   expect(nextVisit.getByRole('button', { name: 'common:tipDetails.whatStudiesExist' })).toBeEnabled();
   expect(nextVisit.getByText('checkCircle')).toBeTruthy();
 });

@@ -14,39 +14,39 @@ jest.mock('@gorhom/bottom-sheet', () => {
   return { BottomSheetModal: mockReact.forwardRef(({ children }: any, _ref: any) => <View>{children}</View>), BottomSheetScrollView: View, BottomSheetTextInput: TextInput };
 });
 
-function setup(initialValue?: number) {
+async function setup(initialValue?: number) {
   const onSave = jest.fn();
   const onClose = jest.fn();
-  const screen = render(<RegisterHabitValueBottomSheet bottomSheetRef={React.createRef()} isVisible title="Vana" unit="min" initialValue={initialValue} onSave={onSave} onClose={onClose} />);
+  const screen = await render(<RegisterHabitValueBottomSheet bottomSheetRef={React.createRef()} isVisible title="Vana" unit="min" initialValue={initialValue} onSave={onSave} onClose={onClose} />);
   const input = () => screen.getByLabelText('journal:otherLoggerTab.registerToday · labeledInput.required');
   return { screen, onSave, onClose, input };
 }
 
-it('allows saving an empty field to trigger validation and clears the error after correction', () => {
-  const { screen, input, onSave, onClose } = setup();
+it('allows saving an empty field to trigger validation and clears the error after correction', async () => {
+  const { screen, input, onSave, onClose } = await setup();
   expect(input().props.accessibilityHint).toBeUndefined();
-  fireEvent.press(screen.getByRole('button', { name: 'general.save', disabled: false }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save', disabled: false }));
   expect(onSave).not.toHaveBeenCalled();
   expect(input().props.accessibilityHint).toBe('labeledInput.requiredError');
-  fireEvent.changeText(input(), '2,5');
+  await fireEvent.changeText(input(), '2,5');
   expect(input().props.accessibilityHint).toBeUndefined();
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).toHaveBeenCalledWith(2.5);
-  fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
-it.each(['-1', '12abc', 'Infinity'])('rejects invalid value %s', value => {
-  const { screen, input, onSave } = setup();
-  fireEvent.changeText(input(), value);
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+it.each(['-1', '12abc', 'Infinity'])('rejects invalid value %s', async value => {
+  const { screen, input, onSave } = await setup();
+  await fireEvent.changeText(input(), value);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).not.toHaveBeenCalled();
   expect(input().props.accessibilityHint).toBe('journal:otherLoggerTab.invalidValue');
 });
 
-it('preserves and accepts a previously registered zero', () => {
-  const { screen, input, onSave } = setup(0);
+it('preserves and accepts a previously registered zero', async () => {
+  const { screen, input, onSave } = await setup(0);
   expect(input().props.value).toBe('0');
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).toHaveBeenCalledWith(0);
 });

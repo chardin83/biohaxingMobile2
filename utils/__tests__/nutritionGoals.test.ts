@@ -8,8 +8,8 @@ jest.mock('expo-router/react-navigation', () => ({
 }));
 
 let macros: ReturnType<typeof useMacros>;
-beforeEach(() => {
-  const { result } = renderHook(useMacros);
+beforeEach(async () => {
+  const { result } = await renderHook(useMacros);
   macros = result.current;
 });
 

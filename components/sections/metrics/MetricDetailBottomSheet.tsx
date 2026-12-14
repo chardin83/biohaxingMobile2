@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { MetricId, metrics } from '@/locales/metrics';
 import { type MetricEntry } from '@/src/context/storage/metrics/metricTypes';
-import { translateMetricUnit } from '@/utils/translateMetricUnit';
+import { type MetricTranslator, translateMetricUnit } from '@/utils/translateMetricUnit';
 
 import { MetricValuesTableSection } from './MetricValuesTableSection';
 
@@ -20,7 +20,7 @@ export type MetricDetailBottomSheetProps = {
   onDeleteEntry: (entry: MetricEntry) => void;
   metric: (typeof metrics)[MetricId];
   registeredEntries: MetricEntry[];
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: MetricTranslator;
   handleSheetChange: (index: number) => void;
 };
 

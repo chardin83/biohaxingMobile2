@@ -58,7 +58,7 @@ describe('Services Integration', () => {
     it('should build system prompt with real plan data from storage', async () => {
       let contextValues: any = {};
 
-      render(
+      await render(
         <StorageProvider>
           <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
         </StorageProvider>
@@ -95,7 +95,7 @@ describe('Services Integration', () => {
         ],
       };
       // Set the plan in storage
-      act(() => {
+      await act(() => {
         contextValues.setPlans({ supplements: [healthPlan], training: [], nutrition: [], other: [] });
         contextValues.setShareHealthPlan(true);
       });
@@ -110,7 +110,7 @@ describe('Services Integration', () => {
     it('should build system prompt without plan when sharing is disabled', async () => {
       let contextValues: any = {};
 
-      render(
+      await render(
         <StorageProvider>
           <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
         </StorageProvider>
@@ -138,7 +138,7 @@ describe('Services Integration', () => {
         ],
       };
 
-      act(() => {
+      await act(() => {
         contextValues.setPlans({ supplements: [healthPlan], training: [], nutrition: [], other: [] });
         contextValues.setShareHealthPlan(false);
       });
@@ -188,7 +188,7 @@ describe('Services Integration', () => {
     it('should handle complete chat workflow with storage integration', async () => {
       let contextValues: any = {};
 
-      render(
+      await render(
         <StorageProvider>
           <TestComponent setContextValues={(ctx) => (contextValues = ctx)} />
         </StorageProvider>
@@ -224,7 +224,7 @@ describe('Services Integration', () => {
         ],
       };
 
-      act(() => {
+      await act(() => {
         contextValues.setPlans({ supplements: [healthPlan], training: [], nutrition: [], other: [] });
         contextValues.setShareHealthPlan(true);
         contextValues.setHasVisitedChat(false);
@@ -258,7 +258,7 @@ describe('Services Integration', () => {
       expect(response.content).toContain('better absorption');
 
       // Update chat visited status
-      act(() => {
+      await act(() => {
         contextValues.setHasVisitedChat(true);
       });
 

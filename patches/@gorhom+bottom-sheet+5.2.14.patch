@@ -76,12 +76,14 @@ diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useScrollable.ts b/node
 diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts
 --- a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts
 +++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts
-@@ -1,3 +1,4 @@
-+import { Platform } from 'react-native';
- import { useMemo, useState } from 'react';
+@@ -1,5 +1,5 @@
+ import { useEffect, useMemo, useState } from 'react';
+-import { Dimensions } from 'react-native';
++import { Dimensions, Platform } from 'react-native';
  import {
    makeMutable,
-@@ -83,7 +84,7 @@
+   type SharedValue,
+@@ -85,7 +85,7 @@
          return _state;
        });
      },
@@ -90,15 +92,15 @@ diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useAnimatedLayout.ts b/
    );
    useAnimatedReaction(
      () => containerLayoutState?.get().height,
-@@ -101,7 +102,7 @@
+@@ -103,7 +103,7 @@
          return _state;
        });
      },
 -    [state, verticalInset, modal]
 +    Platform.OS === 'web' ? [state, verticalInset, modal] : undefined
    );
-   //#endregion
- 
+   useEffect(() => {
+     Dimensions.addEventListener('change', ({ window }) => {
 diff --git a/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts b/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts
 --- a/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts
 +++ b/node_modules/@gorhom/bottom-sheet/src/hooks/useBottomSheetContentContainerStyle.ts

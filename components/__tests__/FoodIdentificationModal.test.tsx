@@ -18,9 +18,9 @@ jest.mock('../ui/AppButton', () => ({
   },
 }));
 
-test('opens an ingredient and forwards the edited gram amount', () => {
+test('opens an ingredient and forwards the edited gram amount', async () => {
   const onChange = jest.fn();
-  const screen = render(
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Lunch"
       onMealNameChange={jest.fn()}
@@ -33,20 +33,20 @@ test('opens an ingredient and forwards the edited gram amount', () => {
       onConfirm={jest.fn()}
     />
   );
-  fireEvent.press(screen.getByText('Lax'));
+  await fireEvent.press(screen.getByText('Lax'));
   expect(screen.getByLabelText('grams').props.value).toBe('100');
-  fireEvent.changeText(screen.getByLabelText('grams'), '125,5');
+  await fireEvent.changeText(screen.getByLabelText('grams'), '125,5');
   expect(onChange).toHaveBeenLastCalledWith([
     { name: 'Lax', amount: 125.5, unit: 'g' },
     { name: 'Ris', amount: 150, unit: 'g' },
   ]);
-  fireEvent.press(screen.getByText('remove'));
+  await fireEvent.press(screen.getByText('remove'));
   expect(onChange).toHaveBeenLastCalledWith([{ name: 'Ris', amount: 150, unit: 'g' }]);
 });
 
-test('adds a separate ingredient with its own gram amount', () => {
+test('adds a separate ingredient with its own gram amount', async () => {
   const onChange = jest.fn();
-  const screen = render(
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Lunch"
       onMealNameChange={jest.fn()}
@@ -56,17 +56,17 @@ test('adds a separate ingredient with its own gram amount', () => {
       onConfirm={jest.fn()}
     />
   );
-  fireEvent.press(screen.getByText('add'));
-  fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Tofu');
-  fireEvent.changeText(screen.getByLabelText('grams'), '150');
+  await fireEvent.press(screen.getByText('add'));
+  await fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Tofu');
+  await fireEvent.changeText(screen.getByLabelText('grams'), '150');
   expect(onChange).toHaveBeenLastCalledWith([
     { name: 'Ris', amount: 150, unit: 'g' },
     { name: 'Tofu', amount: 150, unit: 'g', source: 'user', identificationConfidence: 'high' },
   ]);
 });
 
-test('uses the grams field directly and preserves names containing numbers', () => {
-  const screen = render(
+test('uses the grams field directly and preserves names containing numbers', async () => {
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Lunch"
       onMealNameChange={jest.fn()}
@@ -78,14 +78,14 @@ test('uses the grams field directly and preserves names containing numbers', () 
   );
   expect(screen.getByText('175,5 g')).toBeTruthy();
   expect(screen.queryByText('setGrams')).toBeNull();
-  fireEvent.press(screen.getByText('Yoghurt 3% fett'));
+  await fireEvent.press(screen.getByText('Yoghurt 3% fett'));
   expect(screen.getByLabelText('grams').props.value).toBe('175,5');
   expect(screen.getByLabelText('ingredientName').props.value).toBe('Yoghurt 3% fett');
 });
 
-test('marks uncertain ingredients and distinguishes user-supplied identities', () => {
+test('marks uncertain ingredients and distinguishes user-supplied identities', async () => {
   const onChange = jest.fn();
-  const screen = render(
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Lunch"
       onMealNameChange={jest.fn()}
@@ -100,10 +100,10 @@ test('marks uncertain ingredients and distinguishes user-supplied identities', (
   );
   expect(screen.getAllByText('uncertain')).toHaveLength(1);
   expect(screen.getAllByText('fromDescription')).toHaveLength(1);
-  fireEvent.press(screen.getByText('Rotfrukt'));
-  fireEvent.changeText(screen.getByLabelText('grams'), '75');
+  await fireEvent.press(screen.getByText('Rotfrukt'));
+  await fireEvent.changeText(screen.getByLabelText('grams'), '75');
   expect(screen.getByText('uncertain')).toBeTruthy();
-  fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Palsternacka');
+  await fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Palsternacka');
   expect(screen.queryByText('uncertain')).toBeNull();
   expect(onChange).toHaveBeenLastCalledWith([
     { name: 'Palsternacka', amount: 75, unit: 'g', identificationConfidence: 'high', source: 'user' },
@@ -111,9 +111,9 @@ test('marks uncertain ingredients and distinguishes user-supplied identities', (
   ]);
 });
 
-test('shows the dish name separately from ingredients and allows renaming it', () => {
+test('shows the dish name separately from ingredients and allows renaming it', async () => {
   const onMealNameChange = jest.fn();
-  const screen = render(
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Nötköttsgryta med potatismos"
       onMealNameChange={onMealNameChange}
@@ -128,13 +128,13 @@ test('shows the dish name separately from ingredients and allows renaming it', (
   );
   expect(screen.getByLabelText('mealNameLabel').props.value).toBe('Nötköttsgryta med potatismos');
   expect(screen.getByText('Nötkött')).toBeTruthy();
-  fireEvent.changeText(screen.getByLabelText('mealNameLabel'), 'Min köttgryta');
+  await fireEvent.changeText(screen.getByLabelText('mealNameLabel'), 'Min köttgryta');
   expect(onMealNameChange).toHaveBeenCalledWith('Min köttgryta');
 });
 
-test('shows preparation separately and preserves edited preparation with the weight', () => {
+test('shows preparation separately and preserves edited preparation with the weight', async () => {
   const onChange = jest.fn();
-  const screen = render(
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Gryta"
       onMealNameChange={jest.fn()}
@@ -145,16 +145,16 @@ test('shows preparation separately and preserves edited preparation with the wei
     />
   );
   expect(screen.getByText('(i gryta)')).toBeTruthy();
-  fireEvent.press(screen.getByText('Morot'));
+  await fireEvent.press(screen.getByText('Morot'));
   expect(screen.getByLabelText('preparation').props.value).toBe('i gryta');
-  fireEvent.changeText(screen.getByLabelText('preparation'), 'kokt');
-  fireEvent.changeText(screen.getByLabelText('grams'), '75');
+  await fireEvent.changeText(screen.getByLabelText('preparation'), 'kokt');
+  await fireEvent.changeText(screen.getByLabelText('grams'), '75');
   expect(onChange).toHaveBeenLastCalledWith([{ name: 'Morot', amount: 75, unit: 'g', preparation: 'kokt' }]);
 });
 
-test('shows and edits drinks in ml and lets manually added rows use ml', () => {
+test('shows and edits drinks in ml and lets manually added rows use ml', async () => {
   const onChange = jest.fn();
-  const screen = render(
+  const screen = await render(
     <FoodIdentificationModal
       mealName="Middag"
       onMealNameChange={jest.fn()}
@@ -169,17 +169,17 @@ test('shows and edits drinks in ml and lets manually added rows use ml', () => {
   );
   expect(screen.getByText('150 ml')).toBeTruthy();
   expect(screen.getByText('60 g')).toBeTruthy();
-  fireEvent.press(screen.getByText('Rödvin'));
+  await fireEvent.press(screen.getByText('Rödvin'));
   expect(screen.getByLabelText('milliliters').props.value).toBe('150');
-  fireEvent.changeText(screen.getByLabelText('milliliters'), '175');
+  await fireEvent.changeText(screen.getByLabelText('milliliters'), '175');
   expect(onChange).toHaveBeenLastCalledWith([
     { name: 'Rödvin', amount: 175, unit: 'ml' },
     { name: 'Morot', amount: 60, unit: 'g' },
   ]);
-  fireEvent.press(screen.getByText('add'));
-  fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Vatten');
-  fireEvent.press(screen.getByLabelText('useMilliliters'));
-  fireEvent.changeText(screen.getByLabelText('milliliters'), '250');
+  await fireEvent.press(screen.getByText('add'));
+  await fireEvent.changeText(screen.getByLabelText('ingredientName'), 'Vatten');
+  await fireEvent.press(screen.getByLabelText('useMilliliters'));
+  await fireEvent.changeText(screen.getByLabelText('milliliters'), '250');
   expect(onChange).toHaveBeenLastCalledWith([
     { name: 'Rödvin', amount: 175, unit: 'ml' },
     { name: 'Morot', amount: 60, unit: 'g' },

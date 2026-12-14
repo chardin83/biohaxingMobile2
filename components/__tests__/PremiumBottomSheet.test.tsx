@@ -22,19 +22,19 @@ jest.mock('@gorhom/bottom-sheet', () => {
   };
 });
 
-it('works independently and passes the selected plan to the purchase callback', () => {
+it('works independently and passes the selected plan to the purchase callback', async () => {
   const ref = React.createRef<PremiumBottomSheetRef>();
   const start = jest.fn();
-  const screen = render(<PremiumBottomSheet ref={ref} onStartPremium={start} />);
-  act(() => ref.current?.present());
+  const screen = await render(<PremiumBottomSheet ref={ref} onStartPremium={start} />);
+  await act(() => ref.current?.present());
   expect(mockPresent).toHaveBeenCalledTimes(1);
   expect(screen.getByText('premium.features.photo.title')).toBeTruthy();
   expect(screen.getByText('premium.features.goals.title')).toBeTruthy();
-  fireEvent.press(screen.getByRole('button', { name: 'premium.start' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'premium.start' }));
   expect(start).toHaveBeenLastCalledWith('yearly');
-  fireEvent.press(screen.getByRole('radio', { name: 'premium.monthly.price' }));
-  fireEvent.press(screen.getByRole('button', { name: 'premium.start' }));
+  await fireEvent.press(screen.getByRole('radio', { name: 'premium.monthly.price' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'premium.start' }));
   expect(start).toHaveBeenLastCalledWith('monthly');
-  fireEvent.press(screen.getByText('premium.notNow'));
+  await fireEvent.press(screen.getByText('premium.notNow'));
   expect(mockDismiss).toHaveBeenCalledTimes(1);
 });

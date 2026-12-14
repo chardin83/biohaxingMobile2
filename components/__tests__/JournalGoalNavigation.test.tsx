@@ -70,83 +70,83 @@ beforeEach(() => {
   jest.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => {});
 });
 
-it('opens the requested date and training tab and centers a goal once per navigation', () => {
+it('opens the requested date and training tab and centers a goal once per navigation', async () => {
   Object.assign(mockParams, { selectedDate: '2026-10-09', openTab: 'training', focusTipId: 'zone2_slow_running', focusRequestId: 'first' });
-  const screen = render(<Journal />);
-  act(() => mockNextFrame?.());
+  const screen = await render(<Journal />);
+  await act(() => mockNextFrame?.());
   const goal = screen.getByText('2026-10-09|training|zone2_slow_running');
-  fireEvent.press(goal);
-  fireEvent.press(goal);
+  await fireEvent.press(goal);
+  await fireEvent.press(goal);
   expect(mockScrollToElement).toHaveBeenCalledTimes(1);
   expect(mockScrollToElement).toHaveBeenCalledWith(mockTarget);
 
   Object.assign(mockParams, { selectedDate: '2026-10-10', openTab: 'other', focusTipId: 'box_breathing', focusRequestId: 'second' });
-  screen.rerender(<Journal />);
-  act(() => mockNextFrame?.());
-  fireEvent.press(screen.getByText('2026-10-10|other|box_breathing'));
+  await screen.rerender(<Journal />);
+  await act(() => mockNextFrame?.());
+  await fireEvent.press(screen.getByText('2026-10-10|other|box_breathing'));
   expect(mockScrollToElement).toHaveBeenCalledTimes(2);
 });
 
-it('does not scroll to a goal on ordinary journal visits', () => {
-  const screen = render(<Journal />);
-  fireEvent.press(screen.getByText(/\|meal\|/));
+it('does not scroll to a goal on ordinary journal visits', async () => {
+  const screen = await render(<Journal />);
+  await fireEvent.press(screen.getByText(/\|meal\|/));
   expect(mockScrollToElement).not.toHaveBeenCalled();
 });
 
-it('shows a divider under the sticky tabs only while scrolled', () => {
-  const screen = render(<Journal />);
+it('shows a divider under the sticky tabs only while scrolled', async () => {
+  const screen = await render(<Journal />);
   const header = screen.getByTestId('journal-sticky-header');
   expect(screen.getByText('Logga mat och dryck')).toBeTruthy();
   expect(within(header).queryByText('Logga mat och dryck')).toBeNull();
   const scroll = screen.getByTestId('journal-scroll');
   expect(header).toHaveStyle({ borderBottomColor: 'transparent' });
-  fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { y: 30 } } });
+  await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { y: 30 } } });
   expect(header).not.toHaveStyle({ borderBottomColor: 'transparent' });
-  fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { y: 0 } } });
+  await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { y: 0 } } });
   expect(header).toHaveStyle({ borderBottomColor: 'transparent' });
 });
 
-it('preserves scroll position when tapping a different date in the calendar', () => {
+it('preserves scroll position when tapping a different date in the calendar', async () => {
   Object.assign(mockParams, { selectedDate: '2026-10-10', openTab: 'other' });
-  const screen = render(<Journal />);
+  const screen = await render(<Journal />);
   expect(mockScrollTo).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Välj 11 oktober'));
+  await fireEvent.press(screen.getByText('Välj 11 oktober'));
   expect(screen.getByText(/2026-10-11\|other\|/)).toBeTruthy();
   expect(mockScrollTo).not.toHaveBeenCalled();
   expect(mockMarkProgressSeen).toHaveBeenCalledWith('habits', '2026-10-11');
 });
 
-it('scrolls to the specific habit target chosen from the summary and can repeat the jump', () => {
+it('scrolls to the specific habit target chosen from the summary and can repeat the jump', async () => {
   Object.assign(mockParams, { selectedDate: '2026-10-10', openTab: 'other' });
-  const screen = render(<Journal />);
-  act(() => mockNextFrame?.());
+  const screen = await render(<Journal />);
+  await act(() => mockNextFrame?.());
   for (let attempt = 0; attempt < 2; attempt++) {
-    fireEvent.press(screen.getByText('Granska återhämtning'));
-    fireEvent.press(screen.getByText('2026-10-10|other|hrv_recovery_monitoring|hrv_recovery_review'));
+    await fireEvent.press(screen.getByText('Granska återhämtning'));
+    await fireEvent.press(screen.getByText('2026-10-10|other|hrv_recovery_monitoring|hrv_recovery_review'));
   }
   expect(mockScrollToElement).toHaveBeenCalledTimes(2);
   expect(mockScrollToElement).toHaveBeenLastCalledWith(mockTarget);
 });
 
-it('scrolls to the training goal chosen from the training summary', () => {
+it('scrolls to the training goal chosen from the training summary', async () => {
   Object.assign(mockParams, { selectedDate: '2026-10-10', openTab: 'training' });
-  const screen = render(<Journal />);
-  fireEvent.press(screen.getByText('Sök träningsmål'));
-  fireEvent.press(screen.getByText('2026-10-10|training|zone2_slow_running'));
+  const screen = await render(<Journal />);
+  await fireEvent.press(screen.getByText('Sök träningsmål'));
+  await fireEvent.press(screen.getByText('2026-10-10|training|zone2_slow_running'));
   expect(mockScrollToElement).toHaveBeenCalledWith(mockTarget);
 });
 
-it('waits until the journal is focused and the next render frame before consuming a goal request', () => {
+it('waits until the journal is focused and the next render frame before consuming a goal request', async () => {
   mockIsFocused = false;
   Object.assign(mockParams, { selectedDate: '2026-10-09', openTab: 'meal', focusTipId: 'plant_diversity_30_week', focusRequestId: 'return-from-food' });
-  const screen = render(<Journal />);
-  fireEvent.press(screen.getByText(/2026-10-09/));
+  const screen = await render(<Journal />);
+  await fireEvent.press(screen.getByText(/2026-10-09/));
   expect(mockScrollToElement).not.toHaveBeenCalled();
   mockIsFocused = true;
-  screen.rerender(<Journal />);
-  fireEvent.press(screen.getByText(/2026-10-09/));
+  await screen.rerender(<Journal />);
+  await fireEvent.press(screen.getByText(/2026-10-09/));
   expect(mockScrollToElement).not.toHaveBeenCalled();
-  act(() => mockNextFrame?.());
-  fireEvent.press(screen.getByText('2026-10-09|meal|plant_diversity_30_week'));
+  await act(() => mockNextFrame?.());
+  await fireEvent.press(screen.getByText('2026-10-09|meal|plant_diversity_30_week'));
   expect(mockScrollToElement).toHaveBeenCalledTimes(1);
 });

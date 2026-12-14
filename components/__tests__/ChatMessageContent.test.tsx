@@ -5,10 +5,10 @@ import ChatMessageContent, { openChatLink } from '@/components/ChatMessageConten
 
 jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 
-it('renders study links as accessible links and opens the source', () => {
+it('renders study links as accessible links and opens the source', async () => {
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-  const screen = render(<ChatMessageContent content={'Evidence overview\n\n[Read study](https://pubmed.ncbi.nlm.nih.gov/123/)'} />);
-  fireEvent.press(screen.getByRole('link'));
+  const screen = await render(<ChatMessageContent content={'Evidence overview\n\n[Read study](https://pubmed.ncbi.nlm.nih.gov/123/)'} />);
+  await fireEvent.press(screen.getByRole('link'));
   expect(open).toHaveBeenCalledWith('https://pubmed.ncbi.nlm.nih.gov/123/');
   open.mockRestore();
 });
@@ -29,8 +29,8 @@ it('allows HTTPS links to expert and organization websites', () => {
   open.mockRestore();
 });
 
-it('shows HTTP links as plain text instead of a non-working link', () => {
-  const screen = render(<ChatMessageContent content={'[Expert website](http://example.org)'} />);
+it('shows HTTP links as plain text instead of a non-working link', async () => {
+  const screen = await render(<ChatMessageContent content={'[Expert website](http://example.org)'} />);
   expect(screen.getByText('Expert website')).toBeTruthy();
   expect(screen.queryByRole('link')).toBeNull();
 });

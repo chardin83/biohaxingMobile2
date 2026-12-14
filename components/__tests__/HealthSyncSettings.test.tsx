@@ -55,14 +55,14 @@ beforeEach(() => {
 it.each(['ios', 'android'] as const)('can disable and re-enable the health prompt on %s', async platform => {
   const replacement = jest.replaceProperty(Platform, 'OS', platform);
   try {
-    const screen = render(<HealthSyncSettings />);
+    const screen = await render(<HealthSyncSettings />);
     const key = platform === 'ios' ? 'settings:healthSync.hideApplePrompt' : 'settings:healthSync.hideAndroidPrompt';
-    fireEvent.press(screen.getByLabelText(key));
+    await fireEvent.press(screen.getByLabelText(key));
     await waitFor(() => expect(mockSave).toHaveBeenCalledWith(true));
     mockHidden = true;
-    screen.rerender(<HealthSyncSettings />);
+    await screen.rerender(<HealthSyncSettings />);
     await waitFor(() => expect(screen.getByLabelText(key).props.accessibilityState.checked).toBe(true));
-    fireEvent.press(screen.getByLabelText(key));
+    await fireEvent.press(screen.getByLabelText(key));
     await waitFor(() => expect(mockSave).toHaveBeenCalledWith(false));
   } finally {
     replacement.restore();
@@ -70,23 +70,23 @@ it.each(['ios', 'android'] as const)('can disable and re-enable the health promp
 });
 it('shows an error if saving the preference fails', async () => {
   mockSave.mockRejectedValueOnce(new Error('storage'));
-  const screen = render(<HealthSyncSettings />);
+  const screen = await render(<HealthSyncSettings />);
   const key = Platform.OS === 'ios' ? 'settings:healthSync.hideApplePrompt' : 'settings:healthSync.hideAndroidPrompt';
-  fireEvent.press(screen.getByLabelText(key));
+  await fireEvent.press(screen.getByLabelText(key));
   await waitFor(() => expect(screen.getByText('settings:healthSync.preferenceSaveError')).toBeTruthy());
 });
 
 it('runs HealthKit authorization before recording the first connection', async () => {
   const replacement = jest.replaceProperty(Platform, 'OS', 'ios');
   try {
-    const screen = render(<HealthSyncSettings />);
-    fireEvent.press(screen.getByText('settings:healthSync.connectApple'));
+    const screen = await render(<HealthSyncSettings />);
+    await fireEvent.press(screen.getByText('settings:healthSync.connectApple'));
     await waitFor(() => expect(mockMarkConnected).toHaveBeenCalledTimes(1));
     expect(mockGetStatus).toHaveBeenCalled();
     expect(mockSetAdapter).toHaveBeenCalled();
     expect(mockSetSync).toHaveBeenCalledWith(true);
     mockConnected = true;
-    screen.rerender(<HealthSyncSettings />);
+    await screen.rerender(<HealthSyncSettings />);
     expect(screen.getByText('settings:healthSync.openApple')).toBeTruthy();
     expect(screen.getByText('settings:healthSync.manageAppleData')).toBeTruthy();
   } finally { replacement.restore(); }
@@ -95,8 +95,8 @@ it('does not record connection history when authorization fails', async () => {
   const replacement = jest.replaceProperty(Platform, 'OS', 'ios');
   try {
     mockGetStatus.mockResolvedValueOnce({ state: 'error' });
-    const screen = render(<HealthSyncSettings />);
-    fireEvent.press(screen.getByText('settings:healthSync.connectApple'));
+    const screen = await render(<HealthSyncSettings />);
+    await fireEvent.press(screen.getByText('settings:healthSync.connectApple'));
     await waitFor(() => expect(screen.getByText('settings:healthSync.connectionError')).toBeTruthy());
     expect(mockMarkConnected).not.toHaveBeenCalled();
     expect(mockSetSync).not.toHaveBeenCalled();
@@ -107,8 +107,8 @@ it('opens Apple Health instead of requesting authorization again after a prior c
   const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   try {
     mockConnected = true;
-    const screen = render(<HealthSyncSettings />);
-    fireEvent.press(screen.getByText('settings:healthSync.openApple'));
+    const screen = await render(<HealthSyncSettings />);
+    await fireEvent.press(screen.getByText('settings:healthSync.openApple'));
     await waitFor(() => expect(open).toHaveBeenCalledWith('x-apple-health://'));
     expect(mockGetStatus).not.toHaveBeenCalled();
     expect(mockMarkConnected).not.toHaveBeenCalled();

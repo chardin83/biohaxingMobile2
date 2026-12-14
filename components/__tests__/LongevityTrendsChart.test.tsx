@@ -34,27 +34,27 @@ jest.mock('../sections/metrics/MetricValuesBottomSheet', () => ({
   },
 }));
 
-it('opens GI with its period average and registered values, then toggles the chart closed', () => {
-  const screen = render(<LongevityTrendsChart />);
+it('opens GI with its period average and registered values, then toggles the chart closed', async () => {
+  const screen = await render(<LongevityTrendsChart />);
   expect(screen.getByText('52,3')).toBeTruthy();
   expect(screen.queryByTestId('gi-chart')).toBeNull();
-  fireEvent.press(screen.getByRole('button'));
+  await fireEvent.press(screen.getByRole('button'));
   expect(screen.getByTestId('gi-chart').props.accessibilityValue.text).toBe('true');
-  fireEvent.press(screen.getByTestId('gi-chart'));
+  await fireEvent.press(screen.getByTestId('gi-chart'));
   expect(mockSnapToIndex).toHaveBeenCalledWith(1);
-  fireEvent.press(screen.getByText('metrics:glycemic_index.shortName'));
+  await fireEvent.press(screen.getByText('metrics:glycemic_index.shortName'));
   expect(screen.queryByTestId('gi-chart')).toBeNull();
 });
 
-it('keeps the chart available when the food log has no GI values', () => {
+it('keeps the chart available when the food log has no GI values', async () => {
   mockEntries = [];
-  const screen = render(<LongevityTrendsChart />);
+  const screen = await render(<LongevityTrendsChart />);
   expect(screen.queryByText('52,3')).toBeNull();
-  fireEvent.press(screen.getByRole('button'));
+  await fireEvent.press(screen.getByRole('button'));
   expect(screen.getByTestId('gi-chart')).toBeTruthy();
 });
 
-it('shows the latest logged day coverage and does not borrow an older GI for an unknown day', () => {
+it('shows the latest logged day coverage and does not borrow an older GI for an unknown day', async () => {
   const known = {
     id: 'known',
     type: 'meal' as const,
@@ -72,11 +72,11 @@ it('shows the latest logged day coverage and does not borrow an older GI for an 
   mockTracking = {
     '2020-01-01': { date: '2020-01-01', entries: [known, { ...known, id: 'unknown', carbohydrates: 80, glycemicIndex: undefined }], totals, goalsMet },
   };
-  const screen = render(<LongevityTrendsChart />);
+  const screen = await render(<LongevityTrendsChart />);
   expect(screen.getByText('50')).toBeTruthy();
   expect(screen.getByText('Coverage: 20%')).toBeTruthy();
   mockTracking = { ...mockTracking, '2020-01-02': { date: '2020-01-02', entries: [{ ...known, glycemicIndex: undefined }], totals, goalsMet } };
-  screen.rerender(<LongevityTrendsChart />);
+  await screen.rerender(<LongevityTrendsChart />);
   expect(screen.queryByText('50')).toBeNull();
   expect(screen.getByText('—')).toBeTruthy();
   expect(screen.getByText('Coverage: 0%')).toBeTruthy();

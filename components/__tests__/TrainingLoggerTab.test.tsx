@@ -63,69 +63,69 @@ jest.mock('../ui/inputs/StepperInput', () => ({ __esModule: true, default: ({ la
   return <TextInput accessibilityLabel={label} value={value} onChangeText={onChangeText} accessibilityHint={errorText} />;
 } }));
 
-it('offers four matching intensity levels and saves the selected high-intensity level', () => {
-  const screen = render(<TrainingLoggerTab selectedDate="2026-10-26" />);
-  fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
+it('offers four matching intensity levels and saves the selected high-intensity level', async () => {
+  const screen = await render(<TrainingLoggerTab selectedDate="2026-10-26" />);
+  await fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
   for (const level of ['Low', 'Moderate', 'Intense', 'High']) expect(screen.getByText(`training:trainingIntensity${level}`)).toBeTruthy();
-  fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '30');
-  fireEvent.press(screen.getByLabelText('pick-time'));
-  fireEvent.press(screen.getByText('training:trainingIntensityHigh'));
-  fireEvent.press(screen.getByText('training:trainingSaveButton'));
+  await fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '30');
+  await fireEvent.press(screen.getByLabelText('pick-time'));
+  await fireEvent.press(screen.getByText('training:trainingIntensityHigh'));
+  await fireEvent.press(screen.getByText('training:trainingSaveButton'));
   expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ intensity: 'high', durationMinutes: 30, date: '2026-10-26', startTime: new Date(2026, 9, 26, 8, 30).toISOString(), endTime: new Date(2026, 9, 26, 9, 0).toISOString() }));
   expect(screen.queryByText('intenseExercise')).toBeNull();
 });
 
-it('requests the lifestyle popup when adding or editing intense training close to bedtime', () => {
+it('requests the lifestyle popup when adding or editing intense training close to bedtime', async () => {
   const date = '2026-10-26';
   mockPickedTime = new Date(2026, 9, 26, 23, 15);
-  const screen = render(<TrainingLoggerTab selectedDate={date} />);
-  fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
-  fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '30');
-  fireEvent.press(screen.getByLabelText('pick-time'));
-  fireEvent.press(screen.getByText('training:trainingIntensityIntense'));
-  fireEvent.press(screen.getByText('training:trainingSaveButton'));
+  const screen = await render(<TrainingLoggerTab selectedDate={date} />);
+  await fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
+  await fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '30');
+  await fireEvent.press(screen.getByLabelText('pick-time'));
+  await fireEvent.press(screen.getByText('training:trainingIntensityIntense'));
+  await fireEvent.press(screen.getByText('training:trainingSaveButton'));
   expect(screen.getByText('intenseExercise')).toBeTruthy();
-  screen.unmount();
+  await screen.unmount();
 
   mockTracking = { [date]: [{
     id: 'workout', date, activityType: 'running', intensity: 'high', durationMinutes: 30,
     startTime: new Date(2026, 9, 26, 8, 0).toISOString(), createdAt: new Date(2026, 9, 26, 8, 0).toISOString(),
   }] };
-  const editing = render(<TrainingLoggerTab selectedDate={date} />);
-  fireEvent.press(editing.getByText('Edit training'));
-  fireEvent.press(editing.getByLabelText('pick-time'));
-  fireEvent.press(editing.getByText('training:trainingSaveButton'));
+  const editing = await render(<TrainingLoggerTab selectedDate={date} />);
+  await fireEvent.press(editing.getByText('Edit training'));
+  await fireEvent.press(editing.getByLabelText('pick-time'));
+  await fireEvent.press(editing.getByText('training:trainingSaveButton'));
   expect(mockUpdate).toHaveBeenCalledWith(date, 'workout', expect.objectContaining({ endTime: new Date(2026, 9, 26, 23, 45).toISOString() }));
   expect(editing.getByText('intenseExercise')).toBeTruthy();
 });
 
-it('saves training safely when a stored bedtime is malformed', () => {
+it('saves training safely when a stored bedtime is malformed', async () => {
   mockBedtime = 2300;
   mockPickedTime = new Date(2026, 9, 26, 23, 15);
-  const screen = render(<TrainingLoggerTab selectedDate="2026-10-26" />);
-  fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
-  fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '30');
-  fireEvent.press(screen.getByLabelText('pick-time'));
-  fireEvent.press(screen.getByText('training:trainingIntensityHigh'));
-  fireEvent.press(screen.getByText('training:trainingSaveButton'));
+  const screen = await render(<TrainingLoggerTab selectedDate="2026-10-26" />);
+  await fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
+  await fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '30');
+  await fireEvent.press(screen.getByLabelText('pick-time'));
+  await fireEvent.press(screen.getByText('training:trainingIntensityHigh'));
+  await fireEvent.press(screen.getByText('training:trainingSaveButton'));
   expect(mockAdd).toHaveBeenCalled();
   expect(screen.queryByText('intenseExercise')).toBeNull();
 });
 
-it('rejects missing time and duration together, then accepts them only when both are valid', () => {
-  const screen = render(<TrainingLoggerTab selectedDate="2026-10-26" />);
-  fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
-  fireEvent.press(screen.getByText('training:trainingSaveButton'));
+it('rejects missing time and duration together, then accepts them only when both are valid', async () => {
+  const screen = await render(<TrainingLoggerTab selectedDate="2026-10-26" />);
+  await fireEvent.press(screen.getByText('training:trainingOpenFormButton'));
+  await fireEvent.press(screen.getByText('training:trainingSaveButton'));
   expect(screen.getByLabelText('pick-time').props.accessibilityHint).toBeUndefined();
   expect(screen.getByLabelText('training:trainingDurationLabel').props.accessibilityHint).toBe('training:trainingDurationError');
   expect(screen.queryByText('training:trainingTimeError')).toBeNull();
   expect(screen.queryByText('training:trainingDurationError')).toBeNull();
   expect(mockAdd).not.toHaveBeenCalled();
-  fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '0');
-  fireEvent.press(screen.getByLabelText('pick-time'));
-  fireEvent.press(screen.getByText('training:trainingSaveButton'));
+  await fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '0');
+  await fireEvent.press(screen.getByLabelText('pick-time'));
+  await fireEvent.press(screen.getByText('training:trainingSaveButton'));
   expect(mockAdd).not.toHaveBeenCalled();
-  fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '15');
-  fireEvent.press(screen.getByText('training:trainingSaveButton'));
+  await fireEvent.changeText(screen.getByLabelText('training:trainingDurationLabel'), '15');
+  await fireEvent.press(screen.getByText('training:trainingSaveButton'));
   expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ durationMinutes: 15 }));
 });

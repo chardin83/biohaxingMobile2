@@ -2,7 +2,7 @@ import type { MetricId } from '@/locales/metrics';
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
 import { formatDate, toDateKey } from './dateUtils';
-import { translateMetricUnit } from './translateMetricUnit';
+import { type MetricTranslator, translateMetricUnit } from './translateMetricUnit';
 
 export function getLatestMetricEntries(entries: MetricEntry[], now = new Date()): Partial<Record<MetricId, MetricEntry>> {
   const result: Partial<Record<MetricId, MetricEntry>> = {};
@@ -15,7 +15,7 @@ export function getLatestMetricEntries(entries: MetricEntry[], now = new Date())
   return result;
 }
 
-export function formatLatestMetricValue(entry: MetricEntry, language: string, t: (key: string, options?: Record<string, unknown>) => string, now = new Date()): string {
+export function formatLatestMetricValue(entry: MetricEntry, language: string, t: MetricTranslator, now = new Date()): string {
   let value: string;
   if (entry.unit === 'min_from_midnight') {
     const minutes = ((Math.round(entry.value) % 1440) + 1440) % 1440;

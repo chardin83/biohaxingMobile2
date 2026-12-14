@@ -39,33 +39,33 @@ jest.mock('@gorhom/bottom-sheet', () => {
 beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); });
 afterEach(() => jest.useRealTimers());
 
-it('puts the current area first, shows only its subtitle and opens each area information', () => {
+it('puts the current area first, shows only its subtitle and opens each area information', async () => {
   const tip: Tip = { id: 'example', title: 'example.title', description: { descriptionKey: 'example.description' }, areas: [
     { id: 'energy', descriptionKey: 'example.areas.energy' },
     { id: 'sleepQuality', descriptionKey: 'example.areas.sleep' },
   ] };
-  const screen = render(<AreaRelevanceSection tip={tip} areaId="sleepQuality" />);
+  const screen = await render(<AreaRelevanceSection tip={tip} areaId="sleepQuality" />);
   expect(screen.getAllByRole('button').map(row => row.props.testID)).toEqual(['sleepQuality', 'energy']);
   expect(screen.getByTestId('sleepQuality').props.subtitle).toBe('tips:example.areas.sleep');
   expect(screen.getByTestId('energy').props.subtitle).toBeUndefined();
   expect(screen.getByTestId('sleepQuality').props.icon.props.source).toBe('sleep');
   expect(screen.getByTestId('energy').props.icon.props.source).toBe('flash');
-  fireEvent.press(screen.getByTestId('energy'));
+  await fireEvent.press(screen.getByTestId('energy'));
   expect(mockPresent).toHaveBeenCalled();
   expect(mockClaimTipAreaXP).not.toHaveBeenCalled();
-  fireEvent(screen.getByTestId('sheet'), 'change', 0);
-  act(() => jest.advanceTimersByTime(5000));
+  await fireEvent(screen.getByTestId('sheet'), 'change', 0);
+  await act(() => jest.advanceTimersByTime(5000));
   expect(mockClaimTipAreaXP).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
+  await fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
   expect(mockClaimTipAreaXP).toHaveBeenCalledWith('example', 'energy');
   expect(within(screen.getByTestId('sheet')).getByText('areas:energy.title')).toBeTruthy();
   expect(within(screen.getByTestId('sheet')).getByText('tips:example.areas.energy')).toBeTruthy();
-  fireEvent.press(within(screen.getByTestId('sheet')).getByRole('button'));
+  await fireEvent.press(within(screen.getByTestId('sheet')).getByRole('button'));
   expect(mockDismiss).toHaveBeenCalledTimes(1);
   expect(mockReplace).not.toHaveBeenCalled();
-  fireEvent(screen.getByTestId('sheet'), 'dismiss');
+  await fireEvent(screen.getByTestId('sheet'), 'dismiss');
   expect(mockReplace).toHaveBeenCalledWith({ pathname: '/dashboard/area/[areaId]/details', params: { areaId: 'energy', prevAreaId: 'sleepQuality', tipId: 'example', fromPlan: '1' } });
-  fireEvent.press(screen.getByTestId('sleepQuality'));
+  await fireEvent.press(screen.getByTestId('sleepQuality'));
   expect(within(screen.getByTestId('sheet')).getByText('tips:example.areas.sleep')).toBeTruthy();
   expect(screen.queryByText('common:areaRelevanceSection.openArea')).toBeNull();
   expect(screen.queryByText('common:tipDetails.iHaveRead')).toBeNull();

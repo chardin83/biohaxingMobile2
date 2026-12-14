@@ -32,15 +32,15 @@ it('waits for storage and profile, then keeps the habit gate closed until ingest
     ingest([]);
     return { entryCount: 0, bloodPressureReadingCount: 0 };
   });
-  const { result, rerender } = renderHook(() => ({ ...useWearableStorageSync(), ...useWearable() }), { wrapper });
+  const { result, rerender } = await renderHook(() => ({ ...useWearableStorageSync(), ...useWearable() }), { wrapper });
   await act(async () => { await result.current.sync(); });
   expect(syncWearableMetricsToStorage).not.toHaveBeenCalled();
   expect(result.current.hasCompletedInitialSync).toBe(false);
 
   jest.mocked(useStorage).mockReturnValue({ isReadyForHealthSync: true, upsertMetricEntries } as unknown as ReturnType<typeof useStorage>);
-  rerender({});
+  await rerender({});
   let syncing!: Promise<void>;
-  act(() => { syncing = result.current.sync(); });
+  await act(() => { syncing = result.current.sync(); });
   expect(result.current.isSyncing).toBe(true);
   expect(result.current.hasCompletedInitialSync).toBe(false);
   await act(async () => { await result.current.sync(); });
@@ -56,7 +56,7 @@ it('waits for storage and profile, then keeps the habit gate closed until ingest
 
 it('releases saved-data processing on failure without marking a successful sync', async () => {
   jest.mocked(syncWearableMetricsToStorage).mockRejectedValue(new Error('offline'));
-  const { result } = renderHook(() => ({ ...useWearableStorageSync(), ...useWearable() }), { wrapper });
+  const { result } = await renderHook(() => ({ ...useWearableStorageSync(), ...useWearable() }), { wrapper });
   await act(async () => { await expect(result.current.sync()).rejects.toThrow('offline'); });
   expect(result.current.isSyncing).toBe(false);
   expect(result.current.hasCompletedInitialSync).toBe(true);
@@ -66,7 +66,7 @@ it('releases saved-data processing on failure without marking a successful sync'
 
 it('allows saved-data processing when no health source is configured', async () => {
   const none = { ...adapter, source: 'none' } as WearableAdapter;
-  const { result } = renderHook(() => ({ ...useWearableStorageSync(), ...useWearable() }), {
+  const { result } = await renderHook(() => ({ ...useWearableStorageSync(), ...useWearable() }), {
     wrapper: ({ children }) => <WearableProvider initialAdapter={none}>{children}</WearableProvider>,
   });
   await waitFor(() => expect(result.current.adapter.source).toBe('none'));
@@ -80,7 +80,7 @@ it('does not automatically loop on a failed startup sync', async () => {
   const warning = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
   jest.mocked(syncWearableMetricsToStorage).mockRejectedValue(new Error('offline'));
   try {
-    const { result } = renderHook(() => useWearable(), {
+    const { result } = await renderHook(() => useWearable(), {
       wrapper: ({ children }) => (
         <WearableProvider initialAdapter={adapter}>
           <WearableStorageSync />

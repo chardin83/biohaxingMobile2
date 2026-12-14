@@ -57,7 +57,7 @@ describe('StorageContext Integration', () => {
       reason: '',
     };
 
-    render(
+    await render(
       <StorageProvider>
         <TestComponent />
       </StorageProvider>
@@ -67,7 +67,7 @@ describe('StorageContext Integration', () => {
       expect(contextValuesRef.current.isInitialized).toBe(true);
     });
 
-    act(() => {
+    await act(() => {
       contextValuesRef.current.setPlans({
         supplements: [testPlan],
         training: [],
@@ -107,7 +107,7 @@ describe('StorageContext Integration', () => {
       planCategory: 'training' as const,
     };
 
-    render(
+    await render(
       <StorageProvider>
         <TestComponent />
       </StorageProvider>
@@ -117,7 +117,7 @@ describe('StorageContext Integration', () => {
       expect(contextValuesRef.current.isInitialized).toBe(true);
     });
 
-    act(() => {
+    await act(() => {
       contextValuesRef.current.setMyAreas(testAreas);
       contextValuesRef.current.setPlans({ supplements: [], training: [planEntry], nutrition: [], other: [] });
     });
@@ -143,7 +143,7 @@ describe('StorageContext Integration', () => {
   });
 
   it('should handle XP and level progression with real persistence', async () => {
-    render(
+    await render(
       <StorageProvider>
         <TestComponent />
       </StorageProvider>
@@ -153,7 +153,7 @@ describe('StorageContext Integration', () => {
       expect(contextValuesRef.current.isInitialized).toBe(true);
     });
 
-    act(() => {
+    await act(() => {
       contextValuesRef.current.setMyXP(150);
       contextValuesRef.current.setMyLevel(2);
     });
@@ -186,7 +186,7 @@ describe('StorageContext Integration', () => {
     await AsyncStorage.setItem('myAreas', JSON.stringify(existingAreas));
     await AsyncStorage.setItem('myXP', '50');
 
-    render(
+    await render(
       <StorageProvider>
         <TestComponent />
       </StorageProvider>
@@ -211,13 +211,13 @@ describe('StorageContext Integration', () => {
       },
     };
 
-     render(
+     await render(
       <StorageProvider>
         <TestComponent />
       </StorageProvider>
     );
 
-    act(() => {
+    await act(() => {
       contextValuesRef.current.setDailyNutritionSummaries(nutritionSummary);
     });
 

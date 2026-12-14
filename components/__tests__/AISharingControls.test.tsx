@@ -35,60 +35,60 @@ beforeEach(() => {
   mockStorage.shareInterests = true;
 });
 it('keeps personal details separate and unchecked until explicitly selected', async () => {
-  const screen = render(<AISharingControls requirePersonalDetails />);
+  const screen = await render(<AISharingControls requirePersonalDetails />);
   expect(screen.getByLabelText('aiSharing.healthPlan').props.accessibilityState.checked).toBe(true);
   expect(screen.getByLabelText('aiSharing.fields.age.label').props.accessibilityState.checked).toBe(false);
-  fireEvent.press(screen.getByLabelText('aiSharing.fields.age.label'));
+  await fireEvent.press(screen.getByLabelText('aiSharing.fields.age.label'));
   await waitFor(() => expect(mockSetPersonal).toHaveBeenCalledWith({ ...DEFAULT_PROFILE_SHARING, age: true }));
   expect(mockSetPlan).not.toHaveBeenCalled();
   expect(screen.getByText('aiSharing.requiredForPlan')).toBeTruthy();
 });
 it('surfaces a failure to save consent', async () => {
   mockSetPersonal.mockRejectedValueOnce(new Error('storage unavailable'));
-  const screen = render(<AISharingControls />);
-  fireEvent.press(screen.getByLabelText('aiSharing.fields.age.label'));
+  const screen = await render(<AISharingControls />);
+  await fireEvent.press(screen.getByLabelText('aiSharing.fields.age.label'));
   await waitFor(() => expect(screen.getByText('aiSharing.saveError')).toBeTruthy());
 });
 
 it.each(['activityPal'] as const)('saves %s independently of age and other fields', async field => {
-  const screen = render(<AISharingControls requirePersonalDetails />);
-  fireEvent.press(screen.getByLabelText(`aiSharing.fields.${field}.label`));
+  const screen = await render(<AISharingControls requirePersonalDetails />);
+  await fireEvent.press(screen.getByLabelText(`aiSharing.fields.${field}.label`));
   await waitFor(() => expect(mockSetPersonal).toHaveBeenCalledWith({ ...DEFAULT_PROFILE_SHARING, [field]: true }));
   expect(mockSetPlan).not.toHaveBeenCalled();
 });
 
-it('does not offer sex, height or weight for AI sharing', () => {
-  const screen = render(<AISharingControls />);
+it('does not offer sex, height or weight for AI sharing', async () => {
+  const screen = await render(<AISharingControls />);
   for (const field of ['biologicalSex', 'heightCm', 'weightKg']) expect(screen.queryByLabelText(`aiSharing.fields.${field}.label`)).toBeNull();
 });
 
 it('offers archives as a separate optional permission', async () => {
-  const screen = render(<AISharingControls requirePersonalDetails />);
+  const screen = await render(<AISharingControls requirePersonalDetails />);
   expect(screen.getByLabelText('aiSharing.interests').props.accessibilityState.checked).toBe(true);
   expect(screen.getByLabelText('aiSharing.archivedPlans').props.accessibilityState.checked).toBe(false);
-  fireEvent.press(screen.getByLabelText('aiSharing.archivedPlans'));
+  await fireEvent.press(screen.getByLabelText('aiSharing.archivedPlans'));
   await waitFor(() => expect(mockStorage.setShareArchivedPlans).toHaveBeenCalledWith(true));
   expect(mockSetPersonal).not.toHaveBeenCalled();
 });
 
-it('marks only missing required choices red and clears them as they are selected', () => {
-  const screen = render(<AISharingControls requirePersonalDetails showRequiredErrors />);
+it('marks only missing required choices red and clears them as they are selected', async () => {
+  const screen = await render(<AISharingControls requirePersonalDetails showRequiredErrors />);
   expect(StyleSheet.flatten(screen.getByTestId('sharing-age').props.style).borderColor).toBe('red');
   expect(StyleSheet.flatten(screen.getByTestId('sharing-healthPlan').props.style).borderColor).toBe('gray');
   expect(StyleSheet.flatten(screen.getByTestId('sharing-activityPal').props.style).borderColor).toBe('gray');
   expect(screen.queryByText('aiSharing.requiredChoice')).toBeNull();
   mockStorage.profileSharing = { ...DEFAULT_PROFILE_SHARING, age: true };
-  screen.rerender(<AISharingControls requirePersonalDetails showRequiredErrors />);
+  await screen.rerender(<AISharingControls requirePersonalDetails showRequiredErrors />);
   expect(StyleSheet.flatten(screen.getByTestId('sharing-age').props.style).borderColor).toBe('gray');
   expect(screen.queryByText('aiSharing.requiredChoice')).toBeNull();
 });
 
 it.each(['healthPlan', 'interests', 'age'] as const)('marks %s red when unchecked without submitting', async field => {
   mockStorage.profileSharing = { ...DEFAULT_PROFILE_SHARING, age: true };
-  const screen = render(<AISharingControls requirePersonalDetails />);
+  const screen = await render(<AISharingControls requirePersonalDetails />);
   expect(StyleSheet.flatten(screen.getByTestId(`sharing-${field}`).props.style).borderColor).toBe('gray');
   const label = field === 'age' ? 'aiSharing.fields.age.label' : `aiSharing.${field}`;
-  fireEvent.press(screen.getByLabelText(label));
+  await fireEvent.press(screen.getByLabelText(label));
   if (field === 'healthPlan') {
     await waitFor(() => expect(mockSetPlan).toHaveBeenCalledWith(false));
     mockStorage.shareHealthPlan = false;
@@ -99,7 +99,7 @@ it.each(['healthPlan', 'interests', 'age'] as const)('marks %s red when unchecke
     await waitFor(() => expect(mockSetPersonal).toHaveBeenCalled());
     mockStorage.profileSharing.age = false;
   }
-  screen.rerender(<AISharingControls requirePersonalDetails />);
+  await screen.rerender(<AISharingControls requirePersonalDetails />);
   expect(StyleSheet.flatten(screen.getByTestId(`sharing-${field}`).props.style).borderColor).toBe('red');
 });
 
@@ -110,7 +110,7 @@ it.each([
   ['sharing-age', 'aiSharing.fields.age.description', 'age'],
   ['sharing-activityPal', 'aiSharing.fields.activityPal.description', 'activity'],
 ] as const)('toggles the whole %s card, including the description, exactly once', async (testID, description, kind) => {
-  const screen = render(<AISharingControls requirePersonalDetails />);
+  const screen = await render(<AISharingControls requirePersonalDetails />);
   const setters = {
     plan: mockSetPlan,
     interests: mockStorage.setShareInterests,
@@ -119,6 +119,6 @@ it.each([
     activity: mockSetPersonal,
   };
   expect(screen.getByTestId(testID).props.accessibilityRole).toBe('checkbox');
-  fireEvent.press(screen.getByText(description));
+  await fireEvent.press(screen.getByText(description));
   await waitFor(() => expect(setters[kind]).toHaveBeenCalledTimes(1));
 });

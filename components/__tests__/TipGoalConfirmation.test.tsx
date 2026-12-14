@@ -43,56 +43,56 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-it('records today after five seconds and displays the persisted confirmation', () => {
-  const screen = render(<TipGoalConfirmation tip={tip} />);
-  act(() => jest.advanceTimersByTime(4900));
+it('records today after five seconds and displays the persisted confirmation', async () => {
+  const screen = await render(<TipGoalConfirmation tip={tip} />);
+  await act(() => jest.advanceTimersByTime(4900));
   expect(mockLog).not.toHaveBeenCalled();
-  act(() => jest.advanceTimersByTime(100));
+  await act(() => jest.advanceTimersByTime(100));
   expect(mockLog).toHaveBeenCalledWith({ trackingKey: 'hrv_recovery_review', selectedDate: '2026-10-11', value: 1, slot: 'daily' });
   mockStorage.dailyHabitTracking = { '2026-10-11': { hrv_recovery_review: { isFulfilled: true } } };
-  screen.rerender(<TipGoalConfirmation tip={tip} />);
+  await screen.rerender(<TipGoalConfirmation tip={tip} />);
   expect(screen.getByText('hrv_recovery_monitoring.goalReview.completedTitle')).toBeTruthy();
   expect(screen.queryByTestId('countdown-circle')).toBeNull();
 });
 
-it('does not start a countdown before the tip was added', () => {
+it('does not start a countdown before the tip was added', async () => {
   mockStorage.plans.other = [makePlan('hrv_recovery_monitoring', '2026-10-12', 'other')];
-  const screen = render(<TipGoalConfirmation tip={tip} />);
+  const screen = await render(<TipGoalConfirmation tip={tip} />);
   expect(screen.queryByTestId('countdown-circle')).toBeNull();
-  act(() => jest.advanceTimersByTime(5000));
+  await act(() => jest.advanceTimersByTime(5000));
   expect(mockLog).not.toHaveBeenCalled();
 });
 
-it('uses the tip configuration for the countdown and confirmation text', () => {
+it('uses the tip configuration for the countdown and confirmation text', async () => {
   const configuredTip = {
     ...tip,
     goalConfirmation: { ...tip.goalConfirmation!, seconds: 2, pendingTitleKey: 'custom.pending', completedTitleKey: 'custom.completed' },
   };
-  const screen = render(<TipGoalConfirmation tip={configuredTip} />);
+  const screen = await render(<TipGoalConfirmation tip={configuredTip} />);
   expect(screen.getByText('custom.pending')).toBeTruthy();
-  act(() => jest.advanceTimersByTime(2000));
+  await act(() => jest.advanceTimersByTime(2000));
   expect(mockLog).toHaveBeenCalledTimes(1);
 });
 
-it('does not show a confirmation for a tip without that configuration', () => {
-  const screen = render(<TipGoalConfirmation tip={{ ...tip, goalConfirmation: undefined }} />);
+it('does not show a confirmation for a tip without that configuration', async () => {
+  const screen = await render(<TipGoalConfirmation tip={{ ...tip, goalConfirmation: undefined }} />);
   expect(screen.queryByTestId('countdown-circle')).toBeNull();
 });
 
-it('records the GI review once after five seconds and keeps it separate from HRV', () => {
+it('records the GI review once after five seconds and keeps it separate from HRV', async () => {
   const gi = tips.find(item => item.id === 'glycemic_index')!;
   mockStorage.plans.other = [];
   mockStorage.plans.nutrition = [makePlan('glycemic_index', '2026-01-01', 'nutrition')];
-  const screen = render(<TipGoalConfirmation tip={gi} />);
-  act(() => jest.advanceTimersByTime(4900));
+  const screen = await render(<TipGoalConfirmation tip={gi} />);
+  await act(() => jest.advanceTimersByTime(4900));
   expect(mockLog).not.toHaveBeenCalled();
-  act(() => jest.advanceTimersByTime(100));
+  await act(() => jest.advanceTimersByTime(100));
   expect(mockLog).toHaveBeenCalledWith({ trackingKey: 'glycemic_index_review', selectedDate: '2026-10-11', value: 1, slot: 'daily' });
   mockStorage.dailyHabitTracking = { '2026-10-11': { glycemic_index_review: { isFulfilled: true } } };
-  screen.rerender(<TipGoalConfirmation tip={gi} />);
+  await screen.rerender(<TipGoalConfirmation tip={gi} />);
   expect(screen.getByText('glycemic_index.goalReview.completedTitle')).toBeTruthy();
   expect(screen.queryByTestId('countdown-circle')).toBeNull();
-  act(() => jest.advanceTimersByTime(10000));
+  await act(() => jest.advanceTimersByTime(10000));
   expect(mockLog).toHaveBeenCalledTimes(1);
 });
 
@@ -101,9 +101,9 @@ it('links the GI goal directly to its metric page with the daily confirmation co
   expect(gi.goalLinks?.[0].href).toEqual({ pathname: '/(stack)/plan/[tipId]/metric/[metricId]', params: { tipId: 'glycemic_index', metricId: 'glycemic_index' } });
 });
 
-it('tracks the recovery visit separately from the dated HRV measurement', () => {
-  render(<TipGoalConfirmation tip={tip} />);
-  act(() => jest.advanceTimersByTime(5000));
+it('tracks the recovery visit separately from the dated HRV measurement', async () => {
+  await render(<TipGoalConfirmation tip={tip} />);
+  await act(() => jest.advanceTimersByTime(5000));
   expect(mockLog).toHaveBeenCalledTimes(1);
   const tracking = {
     '2026-10-11': { hrv_recovery_review: { value: 1, isFulfilled: true } },

@@ -25,47 +25,47 @@ jest.mock('@gorhom/bottom-sheet', () => {
   };
 });
 
-it('blocks empty and whitespace names, then saves after correction', () => {
+it('blocks empty and whitespace names, then saves after correction', async () => {
   const onSave = jest.fn();
   const props = { visible: true, title: 'Redigera måltid', nameLabel: 'Måltidsnamn', timeLabel: 'Tid', recordedAt: new Date(), onNameChange: jest.fn(), onRecordedAtChange: jest.fn(), onClose: jest.fn(), onSave };
-  const screen = render(<EntryEditBottomSheet {...props} name="" />);
+  const screen = await render(<EntryEditBottomSheet {...props} name="" />);
   expect(screen.queryByText('labeledInput.requiredError')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).not.toHaveBeenCalled();
   expect(screen.getByLabelText('Måltidsnamn · labeledInput.required').props.accessibilityHint).toBe('labeledInput.requiredError');
   expect(screen.queryByText('labeledInput.requiredError')).toBeNull();
-  screen.rerender(<EntryEditBottomSheet {...props} name="   " />);
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await screen.rerender(<EntryEditBottomSheet {...props} name="   " />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).not.toHaveBeenCalled();
-  screen.rerender(<EntryEditBottomSheet {...props} name="Lunch" />);
+  await screen.rerender(<EntryEditBottomSheet {...props} name="Lunch" />);
   expect(screen.queryByText('labeledInput.requiredError')).toBeNull();
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).toHaveBeenCalledTimes(1);
 });
 
-it('requires a valid meal time, including midnight', () => {
+it('requires a valid meal time, including midnight', async () => {
   const onSave = jest.fn();
   const props = { visible: true, title: 'Redigera måltid', nameLabel: 'Måltidsnamn', timeLabel: 'Måltidstid', name: 'Lunch', onNameChange: jest.fn(), onRecordedAtChange: jest.fn(), onClose: jest.fn(), onSave };
-  const screen = render(<EntryEditBottomSheet {...props} recordedAt={new Date(Number.NaN)} />);
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  const screen = await render(<EntryEditBottomSheet {...props} recordedAt={new Date(Number.NaN)} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).not.toHaveBeenCalled();
   const midnight = new Date(2026, 9, 27, 0, 0);
-  screen.rerender(<EntryEditBottomSheet {...props} recordedAt={midnight} />);
-  fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
+  await screen.rerender(<EntryEditBottomSheet {...props} recordedAt={midnight} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'general.save' }));
   expect(onSave).toHaveBeenCalledTimes(1);
 });
 
-it('presents and dismisses the bottom sheet from visibility and uses the shared cancel action', () => {
+it('presents and dismisses the bottom sheet from visibility and uses the shared cancel action', async () => {
   mockPresent.mockClear();
   mockDismiss.mockClear();
   const onClose = jest.fn();
   const props = { title: 'Redigera måltid', nameLabel: 'Måltidsnamn', timeLabel: 'Måltidstid', name: 'Lunch', recordedAt: new Date(), onNameChange: jest.fn(), onRecordedAtChange: jest.fn(), onClose, onSave: jest.fn() };
-  const screen = render(<EntryEditBottomSheet {...props} visible={false} />);
+  const screen = await render(<EntryEditBottomSheet {...props} visible={false} />);
   expect(mockDismiss).not.toHaveBeenCalled();
-  screen.rerender(<EntryEditBottomSheet {...props} visible />);
+  await screen.rerender(<EntryEditBottomSheet {...props} visible />);
   expect(mockPresent).toHaveBeenCalledTimes(1);
-  fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'general.cancel' }));
   expect(onClose).toHaveBeenCalledTimes(1);
-  screen.rerender(<EntryEditBottomSheet {...props} visible={false} />);
+  await screen.rerender(<EntryEditBottomSheet {...props} visible={false} />);
   expect(mockDismiss).toHaveBeenCalledTimes(1);
 });

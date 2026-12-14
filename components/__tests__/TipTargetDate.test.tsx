@@ -12,12 +12,12 @@ const colors = { primary: 'green', textMuted: 'grey', overlayLight: 'white' };
 
 beforeEach(() => mockPush.mockClear());
 
-it.each(['daily', 'weekly'] as const)('opens %s target details for the journal date, including after changing day', period => {
+it.each(['daily', 'weekly'] as const)('opens %s target details for the journal date, including after changing day', async period => {
   const target = { tag: 'fiber_total', unit: 'g' as const, period, amount: 30, actual: 10, isMet: false, label: 'Fiber' };
-  const { getByRole, rerender } = render(<TipTarget tip={{ tipId: 'fiber', dateKey: '2026-10-23' }} target={target} colors={colors} />);
-  fireEvent.press(getByRole('button'));
+  const { getByRole, rerender } = await render(<TipTarget tip={{ tipId: 'fiber', dateKey: '2026-10-23' }} target={target} colors={colors} />);
+  await fireEvent.press(getByRole('button'));
   expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ params: expect.objectContaining({ dateKey: '2026-10-23', targetPeriod: period }) }));
-  rerender(<TipTarget tip={{ tipId: 'fiber', dateKey: '2026-10-22' }} target={target} colors={colors} />);
-  fireEvent.press(getByRole('button'));
+  await rerender(<TipTarget tip={{ tipId: 'fiber', dateKey: '2026-10-22' }} target={target} colors={colors} />);
+  await fireEvent.press(getByRole('button'));
   expect(mockPush).toHaveBeenLastCalledWith(expect.objectContaining({ params: expect.objectContaining({ dateKey: '2026-10-22' }) }));
 });

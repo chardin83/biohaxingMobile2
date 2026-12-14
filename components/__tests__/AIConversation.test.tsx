@@ -12,22 +12,22 @@ jest.mock('@/components/ChatMessageContent', () => ({
 }));
 jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
 
-it('scrolls to the initial analysis and then to each answered question once', () => {
+it('scrolls to the initial analysis and then to each answered question once', async () => {
   const scrollToElement = jest.fn();
   const scrollRef = { current: { scrollToElement, scrollTo: jest.fn(), scrollToEnd: jest.fn() } };
   const initialAnswer = { id: 'analysis', role: 'assistant', content: 'Initial analysis' } as const;
   const question = { id: 'question', role: 'user', content: 'What changed?' } as const;
   const answer = { id: 'answer', role: 'assistant', content: 'A new answer' } as const;
   const props = { scrollRef, onQuestionPress: jest.fn(), topOffset: 100 };
-  const screen = render(<AIConversation {...props} history={[initialAnswer]} />, { createNodeMock: () => ({}) });
+  const screen = await render(<AIConversation {...props} history={[initialAnswer]} />);
 
-  fireEvent(screen.getByText(initialAnswer.content), 'layout');
+  await fireEvent(screen.getByText(initialAnswer.content), 'layout');
   expect(scrollToElement).toHaveBeenCalledTimes(1);
 
-  screen.rerender(<AIConversation {...props} history={[initialAnswer, question, answer]} />);
+  await screen.rerender(<AIConversation {...props} history={[initialAnswer, question, answer]} />);
   const heading = screen.getByRole('header', { name: question.content });
-  fireEvent(heading, 'layout');
-  fireEvent(heading, 'layout');
+  await fireEvent(heading, 'layout');
+  await fireEvent(heading, 'layout');
 
   expect(scrollToElement).toHaveBeenCalledTimes(2);
   expect(scrollToElement).toHaveBeenLastCalledWith(expect.any(Object), { align: 'top', topOffset: 100 });

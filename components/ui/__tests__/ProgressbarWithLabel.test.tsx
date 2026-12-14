@@ -6,8 +6,8 @@ import { AllProviders } from '@/test-utils/Providers';
 import ProgressBarWithLabel from '../ProgressbarWithLabel';
 
 
-  const renderWithProviders = (ui: React.ReactElement) =>
-    render(ui, { wrapper: AllProviders });
+  const renderWithProviders = async (ui: React.ReactElement) =>
+    await render(ui, { wrapper: AllProviders });
 
 jest.mock('expo-router/react-navigation', () => {
   const actual = jest.requireActual('expo-router/react-navigation');
@@ -48,28 +48,28 @@ jest.mock('react-native-progress', () => ({
 
 describe('ProgressBarWithLabel', () => {
   it('renders progress bar correctly', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0.5} width={200} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0.5} width={200} />);
     await waitFor(() => {
       expect(getByTestId('progress-bar')).toBeTruthy();
     });
   });
 
   it('displays label when provided', async () => {
-    const { getByText } = renderWithProviders(<ProgressBarWithLabel progress={0.7} label="70% Complete" width={200} />);
+    const { getByText } = await renderWithProviders(<ProgressBarWithLabel progress={0.7} label="70% Complete" width={200} />);
     await waitFor(() => {
       expect(getByText('70% Complete')).toBeTruthy();
     });
   });
 
   it('does not display label when not provided', async () => {
-    const { queryByText } = renderWithProviders(<ProgressBarWithLabel progress={0.5} width={200} />);
+    const { queryByText } = await renderWithProviders(<ProgressBarWithLabel progress={0.5} width={200} />);
     await waitFor(() => {
       expect(queryByText('50% Complete')).toBeNull();
     });
   });
 
   it('uses default width when not specified', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0.5} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0.5} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.style.width).toBe(200);
@@ -77,7 +77,7 @@ describe('ProgressBarWithLabel', () => {
   });
 
   it('uses custom width when provided', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0.5} width={300} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0.5} width={300} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.style.width).toBe(300);
@@ -85,7 +85,7 @@ describe('ProgressBarWithLabel', () => {
   });
 
   it('applies correct progress value', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0.75} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0.75} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.accessibilityValue.now).toBe(75);
@@ -93,7 +93,7 @@ describe('ProgressBarWithLabel', () => {
   });
 
   it('handles progress value of 0', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.accessibilityValue.now).toBe(0);
@@ -101,7 +101,7 @@ describe('ProgressBarWithLabel', () => {
   });
 
   it('handles progress value of 1', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={1} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={1} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.accessibilityValue.now).toBe(100);
@@ -109,7 +109,7 @@ describe('ProgressBarWithLabel', () => {
   });
 
 it('applies correct styling to label', async () => {
-  const { getByText } = renderWithProviders(<ProgressBarWithLabel progress={0.5} label="Test Label" />);
+  const { getByText } = await renderWithProviders(<ProgressBarWithLabel progress={0.5} label="Test Label" />);
   await waitFor(() => {
     const labelElement = getByText('Test Label');
 
@@ -130,7 +130,7 @@ it('applies correct styling to label', async () => {
 });
 
   it('renders with all props together', async () => {
-    const { getByTestId, getByText } = renderWithProviders(<ProgressBarWithLabel progress={0.8} label="80% Progress" width={250} />);
+    const { getByTestId, getByText } = await renderWithProviders(<ProgressBarWithLabel progress={0.8} label="80% Progress" width={250} />);
 
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
@@ -142,7 +142,7 @@ it('applies correct styling to label', async () => {
   });
 
   it('maintains proper container structure', async () => {
-    const { getByTestId, getByText } = renderWithProviders(<ProgressBarWithLabel progress={0.6} label="Container Test" />);
+    const { getByTestId, getByText } = await renderWithProviders(<ProgressBarWithLabel progress={0.6} label="Container Test" />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       const label = getByText('Container Test');
@@ -161,7 +161,7 @@ it('applies correct styling to label', async () => {
   });
 
   it('handles edge case values gracefully', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={-0.1} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={-0.1} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.accessibilityValue.now).toBe(-10);
@@ -169,7 +169,7 @@ it('applies correct styling to label', async () => {
   });
 
   it('handles values above 1 gracefully', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={1.5} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={1.5} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.accessibilityValue.now).toBe(150);
@@ -177,7 +177,7 @@ it('applies correct styling to label', async () => {
   });
 
   it('applies correct unfilled color', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0.3} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0.3} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.style.backgroundColor).toBe('#122033');
@@ -185,7 +185,7 @@ it('applies correct styling to label', async () => {
   });
 
   it('applies correct border properties', async () => {
-    const { getByTestId } = renderWithProviders(<ProgressBarWithLabel progress={0.3} />);
+    const { getByTestId } = await renderWithProviders(<ProgressBarWithLabel progress={0.3} />);
     await waitFor(() => {
       const progressBar = getByTestId('progress-bar');
       expect(progressBar.props.style.borderRadius).toBe(5);

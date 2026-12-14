@@ -39,18 +39,17 @@ jest.mock('../sections/metrics/MetricValuesTableSection', () => ({
 
 it('shows a spinner before preparing the values sheet and hides rows when closed', async () => {
   mockGetHistory.mockClear();
-  const { getByTestId, getByText, queryByText, UNSAFE_getByType, UNSAFE_queryByType } = render(
+  const { getByTestId, getByText, queryByText, getByRole, queryByRole } = await render(
     <MetricValuesBottomSheet bottomSheetRef={React.createRef()} metricId="hrv_rmssd" />
   );
   expect(mockGetHistory).not.toHaveBeenCalled();
   expect(queryByText('Rows: 2016')).toBeNull();
-  fireEvent(getByTestId('sheet'), 'animate', -1, 1);
-  const { ActivityIndicator } = require('react-native');
-  expect(UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+  await fireEvent(getByTestId('sheet'), 'animate', -1, 1);
+  expect(getByRole('progressbar')).toBeTruthy();
   expect(mockGetHistory).not.toHaveBeenCalled();
-  fireEvent(getByTestId('sheet'), 'change', 1);
+  await fireEvent(getByTestId('sheet'), 'change', 1);
   await waitFor(() => expect(getByText('Rows: 2016')).toBeTruthy());
-  expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
-  fireEvent(getByTestId('sheet'), 'change', -1);
+  expect(queryByRole('progressbar')).toBeNull();
+  await fireEvent(getByTestId('sheet'), 'change', -1);
   expect(queryByText('Rows: 2016')).toBeNull();
 });

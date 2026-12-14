@@ -55,34 +55,34 @@ beforeEach(() => {
   mockVisitedChat = true;
   mockForceOpenPopup = false;
 });
-it('requires separate profile consent to generate, while allowing dismissal', () => {
-  const screen = render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+it('requires separate profile consent to generate, while allowing dismissal', async () => {
+  const screen = await render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockConfirm).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('Close'));
+  await fireEvent.press(screen.getByText('Close'));
   expect(mockClose).toHaveBeenCalledWith(false);
 });
-it('generates directly after both permissions have been given', () => {
+it('generates directly after both permissions have been given', async () => {
   mockPersonalConsent = true;
-  const screen = render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockClose).toHaveBeenCalledWith(false);
   expect(mockConfirm).toHaveBeenCalledTimes(1);
 });
 
-it('requires interest sharing even if age and health plan are approved', () => {
+it('requires interest sharing even if age and health plan are approved', async () => {
   mockPersonalConsent = true;
   mockInterestsConsent = false;
-  const screen = render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockConfirm).not.toHaveBeenCalled();
 });
 
 it('keeps the button active and scrolls to the first missing choice on press', async () => {
   const scroll = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
-  const screen = render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
+  const screen = await render(<AIInfoPopup visible setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
   expect(screen.queryByText('Required choices highlighted')).toBeNull();
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(screen.getByText('Required choices highlighted')).toBeTruthy();
   await waitFor(() => expect(scroll).toHaveBeenCalledWith({ y: 888, animated: true }));
   expect(mockClose).not.toHaveBeenCalled();
@@ -90,24 +90,24 @@ it('keeps the button active and scrolls to the first missing choice on press', a
   scroll.mockRestore();
 });
 
-it('prevents repeated confirmation while a request is running', () => {
+it('prevents repeated confirmation while a request is running', async () => {
   mockPersonalConsent = true;
-  const screen = render(<AIInfoPopup visible busy setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
-  fireEvent.press(screen.getByText('createPlan.createAIPlan'));
+  const screen = await render(<AIInfoPopup visible busy setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
+  await fireEvent.press(screen.getByText('createPlan.createAIPlan'));
   expect(mockConfirm).not.toHaveBeenCalled();
 });
 
-it('does not open plan sharing automatically for a first-time user or a chat popup request', () => {
+it('does not open plan sharing automatically for a first-time user or a chat popup request', async () => {
   mockVisitedChat = false;
   mockForceOpenPopup = true;
-  render(<AIInfoPopup visible={false} autoOpen={false} setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
+  await render(<AIInfoPopup visible={false} autoOpen={false} setVisible={mockClose} requirePersonalDetails onConfirm={mockConfirm} />);
   expect(mockClose).not.toHaveBeenCalledWith(true);
   expect(mockMarkVisited).not.toHaveBeenCalled();
 });
 
-it('preserves the first-visit popup for chat', () => {
+it('preserves the first-visit popup for chat', async () => {
   mockVisitedChat = false;
-  render(<AIInfoPopup visible={false} setVisible={mockClose} />);
+  await render(<AIInfoPopup visible={false} setVisible={mockClose} />);
   expect(mockClose).toHaveBeenCalledWith(true);
   expect(mockMarkVisited).toHaveBeenCalledWith(true);
 });

@@ -52,41 +52,41 @@ jest.mock('../sections/metrics/MetricValuesBottomSheet', () => ({
 beforeEach(() => { jest.clearAllMocks(); jest.useFakeTimers(); });
 afterEach(() => jest.useRealTimers());
 
-it('lists six related metrics and opens the existing value sheet after dismissing the list', () => {
-  const screen = render(<RelatedMetricsSection tipId="example" />);
+it('lists six related metrics and opens the existing value sheet after dismissing the list', async () => {
+  const screen = await render(<RelatedMetricsSection tipId="example" />);
   const overview = screen.getByTestId('common:tipDetails.metricsTitle (6)');
   expect(overview.props.iconName).toBe('chart');
   expect(screen.getByText('metrics:sleep_duration.name, metrics:deep_sleep.name, metrics:rem_sleep.name, metrics:resting_hr.name, metrics:hrv_rmssd.name, metrics:hrv_sdnn.name')).toBeTruthy();
   expect(screen.getAllByTestId('information-sheet')).toHaveLength(1);
-  fireEvent.press(overview);
+  await fireEvent.press(overview);
   expect(mockPresent).toHaveBeenCalledTimes(1);
   expect(mockClaimReadingXP).not.toHaveBeenCalled();
-  fireEvent(screen.getByTestId('information-sheet'), 'change', 0);
-  act(() => jest.advanceTimersByTime(5000));
+  await fireEvent(screen.getByTestId('information-sheet'), 'change', 0);
+  await act(() => jest.advanceTimersByTime(5000));
   expect(mockClaimReadingXP).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
+  await fireEvent.press(screen.getByText('common:tipDetails.iHaveRead'));
   expect(mockClaimReadingXP).toHaveBeenCalledWith('example', 'metrics');
-  fireEvent.press(screen.getByTestId('metrics:deep_sleep.name'));
+  await fireEvent.press(screen.getByTestId('metrics:deep_sleep.name'));
   expect(mockDismiss).toHaveBeenCalledTimes(1);
   expect(screen.getByText('Table: deep_sleep')).toBeTruthy();
   expect(mockOpenValues).not.toHaveBeenCalled();
-  fireEvent(screen.getByTestId('information-sheet'), 'dismiss');
+  await fireEvent(screen.getByTestId('information-sheet'), 'dismiss');
   expect(mockOpenValues).toHaveBeenCalledWith(1);
-  fireEvent(screen.getByTestId('information-sheet'), 'dismiss');
+  await fireEvent(screen.getByTestId('information-sheet'), 'dismiss');
   expect(mockOpenValues).toHaveBeenCalledTimes(1);
 });
 
-it.each(['hrv_rmssd', 'hrv_sdnn'] as const)('opens the value sheet for %s', metricId => {
-  const screen = render(<RelatedMetricsSection tipId="example" />);
-  fireEvent.press(screen.getByTestId('common:tipDetails.metricsTitle (6)'));
-  fireEvent.press(screen.getByTestId(`metrics:${metricId}.name`));
+it.each(['hrv_rmssd', 'hrv_sdnn'] as const)('opens the value sheet for %s', async metricId => {
+  const screen = await render(<RelatedMetricsSection tipId="example" />);
+  await fireEvent.press(screen.getByTestId('common:tipDetails.metricsTitle (6)'));
+  await fireEvent.press(screen.getByTestId(`metrics:${metricId}.name`));
   expect(screen.getByText(`Table: ${metricId}`)).toBeTruthy();
   expect(mockOpenValues).not.toHaveBeenCalled();
-  fireEvent(screen.getByTestId('information-sheet'), 'dismiss');
+  await fireEvent(screen.getByTestId('information-sheet'), 'dismiss');
   expect(mockOpenValues).toHaveBeenCalledWith(1);
 });
 
-it('hides the card when the tip has no related metrics', () => {
-  const screen = render(<RelatedMetricsSection tipId="missing" />);
+it('hides the card when the tip has no related metrics', async () => {
+  const screen = await render(<RelatedMetricsSection tipId="missing" />);
   expect(screen.queryByTestId('information-sheet')).toBeNull();
 });

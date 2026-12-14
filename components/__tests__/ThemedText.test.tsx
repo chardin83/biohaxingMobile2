@@ -6,8 +6,8 @@ import { AllProviders } from '@/test-utils/Providers';
 
 import { ThemedText } from '../ThemedText';
 
-  const renderWithProviders = (ui: React.ReactElement) =>
-    render(ui, { wrapper: AllProviders });
+  const renderWithProviders = async (ui: React.ReactElement) =>
+    await render(ui, { wrapper: AllProviders });
 
   jest.mock('@/src/context/StorageContext', () => ({
   StorageProvider: ({ children }: { children: React.ReactNode }) => children,
@@ -43,13 +43,13 @@ jest.mock('expo-router/react-navigation', () => {
 });
 
 describe('ThemedText', () => {
-  it('renders text correctly with default type', () => {
-    const { getByText } = renderWithProviders(<ThemedText>Hello World</ThemedText>);
+  it('renders text correctly with default type', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText>Hello World</ThemedText>);
     expect(getByText('Hello World')).toBeTruthy();
   });
 
-  it('applies default style for default type', () => {
-    const { getByText } = renderWithProviders(<ThemedText>Default Text</ThemedText>);
+  it('applies default style for default type', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText>Default Text</ThemedText>);
     const textElement = getByText('Default Text');
 
     expect(textElement.props.style).toEqual(
@@ -62,8 +62,8 @@ describe('ThemedText', () => {
     );
   });
 
-  it('applies title style when type is title', () => {
-    const { getByText } = renderWithProviders(<ThemedText type="title">Title Text</ThemedText>);
+  it('applies title style when type is title', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText type="title">Title Text</ThemedText>);
     const textElement = getByText('Title Text');
 
     expect(textElement.props.style).toEqual(
@@ -78,8 +78,8 @@ describe('ThemedText', () => {
     );
   });
 
-  it('applies subtitle style when type is subtitle', () => {
-    const { getByText } = renderWithProviders(<ThemedText type="subtitle">Subtitle Text</ThemedText>);
+  it('applies subtitle style when type is subtitle', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText type="subtitle">Subtitle Text</ThemedText>);
     const textElement = getByText('Subtitle Text');
 
     expect(textElement.props.style).toEqual(
@@ -92,8 +92,8 @@ describe('ThemedText', () => {
     );
   });
 
-  it('applies defaultSemiBold style when type is defaultSemiBold', () => {
-    const { getByText } = renderWithProviders(<ThemedText type="defaultSemiBold">Semi Bold Text</ThemedText>);
+  it('applies defaultSemiBold style when type is defaultSemiBold', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText type="defaultSemiBold">Semi Bold Text</ThemedText>);
     const textElement = getByText('Semi Bold Text');
 
     expect(textElement.props.style).toEqual(
@@ -107,8 +107,8 @@ describe('ThemedText', () => {
     );
   });
 
-it('applies link style when type is link', () => {
-  const { getByText } = renderWithProviders(<ThemedText type="link">Link Text</ThemedText>);
+it('applies link style when type is link', async () => {
+  const { getByText } = await renderWithProviders(<ThemedText type="link">Link Text</ThemedText>);
   const textElement = getByText('Link Text');
 
   // Flatten the style array
@@ -127,8 +127,8 @@ it('applies link style when type is link', () => {
   );
 });
 
-  it('uses theme color from useThemeColor hook', () => {
-    const { getByText } = renderWithProviders(<ThemedText>Themed Text</ThemedText>);
+  it('uses theme color from useThemeColor hook', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText>Themed Text</ThemedText>);
     const textElement = getByText('Themed Text');
 
     // Flatten the style array
@@ -146,8 +146,8 @@ it('applies link style when type is link', () => {
     );
   });
 
-  it('accepts custom light and dark colors', () => {
-    const { getByText } =   renderWithProviders(
+  it('accepts custom light and dark colors', async () => {
+    const { getByText } =   await renderWithProviders(
       <ThemedText lightColor="#FF0000" darkColor="#00FF00">
         Custom Color Text
       </ThemedText>
@@ -164,16 +164,16 @@ it('applies link style when type is link', () => {
     );
   });
 
-  it('merges custom styles with theme styles', () => {
+  it('merges custom styles with theme styles', async () => {
     const customStyle: TextStyle = { fontWeight: 'bold', marginTop: 10 };
-    const { getByText } = renderWithProviders(<ThemedText style={customStyle}>Custom Style Text</ThemedText>);
+    const { getByText } = await renderWithProviders(<ThemedText style={customStyle}>Custom Style Text</ThemedText>);
     const textElement = getByText('Custom Style Text');
 
     expect(textElement.props.style).toEqual(expect.arrayContaining([expect.objectContaining(customStyle)]));
   });
 
-  it('passes through other Text props', () => {
-    const { getByText } = renderWithProviders(
+  it('passes through other Text props', async () => {
+    const { getByText } = await renderWithProviders(
       <ThemedText numberOfLines={2} ellipsizeMode="tail">
         Long text that should be truncated
       </ThemedText>
@@ -184,8 +184,8 @@ it('applies link style when type is link', () => {
     expect(textElement.props.ellipsizeMode).toBe('tail');
   });
 
-  it('handles undefined type gracefully', () => {
-    const { getByText } = renderWithProviders(<ThemedText type={undefined}>Undefined Type</ThemedText>);
+  it('handles undefined type gracefully', async () => {
+    const { getByText } = await renderWithProviders(<ThemedText type={undefined}>Undefined Type</ThemedText>);
     const textElement = getByText('Undefined Type');
 
     // Should apply default style

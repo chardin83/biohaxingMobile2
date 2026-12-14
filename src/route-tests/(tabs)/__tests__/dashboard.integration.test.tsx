@@ -31,8 +31,8 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
- const renderWithProviders = (ui: React.ReactElement) =>
-    render(ui, { wrapper: AllProviders });
+ const renderWithProviders = async (ui: React.ReactElement) =>
+    await render(ui, { wrapper: AllProviders });
 
 // Mock external dependencies
 jest.mock('expo-router', () => ({
@@ -47,7 +47,7 @@ describe('Dashboard Integration Tests', () => {
   });
 
   it('renders dashboard with StorageProvider and displays main dashboard elements', async () => {
-    const { getByText } = renderWithProviders(<Dashboard />);
+    const { getByText } = await renderWithProviders(<Dashboard />);
     await waitFor(() => {
       expect(getByText(/LEVEL\s*1/)).toBeTruthy();
       expect(getByText(/\d+ \/ \d+ XP/)).toBeTruthy();
@@ -55,7 +55,7 @@ describe('Dashboard Integration Tests', () => {
   });
 
   it('updates when storage context changes', async () => {
-    const { getByText } = renderWithProviders(<Dashboard />);
+    const { getByText } = await renderWithProviders(<Dashboard />);
     await waitFor(() => {
       expect(getByText(/LEVEL\s*1/)).toBeTruthy();
       });

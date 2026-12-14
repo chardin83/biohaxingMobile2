@@ -184,11 +184,11 @@ describe('BiohackerDashboard', () => {
     jest.spyOn(StorageContext, 'useStorage').mockReturnValue(mockStorageContext);
   });
 
-   const renderWithProviders = (ui: React.ReactElement) =>
-      render(ui, { wrapper: AllProviders });
+   const renderWithProviders = async (ui: React.ReactElement) =>
+      await render(ui, { wrapper: AllProviders });
 
   it('displays current level correctly', async () => {
-    const { getByText } = renderWithProviders(<BiohackerDashboard />);
+    const { getByText } = await renderWithProviders(<BiohackerDashboard />);
     await waitFor(() => {
       // Use regex to match 'LEVEL 1' with possible whitespace
       expect(getByText(/LEVEL\s*1/)).toBeTruthy();
@@ -197,7 +197,7 @@ describe('BiohackerDashboard', () => {
   });
 
   it('shows XP progress correctly', async () => {
-    const { getByTestId } = renderWithProviders(<BiohackerDashboard />);
+    const { getByTestId } = await renderWithProviders(<BiohackerDashboard />);
     const progressLabel = getByTestId('progress-label');
     await waitFor(() => {
       expect(progressLabel.props.children).toBe('250 / 500 XP');
@@ -205,7 +205,7 @@ describe('BiohackerDashboard', () => {
   });
 
   it('shows goal titles correctly', async () => {
-    const { getByText } = renderWithProviders(<BiohackerDashboard />);
+    const { getByText } = await renderWithProviders(<BiohackerDashboard />);
     await waitFor(() => {
       expect(getByText('Improve Sleep')).toBeTruthy();
       expect(getByText('Boost Energy')).toBeTruthy();
@@ -232,7 +232,7 @@ describe('BiohackerDashboard', () => {
   // });
 
   it('calculates progress percentage correctly', async () => {
-    const { getByTestId } = renderWithProviders(<BiohackerDashboard />);
+    const { getByTestId } = await renderWithProviders(<BiohackerDashboard />);
     const progressValue = getByTestId('progress-value');
     // 250 XP out of 500 XP = 50%
     await waitFor(() => {
@@ -241,7 +241,7 @@ describe('BiohackerDashboard', () => {
   });
 
   it('renders dashboard image correctly', async () => {
-    const { getByTestId } = renderWithProviders(<BiohackerDashboard />);
+    const { getByTestId } = await renderWithProviders(<BiohackerDashboard />);
     await waitFor(() => {
       expect(getByTestId('dashboard-image')).toBeTruthy();
     });
