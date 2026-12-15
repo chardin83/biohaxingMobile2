@@ -220,3 +220,57 @@ it('tracks paprika colors separately while preserving one plant identity', () =>
   expect(findCatalogFoodKey('Gul paprika', 'raw', false)).toBe('yellowBellPepper');
   expect(findCatalogFoodKey('Paprika', 'raw', false)).toBeUndefined();
 });
+
+it('keeps bilberry micronutrients in mg and scales them to 150 g', () => {
+  const product = getFoodProduct('bilberries', 'Skogsblåbär');
+  expect(product.composition?.vitaminsByType).toMatchObject({ vitamin_a: 0.0085, vitamin_c: 8.1, vitamin_b9: 0.0102 });
+  expect(product.composition?.mineralsByType).toMatchObject({ potassium: 86, iodine: 0.002, copper: 0.11 });
+  const serving = scaleNutritionComposition(product.composition!, 1.5);
+  expect(serving.vitaminsByType?.vitamin_b9).toBeCloseTo(0.0153, 6);
+  expect(serving.mineralsByType?.iodine).toBeCloseTo(0.003, 6);
+  expect(serving.mineralsByType?.potassium).toBe(129);
+});
+
+it('matches Swedish bilberries and scales each polyphenol independently for a 150 g serving', () => {
+  for (const name of ['Blåbär', 'Skogsblåbär', 'Svenska blåbär', 'Bilberries']) {
+    expect(findCatalogFoodKey(name, 'raw', false)).toBe('bilberries');
+  }
+  const product = getFoodProduct('bilberries', 'Skogsblåbär');
+  expect(product.catalogTrackingGrams).toContain('blueberry_grams');
+  expect(product.composition).toMatchObject({ calories: 53, fiber: 3.1 });
+  const serving = scaleNutritionComposition(product.composition!, 1.5);
+  expect(serving.polyphenolByType).toMatchObject({
+    polyphenols_total: 1147.5,
+    flavonoids_total: 1080,
+    anthocyanins: 847.5,
+    flavonols: 17.25,
+    quercetin: 12,
+    phenolic_acids: 67.5,
+  });
+  expect(serving.polyphenolByType?.chlorogenic_acids).toBeCloseTo(34.65);
+});
+
+it('keeps American blueberries separate while counting both berries towards the same goal', () => {
+  for (const name of ['Amerikanska blåbär', 'Blueberries']) {
+    expect(findCatalogFoodKey(name, 'raw', false)).toBe('blueberries');
+  }
+  expect(USDA_FOOD_SOURCES.blueberries.ndbNumber).toBe(9050);
+  expect(Object.keys(FOOD_SUPPLEMENTARY_PROFILES.blueberries)).toEqual(
+    expect.arrayContaining(['plantName', 'catalogTrackingGrams', 'polyphenolByType', 'defaultServings'])
+  );
+  for (const field of Object.keys(USDA_FOOD_NUTRIENT_PROFILES.blueberries)) {
+    expect(FOOD_SUPPLEMENTARY_PROFILES.blueberries).not.toHaveProperty(field);
+  }
+  const product = getFoodProduct('blueberries', 'Blueberries');
+  expect(product.composition?.vitaminsByType?.vitamin_c).toBe(9.7);
+  expect(product.composition).toMatchObject({ calories: 57, fiber: 2.4 });
+  expect(product.catalogTrackingGrams).toContain('blueberry_grams');
+  expect(product.plantName).not.toBe(FOOD_NUTRIENT_PROFILES.bilberries.plantName);
+  expect(scaleNutritionComposition(product.composition!, 1.5).polyphenolByType).toMatchObject({
+    polyphenols_total: 450,
+    anthocyanins: 216.375,
+    flavonols: 18.75,
+    quercetin: 15,
+    chlorogenic_acids: 105,
+  });
+});

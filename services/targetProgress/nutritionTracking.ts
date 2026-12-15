@@ -1,3 +1,4 @@
+import { dailyGramsForWeeklyGoal } from '@/constants/nutritionPortions';
 import type { WeeklyNutritionTracking, WeeklyNutritionValue, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
 
 const getItemIdentity = (item: WeeklyTrackingItem): string => (item.en || item.local).trim().toLowerCase();
@@ -35,6 +36,18 @@ export const aggregateWeeklyNutritionTracking = (
       }
     });
   });
+
+  for (const [key, threshold] of Object.entries(dailyGramsForWeeklyGoal)) {
+    if (!threshold || !(key in result)) continue;
+    const daily = new Map<string, number>();
+    for (const { date, signals } of contributions) {
+      const grams = signals[key];
+      if (typeof grams === 'number' && Number.isFinite(grams) && grams > 0) {
+        daily.set(date, (daily.get(date) ?? 0) + grams);
+      }
+    }
+    result[key] = [...daily.values()].filter(grams => grams >= threshold).length;
+  }
 
   return result;
 };

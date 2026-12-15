@@ -35,6 +35,7 @@ const catalogIdentity = (name: string) => {
 export function findCatalogFoodCandidates(name: string): FoodKey[] {
   const identity = catalogIdentity(name);
   if (!identity) return [];
+  if (identity === 'blåbär' || identity === 'svenska blåbär' || identity === 'bilberry') return ['bilberries'];
 
   return FOOD_KEYS.filter(
     key =>

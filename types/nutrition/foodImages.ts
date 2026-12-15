@@ -14,6 +14,8 @@ export const FOOD_IMAGES: FoodImageSourceMap = {
   walnuts: require('@/assets/images/food/walnuts.png'),
   strawberries: require('@/assets/images/food/strawberries.png'),
   raspberries: require('@/assets/images/food/raspberry.png'),
+  bilberries: require('@/assets/images/food/blueberries.png'),
+  blueberries: require('@/assets/images/food/blueberries.png'),
   pumpkinSeeds: require('@/assets/images/food/pumpkinSeeds.png'),
   spinach: require('@/assets/images/food/spinach.png'),
   boiledSpinach: require('@/assets/images/food/spinach.png'),

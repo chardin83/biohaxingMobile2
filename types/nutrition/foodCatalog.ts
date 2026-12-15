@@ -2796,6 +2796,64 @@ export const USDA_FOOD_NUTRIENT_PROFILES = {
       "tmg": 0.2
     }
   },
+  // USDA NDB 9050: Blueberries, raw
+  blueberries: {
+    "preparation": "raw",
+    "calories": 57,
+    "protein": 0.74,
+    "fat": 0.33,
+    "carbohydrates": 14.5,
+    "sugarsGrams": 9.96,
+    "fiber": 2.4,
+    "caffeineMg": 0,
+    "alcoholGrams": 0,
+    "fiberByType": {
+      "fiber_total": 2.4
+    },
+    "mineralsByType": {
+      "calcium": 6,
+      "iron": 0.28,
+      "magnesium": 6,
+      "phosphorus": 12,
+      "potassium": 77,
+      "sodium": 1,
+      "zinc": 0.16,
+      "copper": 0.057,
+      "manganese": 0.336,
+      "selenium": 0.0001
+    },
+    "vitaminsByType": {
+      "vitamin_a": 0.003,
+      "vitamin_c": 9.7,
+      "vitamin_d": 0,
+      "vitamin_e": 0.57,
+      "vitamin_k": 0.0193,
+      "vitamin_b1": 0.037,
+      "vitamin_b2": 0.041,
+      "vitamin_b3": 0.418,
+      "vitamin_b5": 0.124,
+      "vitamin_b6": 0.052,
+      "vitamin_b9": 0.006,
+      "vitamin_b12": 0
+    },
+    "aminoAcidsByType": {
+      "tryptophan": 3,
+      "threonine": 20,
+      "isoleucine": 23,
+      "leucine": 44,
+      "lysine": 13,
+      "methionine": 12,
+      "cysteine": 8,
+      "phenylalanine": 26,
+      "tyrosine": 9,
+      "valine": 31,
+      "arginine": 37,
+      "histidine": 11,
+      "glycine": 31,
+      "proline": 28,
+      "tmg": 0.2
+    }
+  },
   // USDA NDB 9302: Raspberries, raw
   raspberries: {
     "preparation": "raw",
@@ -3673,6 +3731,11 @@ export const USDA_FOOD_SOURCES = {
     "ndbNumber": 11352,
     "fdcId": 170026,
     "description": "Potatoes, flesh and skin, raw"
+  },
+  "blueberries": {
+    "ndbNumber": 9050,
+    "fdcId": 171711,
+    "description": "Blueberries, raw"
   },
   "raspberries": {
     "ndbNumber": 9302,

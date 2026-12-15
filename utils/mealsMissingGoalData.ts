@@ -1,3 +1,4 @@
+import { tracksGrams } from '@/constants/nutritionPortions';
 import { tips } from '@/locales/tips';
 import type { MealEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
 import { FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
@@ -21,7 +22,7 @@ export function getMealGoalUpdates(
     for (const target of targets) {
       const key = target.trackingKey;
       if (Object.hasOwn(signals, key)) continue;
-      if (target.unit === 'g' && allCatalogFoods) {
+      if (tracksGrams(target) && allCatalogFoods) {
         catalogSignals[key] = ingredients.reduce((grams, food) =>
           food.catalogFoodKey && FOOD_NUTRIENT_PROFILES[food.catalogFoodKey].catalogTrackingGrams?.includes(key)
             ? grams + food.amount

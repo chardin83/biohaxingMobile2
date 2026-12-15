@@ -655,6 +655,19 @@
       }
     }
   },
+  "blueberries_gut": {
+    "title": "Blåbär för magen",
+    "description": "Blåbär innehåller kostfibrer och antocyaniner, en grupp polyfenoler som ger bären deras blåvioletta färg. Tarmbakterier omvandlar en del av polyfenolerna till bioaktiva ämnen som kan påverka olika processer i kroppen (1).\n\nI en randomiserad studie fick 43 personer med funktionella mag-tarmbesvär prova både frystorkade blåbär och placebo under olika perioder. Under blåbärsperioden upplevde 53 % en tydlig symtomlindring, jämfört med 30 % under placeboperioden. Den dagliga mängden motsvarade 180 g färska blåbär (2).\n\nI en studie på 25 vältränade löpare hade de som åt blåbär i sex veckor fler naturliga mördarceller (NK-celler), som ingår i det medfödda immunförsvaret. Löparna fick också blåbär före ett 2,5 timmar långt löppass. I blåbärsgruppen ökade vissa markörer för oxidativ stress mindre än i kontrollgruppen och nivåerna av den antiinflammatoriska cytokinen IL-10 var högre (3).\n\nAntalet NK-celler säger inte hur väl de fungerar. I en randomiserad studie från 2026 med 52 deltagare i åldern 50–75 år såg forskarna ingen statistiskt säkerställd skillnad i NK-cellernas funktion mellan blåbärsgruppen och placebogruppen (4). Det är fortfarande oklart om blåbär kan förebygga löparmage eller minska risken för infektioner.\n\nI en studie på personer med metabolt syndrom förbättrades blodkärlens förmåga att vidga sig efter sex månader med motsvarande 150 g blåbär per dag (5). En metaanalys av studier på friska personer fann också att blodkärlen vidgade sig bättre vid ökat blodflöde (6).\n\nTillsätt gärna färska eller tinade blåbär i gröten, yoghurten eller en smoothie. Om du lätt får magbesvär kan du börja med en mindre mängd och öka successivt.",
+    "areas": {
+      "digestiveHealth": "Blåbär innehåller fibrer och polyfenoler. I en mindre studie upplevde fler deltagare lindring av mag-tarmbesvär när de åt blåbär än när de fick placebo.",
+      "immuneSupport": "I en studie på löpare hade blåbärsgruppen fler NK-celler. En annan studie visade ingen säkerställd förbättring av hur cellerna fungerade.",
+      "cardioFitness": "I en studie på personer med metabolt syndrom förbättrades blodkärlens förmåga att vidga sig efter sex månader med motsvarande 150 g blåbär per dag. Återhämtning efter långpass undersöks bland annat genom att mäta oxidativ stress. I en liten löparstudie ökade vissa sådana markörer mindre i blåbärsgruppen. Det är oklart om löparna återhämtade sig snabbare."
+    },
+    "targets": {
+      "summary": "Ät 150 g blåbär vid tre tillfällen i veckan på olika dagar, till exempel måndag, onsdag och fredag.",
+      "description": "I en sex veckor lång studie åt 36 deltagare 150 g frysta skogsblåbär tre dagar i veckan. Forskarna såg gynnsamma förändringar i blodfetterna. Bären växte vilt i Slovakien och var av samma art som svenska skogsblåbär (Vaccinium myrtillus). Studien använde alltså inte amerikanska blåbär (1).\n\nAppen räknar både skogsblåbär och amerikanska blåbär, färska eller frysta. För att följa studiens upplägg väljer du skogsblåbär. Du kan dela upp 150 g på flera måltider samma dag. Varje dag räknas högst en gång.\n\nStudien om kärlens förmåga att vidga sig använde motsvarande 150 g varje dag (2). I studien om magbesvär var mängden 180 g per dag (3). Det är oklart om tre portioner i veckan ger samma effekter."
+    }
+  },
   "pectin_fruit_berries": {
     "targets": {
       "summary": "Logga 150 g pektinrik frukt och bär per dag, till exempel 100 g äpple och 50 g svarta vinbär.",

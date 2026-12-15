@@ -1,3 +1,4 @@
+import { dailyGramsForWeeklyGoal, tracksGrams } from '@/constants/nutritionPortions';
 import { tips } from '@/locales/tips';
 
 export function getNutritionTrackingAnalysis(planTips: readonly { tipId: string }[], premium: boolean) {
@@ -9,12 +10,12 @@ export function getNutritionTrackingAnalysis(planTips: readonly { tipId: string 
       const key = target.trackingKey.trim();
       const aiInstruction = target.aiInstruction?.trim();
       if (!key || keys.has(key)) continue;
-      if (target.unit !== 'g' && !premium && aiInstruction) continue;
+      if (!tracksGrams(target) && !premium && aiInstruction) continue;
       keys.add(key);
-      if (target.unit === 'g' && (!aiInstruction || !premium)) continue;
+      if (tracksGrams(target) && (!aiInstruction || !premium)) continue;
       // The analysis API represents numeric tracking increments as count, including grams.
-      const unit = target.unit === 'g' ? 'count' : target.unit;
-      byKey.set(key, { key, unit, amount: target.amount, aiInstruction: target.aiInstruction });
+      const unit = target.unit === 'items' ? 'items' : 'count';
+      byKey.set(key, { key, unit, amount: dailyGramsForWeeklyGoal[key] ?? target.amount, aiInstruction: target.aiInstruction });
     }
   }
   const targets = [...byKey.values()];

@@ -761,6 +761,19 @@
       }
     }
   },
+  "blueberries_gut": {
+    "title": "Blueberries for digestive health",
+    "description": "Blueberries contain dietary fiber and anthocyanins, a group of polyphenols that give the berries their blue-purple color. Gut bacteria convert some of these polyphenols into bioactive compounds that may affect various processes in the body (1).\n\nIn a randomized study, 43 people with functional gastrointestinal disorders tried both freeze-dried blueberries and a placebo during separate periods. During the blueberry period, 53% reported meaningful symptom relief, compared with 30% during the placebo period. The daily amount was equivalent to 180 g of fresh blueberries (2).\n\nIn a study of 25 well-trained runners, those who ate blueberries for six weeks had more natural killer (NK) cells, which are part of the innate immune system. They also ate blueberries before a 2.5-hour run. The blueberry group showed smaller increases in some markers of oxidative stress and higher levels of the anti-inflammatory cytokine IL-10 than the control group (3).\n\nNK cell counts alone do not tell us how well the cells work. A 2026 randomized trial involving 52 adults aged 50–75 found no statistically significant difference in NK cell function between the blueberry and placebo groups (4). Whether blueberries can prevent runner’s gut or reduce the risk of infections remains unclear.\n\nIn people with metabolic syndrome, blood vessels dilated more effectively after six months of consuming the equivalent of 150 g of blueberries a day (5). A meta-analysis of studies in healthy people also found that blood vessels dilated more in response to increased blood flow (6).\n\nTry adding fresh or thawed blueberries to oatmeal, yogurt or a smoothie. If you’re prone to digestive discomfort, start with a small amount and increase it gradually.",
+    "areas": {
+      "digestiveHealth": "Blueberries contain fiber and polyphenols. In a small study, more participants reported relief from digestive symptoms with blueberries than with placebo.",
+      "immuneSupport": "Runners in one study had more NK cells after eating blueberries. A separate trial found no significant improvement in how well these cells worked.",
+      "cardioFitness": "In people with metabolic syndrome, blood vessels dilated more effectively after six months of consuming the equivalent of 150 g of blueberries a day. Researchers studying recovery after long runs sometimes measure oxidative stress. In a small study of runners, some markers rose less in the blueberry group. Whether the runners recovered faster remains unclear."
+    },
+    "targets": {
+      "summary": "Eat 150 g of blueberries on three separate days each week, for example Monday, Wednesday and Friday.",
+      "description": "In a six-week study, 36 participants ate 150 g of frozen bilberries three days a week. Researchers observed favorable changes in blood lipids. The berries grew wild in Slovakia and were the same species as Swedish wild bilberries (Vaccinium myrtillus). The study did not use American blueberries (1).\n\nThe app counts both bilberries and American blueberries, fresh or frozen. Choose bilberries to match the study. You can split 150 g across meals on the same day. Each day counts once at most.\n\nThe study on blood vessel dilation used the equivalent of 150 g every day (2). The digestive symptom study used 180 g daily (3). Whether three servings per week have the same effects is unclear."
+    }
+  },
   "pectin_fruit_berries": {
     "targets": {
       "summary": "Log 150 g of pectin-rich fruit and berries per day, for example 100 g of apple and 50 g of blackcurrants.",

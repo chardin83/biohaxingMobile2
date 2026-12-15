@@ -17,6 +17,7 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import { isAminoAcidTargetTag } from '@/constants/aminoAcids';
 import { isFiberSubtypeTargetTag, isFiberTargetTag } from '@/constants/fiber';
 import { isMineralTargetTag } from '@/constants/minerals';
+import { dailyGramsForWeeklyGoal } from '@/constants/nutritionPortions';
 import { isPolyphenolTargetTag } from '@/constants/polyphenols';
 import { isVitaminTargetTag } from '@/constants/vitamins';
 import { useSaveNutritionProduct } from '@/hooks/nutrition/useSaveNutritionProduct';
@@ -26,6 +27,7 @@ import { getTipTargetIconName, type NutrientTag, tips } from '@/locales/tips';
 import { getNutritionCompletion } from '@/services/targetProgress/completedNutritionProgress';
 import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveDailyNutritionTargetDetails, toGrams, toMicrograms, toMilligrams } from '@/services/targetProgress/nutritionTargetProgress';
+import { aggregateWeeklyNutritionTracking } from '@/services/targetProgress/nutritionTracking';
 import {
   DailyNutritionSummary,
   NutritionEntry,
@@ -589,6 +591,9 @@ export default function TipTargetDetailsScreen() {
   const selectedTrackingValue = useMemo(() => {
     const contributions = (weeklyNutritionTracking[selectedWeekBounds.weekStartKey] ?? []).filter(item => isWeeklyTarget || item.date === selectedDateKey);
 
+    if (isWeeklyTarget && dailyGramsForWeeklyGoal[targetTagParam]) {
+      return aggregateWeeklyNutritionTracking(weeklyNutritionTracking, selectedWeekBounds.weekStartKey)[targetTagParam];
+    }
     return aggregateTrackingValue(contributions, targetTagParam);
   }, [isWeeklyTarget, weeklyNutritionTracking, selectedWeekBounds.weekStartKey, selectedDateKey, targetTagParam]);
 
@@ -942,7 +947,7 @@ export default function TipTargetDetailsScreen() {
           colors={colors}
           t={t}
           contributingMeals={contributingMeals}
-          amountUnit={amountUnit}
+          amountUnit={dailyGramsForWeeklyGoal[targetTagParam] ? 'g' : amountUnit}
           targetTagParam={targetTagParam}
           targetLabel={targetLabel}
           emptyText={noContributingMealsText}

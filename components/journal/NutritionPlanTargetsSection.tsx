@@ -8,12 +8,13 @@ import TipTarget from '@/components/TipTarget';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import PremiumLink from '@/components/ui/PremiumLink';
 import { type Tip, tips } from '@/locales/tips';
+import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { TipProgressItem, TipTargetPeriod } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { UserProfile } from '@/src/context/storage/userProfile/userProfileTypes';
 import { globalStyles } from '@/src/theme/globalStyles';
 import { formatMonthDay, toDateKey } from '@/utils/dateUtils';
 import { getTipProgressKey } from '@/utils/nutritionTipProgress';
-import { getMissingNutritionSettings, getTipProteinGoal } from '@/utils/resolveNutritionTip';
+import { getMissingNutritionSettings, getTipMacroGoals, getTipProteinGoal } from '@/utils/resolveNutritionTip';
 
 import { ThemedText } from '../ThemedText';
 import AppButton from '../ui/AppButton';
@@ -33,6 +34,8 @@ type ThemeColors = ReturnType<typeof useTheme>['colors'];
 // ── Props ──────────────────────────────────────────────────────────────────────
 
 export type NutritionPlanTargetsSectionProps = {
+  upcomingDailyGoals?: { id: string; tipId: string }[];
+  onStartToday?: (ids: string[]) => void;
   untrackedTips?: Tip[];
   userProfile?: UserProfile;
   onDiscoverPremium?: () => void;
@@ -185,6 +188,8 @@ const TipProgressRow: React.FC<TipProgressRowProps> = ({
 // ── Component ──────────────────────────────────────────────────────────────────
 
 const NutritionPlanTargetsSection: React.FC<NutritionPlanTargetsSectionProps> = ({
+  upcomingDailyGoals = [],
+  onStartToday,
   untrackedTips = [],
   userProfile,
   onDiscoverPremium,
@@ -199,6 +204,7 @@ const NutritionPlanTargetsSection: React.FC<NutritionPlanTargetsSectionProps> = 
   const { colors } = useTheme();
   const router = useRouter();
 
+  const multipleUpcoming = upcomingDailyGoals.length > 1;
   const untrackedIds = new Set(untrackedTips.map(tip => tip.id));
   const dailyTips = nutritionPlanTipProgressByPeriod.daily.filter(tip => !untrackedIds.has(tip.tipId));
   const weeklyTips = nutritionPlanTipProgressByPeriod.weekly.filter(tip => !untrackedIds.has(tip.tipId));
@@ -242,7 +248,7 @@ const NutritionPlanTargetsSection: React.FC<NutritionPlanTargetsSectionProps> = 
       }}
     >
       <Card style={{ borderRadius: globalStyles.borders.borderRadius }}>
-        {dailyTips.length === 0 && weeklyTips.length === 0 && untrackedTips.length === 0 ? (
+        {dailyTips.length === 0 && weeklyTips.length === 0 && untrackedTips.length === 0 && upcomingDailyGoals.length === 0 ? (
           <View style={styles.emptyTargetsContainer}>
             <ThemedText type="title3" style={styles.emptyTargetsHeading}>
               {t('journal:nutritionLogger.targetsTitle')}
@@ -281,10 +287,63 @@ const NutritionPlanTargetsSection: React.FC<NutritionPlanTargetsSectionProps> = 
               </ThemedText>
               {dailyTips.length > 0 ? (
                 renderTipProgressList(dailyTips)
-              ) : (
+              ) : upcomingDailyGoals.length === 0 && (
                 <ThemedText type="explainer" style={styles.noFulfilledTipsText}>
                   {t('journal:nutritionLogger.noPlanTipsWithTargets')}
                 </ThemedText>
+              )}
+              {upcomingDailyGoals.length > 0 && (
+                <View testID="upcoming-daily-goals" style={[styles.upcomingGoals, { borderColor: colors.textMuted }]}>
+                  <View style={styles.upcomingHeader}>
+                    <IconSymbol name="clock" size={15} color={colors.textMuted} />
+                    <ThemedText type="caption" style={{ color: colors.textMuted, flexShrink: 1 }}>
+                      {t('journal:nutritionLogger.startsTomorrow', { count: upcomingDailyGoals.length })}
+                    </ThemedText>
+                  </View>
+                  {upcomingDailyGoals.map((goal, index) => {
+                    const tip = tips.find(item => item.id === goal.tipId);
+                    if (!tip) return null;
+                    const targets = normalizeNutritionTargets(tip, userProfile?.weightKg, getTipProteinGoal(tip, userProfile), getTipMacroGoals(tip, userProfile));
+                    return (
+                      <View key={goal.id} style={[styles.upcomingGoal, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.textMuted }]}>
+                        <View style={styles.planTipProgressHeader}>
+                          <TipTitleLink tipId={goal.tipId} title={t(`tips:${goal.tipId}.title`)} style={styles.tipTitleButton} />
+                          {multipleUpcoming && onStartToday && (
+                            <DiscreetButton title={t('common:plan.startToday')} onPress={() => onStartToday([goal.id])} />
+                          )}
+                        </View>
+                        {targets.map(target => {
+                          const tag = target.tag ?? target.trackingKey;
+                          return (
+                            <TipTarget
+                              key={tag}
+                              amountOnly
+                              tip={goal}
+                              colors={colors}
+                              target={{
+                                tag,
+                                unit: target.unit,
+                                period: target.period,
+                                amount: target.amount,
+                                actual: 0,
+                                isMet: false,
+                                label: t(`journal:nutritionLogger.${target.labelGroup}.${target.labelKey ?? tag}`, { defaultValue: tag }),
+                              }}
+                            />
+                          );
+                        })}
+                        {!targets.length && tip.targets?.summaryKey && <ThemedText type="explainer">{t(`tips:${tip.targets.summaryKey}`)}</ThemedText>}
+                      </View>
+                    );
+                  })}
+                  {onStartToday && (
+                    <AppButton
+                      title={multipleUpcoming ? t('journal:nutritionLogger.startAllToday') : t('common:plan.startToday')}
+                      onPress={() => onStartToday(upcomingDailyGoals.map(goal => goal.id))}
+                      style={styles.upcomingStartButton}
+                    />
+                  )}
+                </View>
               )}
               <View style={styles.addTargetButton}>
                 <DiscreetButton
@@ -453,6 +512,16 @@ const styles = StyleSheet.create({
   premiumText: { flex: 1 },
   untrackedTipTitle: { paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 12 },
   untrackedSection: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 16, paddingTop: 16, marginBottom: 16, gap: 10 },
+  upcomingGoals: {
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    marginBottom: 8,
+  },
+  upcomingStartButton: { marginBottom: 10 },
+  upcomingHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 10 },
+  upcomingGoal: { paddingVertical: 10, gap: 4 },
   planTipProgressRow: {
     width: '100%',
     alignSelf: 'stretch',

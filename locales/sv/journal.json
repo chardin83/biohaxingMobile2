@@ -44,6 +44,9 @@
     "saveError": "Kunde inte spara bekräftelsen. Försök igen."
   },
   "nutritionLogger": {
+    "startAllToday": "Starta alla idag",
+    "startsTomorrow_one": "Startar imorgon • {{count}} mål",
+    "startsTomorrow_other": "Startar imorgon • {{count}} mål",
     "aiUpdatedLegend": "Stjärnikonen visar att värdet har kompletterats eller uppdaterats av AI.",
     "aiEstimatedValue": "Uppskattat eller omräknat av AI",
     "drinkAnalysisSaved": "✅ Dryck loggad och analyserad!",
@@ -270,6 +273,7 @@
     },
     "plantColorLabels": {"red": "röd", "orange": "orange", "yellow": "gul", "green": "grön", "purple": "lila", "white": "vit"},
     "weeklyTrackingLabels": {
+      "blueberry_grams": "Dagar med minst 150 g blåbär",
       "pectin_rich_fruit_grams": "Pektinrik frukt och bär",
       "glycemic_index_meals": "Logga en måltid med GI",
       "glycemic_index_review": "Följ upp GI via länken",

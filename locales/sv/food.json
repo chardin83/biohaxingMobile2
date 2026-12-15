@@ -181,6 +181,8 @@
     "pumpkinSeeds": {
       "name": "Pumpakärnor"
     },
+    "blueberries": { "name": "Amerikanska blåbär" },
+    "bilberries": { "name": "Skogsblåbär" },
     "raspberries": {
       "name": "Hallon"
     },

@@ -8,15 +8,12 @@ import type { TipProgressItem } from '@/src/context/storage/nutrition/nutritionT
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }) }));
 jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light }) }));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'sv' } }) }));
+jest.mock('@/src/i18n', () => ({ t: (_key: string, options: { defaultValue: string }) => options.defaultValue }));
+jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { count?: number }) =>
+  key === 'journal:nutritionLogger.startsTomorrow' ? `${key} • ${options?.count} mål` : key, i18n: { language: 'sv' } }) }));
 jest.mock('react-native-paper', () => ({ Icon: () => null }));
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../journal/ProgressButton', () => ({ __esModule: true, default: () => null }));
-jest.mock('../TipTarget', () => {
-  const { Text } = require('react-native');
-  return { __esModule: true, default: ({ target }: any) => <Text>{target.label}</Text> };
-});
-
 const tip = tips.find(item => item.id === 'protein_rotation')!;
 const props = {
   untrackedTips: [tip],
@@ -83,4 +80,50 @@ it('links disabled macro tracking to the macro card instead of restarting setup'
   expect(screen.queryByText('common:nutritionTargetSection.setMacroGoals')).toBeNull();
   await fireEvent.press(screen.getByText('common:nutritionGoals.logger.track'));
   expect(mockPush).toHaveBeenCalledWith({ pathname: '/(tabs)/journal', params: { openTab: 'meal', focusTipId: 'macro-goals-settings', focusRequestId: expect.any(String) } });
+});
+
+it('shows tomorrow’s fruit goal instead of an empty journal and lets the user start it today', async () => {
+  const start = jest.fn();
+  const screen = await render(
+    <NutritionPlanTargetsSection
+      {...props}
+      untrackedTips={[]}
+      upcomingDailyGoals={[{ id: 'plan-pectin', tipId: 'pectin_fruit_berries' }]}
+      onStartToday={start}
+    />
+  );
+  expect(screen.getByText('tips:pectin_fruit_berries.title')).toBeTruthy();
+  expect(screen.getByText('journal:nutritionLogger.weeklyTrackingLabels.pectin_rich_fruit_grams')).toBeTruthy();
+  expect(screen.getByText(/^150\s*g$/)).toBeTruthy();
+  expect(screen.getByText('journal:nutritionLogger.startsTomorrow • 1 mål')).toBeTruthy();
+  expect(screen.queryByText('journal:nutritionLogger.targetsEmptyDescription')).toBeNull();
+  await fireEvent.press(screen.getByText('common:plan.startToday'));
+  expect(start).toHaveBeenCalledWith(['plan-pectin']);
+  expect(screen.queryByText('journal:nutritionLogger.startAllToday')).toBeNull();
+});
+
+it('groups upcoming daily goals inside one dashed border', async () => {
+  const start = jest.fn();
+  const screen = await render(
+    <NutritionPlanTargetsSection
+      {...props}
+      untrackedTips={[]}
+      onStartToday={start}
+      upcomingDailyGoals={[
+        { id: 'berries', tipId: 'fiber_total_intake' },
+        { id: 'fruit', tipId: 'pectin_fruit_berries' },
+      ]}
+    />
+  );
+  const group = screen.getByTestId('upcoming-daily-goals');
+  expect(screen.getByText('journal:nutritionLogger.startsTomorrow • 2 mål')).toBeTruthy();
+  expect(group).toHaveStyle({ borderStyle: 'dashed', borderWidth: 1 });
+  expect(group).toHaveTextContent(/tips:fiber_total_intake[.]title/);
+  expect(group).toHaveTextContent(/tips:pectin_fruit_berries[.]title/);
+  const buttons = screen.getAllByText('common:plan.startToday');
+  expect(buttons).toHaveLength(2);
+  await fireEvent.press(buttons[1]);
+  expect(start).toHaveBeenLastCalledWith(['fruit']);
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.startAllToday'));
+  expect(start).toHaveBeenLastCalledWith(['berries', 'fruit']);
 });

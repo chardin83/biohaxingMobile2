@@ -181,6 +181,8 @@
     "pumpkinSeeds": {
       "name": "Pumpkin seeds"
     },
+    "blueberries": { "name": "Blueberries" },
+    "bilberries": { "name": "Bilberries" },
     "raspberries": {
       "name": "Raspberries"
     },

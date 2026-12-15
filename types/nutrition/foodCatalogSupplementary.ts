@@ -1145,6 +1145,82 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     ],
     defaultServings: [{"grams":150},{"grams":300},{"grams":450}]
   },
+  blueberries: {
+    plantName: 'blueberry',
+    catalogTrackingGrams: ['blueberry_grams'],
+    // Highbush blueberries (Vaccinium corymbosum), estimates per 100 g fresh fruit.
+    // Overlapping groups from different samples and assays; do not sum them.
+    polyphenolByType: {
+      // Rounded midpoint of 226–381 mg GAE/100 g, Fig. 2.
+      // https://llufb.llu.lv/conference/agrvestis/content/n12/Latvia-Agronomijas-Vestis-12-2009-53-59.pdf
+      polyphenols_total: 300,
+      // Mean of 26 cultivars. https://pmc.ncbi.nlm.nih.gov/articles/PMC12469497/
+      anthocyanins: 144.25,
+      // Approximate blueberry bar, Fig. 5. https://www.arktisetaromit.fi/binary/file/-/id/19/fid/2755/
+      flavonols: 12.5,
+      quercetin: 10,
+      // Moze et al. (2011), V. corymbosum. https://pubmed.ncbi.nlm.nih.gov/21574578/
+      chlorogenic_acids: 70,
+    },
+    defaultServings: [{ grams: 75 }, { grams: 100 }, { grams: 150 }],
+  },
+  bilberries: {
+    // Vaccinium myrtillus, raw. Livsmedelsverket #555, per 100 g edible berries.
+    // https://matdata.se/sv/livsmedel/blabar-555/
+    preparation: 'raw',
+    plantName: 'bilberry',
+    catalogTrackingGrams: ['blueberry_grams'],
+    calories: 53,
+    protein: 0.7,
+    fat: 0.8,
+    carbohydrates: 9.1,
+    sugarsGrams: 6.4,
+    fiber: 3.1,
+    fiberByType: { fiber_total: 3.1 },
+    // Livsmedelsverket #555 as above. All values in mg, including A, folate and iodine.
+    addedSugarGrams: 0,
+    vitaminsByType: {
+      vitamin_a: 0.0085,
+      vitamin_c: 8.1,
+      vitamin_d: 0,
+      vitamin_e: 0.1,
+      vitamin_b1: 0.04,
+      vitamin_b2: 0.07,
+      vitamin_b3: 0.3,
+      vitamin_b6: 0.06,
+      vitamin_b9: 0.0102,
+      vitamin_b12: 0,
+    },
+    mineralsByType: {
+      calcium: 23,
+      phosphorus: 20,
+      potassium: 86,
+      magnesium: 9,
+      sodium: 3,
+      iron: 0.6,
+      zinc: 0.2,
+      selenium: 0,
+      iodine: 0.002,
+      // Raw V. myrtillus, Norwegian food composition table.
+      // https://www.matvaretabellen.no/blabaer-ra/
+      copper: 0.11,
+    },
+    // Approximate mg/100 g fresh bilberries, Arctic Flavours figures 4–5.
+    // https://www.arktisetaromit.fi/binary/file/-/id/19/fid/2755/
+    // Groups overlap. Flavonoids estimated as total minus phenolic acids.
+    polyphenolByType: {
+      polyphenols_total: 765,
+      flavonoids_total: 720,
+      anthocyanins: 565,
+      flavonols: 11.5,
+      quercetin: 8,
+      phenolic_acids: 45,
+      // Chlorogenic acid, Slovenian V. myrtillus (Moze et al., 2011).
+      // https://pubmed.ncbi.nlm.nih.gov/21574578/
+      chlorogenic_acids: 23.1,
+    },
+    defaultServings: [{ grams: 75 }, { grams: 100 }, { grams: 150 }],
+  },
   raspberries: {
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'raspberry',

@@ -261,6 +261,35 @@ type TipWithTargets = {
 
 export type Tip = TipBase & (TipWithoutTargets | TipWithTargets);
 
+const bilberryPortionReference = {
+  authors: 'Habanova et al.',
+  year: 2016,
+  label: 'Intake of bilberries (Vaccinium myrtillus L.) reduced risk factors for cardiovascular disease by inducing favorable changes in lipoprotein profiles',
+  url: 'https://pubmed.ncbi.nlm.nih.gov/27993193/',
+};
+
+const blueberryDigestiveReference = {
+  authors: 'Wilder-Smith et al.',
+  year: 2023,
+  label: 'Blueberries Improve Abdominal Symptoms, Well-Being and Functioning in Patients with Functional Gastrointestinal Disorders',
+  url: 'https://pubmed.ncbi.nlm.nih.gov/37242279/',
+};
+
+const blueberryVascularReferences = [
+  {
+    authors: 'Curtis et al.',
+    year: 2019,
+    label: 'Blueberries improve biomarkers of cardiometabolic function in participants with metabolic syndrome—results from a 6-month, double-blind, randomized controlled trial',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6537945/',
+  },
+  {
+    authors: 'He et al.',
+    year: 2026,
+    label: 'Blueberry consumption enhances vascular function but not cognitive abilities in healthy individuals: a systematic review and meta-analysis',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/41974068/',
+  },
+];
+
 const rawTips: Tip[] = [
   {
     id: 'glycemic_index',
@@ -1880,6 +1909,61 @@ const rawTips: Tip[] = [
     ],
     bodyParts: ['digestiveSystem'],
     microbiomeIds: ['Roseburia', 'Faecalibacterium', 'Ruminococcus'],
+  },
+  {
+    id: 'blueberries_gut',
+    level: 1,
+    groupIds: ['fiber_microbiome'],
+    areas: [
+      { id: 'digestiveHealth', descriptionKey: 'blueberries_gut.areas.digestiveHealth' },
+      { id: 'immuneSupport', descriptionKey: 'blueberries_gut.areas.immuneSupport' },
+      { id: 'cardioFitness', descriptionKey: 'blueberries_gut.areas.cardioFitness' },
+    ],
+    title: 'blueberries_gut.title',
+    description: {
+      descriptionKey: 'blueberries_gut.description',
+      references: [
+        {
+          authors: 'Stull et al.',
+          year: 2024,
+          label: 'The state of the science on the health benefits of blueberries: a perspective',
+          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11196611/',
+        },
+        blueberryDigestiveReference,
+        {
+          authors: 'McAnulty et al.',
+          year: 2011,
+          label: 'Effect of blueberry ingestion on natural killer cell counts, oxidative stress, and inflammation prior to and after 2.5 h of running',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/22111516/',
+        },
+        {
+          authors: 'Sánchez-Rosales et al.',
+          year: 2026,
+          label: 'Effect of blueberry consumption on regulatory lymphocyte phenotypes and NK cell functional activity in middle-aged and older adults with overweight or obesity: a randomized controlled trial',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/42719273/',
+        },
+        ...blueberryVascularReferences,
+      ],
+    },
+    planCategory: ['nutrition'],
+    targets: {
+      summaryKey: 'blueberries_gut.targets.summary',
+      descriptionKey: 'blueberries_gut.targets.description',
+      references: [bilberryPortionReference, blueberryVascularReferences[0], blueberryDigestiveReference],
+    },
+    targetPeriod: 'weekly',
+    targetIconName: 'fiber',
+    trackingTargets: [
+      {
+        trackingKey: 'blueberry_grams',
+        amount: 3,
+        unit: 'count',
+        aiInstruction:
+          'Return countIncrement as the sum of confirmed grams of fresh or frozen blueberries or bilberries, including thawed berries. For mixed dishes and smoothies use only the separately recorded berry weight. Exclude other berries, juice, jam, dried berries, powders and extracts. Never infer grams from the full dish weight. The app adds catalog-matched ingredients separately.',
+      },
+    ],
+    nutritionFoods: [{ key: 'bilberries' }, { key: 'blueberries' }],
+    bodyParts: ['digestiveSystem'],
   },
   {
     id: 'pectin_fruit_berries',

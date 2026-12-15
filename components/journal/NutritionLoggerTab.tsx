@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { tracksGrams } from '@/constants/nutritionPortions';
 import { PREMIUM } from '@/constants/Premium';
 import { useMacros } from '@/hooks/nutrition/useMacros';
 import { useNutritionAnalysis } from '@/hooks/nutrition/useNutritionAnalysis';
@@ -119,6 +120,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
   const { getCalorieGoal } = useMacros();
   const {
     plans,
+    setPlans,
     archivedPlans,
     dailyNutritionTracking,
     lifeStyleLog,
@@ -588,7 +590,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
     const factor = amount / 100;
     const foods = (source.ingredients ?? []).map(food => ({ ...food, amount: food.amount * factor }));
     const sourceSignals = findWeeklyTrackingContribution(source.id, toDateKey(new Date(source.recordedAt)))?.signals ?? {};
-    const gramKeys = new Set(tips.flatMap(tip => (tip.trackingTargets ?? []).filter(target => target.unit === 'g').map(target => target.trackingKey)));
+    const gramKeys = new Set(tips.flatMap(tip => (tip.trackingTargets ?? []).filter(target => tracksGrams(target)).map(target => target.trackingKey)));
     const signals: WeeklyTrackingSignals = Object.fromEntries(
       Object.entries(sourceSignals).map(([key, value]) => [key, typeof value === 'number' && gramKeys.has(key) ? value * factor : value])
     );
@@ -651,6 +653,31 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
   };
 
   const todayKey = toDateKey(new Date());
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowKey = toDateKey(tomorrow);
+  const upcomingDailyGoals = selectedDate === todayKey && !preview
+    ? (plans?.nutrition ?? []).filter(entry =>
+        toDateKey(new Date(entry.startedAt)) === tomorrowKey &&
+        tips.some(tip => tip.id === entry.tipId && tip.targetPeriod === 'daily')
+      )
+    : [];
+
+  const startGoalsToday = (ids: string[]) => {
+    const selectedIds = new Set(ids);
+    const now = new Date();
+    if (toDateKey(now) !== todayKey) return;
+    const timestamp = now.toISOString();
+    setPlans(previous => ({
+      ...previous,
+      nutrition: previous.nutrition.map(entry =>
+        selectedIds.has(entry.id) && toDateKey(new Date(entry.startedAt)) === tomorrowKey
+          ? { ...entry, startedAt: timestamp, editedAt: timestamp, editedBy: 'you' }
+          : entry
+      ),
+    }));
+  };
+
   const isFutureSelectedDate = selectedDate > todayKey;
 
   const copyMealSheetSnapPoints = useMemo(() => ['45%', '75%'], []);
@@ -763,6 +790,8 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
           <LoggedDrinksSection drinks={drinks} onEdit={handleStartEditDrink} onDelete={handleRemoveDrink} onSelect={handleSelectLoggedDrink} />
         )}
         <NutritionPlanTargetsSection
+          upcomingDailyGoals={upcomingDailyGoals}
+          onStartToday={startGoalsToday}
           untrackedTips={untrackedNutritionTips}
           userProfile={userProfile}
           onDiscoverPremium={() => premiumBottomSheetRef.current?.present()}

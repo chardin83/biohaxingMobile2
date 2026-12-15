@@ -15,6 +15,7 @@ import { ThemedText } from './ThemedText';
 import { IconSymbol } from './ui/IconSymbol';
 
 type TipTargetProps = {
+  amountOnly?: boolean;
   tip: { tipId: string; title?: string; dateKey?: string };
   target: TipTargetItem;
   colors: {
@@ -45,7 +46,7 @@ const renderTrackedItems = (targetTag: string, trackedItems: WeeklyTrackingItem[
     </ThemedText>
   ));
 
-const TipTarget: React.FC<TipTargetProps> = ({ tip, target, colors }) => {
+const TipTarget: React.FC<TipTargetProps> = ({ tip, target, colors, amountOnly = false }) => {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const usesDiscreteUnit = target.unit === 'items' || target.unit === 'count';
@@ -90,7 +91,7 @@ const TipTarget: React.FC<TipTargetProps> = ({ tip, target, colors }) => {
     });
   };
 
-  if (hasTrackedItems) {
+  if (!amountOnly && hasTrackedItems) {
     return (
       <View style={[styles.planTipTargetContainer, { backgroundColor: colors.overlayLight }]}>
         <Collapsible
@@ -129,10 +130,11 @@ const TipTarget: React.FC<TipTargetProps> = ({ tip, target, colors }) => {
     <View style={[styles.planTipTargetContainer, { backgroundColor: colors.overlayLight }]}>
       <TouchableOpacity
         style={styles.planTipTargetRow}
-        onPress={openTargetDetails}
+        disabled={amountOnly}
+        onPress={amountOnly ? undefined : openTargetDetails}
         activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={`Open details for ${target.label}`}
+        accessibilityRole={amountOnly ? 'text' : 'button'}
+        accessibilityLabel={amountOnly ? `${target.label} ${amountValueText}` : `Open details for ${target.label}`}
       >
         <View style={styles.planTipTargetLabelRow}>
           <IconSymbol name={targetIconName} size={14} color={colors.textMuted} />
@@ -141,11 +143,13 @@ const TipTarget: React.FC<TipTargetProps> = ({ tip, target, colors }) => {
           </ThemedText>
         </View>
         <ThemedText type="caption" style={[styles.planTipTargetValue, { color: target.isMet ? colors.primary : colors.textMuted }]}>
-          {targetValueText}
+          {amountOnly ? amountValueText : targetValueText}
         </ThemedText>
-        <ThemedText type="explainer" style={[styles.planTipTargetChevron, { color: colors.textMuted }]}>
-          {'›'}
-        </ThemedText>
+        {!amountOnly && (
+          <ThemedText type="explainer" style={[styles.planTipTargetChevron, { color: colors.textMuted }]}>
+            {'›'}
+          </ThemedText>
+        )}
       </TouchableOpacity>
     </View>
   );

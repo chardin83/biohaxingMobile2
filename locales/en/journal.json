@@ -44,6 +44,9 @@
     "saveError": "Could not save your acknowledgement. Please try again."
   },
   "nutritionLogger": {
+    "startAllToday": "Start all today",
+    "startsTomorrow_one": "Starts tomorrow • {{count}} goal",
+    "startsTomorrow_other": "Starts tomorrow • {{count}} goals",
     "aiUpdatedLegend": "The star icon indicates that the value has been added or updated by AI.",
     "aiEstimatedValue": "Estimated or recalculated by AI",
     "drinkAnalysisSaved": "✅ Drink logged and analyzed!",
@@ -270,6 +273,7 @@
     },
     "plantColorLabels": {"red": "red", "orange": "orange", "yellow": "yellow", "green": "green", "purple": "purple", "white": "white"},
     "weeklyTrackingLabels": {
+      "blueberry_grams": "Days with at least 150 g of blueberries",
       "pectin_rich_fruit_grams": "Pectin-rich fruit and berries",
       "glycemic_index_meals": "Log a meal with GI",
       "glycemic_index_review": "Review GI using the link",

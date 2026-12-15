@@ -1,3 +1,5 @@
+import { tips } from '@/locales/tips';
+import { normalizeNutritionTargets } from '@/services/targetProgress/normalizeNutritionTargets';
 import { resolveNutritionTarget } from '@/services/targetProgress/nutritionTargetProgress';
 import { aggregateWeeklyNutritionTracking, getWeeklyNutritionValueCount } from '@/services/targetProgress/nutritionTracking';
 import type { WeeklyNutritionTracking } from '@/src/context/storage/nutrition/nutritionTypes';
@@ -91,4 +93,26 @@ it('asks AI for fruit grams while keeping catalog tracking available independent
   const local = getNutritionTrackingAnalysis(plan, false);
   expect(local.keys.has(key)).toBe(true);
   expect(local.targets).toEqual([]);
+});
+
+it('counts distinct blueberry days while keeping meal analysis in grams', () => {
+  const plan = [{ tipId: 'blueberries_gut' }];
+  expect(getNutritionTrackingAnalysis(plan, true).targets).toEqual([expect.objectContaining({ key: 'blueberry_grams', amount: 150 })]);
+  expect(getNutritionTrackingAnalysis(plan, false).keys.has('blueberry_grams')).toBe(true);
+  const [target] = normalizeNutritionTargets(tips.find(tip => tip.id === 'blueberries_gut')!);
+  expect(target).toMatchObject({ period: 'weekly', unit: 'count', amount: 3 });
+  const week = '2026-10-19';
+  const weeklyNutritionTracking: WeeklyNutritionTracking = {
+    [week]: [
+      { nutritionEntryId: 'breakfast', date: week, signals: { blueberry_grams: 75, pectin_rich_fruit_grams: 100 } },
+      { nutritionEntryId: 'snack', date: week, signals: { blueberry_grams: 75 } },
+      { nutritionEntryId: 'large', date: '2026-10-20', signals: { blueberry_grams: 450 } },
+      { nutritionEntryId: 'small', date: '2026-10-21', signals: { blueberry_grams: 149 } },
+    ],
+  };
+  const count = (selectedDate: string) => resolveNutritionTarget({ target, selectedDate, dailyNutritionTracking: {}, weeklyNutritionTracking });
+  expect(count('2026-10-21')).toBe(2);
+  weeklyNutritionTracking[week].push({ nutritionEntryId: 'extra', date: '2026-10-21', signals: { blueberry_grams: 1 } });
+  expect(count('2026-10-21')).toBe(3);
+  expect(count('2026-10-26')).toBe(0);
 });
