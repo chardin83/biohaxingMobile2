@@ -113,7 +113,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['kale'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'quercetin'],
         likelyFoods: ['kale'],
@@ -478,7 +478,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['broccoli'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'quercetin'],
         likelyFoods: ['broccoli'],
@@ -560,7 +560,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['redBellPepper'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'quercetin'],
         likelyFoods: ['redBellPepper'],
@@ -607,7 +607,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     },
     microbiomeSupport: [
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'high',
         linkedNutrients: ['anthocyanins', 'polyphenols_total', 'fiber_fermentable'],
         likelyFoods: ['blackCurrants'],
@@ -1000,7 +1000,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['kimchi'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'quercetin'],
         likelyFoods: ['kimchi'],
@@ -1049,7 +1049,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['kiwi'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'flavonoids_total'],
         likelyFoods: ['kiwi'],
@@ -1148,6 +1148,11 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
   blueberries: {
     plantName: 'blueberry',
     catalogTrackingGrams: ['blueberry_grams'],
+    // Total pectin ~2.2 g/kg fresh fruit in three highbush cultivars.
+    // https://checks.eurekamag.com/research/030/663/030663699.php
+    // Both functional categories estimate the same pectin, not additional fiber.
+    fiberSubtypeTotals: { pectin: 0.22 },
+    fiberByType: { fiber_gel_forming: 0.22, fiber_fermentable: 0.22 },
     // Highbush blueberries (Vaccinium corymbosum), estimates per 100 g fresh fruit.
     // Overlapping groups from different samples and assays; do not sum them.
     polyphenolByType: {
@@ -1162,6 +1167,32 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       // Moze et al. (2011), V. corymbosum. https://pubmed.ncbi.nlm.nih.gov/21574578/
       chlorogenic_acids: 70,
     },
+    // Human pilot, mixed V. corymbosum and V. virgatum powder. Association only.
+    // https://pmc.ncbi.nlm.nih.gov/articles/PMC7551244/ (Figure 3, discussion)
+    microbiomeSupport: [
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['blueberries'],
+        rationale: 'Enriched in a small human pilot using a blueberry blend. The contribution of highbush blueberries alone is uncertain.',
+      },
+      // Indirect evidence only. Keep these out of the journal's supported bacteria list.
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['blueberries'],
+        rationale: 'Human trial with wild lowbush V. angustifolium, not the highbush species in this entry. https://pubmed.ncbi.nlm.nih.gov/22060186/',
+      },
+      {
+        microbe: 'Akkermansia',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['blueberries'],
+        rationale: 'In vitro blueberry fermentation studies, not an established human dietary effect. https://pmc.ncbi.nlm.nih.gov/articles/PMC12046616/',
+      },
+    ],
     defaultServings: [{ grams: 75 }, { grams: 100 }, { grams: 150 }],
   },
   bilberries: {
@@ -1176,7 +1207,11 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     carbohydrates: 9.1,
     sugarsGrams: 6.4,
     fiber: 3.1,
-    fiberByType: { fiber_total: 3.1 },
+    // Table 1, g/100 g fresh bilberry. Pectic acid and protopectin reported separately.
+    // https://doiserbia.nb.rs/ft.aspx?id=1450-71881243093S
+    // Category estimates cover only the listed subtypes; pectin belongs to both.
+    fiberSubtypeTotals: { pectin: 0.1, cellulose: 0.91 },
+    fiberByType: { fiber_total: 3.1, fiber_gel_forming: 0.1, fiber_fermentable: 0.1, fiber_non_gel_forming: 0.91 },
     // Livsmedelsverket #555 as above. All values in mg, including A, folate and iodine.
     addedSugarGrams: 0,
     vitaminsByType: {
@@ -1251,7 +1286,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     },
     microbiomeSupport: [
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'high',
         linkedNutrients: ['ellagitannins', 'polyphenols_total', 'fiber_fermentable'],
         likelyFoods: ['raspberries'],
@@ -1334,7 +1369,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['sauerkraut'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['polyphenols_total', 'quercetin'],
         likelyFoods: ['sauerkraut'],
@@ -1488,7 +1523,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     },
     microbiomeSupport: [
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'high',
         linkedNutrients: ['anthocyanins', 'polyphenols_total', 'fiber_fermentable'],
         likelyFoods: ['strawberries'],
@@ -1554,7 +1589,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     },
     microbiomeSupport: [
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'medium',
         linkedNutrients: ['ellagitannins', 'polyphenols_total'],
         likelyFoods: ['walnuts'],
@@ -1604,7 +1639,7 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         likelyFoods: ['watermelon'],
       },
       {
-        microbe: 'Akkermansia muciniphila',
+        microbe: 'Akkermansia',
         supportLevel: 'low',
         linkedNutrients: ['polyphenols_total'],
         likelyFoods: ['watermelon'],

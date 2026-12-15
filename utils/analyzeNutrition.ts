@@ -4,7 +4,7 @@ import { MINERAL_TYPE_KEYS, MineralType } from '@/constants/minerals';
 import { POLYPHENOL_TYPE_KEYS, PolyphenolType } from '@/constants/polyphenols';
 import { VITAMIN_TYPE_KEYS, VitaminType } from '@/constants/vitamins';
 import { NutritionData, WeeklyTrackingItem } from '@/src/context/storage/nutrition/nutritionTypes';
-import { MicrobiomeSupportEntry } from '@/types/microbiome';
+import { hasNamedMicrobiomeSupport, mergeMicrobiomeSupportLists, type MicrobiomeSupportEntry } from '@/types/microbiome';
 
 import { handleNoMacroData, handleNoStructuredData } from '../components/nutritionAnalysisHelpers';
 import { normalizeGlycemicIndex } from './glycemicIndex';
@@ -144,13 +144,6 @@ const addToTotals = (target: Record<string, number>, key: string, value: unknown
   target[key] = (target[key] ?? 0) + parsed;
 };
 
-const supportLevelScore = (value: MicrobiomeSupportEntry['supportLevel']): number => {
-  if (value === 'high') return 3;
-  if (value === 'medium') return 2;
-  if (value === 'low') return 1;
-  return 0;
-};
-
 const normalizeSupportLevel = (value: unknown): MicrobiomeSupportEntry['supportLevel'] => {
   if (typeof value !== 'string') return 'unknown';
 
@@ -158,39 +151,6 @@ const normalizeSupportLevel = (value: unknown): MicrobiomeSupportEntry['supportL
   if (raw === 'high' || raw === 'medium' || raw === 'low') return raw;
 
   return 'unknown';
-};
-
-const mergeMicrobiomeSupportLists = (entries: MicrobiomeSupportEntry[]): MicrobiomeSupportEntry[] => {
-  const byMicrobe = new Map<string, MicrobiomeSupportEntry>();
-
-  entries.forEach(entry => {
-    const key = entry.microbe.toLowerCase().trim();
-    if (!key) return;
-
-    const existing = byMicrobe.get(key);
-    if (!existing) {
-      byMicrobe.set(key, {
-        microbe: entry.microbe,
-        supportLevel: entry.supportLevel,
-        linkedNutrients: Array.from(new Set(entry.linkedNutrients)),
-        likelyFoods: Array.from(new Set(entry.likelyFoods)),
-        rationale: entry.rationale,
-      });
-      return;
-    }
-
-    const nextLevel = supportLevelScore(entry.supportLevel) > supportLevelScore(existing.supportLevel) ? entry.supportLevel : existing.supportLevel;
-
-    byMicrobe.set(key, {
-      microbe: existing.microbe,
-      supportLevel: nextLevel,
-      linkedNutrients: Array.from(new Set([...existing.linkedNutrients, ...entry.linkedNutrients])),
-      likelyFoods: Array.from(new Set([...existing.likelyFoods, ...entry.likelyFoods])),
-      rationale: existing.rationale ?? entry.rationale,
-    });
-  });
-
-  return Array.from(byMicrobe.values());
 };
 
 export const extractMicrobiomeSupport = (data: any, parsedContent: any): MicrobiomeSupportEntry[] => {
@@ -215,11 +175,12 @@ export const extractMicrobiomeSupport = (data: any, parsedContent: any): Microbi
 
     merged.forEach((item: any) => {
       const microbe = String(item?.microbe ?? '').trim();
-      if (!microbe) return;
+      const supportLevel = normalizeSupportLevel(item?.supportLevel ?? item?.support_level);
+      if (!hasNamedMicrobiomeSupport({ microbe, supportLevel })) return;
 
       entries.push({
         microbe,
-        supportLevel: normalizeSupportLevel(item?.supportLevel ?? item?.support_level),
+        supportLevel,
         linkedNutrients: parseStringArray(item?.linkedNutrients ?? item?.linked_nutrients),
         likelyFoods: parseStringArray(item?.likelyFoods ?? item?.likely_foods),
         rationale: typeof item?.rationale === 'string' ? item.rationale : undefined,
@@ -894,7 +855,7 @@ export const extractAndValidateNutritionAnalysis = ({
   setIsAnalysisReviewModalVisible: (val: boolean) => void;
   setSelectedNutrition: (val: any) => void;
 }) => {
-  let analysis: NutritionData | null = null;
+  let analysis: NutritionData | null;
   let parsedContent: any = null;
 
   if (data?.content) {

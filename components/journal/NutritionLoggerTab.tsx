@@ -748,7 +748,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
               })}
             </ThemedText>
             {selectedNutrition ? (
-              <NutritionBreakdown nutrition={selectedNutrition} keyPrefix="meal" />
+              <NutritionBreakdown nutrition={selectedNutrition} keyPrefix="meal" existingDataOnly />
             ) : (
               <ThemedText type="default" style={{ color: colors.textMuted }}>
                 {t('journal:nutritionLogger.nutritionUnavailable')}
@@ -779,7 +779,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
                 </View>
               }
             >
-              <NutritionBreakdown nutrition={dailyNutrition} keyPrefix="daily" />
+              <NutritionBreakdown nutrition={dailyNutrition} keyPrefix="daily" existingDataOnly />
             </Collapsible>
           </Card>
         )}

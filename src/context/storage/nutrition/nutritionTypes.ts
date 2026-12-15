@@ -73,6 +73,7 @@ export type NutritionEntryType = 'meal' | 'food' | 'drink';
 
 export type NutritionData = NutritionComposition & {
   analysisTier?: 'free' | 'premium' | 'trial';
+  analysisCompleted?: boolean;
   aiEstimatedNutrients?: AiEstimatedNutrient[];
   aiEstimatedVitamins?: VitaminType[];
   aiEstimatedMinerals?: MineralType[];

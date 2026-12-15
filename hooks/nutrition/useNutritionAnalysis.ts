@@ -200,7 +200,7 @@ export const useNutritionAnalysis = ({
         emptyReview({
           catalogDrinkOnly: true,
           detectedDrinks: drinks,
-          analysis: { ...addCatalogDrinkNutrition(firstServing, rest), name: mealName || first.name },
+          analysis: { ...addCatalogDrinkNutrition(firstServing, rest), analysisCompleted: true, name: mealName || first.name },
           statusMessage,
         })
       );
@@ -684,7 +684,7 @@ export const useNutritionAnalysis = ({
       setAnalysisResult(statusMessage);
       setPendingAnalysisReview(
         emptyReview({
-          analysis,
+          analysis: { ...analysis, analysisCompleted: true },
           analyzedFoods: foods,
           detectedDrinks: drinks,
           weeklyTrackingSignals,

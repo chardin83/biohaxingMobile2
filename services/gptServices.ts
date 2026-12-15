@@ -157,8 +157,8 @@ export interface NutritionAnalysisResponse {
       microbiomeSupport?: Array<{
         microbe: string;
         supportLevel: SupportLevel;
-        linkedNutrients: string[];
-        likelyFoods: string[];
+        linkedNutrients?: string[];
+        likelyFoods?: string[];
         rationale?: string;
       }>;
     };
@@ -215,8 +215,8 @@ export interface NutritionAnalysisResponse {
     microbiomeSupport?: Array<{
       microbe: string;
       supportLevel: SupportLevel;
-      linkedNutrients: string[];
-      likelyFoods: string[];
+      linkedNutrients?: string[];
+      likelyFoods?: string[];
       rationale?: string;
     }>;
   };
@@ -365,7 +365,7 @@ function appendNutritionOptions(form: FormData, params: AnalyseParams, locale: '
 
 async function parseNutritionResponse(response: Response): Promise<NutritionAnalysisResponse> {
   const text = await response.text();
-  let json: NutritionAnalysisResponse | null = null;
+  let json: NutritionAnalysisResponse | null;
 
   try {
     json = text ? JSON.parse(text) : null;

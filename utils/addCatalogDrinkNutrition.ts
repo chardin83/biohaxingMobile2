@@ -1,6 +1,7 @@
 import { getDrinkNutritionData } from '@/locales/drinkCatalog';
 import type { DetectedDrink } from '@/services/gptServices';
 import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
+import { mergeMicrobiomeSupportLists } from '@/types/microbiome';
 import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
 
 const additiveFields = [
@@ -37,6 +38,10 @@ export function addNutritionServings(analysis: NutritionData, servings: readonly
     totals.vitaminLikeByType = addAmounts(totals.vitaminLikeByType, serving.vitaminLikeByType);
     totals.mineralsByType = addAmounts(totals.mineralsByType, serving.mineralsByType);
     totals.polyphenolByType = addAmounts(totals.polyphenolByType, serving.polyphenolByType);
+  }
+
+  if (servings.some(serving => serving.microbiomeSupport?.length)) {
+    totals.microbiomeSupport = mergeMicrobiomeSupportLists([analysis, ...servings].flatMap(item => item.microbiomeSupport ?? []));
   }
 
   const gi = getGlycemicIndexSummary([analysis, ...servings]);

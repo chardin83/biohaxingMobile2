@@ -11,6 +11,7 @@ import { PREMIUM } from '@/constants/Premium';
 import { isVitaminTargetTag, VITAMIN_TYPE_KEYS } from '@/constants/vitamins';
 import { useFreePhotoAnalysesRemaining } from '@/hooks/nutrition/useFreePhotoAnalysesRemaining';
 import type { NutritionData } from '@/src/context/storage/nutrition/nutritionTypes';
+import { hasNamedMicrobiomeSupport, mergeMicrobiomeSupportLists } from '@/types/microbiome';
 
 import { Collapsible } from './Collapsible';
 import AlcoholInfoBottomSheet from './journal/AlcoholInfoBottomSheet';
@@ -141,6 +142,11 @@ const collapsibleHeader = (text: string, aiEstimated = false) => {
 // Swedish standard drink: 12 grams of pure alcohol.
 const ALCOHOL_GRAMS_PER_STANDARD_DRINK = 12;
 
+const missingInfoKey = (nutrition: NutritionData) => {
+  if (!nutrition.analysisTier && !nutrition.analysisCompleted) return 'journal:nutritionLogger.extraNutritionMissing';
+  return 'journal:nutritionLogger.analysisValueMissing';
+};
+
 type NutrientDetailsProps = NutritionContentProps & {
   hasAnalysisAccess: boolean;
   showAnalysisInfo: boolean;
@@ -240,7 +246,7 @@ const ProteinSection = ({
           )}
           {!hasAminoAcids && hasAnalysisAccess && showAnalysisInfo && (
             <ThemedText type="caption" style={{ color: colors.textMuted }}>
-              {t('journal:nutritionLogger.extraNutritionMissing')}
+              {t(missingInfoKey(nutrition))}
             </ThemedText>
           )}
           {showPremiumLink && <PremiumLink onPress={onPremium} />}
@@ -282,6 +288,11 @@ const FiberSection = ({
       .filter(item => item.amount > 0 || item.subtype === focusedNutrient);
   };
 
+  const fiberText = t('journal:nutritionLogger.fiber', { value: fiber });
+  const aiEstimated = nutrition.aiEstimatedNutrients?.includes('fiber');
+  const hasDetailRows = hasAnalyzedFiberTypes || (focusedNutrient !== 'fiber_total' && (isFiberTargetTag(focusedNutrient) || isFiberSubtypeTargetTag(focusedNutrient)));
+  const hasMessage = !hasAnalysisAccess || (showAnalysisInfo && !hasFiberDetails) || showPremiumLink;
+
   let premiumMessageKey = 'journal:nutritionLogger.fiberTypesPremium';
   if (isTrialAnalysis) {
     premiumMessageKey = 'journal:nutritionLogger.fiberTrialResult';
@@ -292,7 +303,7 @@ const FiberSection = ({
   return (
     <View style={[styles.nutrientRow, { borderColor: colors.textMuted }, focusedNutrient === 'fiber_total' && focusedRowStyle(colors)]}>
       <Collapsible
-        {...collapsibleHeader(t('journal:nutritionLogger.fiber', { value: fiber }), nutrition.aiEstimatedNutrients?.includes('fiber'))}
+        {...collapsibleHeader(fiberText, aiEstimated)}
         titleType="default"
         contentStyle={[styles.premiumDropdown, analysisPanelColor]}
         initialCollapsed={!(isFiberTargetTag(focusedNutrient) || isFiberSubtypeTargetTag(focusedNutrient))}
@@ -307,10 +318,13 @@ const FiberSection = ({
         ) : null}
         {showAnalysisInfo && hasAnalysisAccess && !hasFiberDetails && (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
-            {t('journal:nutritionLogger.extraNutritionMissing')}
+            {t(missingInfoKey(nutrition))}
           </ThemedText>
         )}
-        {(hasAnalyzedFiberTypes || isFiberTargetTag(focusedNutrient) || isFiberSubtypeTargetTag(focusedNutrient)) &&
+        {!hasDetailRows && !hasMessage && (
+          <ThemedText type="caption" style={{ color: colors.textMuted }}>—</ThemedText>
+        )}
+        {hasDetailRows &&
           FIBER_TYPE_KEYS.map(key => {
             const value = fiberByType?.[key] ?? 0;
 
@@ -373,7 +387,7 @@ const MineralsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAnalys
         )}
         {showAnalysisInfo && hasAnalysisAccess && !hasRecordedTotals(mineralsByType) ? (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
-            {t('journal:nutritionLogger.extraNutritionMissing')}
+            {t(missingInfoKey(nutrition))}
           </ThemedText>
         ) : null}
         {MINERAL_TYPE_KEYS.filter(key => key !== 'minerals_total').map(key => {
@@ -425,7 +439,7 @@ const VitaminsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAnalys
         )}
         {showAnalysisInfo && hasAnalysisAccess && !hasRecordedTotals(vitaminsByType) ? (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
-            {t('journal:nutritionLogger.extraNutritionMissing')}
+            {t(missingInfoKey(nutrition))}
           </ThemedText>
         ) : null}
         {VITAMIN_TYPE_KEYS.filter(key => key !== 'vitamins_total').map(key => {
@@ -451,7 +465,8 @@ const VitaminsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAnalys
 const MicrobiomeSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalysisInfo }: NutrientDetailsProps) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { microbiomeSupport } = nutrition;
+  const showPrompt = showAnalysisInfo && !nutrition.analysisTier && !nutrition.analysisCompleted;
+  const microbiomeSupport = mergeMicrobiomeSupportLists(nutrition.microbiomeSupport ?? []).filter(hasNamedMicrobiomeSupport);
 
   return (
     <View style={[styles.nutrientRow, { borderBottomColor: hasAnalysisAccess ? colors.infoDefault : colors.goldSoft }]} testID="nutrition-microbiome">
@@ -462,12 +477,12 @@ const MicrobiomeSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalys
         initialCollapsed
         leftContent={<IconSymbol name="microbiome" size={14} color={colors.textMuted} />}
       >
-        {showAnalysisInfo && !PREMIUM && (
+        {showPrompt && !PREMIUM && (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
             {t('journal:nutritionLogger.microbiomeBiohaxingInfo')}
           </ThemedText>
         )}
-        {showAnalysisInfo && hasAnalysisAccess && !microbiomeSupport?.length ? (
+        {showPrompt && hasAnalysisAccess && !microbiomeSupport?.length ? (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
             {t('journal:nutritionLogger.extraNutritionMissing')}
           </ThemedText>
@@ -475,20 +490,8 @@ const MicrobiomeSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalys
         {microbiomeSupport?.map(item => (
           <View key={`${keyPrefix}_${item.microbe}`} style={styles.microbeRow}>
             <ThemedText type="default">
-              • {item.microbe}: {item.supportLevel}
+              • {item.microbe}
             </ThemedText>
-
-            {item.linkedNutrients.length > 0 && (
-              <ThemedText type="caption" style={styles.fiberSubtypeText}>
-                {t('journal:nutritionLogger.linkedNutrients')}: {item.linkedNutrients.join(', ')}
-              </ThemedText>
-            )}
-
-            {item.likelyFoods.length > 0 && (
-              <ThemedText type="caption" style={styles.fiberSubtypeText}>
-                {t('journal:nutritionLogger.sources')}: {item.likelyFoods.join(', ')}
-              </ThemedText>
-            )}
           </View>
         ))}
       </Collapsible>
@@ -544,7 +547,7 @@ const PolyphenolsSection = ({ nutrition, keyPrefix, focusedNutrient = '', hasAna
         )}
         {showAnalysisInfo && hasAnalysisAccess && !hasPolyphenolDetails && (
           <ThemedText type="caption" style={{ color: colors.textMuted }}>
-            {t('journal:nutritionLogger.extraNutritionMissing')}
+            {t(missingInfoKey(nutrition))}
           </ThemedText>
         )}
         {POLYPHENOL_TYPE_KEYS.filter(key => key !== 'polyphenols_total').map(key => {
@@ -709,7 +712,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
       <View style={[styles.nutrientRow, { borderBottomColor: colors.textMuted }]}>
         <Collapsible
           {...collapsibleHeader(t('journal:nutritionLogger.saltAmount', {
-            value: saltGrams === undefined ? '-' : `${Math.round(saltGrams * 100) / 100} g`,
+            value: saltGrams === undefined ? '—' : `${Math.round(saltGrams * 100) / 100} g`,
           }))}
           titleType="default"
           initialCollapsed
@@ -719,7 +722,7 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
               {t(`journal:nutritionLogger.saltIngredients.${ingredient}`)}
             </ThemedText>
           )) : (
-            <ThemedText type="caption" style={{ color: colors.textMuted }}>-</ThemedText>
+            <ThemedText type="caption" style={{ color: colors.textMuted }}>—</ThemedText>
           )}
         </Collapsible>
       </View>

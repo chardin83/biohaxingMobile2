@@ -1,3 +1,5 @@
+import { microbiome } from '@/locales/microbiome';
+import { hasNamedMicrobiomeSupport } from '@/types/microbiome';
 import { USDA_FOOD_NUTRIENT_PROFILES, USDA_FOOD_SOURCES } from '@/types/nutrition/foodCatalog';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
@@ -259,7 +261,7 @@ it('keeps American blueberries separate while counting both berries towards the 
     expect.arrayContaining(['plantName', 'catalogTrackingGrams', 'polyphenolByType', 'defaultServings'])
   );
   for (const field of Object.keys(USDA_FOOD_NUTRIENT_PROFILES.blueberries)) {
-    expect(FOOD_SUPPLEMENTARY_PROFILES.blueberries).not.toHaveProperty(field);
+    expect(FOOD_SUPPLEMENTARY_PROFILES.blueberries).not.toHaveProperty(field === 'fiberByType' ? 'fiberByType.fiber_total' : field);
   }
   const product = getFoodProduct('blueberries', 'Blueberries');
   expect(product.composition?.vitaminsByType?.vitamin_c).toBe(9.7);
@@ -273,4 +275,37 @@ it('keeps American blueberries separate while counting both berries towards the 
     quercetin: 15,
     chlorogenic_acids: 105,
   });
+});
+
+it.each([
+  { key: 'bilberries' as const, total: 4.65, pectin: 0.15 },
+  { key: 'blueberries' as const, total: 3.6, pectin: 0.33 },
+])('scales pectin for 150 g of $key without adding overlapping categories to total fiber', ({ key, total, pectin }) => {
+  const serving = scaleNutritionComposition(getFoodProduct(key, key).composition!, 1.5);
+  expect(serving.fiber).toBe(Math.round(total * 10) / 10);
+  expect(serving.fiberByType?.fiber_total).toBeCloseTo(total);
+  expect(serving.fiberSubtypeTotals?.pectin).toBeCloseTo(pectin);
+  expect(serving.fiberByType?.fiber_gel_forming).toBeCloseTo(pectin);
+  expect(serving.fiberByType?.fiber_fermentable).toBeCloseTo(pectin);
+  if (key === 'bilberries') expect(serving.fiberSubtypeTotals?.cellulose).toBeCloseTo(1.365);
+});
+
+it('retains the named blueberry association once in a mixed meal without attributing it to bilberries', () => {
+  const berries = getFoodProduct('blueberries', 'Blueberries');
+  const serving = { ...scaleNutritionComposition(berries.composition!, 0.75), name: berries.name };
+  const meal = addNutritionServings({ name: 'Meal', calories: 0, carbohydrates: 0, protein: 0, fat: 0, fiber: 0 }, [serving, serving]);
+  expect(meal.microbiomeSupport).toHaveLength(3);
+  expect(meal.microbiomeSupport).toContainEqual(expect.objectContaining({ microbe: 'Bifidobacterium', supportLevel: 'low' }));
+  expect(meal.microbiomeSupport).toContainEqual(expect.objectContaining({ microbe: 'Akkermansia', supportLevel: 'low' }));
+  expect(meal.microbiomeSupport?.filter(hasNamedMicrobiomeSupport)).toEqual([
+    expect.objectContaining({ microbe: 'Faecalibacterium', supportLevel: 'medium', linkedNutrients: [] }),
+  ]);
+  expect(getFoodProduct('bilberries', 'Bilberries').composition?.microbiomeSupport).toBeUndefined();
+});
+
+it('uses only registered microbiome IDs for catalog associations', () => {
+  const ids = new Set(microbiome.map(item => item.id));
+  for (const profile of Object.values(FOOD_NUTRIENT_PROFILES)) {
+    for (const entry of profile.microbiomeSupport ?? []) expect(ids.has(entry.microbe)).toBe(true);
+  }
 });

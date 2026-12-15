@@ -155,7 +155,6 @@ test('catalog nutrition stays blue and shows values without Premium offers or an
     'Polyfenoler',
     'journal:nutritionLogger.microbiomeTitle',
     'journal:nutritionLogger.protein',
-    'journal:nutritionLogger.fiber',
   ]) {
     await fireEvent.press(screen.getByText(label));
   }
@@ -258,4 +257,49 @@ test.each([
   const screen = await render(<NutritionBreakdown nutrition={nutrition} keyPrefix="test" existingDataOnly focusedNutrient={focusedNutrient} />);
   expect(screen.getByRole('button', { name: heading, expanded: true })).toBeTruthy();
   expect(screen.getByText(row)).toBeTruthy();
+});
+
+test('microbiome shows only named bacteria, even for older meals with nutrient and food lists', async () => {
+  mockPremium = true;
+  const legacy = { linkedNutrients: ['Kostfibrer', 'Polyfenoler'], likelyFoods: ['Blåbär'], supportLevel: 'medium' as const };
+  const screen = await render(<NutritionBreakdown keyPrefix="meal" nutrition={{ ...nutrition, microbiomeSupport: [
+    { ...legacy, microbe: 'Bifidobacterium' },
+    { ...legacy, microbe: 'Faecalibacterium prausnitzii' },
+    { ...legacy, microbe: 'Kostfibrer' },
+    { ...legacy, microbe: 'Tarmbakterier' },
+    { ...legacy, microbe: 'Roseburia', supportLevel: 'unknown' },
+  ] }} />);
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.microbiomeTitle'));
+  expect(screen.getByText('• Bifidobacterium')).toBeTruthy();
+  expect(screen.queryByText(/Faecalibacterium/)).toBeNull();
+  expect(screen.queryByText(/Kostfibrer|Blåbär|Tarmbakterier|Roseburia|linkedNutrients/)).toBeNull();
+});
+
+test.each([{ analysisTier: 'premium' as const }, { analysisTier: 'trial' as const }, { analysisCompleted: true }])(
+  'a completed analysis does not prompt another analysis (%j)',
+  async status => {
+    mockPremium = status.analysisTier !== 'trial';
+    const screen = await render(<NutritionBreakdown nutrition={{ ...nutrition, ...status, microbiomeSupport: [] }} keyPrefix="review" />);
+    await fireEvent.press(screen.getByText('journal:nutritionLogger.microbiomeTitle'));
+    expect(screen.queryByText('journal:nutritionLogger.analysisValueMissing')).toBeNull();
+    expect(screen.queryByText('journal:nutritionLogger.microbiomeBiohaxingInfo')).toBeNull();
+    await fireEvent.press(screen.getByText('Mineraler'));
+    expect(screen.getByText('journal:nutritionLogger.analysisValueMissing')).toBeTruthy();
+    expect(screen.queryByText('journal:nutritionLogger.extraNutritionMissing')).toBeNull();
+  }
+);
+
+test('saved meals show a dash in the fiber panel only when there are no fiber details', async () => {
+  const title = 'journal:nutritionLogger.fiber';
+  const screen = await render(
+    <NutritionBreakdown nutrition={{ ...nutrition, fiberByType: { fiber_total: 3 } }} keyPrefix="meal" existingDataOnly />
+  );
+  const initialDashes = screen.getAllByText('—').length;
+  await fireEvent.press(screen.getByRole('button', { name: title }));
+  expect(screen.getAllByText('—')).toHaveLength(initialDashes + 1);
+  await screen.rerender(
+    <NutritionBreakdown nutrition={{ ...nutrition, fiberSubtypeTotals: { pectin: 1 } }} keyPrefix="meal" existingDataOnly />
+  );
+  expect(screen.getAllByText('—')).toHaveLength(initialDashes);
+  expect(screen.getAllByText(/fiberSubtypeLabels.pectin/).length).toBeGreaterThan(0);
 });

@@ -5,7 +5,7 @@ import { MINERAL_TYPE_KEYS } from '@/constants/minerals';
 import { getRecentMeals } from '@/src/context/storage/nutrition/nutritionStorage';
 import type { NutritionData, NutritionEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import { useStorage } from '@/src/context/StorageContext';
-import type { MicrobiomeSupportEntry } from '@/types/microbiome';
+import { mergeMicrobiomeSupportLists } from '@/types/microbiome';
 import type { ConfidenceLevel } from '@/utils/analyzeNutrition';
 import { parseNumberValue } from '@/utils/analyzeNutrition';
 import { getGlycemicIndexSummary } from '@/utils/glycemicIndex';
@@ -27,41 +27,6 @@ const sumTypedTotals = (
     },
     {} as Record<string, number>
   );
-
-const sumMicrobiomeSupport = (entries: NutritionEntry[]): MicrobiomeSupportEntry[] => {
-  const allEntries = entries.flatMap(entry => (Array.isArray(entry.microbiomeSupport) ? entry.microbiomeSupport : []));
-  const byMicrobe = new Map<string, MicrobiomeSupportEntry>();
-  allEntries.forEach(entry => {
-    const key = entry.microbe.toLowerCase().trim();
-    if (!key) return;
-    const existing = byMicrobe.get(key);
-    if (!existing) {
-      byMicrobe.set(key, {
-        microbe: entry.microbe,
-        supportLevel: entry.supportLevel,
-        linkedNutrients: Array.from(new Set(entry.linkedNutrients)),
-        likelyFoods: Array.from(new Set(entry.likelyFoods)),
-        rationale: entry.rationale,
-      });
-      return;
-    }
-    const supportLevelScore = (value: MicrobiomeSupportEntry['supportLevel']): number => {
-      if (value === 'high') return 3;
-      if (value === 'medium') return 2;
-      if (value === 'low') return 1;
-      return 0;
-    };
-    const nextLevel = supportLevelScore(entry.supportLevel) > supportLevelScore(existing.supportLevel) ? entry.supportLevel : existing.supportLevel;
-    byMicrobe.set(key, {
-      microbe: existing.microbe,
-      supportLevel: nextLevel,
-      linkedNutrients: Array.from(new Set([...existing.linkedNutrients, ...entry.linkedNutrients])),
-      likelyFoods: Array.from(new Set([...existing.likelyFoods, ...entry.likelyFoods])),
-      rationale: existing.rationale ?? entry.rationale,
-    });
-  });
-  return Array.from(byMicrobe.values());
-};
 
 const mergeMineralConfidenceFromEntries = (entries: NutritionEntry[]): Record<string, ConfidenceLevel> => {
   const totals: Record<string, ConfidenceLevel> = MINERAL_TYPE_KEYS.reduce(
@@ -108,6 +73,7 @@ export const useNutritionLoggerData = (selectedDate: string) => {
       entries.length > 0 && entries.every(entry => entry[key] !== undefined) ? entries.reduce((sum, entry) => sum + (entry[key] ?? 0), 0) : undefined;
     return {
       name: t('journal:nutritionLogger.dailySummary'),
+      analysisCompleted: entries.length > 0 && entries.every(entry => entry.analysisCompleted || entry.analysisTier),
       glycemicIndex: gi.glycemicIndex,
       glycemicIndexCoverage: gi.coverage,
       glycemicIndexIsEstimate: entries.some(entry => entry.glycemicIndex !== undefined && entry.carbohydrates > 0 && entry.glycemicIndexIsEstimate),
@@ -136,7 +102,7 @@ export const useNutritionLoggerData = (selectedDate: string) => {
       vitaminsByType: sumTypedTotals(entries, 'vitaminsByType'),
       vitaminLikeByType: sumTypedTotals(entries, 'vitaminLikeByType'),
       aminoAcidsByType: sumTypedTotals(entries, 'aminoAcidsByType'),
-      microbiomeSupport: summary ? sumMicrobiomeSupport(entries) : [],
+      microbiomeSupport: mergeMicrobiomeSupportLists(entries.flatMap(entry => entry.microbiomeSupport ?? [])),
     };
   }, [summary, t]);
 
