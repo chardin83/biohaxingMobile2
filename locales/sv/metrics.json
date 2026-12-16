@@ -179,6 +179,11 @@
         "description": "HRV (SDNN), ms."
     },
     "trendChart": {
+    "supplements": "Kosttillskott",
+    "noSupplements": "Inga kosttillskott loggade den här dagen.",
+    "periodSupplements": "Kosttillskott under perioden",
+    "supplementEntries": "{{date}} · Loggade intag av kosttillskott: {{count}}",
+    "clearSupplementFilter": "Ta bort filtret för kosttillskott",
     "sourceChanged": "Datakällan har ändrats under perioden",
     "sourceChangedPrevious": "Datakällan ändrades under föregående period",
     "openFullscreen": "Visa grafen i liggande helskärmsläge",

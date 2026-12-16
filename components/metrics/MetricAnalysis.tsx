@@ -19,7 +19,7 @@ import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
 
 import MetricSharingModal from './MetricSharingModal';
 
-type ApprovedAnalysis = { data: string; includesLog: boolean };
+type ApprovedAnalysis = { data: string; includesLog: boolean; includesSupplements: boolean };
 
 export default function MetricAnalysis({
   context,
@@ -40,7 +40,7 @@ export default function MetricAnalysis({
   const { colors } = useTheme();
   const [premiumVisible, setPremiumVisible] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
-  const { metricSharing, lifeStyleLog } = useStorage();
+  const { metricSharing, lifeStyleLog, takenDates } = useStorage();
   const [sharingVisible, setSharingVisible] = React.useState(false);
   const [approved, setApproved] = React.useState<ApprovedAnalysis>();
   const requestId = React.useRef(0);
@@ -50,7 +50,11 @@ export default function MetricAnalysis({
   const [failedQuestion, setFailedQuestion] = React.useState<string | undefined>();
   const [error, setError] = React.useState(false);
   React.useEffect(() => {
-    if (approved && (!metricSharing.metrics || (approved.includesLog && !metricSharing.lifeStyleLog))) {
+    if (!approved) return;
+    const revoked = !metricSharing.metrics ||
+      (approved.includesLog && !metricSharing.lifeStyleLog) ||
+      (approved.includesSupplements && !metricSharing.supplements);
+    if (revoked) {
       requestId.current += 1;
       setApproved(undefined);
       setHistory([]);
@@ -166,7 +170,11 @@ export default function MetricAnalysis({
           onConfirm={sharing => {
             setSharingVisible(false);
             return analyze(undefined, {
-              data: serializeMetricAnalysis(context, sharing.lifeStyleLog ? lifeStyleLog : undefined),
+              data: serializeMetricAnalysis(context, {
+                lifeStyleLog: sharing.lifeStyleLog ? lifeStyleLog : undefined,
+                takenDates: sharing.supplements ? takenDates : undefined,
+              }),
+              includesSupplements: sharing.supplements,
               includesLog: sharing.lifeStyleLog,
             });
           }}

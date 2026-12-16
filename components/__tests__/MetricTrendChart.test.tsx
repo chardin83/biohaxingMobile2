@@ -36,7 +36,15 @@ jest.mock('react-i18next', () => ({
 jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/AppButton', () => () => null);
 jest.mock('@/src/context/StorageContext', () => ({
-  useStorage: () => ({ lifeStyleLog: {
+  useStorage: () => ({ takenDates: {
+    '2026-01-01': [{ id: 'outside', name: 'Outside', time: '10:00', quantity: '5', unit: 'mg' }],
+    '2026-01-02': [{ id: 'zinc', name: 'Zinc', time: '09:00', quantity: '10', unit: 'mg' }],
+    '2026-01-07': [
+      { id: 'zinc', name: 'Zinc', time: '18:00', quantity: '5', unit: 'mg' },
+      { id: 'zinc', name: 'Zinc', time: '08:00', quantity: '10', unit: 'mg' },
+      { id: 'b12', name: 'B12', time: '09:00', quantity: '1', unit: 'mg' },
+    ],
+  }, lifeStyleLog: {
     [new Date().toISOString().slice(0, 10)]: {
       dimmedLights: { value: true }, calmActivity: { value: false }, reducedScreens: { value: true },
     },
@@ -438,4 +446,37 @@ it('includes the unit in all five statistics and the mean line', async () => {
   for (const value of [30, 50, 80]) expect(screen.getByText(`${value} min`)).toBeTruthy();
   await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 320 } } });
   expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 55 min');
+});
+
+it('synchronizes supplement dots, selected doses and distinct days in the visible period', async () => {
+  const data = [{ date: '2026-01-07', value: 41 }, { date: '2026-01-08', value: 52 }];
+  const screen = await render(<MetricTrendChart data={data} metricName="HRV" daysToShow={7} endDate="2026-01-08" />);
+  const frame = await screen.findByTestId('metric-chart-frame');
+  await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 320 } } });
+  const card = within(screen.getByTestId('metric-chart-supplement-details'));
+  expect(card.getByText('trendChart.noSupplements')).toBeTruthy();
+  expect(screen.queryByTestId('supplement-dot-2026-01-01')).toBeNull();
+  const dot = screen.getByTestId('supplement-dot-2026-01-07');
+  await fireEvent.press(dot);
+  expect(card.getAllByText('Zinc')).toHaveLength(2);
+  expect(card.getByText('08:00')).toBeTruthy();
+  expect(card.getByText('5 mg')).toBeTruthy();
+  expect(screen.getByText('HRV: 41')).toBeTruthy();
+  await fireEvent(card.getByText('B12'), 'press');
+  expect(screen.getByTestId('supplement-highlight-2026-01-07')).toBeTruthy();
+  expect(screen.queryByTestId('supplement-highlight-2026-01-02')).toBeNull();
+  await fireEvent.press(card.getByText('trendChart.periodSupplements'));
+  expect(card.queryByText('Outside')).toBeNull();
+  expect(card.getByText('1 day')).toBeTruthy();
+  await fireEvent.press(card.getByText('2 days'));
+  expect(screen.getByTestId('supplement-highlight-2026-01-02')).toBeTruthy();
+  await fireEvent.press(screen.getByLabelText('trendChart.clearSupplementFilter'));
+  expect(screen.queryByTestId('supplement-highlight-2026-01-07')).toBeNull();
+  const track = screen.getByTestId('metric-chart-supplement-touch-area');
+  await fireEvent(track, 'responderMove', { nativeEvent: { locationX: screen.getByTestId('supplement-dot-2026-01-02').props.cx } });
+  expect(card.queryByText('18:00')).toBeNull();
+  expect(card.getByText('10 mg')).toBeTruthy();
+  await screen.rerender(<MetricTrendChart data={data} metricName="HRV" daysToShow={7} endDate="2026-01-14" />);
+  expect(screen.queryByTestId('supplement-dot-2026-01-07')).toBeNull();
+  expect(card.queryByText('trendChart.periodSupplements')).toBeNull();
 });

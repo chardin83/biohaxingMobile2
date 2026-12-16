@@ -14,7 +14,7 @@ export default function MetricSharingControls({ value, onChange, disabled }: Rea
   const { t } = useTranslation('common');
   return (
     <>
-      {(['metrics', 'lifeStyleLog'] as const).map(field => (
+      {(['metrics', 'lifeStyleLog', 'supplements'] as const).map(field => (
         <Checkbox
           key={field}
           testID={`sharing-${field}`}

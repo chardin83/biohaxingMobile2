@@ -186,6 +186,11 @@
         "description": "HRV (SDNN), ms."
     },
     "trendChart": {
+    "supplements": "Supplements",
+    "noSupplements": "No supplements logged on this day.",
+    "periodSupplements": "Supplements during the period",
+    "supplementEntries": "{{date}} · Supplement intakes logged: {{count}}",
+    "clearSupplementFilter": "Clear supplement filter",
     "sourceChanged": "The data source changed during this period",
     "sourceChangedPrevious": "The data source changed during the previous period",
     "openFullscreen": "Show chart in landscape full screen",

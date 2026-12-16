@@ -13,13 +13,14 @@ import { CloseButton } from '@/components/ui/CloseButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { LIFE_STYLE_ITEMS, type LifeStyleId } from '@/constants/lifeStyle';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
-import type { LifeStyleDay } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
 import { useStorage } from '@/src/context/StorageContext';
 import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { getGlycemicIndexCoverage, type GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
+import { buildSupplementPeriod } from '@/utils/supplementPeriod';
 
 import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from './LifeStyleFactorBottomSheet';
 import MetricSourceNotice from './MetricSourceNotice';
+import SupplementLogDetails from './SupplementLogDetails';
 
 export interface MetricTrendPoint {
   readonly sources?: readonly string[];
@@ -147,19 +148,72 @@ function buildAreaPath(points: { x: number; y: number }[], chartBottom: number) 
   return `${linePath} L ${lastPoint.x} ${chartBottom} L ${firstPoint.x} ${chartBottom} Z`;
 }
 
-function getLifeStyleHighlights(
-  days: [string, LifeStyleDay][],
-  filter: LifeStyleFilter | undefined,
+type LogTrackProps = {
+  kind: 'lifestyle' | 'supplement';
+  days: { date: string; count: number }[];
+  selectedDate: string;
+  width: number;
+  getXForDate: (date: string) => number;
+  onSelect: (date: string) => void;
+  onTouch: (x: number) => void;
+};
+
+function LogTrack({ kind, days, selectedDate, width, getXForDate, onSelect, onTouch }: Readonly<LogTrackProps>) {
+  const { t } = useTranslation('metrics');
+  const { colors } = useTheme();
+  const isSupplement = kind === 'supplement';
+  const maxCount = isSupplement ? Math.max(1, ...days.map(day => day.count)) : Object.keys(LIFE_STYLE_ITEMS).length;
+  const marker = isSupplement ? colors.accentStrong : lifeStyleChartColors.marker;
+  const highlight = isSupplement ? colors.primary : lifeStyleChartColors.highlight;
+  return (
+    <View style={styles.lifeStyleRow}>
+      <View style={styles.lifeStyleIcon} accessibilityLabel={t(isSupplement ? 'trendChart.supplements' : 'trendChart.lifeStyleLog')}>
+        <IconSymbol name={isSupplement ? 'pill' : 'book'} size={16} color={colors.textMuted} />
+      </View>
+      <View style={styles.lifeStyleTrack}>
+        <Svg width={width} height={24}>
+          <Line x1={CHART_PADDING.left} x2={width - CHART_PADDING.right} y1={12} y2={12} stroke={colors.borderLight} strokeWidth={1} />
+          {days.map(({ date, count }) => {
+            const x = getXForDate(date);
+            if (!count || x < CHART_PADDING.left || x > width - CHART_PADDING.right) return null;
+            return (
+              <Circle
+                key={date}
+                testID={`${kind}-dot-${date}`}
+                onPress={() => onSelect(date)}
+                accessibilityLabel={t(isSupplement ? 'trendChart.supplementEntries' : 'trendChart.lifeStyleEntries', { date, count })}
+                cx={x}
+                cy={12}
+                r={date === selectedDate ? 5 : 4}
+                fill={date === selectedDate ? highlight : marker}
+                opacity={0.25 + 0.75 * Math.min(count / maxCount, 1)}
+              />
+            );
+          })}
+        </Svg>
+        <View
+          testID={`metric-chart-${kind}-touch-area`}
+          style={StyleSheet.absoluteFill}
+          onStartShouldSetResponder={() => true}
+          onResponderGrant={event => onTouch(event.nativeEvent.locationX)}
+          onResponderMove={event => onTouch(event.nativeEvent.locationX)}
+        />
+      </View>
+    </View>
+  );
+}
+
+function getLogHighlights(
+  dates: string[],
   getXForDate: ((date: string) => number) | undefined,
   chartWidth: number,
   daysToShow: number
 ) {
-  if (!filter || !getXForDate) return [];
+  if (!getXForDate) return [];
 
   const plotRight = chartWidth - CHART_PADDING.right;
   const halfDayWidth = (plotRight - CHART_PADDING.left) / (2 * Math.max(1, daysToShow - 1));
-  return days.flatMap(([date, day]) => {
-    if (day[filter.id]?.value !== filter.value) return [];
+  return dates.flatMap(date => {
     const x = getXForDate(date);
     if (x < CHART_PADDING.left || x > plotRight) return [];
     const left = Math.max(CHART_PADDING.left, x - halfDayWidth);
@@ -360,17 +414,24 @@ function MetricTrendChartContent({
   const { t } = useTranslation('metrics');
   const formatNumber = useNumberFormat(1);
   const [chartWidth, setChartWidth] = React.useState(0);
-  const { lifeStyleLog } = useStorage();
+  const { lifeStyleLog, takenDates = {} } = useStorage();
+  const [supplementId, setSupplementId] = React.useState<string>();
+  const toggleSupplement = (id: string) => {
+    setSelectedLifeStyleFilter(undefined);
+    setSupplementId(current => current === id ? undefined : id);
+  };
   const [menuVisible, setMenuVisible] = React.useState(false);
   const [selectedDate, setSelectedDate] = React.useState<string>();
   const [selectedLifeStyleFilter, setSelectedLifeStyleFilter] = React.useState<LifeStyleFilter>();
   const [lifeStyleInfoFactor, setLifeStyleInfoFactor] = React.useState<LifeStyleId>();
   const isLifeStyleFilterSelected = (id: LifeStyleId, value: boolean) => selectedLifeStyleFilter?.id === id && selectedLifeStyleFilter.value === value;
   const toggleLifeStyleFilter = (id: LifeStyleId, value: boolean) => {
+    setSupplementId(undefined);
     setSelectedLifeStyleFilter(current => (current?.id === id && current.value === value ? undefined : { id, value }));
   };
   React.useEffect(() => {
     setSelectedDate(undefined);
+    setSupplementId(undefined);
   }, [endDate, daysToShow]);
   const selectedOption = seriesSelector?.options.find(option => option.value === seriesSelector.value);
   const data = selectedOption?.data ?? defaultData;
@@ -694,7 +755,16 @@ function MetricTrendChartContent({
       })),
     }))
     .filter(({ answers }) => answers.some(({ count }) => count > 0));
-  const highlightedLifeStyleDays = getLifeStyleHighlights(periodLifeStyleDays, selectedLifeStyleFilter, chartGeometry?.getXForDate, chartWidth, daysToShow);
+  const supplements = React.useMemo(
+    () => buildSupplementPeriod(takenDates, xAxisDates[0], endDate),
+    [takenDates, xAxisDates, endDate]
+  );
+  const selectedSupplement = supplements.items.find(item => item.id === supplementId);
+  const highlightedDates = selectedSupplement ? [...selectedSupplement.dates] : periodLifeStyleDays
+    .filter(([, day]) => selectedLifeStyleFilter && day[selectedLifeStyleFilter.id]?.value === selectedLifeStyleFilter.value)
+    .map(([date]) => date);
+  const highlights = getLogHighlights(highlightedDates, chartGeometry?.getXForDate, chartWidth, daysToShow);
+  const highlightColor = selectedSupplement ? colors.accentStrong : lifeStyleChartColors.highlight;
   const selectionVisible = selectedDate !== undefined && xAxisDates[0] !== undefined && selectedDate >= xAxisDates[0];
   const yAxisLabelStyles = React.useMemo(
     () =>
@@ -843,15 +913,15 @@ function MetricTrendChartContent({
                   <Stop offset="1" stopColor={lineColor} stopOpacity="0.04" />
                 </LinearGradient>
                 <LinearGradient id="lifeStyleHighlightGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <Stop offset="0%" stopColor={lifeStyleChartColors.highlight} stopOpacity={0.06} />
-                  <Stop offset="35%" stopColor={lifeStyleChartColors.highlight} stopOpacity={0.28} />
-                  <Stop offset="100%" stopColor={lifeStyleChartColors.highlight} stopOpacity={0.28} />
+                  <Stop offset="0%" stopColor={highlightColor} stopOpacity={0.06} />
+                  <Stop offset="35%" stopColor={highlightColor} stopOpacity={0.28} />
+                  <Stop offset="100%" stopColor={highlightColor} stopOpacity={0.28} />
                 </LinearGradient>
               </Defs>
-              {highlightedLifeStyleDays.map(({ date, left, width }) => (
+              {highlights.map(({ date, left, width }) => (
                 <Rect
                   key={date}
-                  testID={`lifestyle-highlight-${date}`}
+                  testID={`${selectedSupplement ? 'supplement' : 'lifestyle'}-highlight-${date}`}
                   x={left}
                   y={CHART_PADDING.top}
                   width={width}
@@ -1053,6 +1123,16 @@ function MetricTrendChartContent({
             </ThemedText>
           </View>
         )}
+        {selectedSupplement && (
+          <View style={[styles.lifeStyleFilterChip, { backgroundColor: colors.accentWeak }]}>
+            <ThemedText type="caption">{selectedSupplement.name}</ThemedText>
+            <CloseButton
+              onPress={() => setSupplementId(undefined)}
+              accessibilityLabel={t('trendChart.clearSupplementFilter')}
+              style={styles.lifeStyleFilterCloseButton}
+            />
+          </View>
+        )}
         {selectedLifeStyleFilter && (
           <View style={styles.lifeStyleFilterChip}>
             <ThemedText type="caption">{t(`common:lifeStyle.items.${selectedLifeStyleFilter.id}.shortName`)}</ThemedText>
@@ -1068,41 +1148,24 @@ function MetricTrendChartContent({
 
       {!!chartGeometry && (
         <>
-          <View style={styles.lifeStyleRow}>
-            <View style={styles.lifeStyleIcon} accessibilityLabel={t('trendChart.lifeStyleLog')}>
-              <IconSymbol name="book" size={16} color={colors.textMuted} />
-            </View>
-            <View style={styles.lifeStyleTrack}>
-              <Svg width={chartWidth} height={24}>
-                <Line x1={CHART_PADDING.left} x2={chartWidth - CHART_PADDING.right} y1={12} y2={12} stroke={colors.borderLight} strokeWidth={1} />
-                {Object.entries(lifeStyleLog).map(([date, entries]) => {
-                  const x = chartGeometry.getXForDate(date);
-                  const count = Object.values(entries).filter(entry => entry !== undefined).length;
-                  if (!count || x < CHART_PADDING.left || x > chartWidth - CHART_PADDING.right) return null;
-                  return (
-                    <Circle
-                      key={date}
-                      testID={`lifestyle-dot-${date}`}
-                      onPress={() => setSelectedDate(date)}
-                      accessibilityLabel={t('trendChart.lifeStyleEntries', { date, count })}
-                      cx={x}
-                      cy={12}
-                      r={date === lifeStyleDate ? 5 : 4}
-                      fill={date === lifeStyleDate ? lifeStyleChartColors.highlight : lifeStyleChartColors.marker}
-                      opacity={0.25 + 0.75 * Math.min(count / Object.keys(LIFE_STYLE_ITEMS).length, 1)}
-                    />
-                  );
-                })}
-              </Svg>
-              <View
-                testID="metric-chart-lifestyle-touch-area"
-                style={StyleSheet.absoluteFill}
-                onStartShouldSetResponder={() => true}
-                onResponderGrant={event => selectDateAtX(event.nativeEvent.locationX)}
-                onResponderMove={event => selectDateAtX(event.nativeEvent.locationX)}
-              />
-            </View>
-          </View>
+          <LogTrack
+            kind="lifestyle"
+            days={periodLifeStyleDays.map(([date, day]) => ({ date, count: Object.values(day).filter(Boolean).length }))}
+            selectedDate={lifeStyleDate}
+            width={chartWidth}
+            getXForDate={chartGeometry.getXForDate}
+            onSelect={setSelectedDate}
+            onTouch={selectDateAtX}
+          />
+          <LogTrack
+            kind="supplement"
+            days={supplements.days}
+            selectedDate={lifeStyleDate}
+            width={chartWidth}
+            getXForDate={chartGeometry.getXForDate}
+            onSelect={setSelectedDate}
+            onTouch={selectDateAtX}
+          />
 
           <View
             testID="metric-chart-lifestyle-details"
@@ -1198,6 +1261,13 @@ function MetricTrendChartContent({
               </>
             )}
           </View>
+          <SupplementLogDetails
+            dateLabel={`${formatShortDate(lifeStyleDate)} ${lifeStyleDate.slice(0, 4)}`}
+            entries={takenDates[lifeStyleDate] ?? []}
+            items={supplements.items}
+            selectedId={supplementId}
+            onSelect={toggleSupplement}
+          />
         </>
       )}
 

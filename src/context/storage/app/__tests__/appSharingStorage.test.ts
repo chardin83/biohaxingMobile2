@@ -61,9 +61,16 @@ it('keeps Apple Health connection history when deletable health settings are res
 
 it('keeps metric and lifestyle sharing opt-in and independently revocable', async () => {
   await saveShareHealthPlan(true);
-  expect((await getAppStorage()).metricSharing).toEqual({ metrics: false, lifeStyleLog: false });
-  await saveMetricSharing({ metrics: true, lifeStyleLog: true });
-  expect((await getAppStorage()).metricSharing).toEqual({ metrics: true, lifeStyleLog: true });
-  await saveMetricSharing({ metrics: true, lifeStyleLog: false });
-  expect((await getAppStorage()).metricSharing).toEqual({ metrics: true, lifeStyleLog: false });
+  expect((await getAppStorage()).metricSharing).toEqual({ metrics: false, lifeStyleLog: false, supplements: false });
+  await saveMetricSharing({ metrics: true, lifeStyleLog: true, supplements: false });
+  expect((await getAppStorage()).metricSharing).toEqual({ metrics: true, lifeStyleLog: true, supplements: false });
+  await saveMetricSharing({ metrics: true, lifeStyleLog: false, supplements: false });
+  expect((await getAppStorage()).metricSharing).toEqual({ metrics: true, lifeStyleLog: false, supplements: false });
+});
+
+it('requires separate permission for supplements when upgrading existing choices', async () => {
+  await AsyncStorage.setItem('aiMetricSharing', JSON.stringify({ metrics: true, lifeStyleLog: true }));
+  expect((await getAppStorage()).metricSharing.supplements).toBe(false);
+  await saveMetricSharing({ metrics: true, lifeStyleLog: false, supplements: true });
+  expect((await getAppStorage()).metricSharing.supplements).toBe(true);
 });

@@ -164,6 +164,8 @@
     "metricsDescription": "Selected measurements, data sources and source changes, plus statistics for the preceding period of equal length. Required for analysis.",
     "lifeStyleLog": "Lifestyle log",
     "lifeStyleLogDescription": "Yes and no answers from the lifestyle log for the selected period. Optional.",
+    "supplements": "Supplements",
+    "supplementsDescription": "Names, dates and doses for the selected period, plus the number of days each supplement was logged in this and the previous period. Optional.",
     "description": "Choose which information AI may use to create your health plan.",
     "healthPlan": "Health plan · required",
     "journal": "Journal (not shared)",

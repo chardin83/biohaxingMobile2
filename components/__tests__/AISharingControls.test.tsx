@@ -8,7 +8,7 @@ import AISharingControls from '../AISharingControls';
 const mockSetPlan = jest.fn().mockResolvedValue(undefined);
 const mockSetPersonal = jest.fn().mockResolvedValue(undefined);
 const mockStorage = {
-  metricSharing: { metrics: false, lifeStyleLog: false },
+  metricSharing: { metrics: false, lifeStyleLog: false, supplements: false },
   setMetricSharing: jest.fn().mockResolvedValue(undefined),
   shareHealthPlan: true,
   shareInterests: true,
@@ -125,13 +125,15 @@ it.each([
   await waitFor(() => expect(setters[kind]).toHaveBeenCalledTimes(1));
 });
 
-it('adds both analysis choices to settings only', async () => {
+it('adds all analysis choices to settings only', async () => {
   const screen = await render(<AISharingControls requirePersonalDetails />);
   expect(screen.queryByTestId('sharing-metrics')).toBeNull();
   expect(screen.queryByTestId('sharing-lifeStyleLog')).toBeNull();
+  expect(screen.queryByTestId('sharing-supplements')).toBeNull();
   await screen.rerender(<AISharingControls includeMetrics />);
   expect(screen.getByTestId('sharing-healthPlan')).toBeTruthy();
   expect(screen.getByTestId('sharing-metrics')).toBeTruthy();
+  expect(screen.getByTestId('sharing-supplements')).toBeTruthy();
   await fireEvent.press(screen.getByTestId('sharing-lifeStyleLog'));
-  expect(mockStorage.setMetricSharing).toHaveBeenCalledWith({ metrics: false, lifeStyleLog: true });
+  expect(mockStorage.setMetricSharing).toHaveBeenCalledWith({ metrics: false, lifeStyleLog: true, supplements: false });
 });

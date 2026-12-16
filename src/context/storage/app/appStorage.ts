@@ -47,7 +47,7 @@ const STORAGE_KEYS = {
 function parseMetricSharing(raw: string | null): MetricSharing {
   try {
     const value = raw && JSON.parse(raw);
-    return { metrics: value?.metrics === true, lifeStyleLog: value?.lifeStyleLog === true };
+    return { metrics: value?.metrics === true, lifeStyleLog: value?.lifeStyleLog === true, supplements: value?.supplements === true };
   } catch {
     return { ...DEFAULT_METRIC_SHARING };
   }
