@@ -7,6 +7,7 @@ import {
   getAppStorage,
   saveHealthSyncEnabled,
   saveHideHealthSyncPrompt,
+  saveMetricSharing,
   saveProfileSharing,
   saveShareArchivedPlans,
   saveShareHealthPlan,
@@ -56,4 +57,13 @@ it('keeps Apple Health connection history when deletable health settings are res
   const restored = await getAppStorage();
   expect(restored.healthSyncEnabled).toBe(false);
   expect(restored.hasConnectedAppleHealth).toBe(true);
+});
+
+it('keeps metric and lifestyle sharing opt-in and independently revocable', async () => {
+  await saveShareHealthPlan(true);
+  expect((await getAppStorage()).metricSharing).toEqual({ metrics: false, lifeStyleLog: false });
+  await saveMetricSharing({ metrics: true, lifeStyleLog: true });
+  expect((await getAppStorage()).metricSharing).toEqual({ metrics: true, lifeStyleLog: true });
+  await saveMetricSharing({ metrics: true, lifeStyleLog: false });
+  expect((await getAppStorage()).metricSharing).toEqual({ metrics: true, lifeStyleLog: false });
 });

@@ -20,7 +20,7 @@ export default function DataSharingPage() {
       </ThemedText>
 
       <SettingsCard style={styles.cardSpacing}>
-        <AISharingControls />
+        <AISharingControls includeMetrics />
       </SettingsCard>
     </Container>
   );

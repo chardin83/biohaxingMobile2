@@ -5,3 +5,6 @@ export const DEFAULT_PROFILE_SHARING: ProfileSharing = {
   age: false,
   activityPal: false,
 };
+
+export type MetricSharing = { metrics: boolean; lifeStyleLog: boolean };
+export const DEFAULT_METRIC_SHARING: MetricSharing = { metrics: false, lifeStyleLog: false };

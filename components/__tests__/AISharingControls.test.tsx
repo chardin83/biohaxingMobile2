@@ -8,6 +8,8 @@ import AISharingControls from '../AISharingControls';
 const mockSetPlan = jest.fn().mockResolvedValue(undefined);
 const mockSetPersonal = jest.fn().mockResolvedValue(undefined);
 const mockStorage = {
+  metricSharing: { metrics: false, lifeStyleLog: false },
+  setMetricSharing: jest.fn().mockResolvedValue(undefined),
   shareHealthPlan: true,
   shareInterests: true,
   setShareInterests: jest.fn().mockResolvedValue(undefined),
@@ -121,4 +123,15 @@ it.each([
   expect(screen.getByTestId(testID).props.accessibilityRole).toBe('checkbox');
   await fireEvent.press(screen.getByText(description));
   await waitFor(() => expect(setters[kind]).toHaveBeenCalledTimes(1));
+});
+
+it('adds both analysis choices to settings only', async () => {
+  const screen = await render(<AISharingControls requirePersonalDetails />);
+  expect(screen.queryByTestId('sharing-metrics')).toBeNull();
+  expect(screen.queryByTestId('sharing-lifeStyleLog')).toBeNull();
+  await screen.rerender(<AISharingControls includeMetrics />);
+  expect(screen.getByTestId('sharing-healthPlan')).toBeTruthy();
+  expect(screen.getByTestId('sharing-metrics')).toBeTruthy();
+  await fireEvent.press(screen.getByTestId('sharing-lifeStyleLog'));
+  expect(mockStorage.setMetricSharing).toHaveBeenCalledWith({ metrics: false, lifeStyleLog: true });
 });

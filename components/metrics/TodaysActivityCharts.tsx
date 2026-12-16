@@ -69,14 +69,14 @@ export function TodaysActivityCharts() {
       case 'steps':
         return {
           metricName: t('metrics:todaysSteps.name'),
-          unit: '',
+          unit: t('metrics:units.steps'),
           data: stepsTrendData,
           accentColor: colors.chart.steps,
         };
       case 'intensity_minutes':
         return {
           metricName: t('metrics:intensityMinutes.name'),
-          unit: '',
+          unit: 'min',
           data: intensityMinutesTrendData,
           accentColor: colors.chart.intensityMinutes,
         };
@@ -84,7 +84,7 @@ export function TodaysActivityCharts() {
       default:
         return {
           metricName: t('metrics:activeMinutes.name'),
-          unit: '',
+          unit: 'min',
           data: activeMinutesTrendData,
           accentColor: colors.chart.activeMinutes,
         };

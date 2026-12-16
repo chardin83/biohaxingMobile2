@@ -125,13 +125,21 @@ export default function MetricDetailScreen() {
     defaultValue: '',
   });
 
-  const analysisMetric = buildMetricAnalysisContext(selectedConfig, selectedDays, new Date(`${periodEnd}T00:00:00Z`));
+  const analysisEnd = new Date(`${periodEnd}T00:00:00Z`);
+  const analysisMetric = buildMetricAnalysisContext(selectedConfig, selectedDays, analysisEnd);
+  analysisMetric.unit ??= metrics[resolvedMetricId].canonicalUnit;
   analysisMetric.description = description;
-  const analysisContext = JSON.stringify({
+  const analysisContext = {
     metric: analysisMetric,
     comparison:
-      comparisonMetricId && comparisonConfig ? buildMetricAnalysisContext(comparisonConfig, selectedDays, new Date(`${periodEnd}T00:00:00Z`)) : undefined,
-  });
+      comparisonMetricId && comparisonConfig
+        ? buildMetricAnalysisContext(
+            { ...comparisonConfig, unit: comparisonConfig.unit ?? metrics[comparisonMetricId].canonicalUnit },
+            selectedDays,
+            analysisEnd
+          )
+        : undefined,
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -253,7 +261,7 @@ export default function MetricDetailScreen() {
           }}
         >
           <MetricAnalysis
-            key={analysisContext}
+            key={JSON.stringify(analysisContext)}
             scrollRef={containerRef}
             context={analysisContext}
             metricId={resolvedMetricId}

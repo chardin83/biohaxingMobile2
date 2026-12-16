@@ -1,27 +1,78 @@
 import type { MetricChartConfig } from '@/components/metrics/metricChartConfig';
+import { LIFE_STYLE_ITEMS } from '@/constants/lifeStyle';
 import { PREMIUM } from '@/constants/Premium';
 import { type AnswerWithFollowUps, parseAnswerWithFollowUps } from '@/services/answerWithFollowUps';
 import { askGPT } from '@/services/gptServices';
+import type { LifeStyleLog } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
 import type { Message } from '@/src/domain/Message';
 import i18n from '@/src/i18n';
+import { type AnalysisPoint, metricPeriodPoints, observedSourceChanges } from '@/utils/metricSourceChanges';
+
+function summarizePeriod(points: AnalysisPoint[]) {
+  const values = points.map(point => point.value).sort((a, b) => a - b);
+  const count = values.length;
+  const sources = [...new Set(points.flatMap(point => point.sources))].sort();
+  if (!count) return { count, sources, mean: null, median: null };
+  const middle = Math.floor(count / 2);
+  return {
+    count,
+    sources,
+    mean: values.reduce((sum, value) => sum + value, 0) / count,
+    median: count % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
+  };
+}
+
+function periodChange(current: number | null, previous: number | null) {
+  if (current == null || previous == null) return null;
+  const difference = current - previous;
+  return { difference, percent: previous === 0 ? null : (difference / previous) * 100 };
+}
 
 export function buildMetricAnalysisContext(config: MetricChartConfig, days: number, now = new Date()) {
   const end = now.toISOString().slice(0, 10);
-  const start = new Date(`${end}T00:00:00.000Z`);
-  start.setUTCDate(start.getUTCDate() - days + 1);
-  const from = start.toISOString().slice(0, 10);
+  const { points, from, previousFrom, previousEnd } = metricPeriodPoints(config.data, days, end);
+  const values = points.filter(point => point.date >= from);
+  const summary = summarizePeriod(values);
+  const previous = summarizePeriod(points.filter(point => point.date < from));
   return {
     name: config.metricName,
     unit: config.unit,
     period: { from, to: end, days },
     description: undefined as string | undefined,
-    values: config.data
-      .filter(point => Number.isFinite(point.value) && point.date >= from && point.date <= end)
-      .map(({ date, value }) => ({ date, value }))
-      .sort((a, b) => a.date.localeCompare(b.date)),
+    values,
+    summary,
+    previousPeriod: { from: previousFrom, to: previousEnd, days, ...previous },
+    change: {
+      mean: periodChange(summary.mean, previous.mean),
+      median: periodChange(summary.median, previous.median),
+    },
+    sourceChanges: observedSourceChanges(points),
     referenceLines: config.referenceLines?.map(({ value, label }) => ({ value, label })),
     coverage: config.glycemicIndexCoverage?.filter(point => point.date >= from && point.date <= end),
   };
+}
+
+export type MetricAnalysisContext = {
+  metric: ReturnType<typeof buildMetricAnalysisContext>;
+  comparison?: ReturnType<typeof buildMetricAnalysisContext>;
+};
+
+export function serializeMetricAnalysis(context: MetricAnalysisContext, log?: LifeStyleLog) {
+  if (!log) return JSON.stringify(context);
+  const { from, to } = context.metric.period;
+  const lifeStyleLog = Object.fromEntries(
+    Object.entries(log)
+      .filter(([date]) => date >= from && date <= to)
+      .map(([date, day]) => [
+        date,
+        Object.fromEntries(
+          Object.entries(day)
+            .filter(([id, entry]) => Object.hasOwn(LIFE_STYLE_ITEMS, id) && typeof entry?.value === 'boolean')
+            .map(([id, entry]) => [id, entry.value])
+        ),
+      ])
+  );
+  return JSON.stringify({ ...context, lifeStyleLog });
 }
 
 export type MetricAnalysisResult = AnswerWithFollowUps;

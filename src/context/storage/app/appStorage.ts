@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { DEFAULT_PROFILE_SHARING, PROFILE_SHARING_FIELDS, type ProfileSharing } from '@/types/aiSharing';
+import { DEFAULT_METRIC_SHARING, DEFAULT_PROFILE_SHARING, type MetricSharing, PROFILE_SHARING_FIELDS, type ProfileSharing } from '@/types/aiSharing';
 
 import { getAppleHealthConnectionHistory } from '../health/appleHealthConnectionHistory';
 import { getStorageSize } from '../shared/storageSize';
@@ -10,6 +10,7 @@ export type AppStorageData = {
   shareInterests: boolean;
   shareArchivedPlans: boolean;
   shareHealthPlan: boolean;
+  metricSharing: MetricSharing;
   profileSharing: ProfileSharing;
   myAreas: string[];
   hasCompletedOnboarding: boolean;
@@ -26,6 +27,7 @@ const STORAGE_KEYS = {
   SHARE_INTERESTS: 'shareInterests',
   SHARE_ARCHIVED_PLANS: 'shareArchivedPlans',
   SHARE_HEALTH_PLAN: 'shareHealthPlan',
+  METRIC_SHARING: 'aiMetricSharing',
   PROFILE_SHARING: 'aiProfileSharing',
   MY_AREAS: 'myAreas',
   HAS_COMPLETED_ONBOARDING: 'hasCompletedOnboarding',
@@ -41,6 +43,15 @@ const STORAGE_KEYS = {
     intenseExercise: 'intenseExerciseLoggingInfoHidden',
   },
 } as const;
+
+function parseMetricSharing(raw: string | null): MetricSharing {
+  try {
+    const value = raw && JSON.parse(raw);
+    return { metrics: value?.metrics === true, lifeStyleLog: value?.lifeStyleLog === true };
+  } catch {
+    return { ...DEFAULT_METRIC_SHARING };
+  }
+}
 
 function parseProfileSharing(raw: string | null): ProfileSharing {
   try {
@@ -61,6 +72,7 @@ export const getAppStorage = async (): Promise<AppStorageData> => {
     showMusic,
     healthSyncEnabled,
     hideBarcodeInfo,
+    metricSharing,
     profileSharing,
     shareInterests,
     shareArchivedPlans,
@@ -75,6 +87,7 @@ export const getAppStorage = async (): Promise<AppStorageData> => {
     AsyncStorage.getItem(STORAGE_KEYS.SHOW_MUSIC),
     AsyncStorage.getItem(STORAGE_KEYS.HEALTH_SYNC_ENABLED),
     AsyncStorage.getItem(STORAGE_KEYS.HIDE_BARCODE_INFO),
+    AsyncStorage.getItem(STORAGE_KEYS.METRIC_SHARING),
     AsyncStorage.getItem(STORAGE_KEYS.PROFILE_SHARING),
     AsyncStorage.getItem(STORAGE_KEYS.SHARE_INTERESTS),
     AsyncStorage.getItem(STORAGE_KEYS.SHARE_ARCHIVED_PLANS),
@@ -87,6 +100,7 @@ export const getAppStorage = async (): Promise<AppStorageData> => {
     shareHealthPlan: share === 'true',
     shareInterests: shareInterests === 'true',
     shareArchivedPlans: shareArchivedPlans === 'true',
+    metricSharing: parseMetricSharing(metricSharing),
     profileSharing: parseProfileSharing(profileSharing),
     myAreas: areas ? JSON.parse(areas) : [],
     hasCompletedOnboarding: onboarding === 'true',
@@ -105,6 +119,8 @@ export const saveShareHealthPlan = (value: boolean) => AsyncStorage.setItem(STOR
 
 export const saveShareInterests = (value: boolean) => AsyncStorage.setItem(STORAGE_KEYS.SHARE_INTERESTS, String(value));
 export const saveShareArchivedPlans = (value: boolean) => AsyncStorage.setItem(STORAGE_KEYS.SHARE_ARCHIVED_PLANS, String(value));
+
+export const saveMetricSharing = (value: MetricSharing) => AsyncStorage.setItem(STORAGE_KEYS.METRIC_SHARING, JSON.stringify(value));
 
 export const saveProfileSharing = (value: ProfileSharing) => AsyncStorage.setItem(STORAGE_KEYS.PROFILE_SHARING, JSON.stringify(value));
 
@@ -135,4 +151,4 @@ export const getHealthSettingsStorageSize = (): Promise<number> => getStorageSiz
 export const getKnowledgeSettingsStorageSize = (): Promise<number> => getStorageSize([STORAGE_KEYS.MY_AREAS, STORAGE_KEYS.HAS_VISITED_CHAT]);
 
 export const getSharingStorageSize = (): Promise<number> =>
-  getStorageSize([STORAGE_KEYS.SHARE_HEALTH_PLAN, STORAGE_KEYS.PROFILE_SHARING, STORAGE_KEYS.SHARE_INTERESTS, STORAGE_KEYS.SHARE_ARCHIVED_PLANS]);
+  getStorageSize([STORAGE_KEYS.METRIC_SHARING, STORAGE_KEYS.SHARE_HEALTH_PLAN, STORAGE_KEYS.PROFILE_SHARING, STORAGE_KEYS.SHARE_INTERESTS, STORAGE_KEYS.SHARE_ARCHIVED_PLANS]);

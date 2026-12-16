@@ -2,13 +2,14 @@ import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { type MetricId } from '@/locales/metrics';
+import { type MetricId, metrics } from '@/locales/metrics';
 import { useStorage } from '@/src/context/StorageContext';
 import type { GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
 import { buildGlycemicIndexCoverage } from '@/utils/glycemicIndexMetrics';
 import { buildHRVDailyTrend } from '@/utils/hrvHistory';
 import { buildTrendData } from '@/utils/metrics';
 import { RECOVERY_THRESHOLDS } from '@/utils/recoveryStatus';
+import { type MetricTranslator, translateMetricUnit } from '@/utils/translateMetricUnit';
 
 import type { MetricTrendPoint } from './MetricTrendChart';
 
@@ -95,7 +96,6 @@ const ALL_METRIC_CHART_META: Partial<Record<MetricId, MetricMeta>> = {
   },
   vo2_max: {
     metricNameKey: 'metrics:vo2_max.shortName',
-    unit: '',
     accentColor: colors => colors.chart.vo2Max,
   },
 
@@ -184,6 +184,23 @@ type UseMetricConfigInput = {
   data?: MetricTrendPoint[];
 };
 
+export function getChartUnit(metricId: MetricId, t: MetricTranslator) {
+  const unit = metrics[metricId].canonicalUnit;
+  switch (unit) {
+    case 'count':
+      return t('metrics:units.steps');
+    case 'score_0_10':
+      return '/10';
+    case 'score_0_100':
+      return '/100';
+    case 'min_from_midnight':
+    case 'bss':
+      return translateMetricUnit(unit, t, 'metrics:units');
+    default:
+      return unit;
+  }
+}
+
 export function useMetricConfig({ metricId, data: dataOverride }: UseMetricConfigInput): MetricChartConfig | null {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -201,7 +218,7 @@ export function useMetricConfig({ metricId, data: dataOverride }: UseMetricConfi
     const nameKey = meta?.metricNameKey ?? `metrics:${metricId}.name`;
     return {
       metricName: t(nameKey),
-      unit: meta?.unit,
+      unit: meta?.unit ?? getChartUnit(metricId, t),
       yAxisBounds: meta?.yAxisBounds,
       data,
       accentColor: meta?.accentColor(colors) ?? colors.primary,

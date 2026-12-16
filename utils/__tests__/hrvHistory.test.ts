@@ -32,8 +32,8 @@ describe('HRV daily averages', () => {
       entry(metricId, new Date(2026, 9, 5, 8, 10).toISOString(), 30),
     ];
     expect(buildHRVDailyTrend(samples)).toEqual([
-      { date: '2026-10-05', value: 50 },
-      { date: '2026-10-06', value: 70 },
+      { sources: ['unknown'], date: '2026-10-05', value: 50 },
+      { sources: ['unknown'], date: '2026-10-06', value: 70 },
     ]);
     expect(samples).toHaveLength(4);
   });
@@ -45,8 +45,8 @@ describe('HRV daily averages', () => {
       entry('hrv_rmssd', new Date(2026, 9, 6, 0, 5).toISOString(), 90),
     ];
     expect(buildHRVDailyTrend(samples)).toEqual([
-      { date: '2026-10-05', value: 50 },
-      { date: '2026-10-06', value: 90 },
+      { sources: ['unknown'], date: '2026-10-05', value: 50 },
+      { sources: ['unknown'], date: '2026-10-06', value: 90 },
     ]);
   });
 

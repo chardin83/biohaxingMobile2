@@ -19,8 +19,10 @@ import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { getGlycemicIndexCoverage, type GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
 
 import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from './LifeStyleFactorBottomSheet';
+import MetricSourceNotice from './MetricSourceNotice';
 
 export interface MetricTrendPoint {
+  readonly sources?: readonly string[];
   readonly date: string;
   readonly value: number;
 }
@@ -253,6 +255,7 @@ function FullscreenChart({ chart, onClose }: Readonly<{ chart: MetricTrendChartP
 }
 
 interface MetricTrendSummaryProps {
+  readonly children: React.ReactNode;
   readonly chartData: readonly MetricTrendPoint[];
   readonly previousMean?: number;
   readonly unit?: string;
@@ -260,7 +263,7 @@ interface MetricTrendSummaryProps {
   readonly subtitleStyle: { color: string };
 }
 
-function MetricTrendSummary({ chartData, previousMean, unit, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
+function MetricTrendSummary({ children, chartData, previousMean, unit, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
   const { t } = useTranslation('metrics');
   const formatChange = useNumberFormat(1, 1);
   const displayValue = (value?: number) => (value == null ? '—' : formatValue(value));
@@ -286,26 +289,29 @@ function MetricTrendSummary({ chartData, previousMean, unit, formatValue, subtit
 
   return (
     <>
-      <View style={styles.summary}>
-        <View style={styles.summaryItem}>
-          <ThemedText type="caption" style={subtitleStyle}>
-            {t('metrics:trendChart.meanLabel')}
-          </ThemedText>
-          <ThemedText type="title2">{displayValue(meanValue)}</ThemedText>
-          {meanChange != null && (
+      <View>
+        <View style={styles.summary}>
+          <View style={styles.summaryItem}>
             <ThemedText type="caption" style={subtitleStyle}>
-              {changeArrow} {formatChange(changeMagnitude)}
-              {unit ? ` ${unit}` : ''} ({t('trendChart.vsPreviousPeriod')})
+              {t('metrics:trendChart.meanLabel')}
             </ThemedText>
-          )}
+            <ThemedText type="title2">{displayValue(meanValue)}</ThemedText>
+          </View>
+          <View style={styles.summaryItem}>
+            <ThemedText type="caption" style={subtitleStyle}>
+              {t('metrics:trendChart.medianLabel')}
+            </ThemedText>
+            <ThemedText type="title2">{displayValue(medianValue)}</ThemedText>
+          </View>
         </View>
-        <View style={styles.summaryItem}>
+        {meanChange != null && (
           <ThemedText type="caption" style={subtitleStyle}>
-            {t('metrics:trendChart.medianLabel')}
+            {changeArrow} {formatChange(changeMagnitude)}
+            {unit ? ` ${unit}` : ''} {t('trendChart.vsPreviousPeriod')}
           </ThemedText>
-          <ThemedText type="title2">{displayValue(medianValue)}</ThemedText>
-        </View>
+        )}
       </View>
+      {children}
       <View style={styles.summary}>
         <View style={styles.summaryItem}>
           <ThemedText type="caption" style={subtitleStyle}>
@@ -441,6 +447,18 @@ function MetricTrendChartContent({
     };
   }, [data, daysToShow, endDate]);
 
+  const formatValue = React.useCallback(
+    (value: number) => {
+      if (valueFormatter) {
+        return valueFormatter(value);
+      }
+
+      const unitSuffix = unit ? ` ${unit}` : '';
+      return `${formatNumber(value)}${unitSuffix}`;
+    },
+    [formatNumber, unit, valueFormatter]
+  );
+
   const displayedReferenceLines = React.useMemo(() => {
     if (!showPeriodAverage || comparison || chartData.length === 0) return referenceLines ?? [];
     const average = chartData.reduce((total, point) => total + point.value, 0) / chartData.length;
@@ -448,12 +466,12 @@ function MetricTrendChartContent({
       ...(referenceLines ?? []),
       {
         value: average,
-        label: t('trendChart.periodAverage', { value: valueFormatter?.(average) ?? formatNumber(average) }),
+        label: t('trendChart.periodAverage', { value: formatValue(average) }),
         color: lineColor,
         strokeOpacity: 0.6,
       },
     ];
-  }, [chartData, comparison, formatNumber, lineColor, referenceLines, showPeriodAverage, t, valueFormatter]);
+  }, [chartData, comparison, formatValue, lineColor, referenceLines, showPeriodAverage, t]);
 
   const subtitleText = React.useMemo(() => {
     if (endDate !== getTodayUtcDateString()) {
@@ -533,18 +551,6 @@ function MetricTrendChartContent({
         </ThemedText>
       </View>
     ) : null;
-
-  const formatValue = React.useCallback(
-    (value: number) => {
-      if (valueFormatter) {
-        return valueFormatter(value);
-      }
-
-      const unitSuffix = unit ? ` ${unit}` : '';
-      return `${formatNumber(value)}${unitSuffix}`;
-    },
-    [formatNumber, unit, valueFormatter]
-  );
 
   const handleLayout = React.useCallback((event: LayoutChangeEvent) => {
     const nextWidth = Math.round(event.nativeEvent.layout.width);
@@ -1021,7 +1027,10 @@ function MetricTrendChartContent({
           unit={unit}
           formatValue={formatValue}
           subtitleStyle={dynamicStyles.subtitleText}
-        />
+        >
+          <MetricSourceNotice data={data} days={daysToShow} endDate={endDate} metricName={comparison && metricName} />
+          {comparison && <MetricSourceNotice data={comparison.data} days={daysToShow} endDate={endDate} metricName={comparison.metricName} />}
+        </MetricTrendSummary>
       </View>
 
       {plot}

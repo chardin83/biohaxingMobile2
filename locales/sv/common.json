@@ -159,6 +159,11 @@
     "privacySubtitle": "Hantera data, AI-delningar och integritetsinställningar"
   },
   "aiSharing": {
+    "settingsDescription": "Välj vilka uppgifter AI:n får använda för hälsoplaner och analyser.",
+    "metrics": "Metrik",
+    "metricsDescription": "Valda mätvärden, datakällor och källbyten samt statistik för föregående lika långa period. Krävs för analysen.",
+    "lifeStyleLog": "Livsstilslogg",
+    "lifeStyleLogDescription": "Ja- och nejsvar från livsstilsloggen för vald period. Frivilligt.",
     "description": "Välj vilka uppgifter AI:n får använda för att skapa din hälsoplan.",
     "healthPlan": "Hälsoplan · obligatorisk",
     "journal": "Dagbok (delas inte)",

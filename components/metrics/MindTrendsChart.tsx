@@ -75,8 +75,7 @@ export function MindTrendsChart() {
       case 'steps':
         return {
           metricName: t('metrics:todaysSteps.name'),
-          unit: undefined,
-          valueFormatter: (value: number) => Math.round(value).toLocaleString(),
+          unit: t('metrics:units.steps'),
           data: stepsTrendData,
           accentColor: colors.chart.mindSteps,
         };

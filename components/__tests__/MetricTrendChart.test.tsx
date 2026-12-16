@@ -162,7 +162,7 @@ describe('MetricTrendChart series selector', () => {
       { date: '2026-01-15', value: 62.8 },
     ];
     const { getByText } = await render(<MetricTrendChart data={data} metricName="Pulse" unit="bpm" endDate="2026-01-15" />);
-    await waitFor(() => expect(getByText(`${change} bpm (trendChart.vsPreviousPeriod)`)).toBeTruthy());
+    await waitFor(() => expect(getByText(`${change} bpm trendChart.vsPreviousPeriod`)).toBeTruthy());
   });
 
   it('switches the displayed values from RMSSD to SDNN', async () => {
@@ -392,4 +392,50 @@ it('moves the chart and period average to the selected historical window', async
   expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 20');
   await screen.rerender(<MetricTrendChart data={data} metricName="GI" daysToShow={7} endDate="2020-01-14" showPeriodAverage />);
   expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 80');
+});
+
+it('separates source changes in the displayed and preceding periods and updates when paging', async () => {
+  const data = [
+    { date: '2026-12-01', value: 65, sources: ['garmin'] },
+    { date: '2026-11-24', value: 50, sources: ['fitbit'] },
+    { date: '2026-11-29', value: 60, sources: ['oura'] },
+    { date: '2026-12-02', value: 50, sources: ['healthkit'] },
+    { date: '2026-12-04', value: 70, sources: ['garmin'] },
+  ];
+  const chart = (endDate: string) => <MetricTrendChart data={data} metricName="Sleep" daysToShow={7} endDate={endDate} />;
+  const screen = await render(chart('2026-12-07'));
+  expect(await screen.findByText('trendChart.sourceChanged')).toBeTruthy();
+  expect(screen.getByText('Oura → Garmin • 2026-12-01')).toBeTruthy();
+  expect(screen.getByText('trendChart.sourceChangedPrevious')).toBeTruthy();
+  expect(screen.getByText('Fitbit → Oura • 2026-11-29')).toBeTruthy();
+  await screen.rerender(chart('2026-11-30'));
+  expect(screen.queryByText('trendChart.sourceChangedPrevious')).toBeNull();
+  expect(screen.queryByText('Oura → Garmin • 2026-12-01')).toBeNull();
+  expect(screen.getByText('Fitbit → Oura • 2026-11-29')).toBeTruthy();
+});
+
+it('hides the notice if the source is unchanged or unknown', async () => {
+  const data = [
+    { date: yesterday, value: 40, sources: ['oura'] },
+    { date: today, value: 42, sources: ['unknown'] },
+  ];
+  const screen = await render(<MetricTrendChart data={data} metricName="Sleep" />);
+  await screen.findByTestId('metric-chart-frame');
+  expect(screen.queryByText('trendChart.sourceChanged')).toBeNull();
+  expect(screen.queryByText('trendChart.sourceChangedPrevious')).toBeNull();
+});
+
+it('includes the unit in all five statistics and the mean line', async () => {
+  const data = [
+    { date: '2026-12-01', value: 30 },
+    { date: '2026-12-02', value: 80 },
+    { date: '2026-12-03', value: 60 },
+    { date: '2026-12-04', value: 50 },
+  ];
+  const screen = await render(<MetricTrendChart data={data} metricName="Deep sleep" unit="min" endDate="2026-12-04" />);
+  const frame = await screen.findByTestId('metric-chart-frame');
+  expect(screen.getAllByText('55 min')).toHaveLength(2);
+  for (const value of [30, 50, 80]) expect(screen.getByText(`${value} min`)).toBeTruthy();
+  await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 320 } } });
+  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 55 min');
 });

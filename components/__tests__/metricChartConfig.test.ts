@@ -26,3 +26,14 @@ it('configures automatic GI history with a period average line', async () => {
   const { result } = await renderHook(() => useMetricConfig({ metricId: 'glycemic_index' }));
   expect(result.current).toMatchObject({ unit: 'GI', showPeriodAverage: true, data: [expect.objectContaining({ value: 52 })] });
 });
+
+it.each([
+  ['deep_sleep', 'min'],
+  ['vo2_max', 'ml/kg/min'],
+  ['systolic_bp', 'mmHg'],
+  ['sleep_quality', '/10'],
+  ['steps', 'metrics:units.steps'],
+] as const)('provides a display unit for %s', async (metricId, unit) => {
+  const { result } = await renderHook(() => useMetricConfig({ metricId }));
+  expect(result.current?.unit).toBe(unit);
+});

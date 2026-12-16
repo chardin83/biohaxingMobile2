@@ -1,4 +1,6 @@
-import { MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
+import type { MetricTrendPoint } from '@/components/metrics/MetricTrendChart';
+import type { MetricEntry, SampleProvenance } from '@/src/context/storage/metrics/metricTypes';
+import { metricSourceLabels } from '@/wearables/metricSourcePriority';
 
 import type { MetricTranslator } from './translateMetricUnit';
 
@@ -8,7 +10,7 @@ import type { MetricTranslator } from './translateMetricUnit';
  * @param transformValue (valfri) funktion för att transformera värdet
  */
 export function buildTrendData(
-  entries: { recordedAt: string; value: number; unit: string }[],
+  entries: (Pick<MetricEntry, 'recordedAt' | 'value' | 'unit' | 'origin'> & SampleProvenance)[],
   transformValue?: (value: number, unit: string) => number
 ): MetricTrendPoint[] {
   const byDate = new Map<string, MetricTrendPoint>();
@@ -17,6 +19,7 @@ export function buildTrendData(
     const date = entry.recordedAt.slice(0, 10);
     byDate.set(date, {
       date,
+      sources: metricSourceLabels(entry),
       value: transformValue ? transformValue(entry.value, entry.unit) : entry.value,
     });
   });

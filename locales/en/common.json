@@ -159,6 +159,11 @@
     "privacySubtitle": "Manage data, AI shares and privacy settings"
   },
   "aiSharing": {
+    "settingsDescription": "Choose what AI can use for health plans and analyses.",
+    "metrics": "Metrics",
+    "metricsDescription": "Selected measurements, data sources and source changes, plus statistics for the preceding period of equal length. Required for analysis.",
+    "lifeStyleLog": "Lifestyle log",
+    "lifeStyleLogDescription": "Yes and no answers from the lifestyle log for the selected period. Optional.",
     "description": "Choose which information AI may use to create your health plan.",
     "healthPlan": "Health plan · required",
     "journal": "Journal (not shared)",

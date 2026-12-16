@@ -40,7 +40,7 @@ import {
   type PlanTipInput,
   type TrainingPlanSettings,
 } from '@/src/context/storage/plans/planTypes';
-import { DEFAULT_PROFILE_SHARING, type ProfileSharing } from '@/types/aiSharing';
+import { DEFAULT_METRIC_SHARING, DEFAULT_PROFILE_SHARING, type MetricSharing, type ProfileSharing } from '@/types/aiSharing';
 //import { seedHabitTestDataOnce } from '@/services/testData/temporaryHabitTestData';
 import { type NutritionTargetPeriod } from '@/types/nutrition/nutritionTargets';
 import { VerdictValue } from '@/types/verdict';
@@ -68,6 +68,7 @@ import {
   saveHealthSyncEnabled,
   saveHideBarcodeInfo,
   saveHideHealthSyncPrompt,
+  saveMetricSharing,
   saveMyAreas,
   saveOnboardingStep,
   saveProfileSharing,
@@ -158,6 +159,8 @@ interface StorageContextType extends LifeStyleStorageValue {
   archiveSupplement: (supplementName: string, planId: string) => Promise<unknown>;
   hasVisitedChat: boolean;
   setHasVisitedChat: (val: boolean) => void;
+  metricSharing: MetricSharing;
+  setMetricSharing: (val: MetricSharing) => Promise<void>;
   profileSharing: ProfileSharing;
   setProfileSharing: (val: ProfileSharing) => Promise<void>;
   shareInterests: boolean;
@@ -281,6 +284,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
   const [plansState, setPlansState] = useState<PlansByCategory>(EMPTY_PLANS);
   const [archivedPlansState, setArchivedPlansState] = useState<ArchivedPlansByCategory>(EMPTY_ARCHIVED_PLANS);
   const [hasVisitedChatState, setHasVisitedChatState] = useState(false);
+  const [metricSharing, setMetricSharingState] = useState(DEFAULT_METRIC_SHARING);
   const [profileSharingState, setProfileSharingState] = useState<ProfileSharing>({ ...DEFAULT_PROFILE_SHARING });
   const [shareInterestsState, setShareInterestsState] = useState(false);
   const [shareArchivedPlansState, setShareArchivedPlansState] = useState(false);
@@ -412,6 +416,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
         setShareInterestsState(app.shareInterests);
         setShareArchivedPlansState(app.shareArchivedPlans);
         setShareHealthPlanState(app.shareHealthPlan);
+        setMetricSharingState(app.metricSharing);
         setProfileSharingState(app.profileSharing);
 
         setMyAreasState(app.myAreas);
@@ -604,6 +609,11 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
 
     await saveHasVisitedChat(val);
   };
+
+  const setMetricSharing = useCallback(async (value: MetricSharing) => {
+    await saveMetricSharing(value);
+    setMetricSharingState(value);
+  }, []);
 
   const setProfileSharing = async (val: ProfileSharing) => {
     await saveProfileSharing(val);
@@ -1553,6 +1563,8 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
       archiveSupplement,
       hasVisitedChat: hasVisitedChatState,
       setHasVisitedChat,
+      metricSharing,
+      setMetricSharing,
       profileSharing: profileSharingState,
       setProfileSharing,
       shareInterests: shareInterestsState,
@@ -1665,7 +1677,7 @@ export const StorageProvider = ({ children }: { children: React.ReactNode }) => 
       clearUserProfile,
     }),
     // prettier-ignore
-    [lifeStyle, plansState, setPlans, addPlanTip, addSupplementPlan, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, newHabitGoalsXP, newTrainingGoalsXP, newHabitGoalsByDay, newTrainingGoalsByDay, trainingGoalCompletions, markProgressSeen, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
+    [lifeStyle, plansState, setPlans, addPlanTip, addSupplementPlan, saveSupplementToPlan, archivedPlansState, hasVisitedChatState, shareInterestsState, shareArchivedPlansState, shareHealthPlanState, metricSharing, setMetricSharing, profileSharingState, takenDatesState, customSupplementsState, clearSupplementTakenDates, clearSupplementCustom, myAreasState, errorMessage, hasCompletedOnboardingState, onboardingStepState, isInitialized, userProfileInitialized, hasProcessedAutomaticHabits, hasCompletedInitialSync, isSyncing, newAutomaticHabitGoals, newImportedTrainingGoals, newHabitGoalsXP, newTrainingGoalsXP, newHabitGoalsByDay, newTrainingGoalsByDay, trainingGoalCompletions, markProgressSeen, myXPState, setMyXP, clearNutritionXP, clearEducationXP, xpBreakdownState, myLevelState, levelUpModalVisible, newLevelReached, viewedTipsState, setViewedTips, claimTipReadingXP, claimTipAreaXP, recordTipView, incrementTipChat, addChatMessageXP, setTipVerdict, claimNutritionTipCompletionXP, nutritionXpClaimsState,
       dailyNutritionTrackingState, addNutritionEntry, updateNutritionEntry, removeNutritionEntry, clearDailyNutritionTracking, weeklyNutritionTrackingState, setWeeklyNutritionTracking, dailyDrinkTrackingState, addDrinkEntry, updateDrinkEntry, removeDrinkEntry, clearDailyDrinkTracking, trainingPlanSettingsState, setTrainingPlanSettings, dailyTrainingTrackingState, upsertTrainingEntries, addTrainingEntry, updateTrainingEntry, removeTrainingEntry, clearDailyTrainingTracking, dailyHabitTrackingState, dailyHabitTrackingWithMetrics, addHabitEntry, updateHabitEntry, removeHabitEntry, clearDailyHabitTracking, showMusicState, setShowMusic, tempPlans, setTempPlans, combinedMetricEntries, addMetricEntry, upsertMetricEntries, setMetricEntries, getMetricHistory, clearMetricEntries, healthSyncEnabledState, setHealthSyncEnabled, hasConnectedAppleHealthState, markAppleHealthConnected, hideHealthSyncPromptState, setHideHealthSyncPrompt, hideBarcodeInfoState, setHideBarcodeInfo, userProfileState, saveUserProfile, updateUserProfile, clearUserProfile]
   );
 

@@ -8,7 +8,7 @@
   "weightedTrainingMinutes": {"weighting": "{{weight}} × viktning", "targetRange": "(av 150–300 minuter)", "weeklyExplanation": "WHO rekommenderar 150–300 viktade minuter per vecka. Appen uppskattar intensitet från pulsdata; pulszoner är inte WHO:s definition av intensitet.", "thisWeek": "Denna vecka", "name": "Viktade träningsminuter", "shortName": "Viktade min", "description": "Måttliga minuter + 2 × intensiva minuter per dag, från pass där båda kan beräknas. Lätt aktivitet och tid utan pulsunderlag räknas inte. Viktningen motsvarar WHO:s omräkning för vuxnas rekommenderade 150–300 måttliga eller 75–150 intensiva aeroba minuter per vecka. Pulszonerna är en uppskattning, inte WHO:s definition av intensitet. Styrketräning har en separat rekommendation."},
   "sources": {"title": "Datakälla", "metrics": "Mätvärden", "training": "Träningsloggen", "nutrition": "Matloggen"},
   "calories": {"name": "Loggade kalorier", "description": "Summan av kalorier i mat och dryck som loggats per dag. Dagar utan loggade poster saknar värde. En ofullständigt loggad dag visar inte ditt totala energiintag. Snittlinjen visar medelvärdet av dagsvärdena under vald period."},
-  "aiAnalysis": {"followUpDescription": "Ställ en följdfråga. AI:n använder samma data och period.", "periodDays": "{{count}} dagar", "followUpTitle": "Utforska vidare", "answering": "AI svarar…", "retry": "Försök igen", "summary": "Analys {{count}} dagar · {{metrics}}", "title": "Analysera mätvärden", "description": "Analysera dina mätvärden och upptäck trender och möjliga samband.\nAnalysen utgår från vald period och de mätvärden som visas", "noData": "Det finns inga mätvärden att analysera under vald period.", "error": "Analysen kunde inte hämtas. Försök igen.", "analyze": "Analysera mätvärden", "unlock": "Lås upp med Premium", "premiumOnly": "Endast Premium – inga kostnadsfria analyser ingår"},
+  "aiAnalysis": {"followUpDescription": "Ställ en följdfråga. AI:n använder samma data och period.", "periodDays": "{{count}} dagar", "followUpTitle": "Utforska vidare", "answering": "AI svarar…", "retry": "Försök igen", "summary": "Analys {{count}} dagar · {{metrics}}", "title": "Analysera mätvärden", "description": "Analysera dina mätvärden och upptäck trender och möjliga samband.\nAI:n jämför med föregående period och tar hänsyn till kända byten av datakälla.", "noData": "Det finns inga mätvärden att analysera under vald period.", "error": "Analysen kunde inte hämtas. Försök igen.", "analyze": "Analysera mätvärden", "unlock": "Lås upp med Premium", "premiumOnly": "Endast Premium – inga kostnadsfria analyser ingår"},
   "starterQuestions": {
     "calories": ["Vad ingår i loggade kalorier?", "Hur påverkar en ofullständig matlogg snittet?", "Hur kan jag jämföra loggade kalorier mellan veckor?"],
     "glycemic_index": ["Vad mäter glykemiskt index?", "Vad betyder GI-täckningen i min matlogg?", "Vad är skillnaden mellan GI och glykemisk belastning?"],
@@ -86,6 +86,7 @@
         "cm": "cm",
         "in": "tum",
         "score_0_10": "Poäng (0-10)",
+        "steps": "steg",
         "count": "antal",
         "minutes": "minuter",
         "min": "min",
@@ -178,6 +179,8 @@
         "description": "HRV (SDNN), ms."
     },
     "trendChart": {
+    "sourceChanged": "Datakällan har ändrats under perioden",
+    "sourceChangedPrevious": "Datakällan ändrades under föregående period",
     "openFullscreen": "Visa grafen i liggande helskärmsläge",
     "closeFullscreen": "Stäng helskärmsläge",
     "periodAverage": "Medel: {{value}}",

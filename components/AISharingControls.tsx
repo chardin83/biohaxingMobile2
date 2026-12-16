@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import MetricSharingControls from '@/components/MetricSharingControls';
 import { ThemedText } from '@/components/ThemedText';
 import { Checkbox } from '@/components/ui/inputs/Checkbox';
 import Notice from '@/components/ui/Notice';
@@ -12,12 +13,14 @@ import { PROFILE_SHARING_FIELDS, type ProfileSharingField } from '@/types/aiShar
 export type RequiredSharingField = 'healthPlan' | 'interests' | 'age';
 
 interface AISharingControlsProps {
+  includeMetrics?: boolean;
   requirePersonalDetails?: boolean;
   showRequiredErrors?: boolean;
   onRequiredFieldLayout?: (field: RequiredSharingField, y: number) => void;
 }
 
 export default function AISharingControls({
+  includeMetrics = false,
   requirePersonalDetails = false,
   showRequiredErrors = false,
   onRequiredFieldLayout,
@@ -25,6 +28,8 @@ export default function AISharingControls({
   const { t } = useTranslation('common');
   const { colors } = useTheme();
   const {
+    metricSharing,
+    setMetricSharing,
     shareHealthPlan,
     setShareHealthPlan,
     shareInterests,
@@ -87,7 +92,7 @@ export default function AISharingControls({
 
   return (
     <View style={styles.content}>
-      <ThemedText>{t('aiSharing.description')}</ThemedText>
+      <ThemedText>{t(includeMetrics ? 'aiSharing.settingsDescription' : 'aiSharing.description')}</ThemedText>
       {requirePersonalDetails && <Notice variant="info" message={t('aiSharing.requiredForPlan')} />}
       <Checkbox
         style={optionStyle('healthPlan')}
@@ -122,6 +127,9 @@ export default function AISharingControls({
         description={t('aiSharing.archivedPlansDescription')}
         disabled={saving}
       />
+      {includeMetrics && (
+        <MetricSharingControls value={metricSharing} onChange={value => save(() => setMetricSharing(value))} disabled={saving} />
+      )}
       <ThemedText type="defaultSemiBold">{t('aiSharing.personalDetails')}</ThemedText>
       {PROFILE_SHARING_FIELDS.map((field: ProfileSharingField) => (
         <Checkbox

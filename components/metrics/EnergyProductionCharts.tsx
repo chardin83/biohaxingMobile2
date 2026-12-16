@@ -77,7 +77,7 @@ export function EnergyProductionCharts() {
       case 'vo2_max':
         return {
           metricName: t('metrics:vo2_max.name'),
-          unit: undefined,
+          unit: 'ml/kg/min',
           data: vo2MaxTrendData,
           accentColor: colors.chart.vo2Max,
         };

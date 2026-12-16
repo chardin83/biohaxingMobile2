@@ -1,6 +1,7 @@
 import enMetrics from '@/locales/en/metrics.json';
 import { metrics } from '@/locales/metrics';
 import svMetrics from '@/locales/sv/metrics.json';
+import { buildTrendData } from '@/utils/metrics';
 
 import { askGPT } from '../gptServices';
 import { analyzeMetric, askMetricQuestion, buildMetricAnalysisContext, parseMetricAnalysis } from '../metricAnalysis';
@@ -29,8 +30,8 @@ afterEach(() => {
 it('includes only finite measurements in the displayed date range', () => {
   const context = buildMetricAnalysisContext(config, 7, new Date('2026-10-26T12:00:00Z'));
   expect(context.values).toEqual([
-    { date: '2026-10-20', value: 20 },
-    { date: '2026-10-26', value: 30 },
+    { date: '2026-10-20', value: 20, sources: ['unknown'] },
+    { date: '2026-10-26', value: 30, sources: ['unknown'] },
   ]);
   expect(context.period).toEqual({ from: '2026-10-20', to: '2026-10-26', days: 7 });
 });
@@ -94,4 +95,48 @@ it('answers a general question without including measurements in the request', a
   expect(system.content).toContain('inga uppmätta värden');
   expect(JSON.parse(context.content)).toEqual({ name: info.name, description: info.description });
   expect(message).toEqual(question);
+});
+
+it('compares adjacent periods and dates a Garmin to Oura transition without sending identifiers', () => {
+  const data = buildTrendData([
+    { recordedAt: '2026-10-12', unit: 'min', value: 500, sourceName: 'Fitbit' },
+    { recordedAt: '2026-10-13', unit: 'min', value: 30, sourceId: 'com.garmin.android.apps.connectmobile' },
+    { recordedAt: '2026-10-19', unit: 'min', value: 50, sourceName: 'Garmin Connect' },
+    { recordedAt: '2026-10-20', unit: 'min', value: 40, sourceName: 'Garmin Connect' },
+    { recordedAt: '2026-10-23', unit: 'min', value: 70, sourceRecords: [{ sourceId: 'com.ouraring.oura', sourceRecordId: 'private' }] },
+    { recordedAt: '2026-10-26', unit: 'min', value: 70, sourceName: 'Oura Ring' },
+    { recordedAt: '2026-10-27', unit: 'min', value: 500, sourceName: 'Fitbit' },
+  ]);
+  const result = buildMetricAnalysisContext({ ...config, data, metricName: 'Deep sleep', unit: 'min' }, 7, new Date('2026-10-26'));
+  expect(result.previousPeriod).toEqual({
+    from: '2026-10-13', to: '2026-10-19', days: 7, count: 2, mean: 40, median: 40, sources: ['garmin'],
+  });
+  expect(result.summary).toEqual({ count: 3, mean: 60, median: 70, sources: ['garmin', 'oura'] });
+  expect(result.change).toEqual({ mean: { difference: 20, percent: 50 }, median: { difference: 30, percent: 75 } });
+  expect(result.sourceChanges).toEqual([{ from: 'garmin', lastObserved: '2026-10-20', to: 'oura', firstObserved: '2026-10-23' }]);
+  expect(result.values[1].sources).toEqual(['oura']);
+  expect(JSON.stringify(result)).not.toMatch(/private|com\.|Garmin Connect|fitbit/);
+});
+
+it('does not invent a baseline, a percentage from zero, or a switch from mixed sources', () => {
+  const data = [
+    { date: '2026-10-19', value: 0, sources: ['garmin', 'oura'] },
+    { date: '2026-10-20', value: 12, sources: ['oura'] },
+  ];
+  const end = new Date('2026-10-26');
+  const result = buildMetricAnalysisContext({ ...config, data }, 7, end);
+  expect(result.change.mean).toEqual({ difference: 12, percent: null });
+  expect(result.sourceChanges).toEqual([]);
+  const withoutBaseline = buildMetricAnalysisContext({ ...config, data: data.slice(1) }, 7, end);
+  expect(withoutBaseline.change).toEqual({ mean: null, median: null });
+});
+
+it('does not interpret missing device metadata as a device change across periods', () => {
+  const data = [
+    { date: '2026-10-19', value: 30, sources: ['garmin'] },
+    { date: '2026-10-20', value: 40, sources: ['healthkit'] },
+    { date: '2026-10-21', value: 60, sources: ['oura'] },
+  ];
+  const result = buildMetricAnalysisContext({ ...config, data }, 7, new Date('2026-10-26'));
+  expect(result.sourceChanges).toEqual([{ from: 'garmin', lastObserved: '2026-10-19', to: 'oura', firstObserved: '2026-10-21' }]);
 });

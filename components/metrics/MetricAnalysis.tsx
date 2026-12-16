@@ -13,8 +13,13 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import PremiumOffer from '@/components/ui/PremiumOffer';
 import { PREMIUM } from '@/constants/Premium';
 import { type MetricId, metrics } from '@/locales/metrics';
-import { analyzeMetric, askMetricQuestion, type MetricAnalysisResult } from '@/services/metricAnalysis';
+import { analyzeMetric, askMetricQuestion, type MetricAnalysisContext, type MetricAnalysisResult, serializeMetricAnalysis } from '@/services/metricAnalysis';
+import { useStorage } from '@/src/context/StorageContext';
 import { type ChatMessage, createChatMessage } from '@/src/domain/Message';
+
+import MetricSharingModal from './MetricSharingModal';
+
+type ApprovedAnalysis = { data: string; includesLog: boolean };
 
 export default function MetricAnalysis({
   context,
@@ -24,7 +29,7 @@ export default function MetricAnalysis({
   metricId,
   scrollRef,
 }: Readonly<{
-  context: string;
+  context: MetricAnalysisContext;
   hasData: boolean;
   days: number;
   metricNames: string[];
@@ -35,11 +40,25 @@ export default function MetricAnalysis({
   const { colors } = useTheme();
   const [premiumVisible, setPremiumVisible] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
-  const [hasAnalyzed, setHasAnalyzed] = React.useState(false);
+  const { metricSharing, lifeStyleLog } = useStorage();
+  const [sharingVisible, setSharingVisible] = React.useState(false);
+  const [approved, setApproved] = React.useState<ApprovedAnalysis>();
+  const requestId = React.useRef(0);
+  const hasAnalyzed = !!approved;
   const [result, setResult] = React.useState<MetricAnalysisResult | null>(null);
   const [history, setHistory] = React.useState<ChatMessage[]>([]);
   const [failedQuestion, setFailedQuestion] = React.useState<string | undefined>();
   const [error, setError] = React.useState(false);
+  React.useEffect(() => {
+    if (approved && (!metricSharing.metrics || (approved.includesLog && !metricSharing.lifeStyleLog))) {
+      requestId.current += 1;
+      setApproved(undefined);
+      setHistory([]);
+      setResult(null);
+      setFailedQuestion(undefined);
+      setError(false);
+    }
+  }, [approved, metricSharing]);
   const pending = React.useRef(false);
   const mounted = React.useRef(true);
   React.useEffect(() => {
@@ -49,12 +68,18 @@ export default function MetricAnalysis({
     };
   }, []);
 
-  const analyze = async (question?: string) => {
+  const analyze = async (question?: string, sharing?: ApprovedAnalysis) => {
     if (!PREMIUM) {
       setPremiumVisible(true);
       return;
     }
     if (pending.current || (!question && !hasData)) return;
+    if (!question && !sharing) {
+      setSharingVisible(true);
+      return;
+    }
+    const request = sharing ?? approved;
+    const id = requestId.current;
     pending.current = true;
     setBusy(true);
     setError(false);
@@ -64,21 +89,21 @@ export default function MetricAnalysis({
       const language = i18n.resolvedLanguage ?? i18n.language;
       const descriptionKey = metrics[metricId].descriptionKey;
       const content =
-        question && !hasAnalyzed
+        !request
           ? await askMetricQuestion(
               { name: metricNames[0], description: descriptionKey ? t(`metrics:${descriptionKey}`, { defaultValue: '' }) : '' },
               language,
               messages
             )
-          : await analyzeMetric(context, language, messages);
-      if (mounted.current) {
+          : await analyzeMetric(request.data, language, messages);
+      if (mounted.current && id === requestId.current) {
         setResult(content);
         setHistory([...(question ? nextHistory : history), createChatMessage({ role: 'assistant', content: JSON.stringify(content) })]);
-        if (!question) setHasAnalyzed(true);
+        if (sharing) setApproved(sharing);
         setFailedQuestion(undefined);
       }
     } catch {
-      if (mounted.current) {
+      if (mounted.current && id === requestId.current) {
         setError(true);
         setFailedQuestion(question);
       }
@@ -131,10 +156,22 @@ export default function MetricAnalysis({
         topOffset={100}
         getAnswerContent={content => (JSON.parse(content) as MetricAnalysisResult).analysis}
         questions={result?.followUpQuestions ?? (t(`metrics:starterQuestions.${metricId}`, { returnObjects: true }) as string[])}
-        onQuestionPress={analyze}
+        onQuestionPress={question => analyze(question)}
         busy={busy}
         description={hasAnalyzed ? t('metrics:aiAnalysis.followUpDescription') : undefined}
       />
+      {sharingVisible && (
+        <MetricSharingModal
+          onClose={() => setSharingVisible(false)}
+          onConfirm={sharing => {
+            setSharingVisible(false);
+            return analyze(undefined, {
+              data: serializeMetricAnalysis(context, sharing.lifeStyleLog ? lifeStyleLog : undefined),
+              includesLog: sharing.lifeStyleLog,
+            });
+          }}
+        />
+      )}
       {premiumVisible && (
         <ThemedModal visible title={t('common:premium.premium')} onClose={() => setPremiumVisible(false)} showCancelButton={false}>
           <PremiumOffer onDismiss={() => setPremiumVisible(false)} />

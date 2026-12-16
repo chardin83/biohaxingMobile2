@@ -17,6 +17,21 @@ const PATTERNS: Record<MetricSourceFamily, RegExp> = {
   hume: /^(?:com\.elink\.fittrackhealth(?:\.pro)?|hume health)$/i,
 };
 
+const families = Object.keys(PATTERNS) as MetricSourceFamily[];
+
+function sourceFamily(item: SampleProvenance) {
+  if (!item.sourceId && !item.sourceName) return undefined;
+  return families.find(family => PATTERNS[family].test(item.sourceId?.trim() ?? ''))
+    ?? families.find(family => PATTERNS[family].test(item.sourceName?.trim() ?? ''));
+}
+
+// Only expose known categories. Source names, IDs and notes can contain personal details.
+export function metricSourceLabels(entry: SampleProvenance & Pick<MetricEntry, 'origin'>) {
+  const records = entry.sourceRecords?.length ? entry.sourceRecords : [entry];
+  const labels = records.map(record => sourceFamily(record) ?? entry.origin ?? 'unknown');
+  return [...new Set(labels)].sort();
+}
+
 export function metricSourceKey(item: SampleProvenance) {
   return item.sourceId ?? item.sourceName ?? 'unknown';
 }

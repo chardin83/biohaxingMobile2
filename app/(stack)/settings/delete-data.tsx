@@ -30,7 +30,7 @@ import { useStorage } from '@/src/context/StorageContext';
 import { resetPreferredTheme } from '@/src/context/themeEvents';
 import { type Supplement } from '@/src/domain/Supplement';
 import { type SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
-import { DEFAULT_PROFILE_SHARING } from '@/types/aiSharing';
+import { DEFAULT_METRIC_SHARING, DEFAULT_PROFILE_SHARING } from '@/types/aiSharing';
 
 const DELETE_OPTION_KEYS = {
   plans: 'plans',
@@ -93,6 +93,7 @@ export default function DeleteDataPage() {
     setViewedTips,
     setShareHealthPlan,
     setShareInterests,
+    setMetricSharing,
     setShareArchivedPlans,
     setProfileSharing,
     clearSupplementTakenDates,
@@ -270,10 +271,12 @@ export default function DeleteDataPage() {
       await setShareInterests(false);
       await setShareArchivedPlans(false);
       await setProfileSharing({ ...DEFAULT_PROFILE_SHARING });
+      await setMetricSharing(DEFAULT_METRIC_SHARING);
       await clearChat();
     }
   }, [
     allSelected,
+    setMetricSharing,
     clearLifeStyleLog,
     clearArchivedPlans,
     clearEducationXP,
