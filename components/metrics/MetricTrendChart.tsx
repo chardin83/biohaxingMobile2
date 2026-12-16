@@ -338,7 +338,7 @@ function MetricTrendChartContent({
               style={[styles.seriesButton, { borderColor: colors.borderLight }]}
             >
               <ThemedText type="caption">{selectedOption?.label}</ThemedText>
-              <IconSymbol name="chevron.right" size={24} color={colors.text} style={{ transform: [{ rotate: '90deg' }] }} />
+              <IconSymbol name="chevron.right" size={24} color={colors.text} style={styles.downChevron} />
             </Pressable>
           }
         >
@@ -1048,6 +1048,7 @@ function MetricTrendChartContent({
 }
 
 const styles = StyleSheet.create({
+  downChevron: { transform: [{ rotate: '90deg' }] },
   lifeStyleDetails: { marginTop: 8, borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
   lifeStyleDetailHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   lifeStyleDivider: { height: StyleSheet.hairlineWidth, marginVertical: 4 },

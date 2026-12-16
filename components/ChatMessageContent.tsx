@@ -38,11 +38,15 @@ export default function ChatMessageContent({ content }: Readonly<{ content: stri
       markdownit={parser}
       rules={rules}
       onLinkPress={openChatLink}
-      style={{ body: { color: colors.text, fontSize: 16, lineHeight: 24 }, paragraph: { marginTop: 0, marginBottom: 8 } }}
+      style={{ body: { ...styles.body, color: colors.text }, paragraph: styles.paragraph }}
     >
       {content}
     </Markdown>
   );
 }
 
-const styles = StyleSheet.create({ link: { textDecorationLine: 'underline' } });
+const styles = StyleSheet.create({
+  body: { fontSize: 16, lineHeight: 24 },
+  paragraph: { marginTop: 0, marginBottom: 8 },
+  link: { textDecorationLine: 'underline' },
+});

@@ -25,26 +25,29 @@ jest.mock('expo-router/react-navigation', () => {
 });
 
 // Mock react-native-progress
-jest.mock('react-native-progress', () => ({
-  Bar: ({ progress, width, unfilledColor, borderRadius, borderWidth, testID }: any) => {
-    const { View } = require('react-native');
-    // Om width är undefined eller '100%', använd 200
-    const resolvedWidth = (width === undefined || width === '100%') ? 200 : width;
-    return (
-      <View
-        testID={testID || 'progress-bar'}
-        style={{
-          width: resolvedWidth,
-          height: 8,
-          backgroundColor: unfilledColor,
-          borderRadius,
-          borderWidth,
-        }}
-        accessibilityValue={{ now: Math.round(progress * 100) }}
-      />
-    );
-  },
-}));
+jest.mock('react-native-progress', () => {
+  const { StyleSheet, View } = require('react-native');
+  const styles = StyleSheet.create({ bar: { height: 8 } });
+  return {
+    Bar: ({ progress, width, unfilledColor, borderRadius, borderWidth, testID }: any) => {
+      // Om width är undefined eller '100%', använd 200
+      const resolvedWidth = (width === undefined || width === '100%') ? 200 : width;
+      return (
+        <View
+          testID={testID || 'progress-bar'}
+          style={{
+            width: resolvedWidth,
+            ...styles.bar,
+            backgroundColor: unfilledColor,
+            borderRadius,
+            borderWidth,
+          }}
+          accessibilityValue={{ now: Math.round(progress * 100) }}
+        />
+      );
+    },
+  };
+});
 
 describe('ProgressBarWithLabel', () => {
   it('renders progress bar correctly', async () => {

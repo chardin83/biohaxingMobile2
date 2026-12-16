@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { useStorage } from '../src/context/StorageContext';
 import { getNutritionStorage } from '../src/context/storage/nutrition/nutritionStorage';
+import { useStorage } from '../src/context/StorageContext';
 import { SupplementPlan } from '../src/domain/SupplementPlan';
 import { AllProviders } from '../test-utils/Providers';
 

@@ -1,8 +1,9 @@
+// Load the deferred module before Jest starts timing the render.
+import '@/components/dashboard/DashboardContent';
+
 import { act, render } from '@testing-library/react-native';
 import React from 'react';
 
-// Load the deferred module before Jest starts timing the render.
-import '@/components/dashboard/DashboardContent';
 import { AllProviders } from '@/test-utils/Providers';
 
 import Dashboard from '../../../../app/(tabs)/dashboard';
@@ -46,7 +47,7 @@ jest.mock('react-i18next', () => ({
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     push: jest.fn(),
-  })
+  }),
 }));
 
 describe('Dashboard Integration Tests', () => {

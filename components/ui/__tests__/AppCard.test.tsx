@@ -1,5 +1,5 @@
-import { ThemeProvider } from 'expo-router/react-navigation';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { ThemeProvider } from 'expo-router/react-navigation';
 import React from 'react';
 
 import { MyLightTheme } from '@/src/theme/AppTheme';
@@ -26,7 +26,6 @@ jest.mock('../IconSymbol', () => ({
     return <Text>{name}</Text>;
   },
 }));
-
 
 describe('AppCard', () => {
   const defaultProps = {
@@ -119,9 +118,7 @@ describe('AppCard', () => {
   });
 
   it('renders with all props together', async () => {
-    const { getByText } = await renderWithProviders(
-      <AppCard {...defaultProps} icon="star" description="Full card test" isActive={true} showCheckbox />
-    );
+    const { getByText } = await renderWithProviders(<AppCard {...defaultProps} icon="star" description="Full card test" isActive={true} showCheckbox />);
 
     await waitFor(() => {
       expect(getByText('Test Card')).toBeTruthy();

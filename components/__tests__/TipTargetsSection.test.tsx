@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { createInstance } from 'i18next';
-import { AccessibilityInfo, Linking } from 'react-native';
 import { initReactI18next } from 'react-i18next';
+import { AccessibilityInfo, Linking } from 'react-native';
 
 import TargetsSection from '@/app/(stack)/dashboard/area/[areaId]/details/sections/TargetsSection';
 import englishTips from '@/locales/en/tips.json';
@@ -19,7 +19,21 @@ let mockMacroSetup = true;
 let mockCalculatedMacros = false;
 let mockTrackMacros = true;
 jest.mock('@/src/context/StorageContext', () => ({
-  useStorage: () => ({ userProfile: { trackMacros: mockTrackMacros, nutritionGuideCompleted: mockMacroSetup, nutritionEnergySource: mockCalculatedMacros ? 'henry' : 'custom', nutritionDistribution: mockCalculatedMacros ? 'balanced' : 'custom', birthDate: '1980-01-01', heightCm: 170, biologicalSex: 'female', activityPal: 1.6, weightKg: mockWeight, nutritionGoals: { protein: mockProteinGoal, carbohydrates: 220, fat: 65 } }, plans: { nutrition: mockPlanned ? [{ tipId: 'protein_rotation' }] : [] } }),
+  useStorage: () => ({
+    userProfile: {
+      trackMacros: mockTrackMacros,
+      nutritionGuideCompleted: mockMacroSetup,
+      nutritionEnergySource: mockCalculatedMacros ? 'henry' : 'custom',
+      nutritionDistribution: mockCalculatedMacros ? 'balanced' : 'custom',
+      birthDate: '1980-01-01',
+      heightCm: 170,
+      biologicalSex: 'female',
+      activityPal: 1.6,
+      weightKg: mockWeight,
+      nutritionGoals: { protein: mockProteinGoal, carbohydrates: 220, fat: 65 },
+    },
+    plans: { nutrition: mockPlanned ? [{ tipId: 'protein_rotation' }] : [] },
+  }),
 }));
 beforeEach(() => {
   mockWeight = 70;
@@ -51,7 +65,9 @@ jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 
 const testI18n = createInstance();
 beforeAll(async () => {
-  await testI18n.use(initReactI18next).init({ appendNamespaceToMissingKey: true, lng: 'en', fallbackLng: 'en', resources: { en: { tips: englishTips }, sv: { tips: swedishTips } } });
+  await testI18n
+    .use(initReactI18next)
+    .init({ appendNamespaceToMissingKey: true, lng: 'en', fallbackLng: 'en', resources: { en: { tips: englishTips }, sv: { tips: swedishTips } } });
 });
 
 const t = (key: string | string[], options?: { defaultValue?: string; returnObjects?: boolean; lng?: string }) => {
@@ -87,7 +103,12 @@ it('shows the CoQ10 explanation and scrolls to the first row in each citation', 
   jest.useFakeTimers();
   const accessibilityFocus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
   const screen = await render(
-    <TargetsSection tip={tip} colors={Colors.light} t={(key: string, options: object) => t(key, { ...options, lng: 'sv-SE' })} onFocusReference={onFocusReference} />
+    <TargetsSection
+      tip={tip}
+      colors={Colors.light}
+      t={(key: string, options: object) => t(key, { ...options, lng: 'sv-SE' })}
+      onFocusReference={onFocusReference}
+    />
   );
   expect(screen.getByText(swedishTips.coq10.targets.summary)).toBeTruthy();
   expect(screen.queryByText(swedishTips.coq10.targets.description)).toBeNull();
@@ -103,12 +124,16 @@ it('shows the CoQ10 explanation and scrolls to the first row in each citation', 
   await fireEvent.press(screen.getByText('(1–4)'));
   expect(screen.getByRole('button', { name: referencesLabel, expanded: true })).toBeTruthy();
   expect(screen.getAllByRole('link', { selected: true })).toHaveLength(4);
-  await act(() => { jest.advanceTimersByTime(20); });
+  await act(() => {
+    jest.advanceTimersByTime(20);
+  });
   expect(onFocusReference).toHaveBeenCalledTimes(1);
   await fireEvent.press(screen.getByText('(5)'));
   expect(screen.getByRole('link', { name: /Effects of coenzyme Q10 administration/, selected: true })).toBeTruthy();
   expect(screen.getAllByRole('link', { selected: true })).toHaveLength(1);
-  await act(() => { jest.advanceTimersByTime(20); });
+  await act(() => {
+    jest.advanceTimersByTime(20);
+  });
   expect(onFocusReference).toHaveBeenCalledTimes(2);
   expect(onFocusReference.mock.calls[0][0]).not.toBe(onFocusReference.mock.calls[1][0]);
   accessibilityFocus.mockRestore();
@@ -221,7 +246,17 @@ it('links to the person card nutrition goals and hides tracking when protein is 
   expect(screen.getByText('common:nutritionTargetSection.showJournal')).toBeTruthy();
 });
 
-it.each(['berberine', 'ashwagandha_adaptogen', 'astaxanthin_recovery_antioxidant', 'reishi_mushroom', 'rhodiola_adaptogen', 'lions_mane_mushroom', 'cordyceps_adaptogen', 'chaga_mushroom', 'glynac'])('shows an explanatory target card without inventing a nutrition goal for %s', async tipId => {
+it.each([
+  'berberine',
+  'ashwagandha_adaptogen',
+  'astaxanthin_recovery_antioxidant',
+  'reishi_mushroom',
+  'rhodiola_adaptogen',
+  'lions_mane_mushroom',
+  'cordyceps_adaptogen',
+  'chaga_mushroom',
+  'glynac',
+])('shows an explanatory target card without inventing a nutrition goal for %s', async tipId => {
   const tip = tips.find(item => item.id === tipId)!;
   const screen = await render(<TargetsSection tip={tip} colors={Colors.light} t={t} />);
   expect(tip.targetPeriod).toBeUndefined();
@@ -256,15 +291,24 @@ it('shows all calculated macros and blocks them when the user switches to custom
   expect(screen.getByText('common:nutritionTargetSection.setMacroGoals')).toBeTruthy();
 });
 
- it.each([['oat_barley_beta_glucans_ldl', 'beta_glucans', 3], ['psyllium_ldl', 'psyllium', 5.2]] as const)('shows a single daily gram goal for %s', async (id, key, amount) => {
+it.each([
+  ['oat_barley_beta_glucans_ldl', 'beta_glucans', 3],
+  ['psyllium_ldl', 'psyllium', 5.2],
+] as const)('shows a single daily gram goal for %s', async (id, key, amount) => {
   const tip = tips.find(item => item.id === id)!;
-  const screen = await render(<TargetsSection tip={tip} colors={Colors.light} t={(translationKey: string, options?: { defaultValue?: string }) => translationKey.startsWith('journal:') ? translationKey : t(translationKey, options)} />);
+  const screen = await render(
+    <TargetsSection
+      tip={tip}
+      colors={Colors.light}
+      t={(translationKey: string, options?: { defaultValue?: string }) => (translationKey.startsWith('journal:') ? translationKey : t(translationKey, options))}
+    />
+  );
   expect(screen.getByText(`journal:nutritionLogger.fiberLabels.${key}`)).toBeTruthy();
   expect(screen.getByText(`${amount.toFixed(1)} g / common:nutritionTargetSection.periods.daily`)).toBeTruthy();
   expect(screen.queryByText('journal:nutritionLogger.fiberLabels.fiber_total')).toBeNull();
 });
 
- it('links disabled tracking to the existing macro card from tip details', async () => {
+it('links disabled tracking to the existing macro card from tip details', async () => {
   mockCalculatedMacros = true;
   mockTrackMacros = false;
   const tip = tips.find(item => item.id === 'profile_macro_goals')!;
@@ -272,5 +316,8 @@ it('shows all calculated macros and blocks them when the user switches to custom
   expect(screen.queryByText('common:nutritionTargetSection.setMacroGoals')).toBeNull();
   expect(screen.queryByText('common:nutritionTargetSection.macroSetupRequired')).toBeNull();
   await fireEvent.press(screen.getByText('common:nutritionGoals.logger.track'));
-  expect(mockPush).toHaveBeenCalledWith({ pathname: '/(tabs)/journal', params: { openTab: 'meal', focusTipId: 'macro-goals-settings', focusRequestId: expect.any(String) } });
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/(tabs)/journal',
+    params: { openTab: 'meal', focusTipId: 'macro-goals-settings', focusRequestId: expect.any(String) },
+  });
 });

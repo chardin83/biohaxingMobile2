@@ -14,8 +14,20 @@ module.exports = (async () => {
   const { default: jsx } = await import('eslint-plugin-react-jsx');
 
   return [
-    { ignores: ['node_modules/**', 'android/**', 'ios/**', 'build/**', 'dist/**'] },
+    { ignores: ['.expo/**', 'node_modules/**', 'android/**', 'ios/**', 'build/**', 'dist/**'] },
     js.configs.recommended,
+    {
+      files: ['**/*.{jsx,tsx}'],
+      rules: {
+        'no-restricted-syntax': [
+          'warn',
+          {
+            selector: 'JSXAttribute[name.name=/^(style|.*Style)$/] ObjectExpression > Property > :matches(Literal.value, UnaryExpression.value[operator="-"], TemplateLiteral.value[expressions.length=0])',
+            message: 'Move static style values into StyleSheet.create().',
+          },
+        ],
+      },
+    },
     {
       languageOptions: {
         globals: {
@@ -100,7 +112,6 @@ module.exports = (async () => {
         parserOptions: {
           ecmaVersion: 2020,
           sourceType: 'module',
-          project: './tsconfig.json',
         },
       },
       plugins: {

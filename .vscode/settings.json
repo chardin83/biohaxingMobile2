@@ -19,6 +19,5 @@
         "typescriptreact"
     ],
     "eslint.workingDirectories": [{ "mode": "auto" }],
-    "eslint.experimental.useFlatConfig": true,
     "jest.runMode": "on-demand"
 }

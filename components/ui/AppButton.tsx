@@ -77,7 +77,7 @@ const AppButton: React.FC<AppButtonProps> = ({
                     ...iosGlow(colors.buttonGlow, 0.7, 8),
                   }
                 : {
-                    elevation: 20,
+                    ...styles.androidGlow,
                     shadowColor: colors.buttonGlow,
                   }),
             },
@@ -133,6 +133,7 @@ const baseStyle: ViewStyle = {
 };
 
 const styles = StyleSheet.create({
+  androidGlow: { elevation: 20 },
   button: {
     ...baseStyle,
     borderWidth: 1.5,

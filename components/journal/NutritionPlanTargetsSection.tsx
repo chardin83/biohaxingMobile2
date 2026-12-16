@@ -296,7 +296,7 @@ const NutritionPlanTargetsSection: React.FC<NutritionPlanTargetsSectionProps> = 
                 <View testID="upcoming-daily-goals" style={[styles.upcomingGoals, { borderColor: colors.textMuted }]}>
                   <View style={styles.upcomingHeader}>
                     <IconSymbol name="clock" size={15} color={colors.textMuted} />
-                    <ThemedText type="caption" style={{ color: colors.textMuted, flexShrink: 1 }}>
+                    <ThemedText type="caption" style={[styles.upcomingLabel, { color: colors.textMuted }]}>
                       {t('journal:nutritionLogger.startsTomorrow', { count: upcomingDailyGoals.length })}
                     </ThemedText>
                   </View>
@@ -520,6 +520,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   upcomingStartButton: { marginBottom: 10 },
+  upcomingLabel: { flexShrink: 1 },
   upcomingHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 10 },
   upcomingGoal: { paddingVertical: 10, gap: 4 },
   planTipProgressRow: {

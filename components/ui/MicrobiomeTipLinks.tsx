@@ -1,7 +1,7 @@
 import { useTheme } from 'expo-router/react-navigation';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Collapsible } from '@/components/Collapsible';
 import type { SaveCatalogFood } from '@/components/journal/CatalogSaveContext';
@@ -45,12 +45,12 @@ export default function MicrobiomeTipLinks({ microbe, onPress, onSaveFood }: Pro
         <Collapsible
           title={`${t('journal:nutritionLogger.microbiomeRelatedFoods')} · ${foods.length}`}
           leftContent={<IconSymbol name="meal" size={20} color={colors.primary} />}
-          contentStyle={{ marginTop: 0 }}
+          contentStyle={styles.foodList}
           initialCollapsed
           chevronPosition="right"
           titleType="title3"
         >
-          <ThemedText type="explainer" style={{ marginBottom: 10 }}>
+          <ThemedText type="explainer" style={styles.foodSubtitle}>
             {t('journal:nutritionLogger.microbiomeRelatedFoodsSubtitle')}
           </ThemedText>
           {foods.map(food => (
@@ -73,3 +73,8 @@ export default function MicrobiomeTipLinks({ microbe, onPress, onSaveFood }: Pro
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  foodList: { marginTop: 0 },
+  foodSubtitle: { marginBottom: 10 },
+});
