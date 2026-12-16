@@ -1,11 +1,44 @@
 import { useTheme } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import type { ViewInstance } from 'react-native';
+import { StyleSheet, type ViewInstance } from 'react-native';
 
 import { ThemedText, type ThemedTextVariant } from '@/components/ThemedText';
 import type { Reference } from '@/types/reference';
 
 import ReferenceList from './ReferenceList';
+
+// Distinguish repeated headings and citations without depending on unrelated siblings.
+function createKeyGenerator() {
+  const counts = new Map<string, number>();
+  return (value: string) => {
+    const occurrence = (counts.get(value) ?? 0) + 1;
+    counts.set(value, occurrence);
+    return `${occurrence}:${value}`;
+  };
+}
+
+function splitBlocks(text: string) {
+  const blocks: { key: string; heading: boolean; value: string }[] = [];
+  const keyFor = createKeyGenerator();
+  const lines: string[] = [];
+  const flushText = () => {
+    const value = lines.join('\n');
+    if (value) blocks.push({ key: keyFor(value), heading: false, value });
+    lines.length = 0;
+  };
+
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith('## ') && line.length > 3) {
+      while (lines.at(-1) === '') lines.pop();
+      flushText();
+      blocks.push({ key: keyFor(line), heading: true, value: line.slice(3) });
+    } else if (line || lines.length || !blocks.length) {
+      lines.push(line);
+    }
+  }
+  flushText();
+  return blocks;
+}
 
 export default function ReferencedText({
   text,
@@ -31,26 +64,25 @@ export default function ReferencedText({
     setReferencesOpen(true);
   };
 
-  // Use ## on its own line for a section heading in translated text.
-  const blocks = text.split(/(?:^|\n+)(## [^\n]+)(?:\n+|$)/);
-  const content = blocks.map((block, blockIndex) => {
-    if (!block) return null;
-    if (blockIndex % 2) {
+  const blocks = splitBlocks(text);
+  const content = blocks.map(block => {
+    if (block.heading) {
       return (
-        <ThemedText key={blockIndex} type="title3" accessibilityRole="header" style={{ marginTop: blockIndex > 1 || blocks[0] ? 16 : 0 }}>
-          {block.slice(3)}
+        <ThemedText key={block.key} type="title3" accessibilityRole="header" style={block === blocks[0] ? undefined : styles.heading}>
+          {block.value}
         </ThemedText>
       );
     }
+    const citationKey = createKeyGenerator();
     return (
-      <ThemedText key={blockIndex} type={textType}>
-        {references.length ? block.split(/(\(\d+(?:[–,-]\s*\d+)*\))/).map((part, index) =>
+      <ThemedText key={block.key} type={textType}>
+        {references.length ? block.value.split(/(\(\d+(?:[–,-]\s*\d+)*\))/).map((part, index) =>
           index % 2 ? (
-            <ThemedText key={`${index}-${part}`} type={textType} style={{ color: colors.primary }} accessibilityRole="button" onPress={() => showCitation(part)}>
+            <ThemedText key={citationKey(part)} type={textType} style={{ color: colors.primary }} accessibilityRole="button" onPress={() => showCitation(part)}>
               {part}
             </ThemedText>
           ) : part
-        ) : block}
+        ) : block.value}
       </ThemedText>
     );
   });
@@ -71,3 +103,5 @@ export default function ReferencedText({
     </>
   );
 }
+
+const styles = StyleSheet.create({ heading: { marginTop: 16 } });

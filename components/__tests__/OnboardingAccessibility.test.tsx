@@ -113,14 +113,13 @@ it('keeps the footer in the scrollable content when system text is enlarged', as
 it('moves screen reader focus to the heading when a step changes', async () => {
   jest.useFakeTimers();
   jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(true);
-  jest.spyOn(ReactNative, 'findNodeHandle').mockReturnValue(123);
-  const focus = jest.spyOn(AccessibilityInfo, 'setAccessibilityFocus').mockImplementation(() => {});
+  const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
   try {
     const screen = await render(<StepHeading>Personliga uppgifter</StepHeading>);
     await act(async () => {
       jest.advanceTimersByTime(350);
     });
-    expect(focus).toHaveBeenCalledWith(123);
+    expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
     focus.mockClear();
     await screen.rerender(<StepHeading>Aktivitetsnivå</StepHeading>);
     expect(screen.getByRole('header', { name: 'Aktivitetsnivå' })).toBeTruthy();

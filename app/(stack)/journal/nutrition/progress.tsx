@@ -3,7 +3,7 @@ import { useTheme } from 'expo-router/react-navigation';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, useNativeGesture, usePanGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 
 import { Collapsible } from '@/components/Collapsible';
 import DailyProgressWeek from '@/components/journal/progress/DailyProgressWeek';
@@ -120,17 +120,19 @@ export default function NutritionProgressScreen() {
     setSelectedTipDay('');
   };
 
-  const weekSwipe = Gesture.Pan()
-    .maxPointers(1)
-    .activeOffsetX([-20, 20])
-    .failOffsetY([-16, 16])
-    .runOnJS(true)
-    .onEnd(({ translationX, translationY }) => {
-      if (Math.abs(translationX) < 55 || Math.abs(translationX) <= Math.abs(translationY)) return;
+  const nativeScroll = useNativeGesture();
+  const weekSwipe = usePanGesture({
+    maxPointers: 1,
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-16, 16],
+    runOnJS: true,
+    onDeactivate: ({ translationX, translationY, canceled }) => {
+      if (canceled || Math.abs(translationX) < 55 || Math.abs(translationX) <= Math.abs(translationY)) return;
       if (translationX > 0) goToOlderWeeks();
       else goToNewerWeeks();
-    });
-  const pageGesture = Gesture.Simultaneous(Gesture.Native(), weekSwipe);
+    },
+  });
+  const pageGesture = useSimultaneousGestures(nativeScroll, weekSwipe);
 
   const progressDateKeys = useMemo(() => Array.from(new Set(pastWeeks.flatMap(week => week.days))), [pastWeeks]);
 

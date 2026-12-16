@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccessibilityInfo, findNodeHandle,type StyleProp, type TextStyle, View, type ViewInstance } from 'react-native';
+import { AccessibilityInfo, type StyleProp, type TextStyle, View, type ViewInstance } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 
@@ -23,8 +23,7 @@ export default function StepHeading({ children, style }: Readonly<{ children: Re
       Promise.resolve(AccessibilityInfo.isScreenReaderEnabled())
         .then(enabled => {
           if (!active || !enabled || !ref.current) return;
-          const node = findNodeHandle(ref.current);
-          if (typeof node === 'number') AccessibilityInfo.setAccessibilityFocus(node);
+          AccessibilityInfo.sendAccessibilityEvent(ref.current, 'focus');
         })
         .catch(() => {
           // Leave focus where it is if screen-reader detection fails.

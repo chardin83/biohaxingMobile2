@@ -60,6 +60,8 @@ export default function NutritionPersonalDetails({
     else router.push('/settings/nutrition-activity');
   };
 
+  const fieldErrors = profileOnly ? { age: errors.age } : errors;
+
   return (
     <StepsContainer
       title={t(profileOnly ? 'onboarding.profileTitle' : 'nutritionTargetSection.title')}
@@ -69,7 +71,7 @@ export default function NutritionPersonalDetails({
       onBackPress={onBack}
       footer={<AppButton title={t('onboarding.continue')} variant="primary" rightIcon="chevron.right" onPress={continueGuide} />}
     >
-      <PersonalDetailsSettings ageOnly={profileOnly} errors={submitted ? (profileOnly ? { age: errors.age } : errors) : undefined} />
+      <PersonalDetailsSettings ageOnly={profileOnly} errors={submitted ? fieldErrors : undefined} />
       {!profileOnly && submitted && unsupportedSex && (
         <Notice title={t('nutritionGoals.summary.unsupportedSexTitle')} message={t('nutritionGoals.summary.unsupportedSex')} />
       )}

@@ -66,13 +66,14 @@ export default function NutritionActivitySettings({ currentStep = 2, totalSteps 
       <SettingsCard>
         {ACTIVITY_LEVELS.map((level, index) => {
           const title = t(`nutritionGoals.activity.${level.key}.title`);
+          const description = t(`nutritionGoals.activity.${level.key}.description`);
           return (
             <RadioButton
               key={level.key}
               selected={selected === level.pal}
               disabled={saving}
               onPress={() => selectLevel(level.pal)}
-              accessibilityLabel={`${title}. ${t(`nutritionGoals.activity.${level.key}.description`)}. PAL ${level.pal}`}
+              accessibilityLabel={`${title}. ${description}. PAL ${level.pal}`}
               style={[
                 styles.option,
                 index < ACTIVITY_LEVELS.length - 1 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderLight },
@@ -83,7 +84,7 @@ export default function NutritionActivitySettings({ currentStep = 2, totalSteps 
                   {index + 1}. {title}
                 </ThemedText>
                 <ThemedText type="caption" style={{ color: colors.textMuted }}>
-                  {t(`nutritionGoals.activity.${level.key}.description`)}
+                  {description}
                 </ThemedText>
                 <ThemedText type="caption" style={{ color: colors.primary }}>
                   PAL {new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(level.pal)}

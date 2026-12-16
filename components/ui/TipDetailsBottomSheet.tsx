@@ -13,7 +13,7 @@ import AppButton from './AppButton';
 import { useBottomSheetDesign } from './BottomSheetDesign';
 import { CancelButton } from './CancelButton';
 
-export default function TipDetailsBottomSheet({ tipId, onDismiss }: { tipId: string | null; onDismiss: () => void }) {
+export default function TipDetailsBottomSheet({ tipId, onDismiss }: Readonly<{ tipId: string | null; onDismiss: () => void }>) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const { t } = useTranslation(['common', 'tips']);
   const insets = useSafeAreaInsets();

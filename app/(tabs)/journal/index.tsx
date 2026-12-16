@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useIsFocused, useTheme } from 'expo-router/react-navigation';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Animated, StyleSheet, useWindowDimensions,View, type ViewInstance } from 'react-native';
-import { Gesture } from 'react-native-gesture-handler';
+import { useNativeGesture, usePanGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
 
 import DayEdit, { type DayEditTab } from '@/components/journal/DayEdit';
 import { JournalGoalFocusContext } from '@/components/journal/JournalGoalAnchor';
@@ -140,48 +140,49 @@ export default function Journal() {
   const previousDate = adjacentDate(-1);
   const nextDate = adjacentDate(1);
 
-  const scrollGesture = useMemo(() => {
-    const dateSwipe = Gesture.Pan()
-      .enabled(width > 0)
-      .maxPointers(1)
-      .activeOffsetX([-20, 20])
-      .failOffsetY([-16, 16])
-      .runOnJS(true)
-      .onStart(() => {
-        if (!settlingSwipe.current) setShowDatePreviews(true);
-      })
-      .onUpdate(({ translationX }) => {
-        if (settlingSwipe.current) return;
-        offset.setValue(Math.max(nextDate ? -pageDistance : 0, Math.min(pageDistance, translationX)));
-      })
-      .onEnd(({ translationX, velocityX }) => {
-        if (settlingSwipe.current) return;
-        const date = translationX > 0 ? previousDate : nextDate;
-        const passedThreshold =
-          Math.abs(translationX) >= width * 0.3 || (Math.abs(translationX) >= 35 && Math.abs(velocityX) >= 600 && velocityX * translationX > 0);
-        const destination = passedThreshold ? date : undefined;
-        settlingSwipe.current = true;
-        Animated.timing(offset, {
-          toValue: destination ? Math.sign(translationX) * pageDistance : 0,
-          duration: 150,
-          useNativeDriver: false,
-        }).start(({ finished }) => {
-          if (finished && destination) {
-            offset.setValue(0);
-            setSelectedDate(destination);
-          }
-          settlingSwipe.current = false;
-          setShowDatePreviews(false);
-        });
-      })
-      .onFinalize((_event, success) => {
-        if (!success && !settlingSwipe.current) {
+  const nativeScroll = useNativeGesture();
+  const dateSwipe = usePanGesture({
+    enabled: width > 0,
+    maxPointers: 1,
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-16, 16],
+    runOnJS: true,
+    onActivate: () => {
+      if (!settlingSwipe.current) setShowDatePreviews(true);
+    },
+    onUpdate: ({ translationX }) => {
+      if (settlingSwipe.current) return;
+      offset.setValue(Math.max(nextDate ? -pageDistance : 0, Math.min(pageDistance, translationX)));
+    },
+    onDeactivate: ({ translationX, velocityX, canceled }) => {
+      if (canceled) return;
+      if (settlingSwipe.current) return;
+      const date = translationX > 0 ? previousDate : nextDate;
+      const passedThreshold =
+        Math.abs(translationX) >= width * 0.3 || (Math.abs(translationX) >= 35 && Math.abs(velocityX) >= 600 && velocityX * translationX > 0);
+      const destination = passedThreshold ? date : undefined;
+      settlingSwipe.current = true;
+      Animated.timing(offset, {
+        toValue: destination ? Math.sign(translationX) * pageDistance : 0,
+        duration: 150,
+        useNativeDriver: false,
+      }).start(({ finished }) => {
+        if (finished && destination) {
           offset.setValue(0);
-          setShowDatePreviews(false);
+          setSelectedDate(destination);
         }
+        settlingSwipe.current = false;
+        setShowDatePreviews(false);
       });
-    return Gesture.Simultaneous(Gesture.Native(), dateSwipe);
-  }, [nextDate, offset, pageDistance, previousDate, width]);
+    },
+    onFinalize: ({ canceled }) => {
+      if (canceled && !settlingSwipe.current) {
+        offset.setValue(0);
+        setShowDatePreviews(false);
+      }
+    },
+  });
+  const scrollGesture = useSimultaneousGestures(nativeScroll, dateSwipe);
 
   const renderDatePreview = (dateKey: string | undefined, left: number) =>
     dateKey && showDatePreviews ? (

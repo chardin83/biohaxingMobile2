@@ -5,7 +5,7 @@ import { useTheme } from 'expo-router/react-navigation';
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, RefreshControl, ScrollView, type ScrollViewInstance, ScrollViewProps, StyleSheet, Text, useWindowDimensions,View, type ViewInstance, ViewProps } from 'react-native';
-import { GestureDetector,type LegacyComposedGesture } from 'react-native-gesture-handler';
+import { type ComposedGesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import BackButton from '@/components/BackButton';
@@ -37,7 +37,7 @@ type ContainerProps = ViewProps & {
   scrollEventThrottle?: number;
   stickyHeaderIndices?: ScrollViewProps['stickyHeaderIndices'];
   removeClippedSubviews?: ScrollViewProps['removeClippedSubviews'];
-  scrollGesture?: LegacyComposedGesture;
+  scrollGesture?: ComposedGesture;
   androidBlurTarget?: React.RefObject<ViewInstance | null>;
 };
 

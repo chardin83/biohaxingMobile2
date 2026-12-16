@@ -40,32 +40,26 @@ export default function LanguageSelector() {
 
   React.useEffect(() => {
     const load = async () => {
-      try {
-        const stored = await AsyncStorage.getItem(STORAGE_KEY);
-        // Validate stored value to match LanguageCode
-        if (!stored) {
-          setSelected('device');
-          const device = detectDeviceLang();
-          i18n.changeLanguage(device).catch(error => console.warn('LanguageSelector: changeLanguage failed', error));
-          return;
-        }
-
-        const isValid = stored === 'device' || stored === 'en' || stored === 'sv';
-        const value: LanguageCode = isValid ? (stored as LanguageCode) : 'device';
-
-        if (value === 'device') {
-          setSelected('device');
-          const device = detectDeviceLang();
-          i18n.changeLanguage(device).catch(error => console.warn('LanguageSelector: changeLanguage failed', error));
-        } else {
-          setSelected(value);
-          i18n.changeLanguage(value).catch(error => console.warn('LanguageSelector: changeLanguage failed', error));
-        }
-      } catch (e) {
-        console.warn('LanguageSelector: load failed', e);
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      // Validate stored value to match LanguageCode
+      if (!stored) {
+        setSelected('device');
+        const device = detectDeviceLang();
+        i18n.changeLanguage(device).catch(error => console.warn('LanguageSelector: changeLanguage failed', error));
+        return;
+      }
+      const isValid = stored === 'device' || stored === 'en' || stored === 'sv';
+      const value: LanguageCode = isValid ? (stored as LanguageCode) : 'device';
+      if (value === 'device') {
+        setSelected('device');
+        const device = detectDeviceLang();
+        i18n.changeLanguage(device).catch(error => console.warn('LanguageSelector: changeLanguage failed', error));
+      } else {
+        setSelected(value);
+        i18n.changeLanguage(value).catch(error => console.warn('LanguageSelector: changeLanguage failed', error));
       }
     };
-    load();
+    load().catch(error => console.warn('LanguageSelector: load failed', error));
   }, []);
 
   const onSelect = async (code: LanguageCode) => {

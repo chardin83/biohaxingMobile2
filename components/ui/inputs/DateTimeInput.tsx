@@ -3,7 +3,7 @@ import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, useNativeGesture } from 'react-native-gesture-handler';
 
 import { ThemedText } from '@/components/ThemedText';
 import AppButton from '@/components/ui/AppButton';
@@ -53,10 +53,10 @@ export function DateTimeInput({
   const [showPicker, setShowPicker] = React.useState(false);
   const [showDatePicker, setShowDatePicker] = React.useState(showDate);
   const [showTimePicker, setShowTimePicker] = React.useState(showTime);
-  const timePickerGesture = React.useMemo(
-    () => Gesture.Native().enabled(Platform.OS === 'ios').disallowInterruption(true),
-    []
-  );
+  const timePickerGesture = useNativeGesture({
+    enabled: Platform.OS === 'ios',
+    disallowInterruption: true,
+  });
 
   const locale = i18n.language || 'sv-SE';
 

@@ -14,7 +14,7 @@ import { IconSymbol } from './IconSymbol';
 import TitleLink from './TitleLink';
 
 // The amount sheet itself contains NutritionBreakdown. Load it only on selection.
-const RelatedFoodSheet = lazy(async () => require('../journal/RelatedFoodSheet') as typeof import('../journal/RelatedFoodSheet'));
+const RelatedFoodSheet = lazy(() => Promise.resolve().then(() => require('../journal/RelatedFoodSheet') as typeof import('../journal/RelatedFoodSheet')));
 
 type Props = Readonly<{ microbe: string; onPress: (tip: Tip) => void; onSaveFood?: SaveCatalogFood }>;
 
@@ -38,7 +38,9 @@ export default function MicrobiomeTipLinks({ microbe, onPress, onSaveFood }: Pro
           chevronPosition="right"
           titleType="title3"
         >
-          {tips.map(tip => <TitleLink key={tip.id} title={t(`tips:${tip.title}`)} muted onPress={() => onPress(tip)} />)}
+          {tips.map(tip => (
+            <TitleLink key={tip.id} title={t(`tips:${tip.title}`)} muted onPress={() => onPress(tip)} />
+          ))}
         </Collapsible>
       )}
       {foods.length > 0 && (
