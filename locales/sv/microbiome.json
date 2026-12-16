@@ -1,7 +1,7 @@
 {
   "Bifidobacterium": {
     "title": "Bifidobacterium",
-    "description": "Stödjer matsmältning, minskar inflammation och hjälper till att bibehålla tarmbarriärens integritet. Vissa stammar kan bryta ner ellagitanniner till ellaginsyra (första steget i bildandet av Urolithin A).",
+    "description": "Bifidobakterier bryter ner kolhydrater som når tjocktarmen. När arten Bifidobacterium adolescentis får tillgång till stärkelse kan den bland annat bilda acetat och laktat (1).\n\n## Hur får andra bakterier nytta av det?\n\nI laboratorieförsök kunde andra tarmbakterier använda acetat och laktat för att bilda smörsyra (butyrat). Vissa fick också tillgång till mindre sockerbitar som bifidobakterierna frigjorde. Flera arter kan alltså hjälpas åt att bryta ner samma råvara (1).",
     "areas": {
       "digestiveHealth": "Främjar hälsosam matsmältning och regelbundenhet. Hjälper till att bryta ner kostfiber och producera nyttiga kortkedjiga fettsyror.",
       "immune": "Förbättrar immunförsvaret och skyddar mot patogener."
@@ -9,7 +9,7 @@
   },
   "Lactobacillus": {
     "title": "Lactobacillus",
-    "description": "Producerar mjölksyra, stödjer tarmhälsa och hämmar skadliga bakterier.",
+    "description": "Laktobaciller är mjölksyrabakterier. När de omvandlar socker till mjölksyra blir miljön surare. Det är en av anledningarna till att fermenterade livsmedel kan få en syrlig smak (1, 2).\n\n## Stannar de i tarmen?\n\nVissa laktobaciller är anpassade till livet i tarmen, medan andra passerar med maten. För att kalla en bakteriestam probiotisk behöver forskare visa att den har en hälsoeffekt i den mängd man får i sig (1, 2).",
     "areas": {
       "digestiveHealth": "Förbättrar matsmältning, minskar uppblåsthet och stödjer näringsupptag.",
       "immune": "Stärker immunförsvaret och minskar inflammation."
@@ -17,7 +17,7 @@
   },
   "Akkermansia": {
     "title": "Akkermansia",
-    "description": "Bibehåller tarmens slemhinna och metabolisk hälsa.",
+    "description": "Akkermansia muciniphila lever i tarmens slemlager. Den kan använda mucin, ett ämne som bygger upp slemmet, som näringskälla (1).\n\n## Vad vet vi om blodsocker?\n\nI en liten studie på vuxna med övervikt eller obesitas och insulinresistens förbättrades insulinkänsligheten hos dem som fick pastöriserad Akkermansia jämfört med placebo. Studien undersökte ett särskilt tillskott. Det är oklart om en ökning av de egna bakterierna ger samma effekt (2).",
     "areas": {
       "digestiveHealth": "Förbättrar tarmbarriärens funktion och metabolisk hälsa.",
       "longevity": "Akkermansia är kopplad till bättre tarmbarriär och metabol funktion, vilket är starkt förknippat med friskare åldrande och långsiktig motståndskraft."
@@ -25,52 +25,59 @@
   },
   "Gordonibacter": {
     "title": "Gordonibacter",
-    "description": "Specialiserad tarmbakterie. Omvandlar ellaginsyra (från granatäpple och bär) till Urolithin A, vilket stödjer mitokondriell och cellulär hälsa.",
+    "description": "Gordonibacter deltar i nedbrytningen av växtämnen som finns i bland annat granatäpple. När ellagitanniner bryts ner frigörs ellaginsyra, som vissa arter av Gordonibacter kan omvandla till urolitiner (1, 2).\n\n## Bildar bakterien urolitin A?\n\nI laboratorieförsök bildade två arter bland annat urolitin C. Ingen av dem bildade urolitin A på egen hand. Att ha Gordonibacter i tarmen säger därför inte om man kan bilda urolitin A (1).",
     "areas": {
-        "digestiveHealth": "Omvandlar ellaginsyra till Urolithin A och stödjer tarm- och cellhälsa.",
-        "energy": "Producerar Urolithin A som stödjer mitokondriernas funktion och energimetabolism."
+      "digestiveHealth": "Vissa arter omvandlar ellaginsyra till bland annat urolitin C.",
+      "energy": "Gordonibacter deltar i de första stegen i bildningen av urolitiner. Det är oklart hur det påverkar kroppens energiomsättning."
     }
-},
+  },
   "Roseburia": {
     "title": "Roseburia",
-    "description": "Producerar butyrat och stödjer antiinflammatoriska effekter.",
+    "description": "Roseburia intestinalis kan bryta ner xylan, en fiber i växternas cellväggar. Olika bakterier tar hand om olika delar av fibern. Det gör att flera arter kan leva av samma fiber i tjocktarmen (1).\n\n## Varför är smörsyra viktig?\n\nRoseburia intestinalis bildar smörsyra, även kallad butyrat. Cellerna som klär tjocktarmens insida använder butyrat som bränsle. På så sätt får de energi från fibrer som vi själva har svårt att bryta ner (1, 2).",
     "areas": {
       "digestiveHealth": "Främjar antiinflammatoriska effekter och tarmhälsa.",
       "strength": "Roseburia inulinivorans, en specifik form inom Roseburia-familjen, har i observationsdata associerats med upp till cirka 30% högre muskelstyrka. Troliga mekanismer är butyratproduktion, lägre inflammation och bättre metabol miljö för muskelfunktion och återhämtning.",
       "cardioFitness": "Kopplingen till kondition verkar svagare: personer med högre VO2 max har ofta mer Roseburia, men interventionsdata har inte konsekvent visat att man blir snabbare av att bara tillsätta bakterien."
     }
   },
+  "Coprococcus": {
+    "title": "Coprococcus",
+    "description": "Coprococcus är ett släkte av tarmbakterier som kan bilda smörsyra (butyrat) när de bryter ner kolhydrater. Vilka ämnen som bildas varierar mellan arterna och beror på vilken näring de har tillgång till (1).\n\n## Vad har granatäpple med saken att göra?\n\nI en mindre studie ökade andelen Coprococcus eutectus i tarmfloran hos deltagare som fick granatäppleextrakt. Det är ännu oklart om hela granatäppelkärnor ger samma effekt eller vad ökningen betyder för hälsan (2).",
+    "areas": {
+      "digestiveHealth": "Vissa arter bildar butyrat, som cellerna i tjocktarmens slemhinna använder som energi."
+    }
+  },
   "Ruminococcus": {
     "title": "Ruminococcus",
-    "description": "Bryter ner komplexa kolhydrater och producerar nyttiga metaboliter.",
+    "description": "Ruminococcus bromii är särskilt bra på att bryta ner resistent stärkelse. Det är stärkelse som passerar tunntarmen utan att brytas ner helt och därför når bakterierna i tjocktarmen (1).\n\n## Hur hjälper den andra bakterier?\n\nNär Ruminococcus bromii bryter upp stärkelsekornen frigörs mindre delar som andra bakterier kan använda. I laboratorieförsök blev nedbrytningen effektivare när arten tillfördes till tarmflora som hade svårt att bryta ner resistent stärkelse (1).",
     "areas": {
       "digestiveHealth": "Hjälper till att smälta fiber och stödjer tarmhälsa."
     }
   },
   "Prevotella": {
     "title": "Prevotella",
-    "description": "Associerad med växtrika dieter och fiberomsättning.",
+    "description": "Vissa bakterier inom gruppen Prevotella copri kan bryta ner komplexa kolhydrater från växter. I laboratorieförsök kunde olika stammar av bakterien använda olika sorters växtfibrer (1).\n\n## Varför varierar det mellan personer?\n\nDet som länge kallades Prevotella copri omfattar flera genetiskt skilda grupper. Vilka grupper man har i tarmen varierar mellan människor och befolkningar. Enbart mängden Prevotella säger därför lite om vilka fibrer en person kan bryta ner (1, 2).",
     "areas": {
       "digestiveHealth": "Stödjer fiberomsättning och tarmhälsa."
     }
   },
-  "Lawsinobacter_asaccharolyticus": {
-    "title": "Lawsinobacter asaccharolyticus",
-    "description": "Ny tarmbakterie. Kan hjälpa till att bryta ner fiber och tillverka smörsyra (butyrat), vilket är viktigt för tarmhälsa.",
+  "Lawsonibacter_asaccharolyticus": {
+    "title": "Lawsonibacter asaccharolyticus",
+    "description": "Lawsonibacter asaccharolyticus är en tarmbakterie som kan bilda smörsyra (butyrat). Forskare beskrev arten första gången 2018 efter att ha isolerat den från ett avföringsprov (1).\n\n## Vad är kopplingen till kaffe?\n\nI flera befolkningsstudier var bakterien vanligare hos personer som drack kaffe. Sambandet sågs även för koffeinfritt kaffe. Forskarna vet ännu inte om bakterien förklarar någon av de hälsoeffekter som kopplats till kaffe (2).",
     "areas": {
-      "digestiveHealth": "Potentiellt stödjer fiberomsättning och tarmhälsa genom produktion av smörsyra (butyrat). Mer forskning behövs."
+      "digestiveHealth": "Arten kan bilda smörsyra (butyrat) och är vanligare hos personer som dricker kaffe."
     }
   },
   "Faecalibacterium": {
     "title": "Faecalibacterium",
-    "description": "Producerar smörsyra (butyrat), en viktig kortkedjig fettsyra för tarmhälsa. Smörsyra näringsförser tarmceller, stärker tarmbarriären och minskar inflammation. Lawsinobacter asaccharolyticus kan också tillverka smörsyra.",
+    "description": "Faecalibacterium prausnitzii är en av de bakterier i tjocktarmen som bildar smörsyra (butyrat). Den kan använda acetat, en kortkedjig fettsyra som andra tarmbakterier bildar när de bryter ner kolhydrater (1).\n\n## Hur får tarmens celler energi?\n\nCellerna på insidan av tjocktarmen använder butyrat som bränsle. Produktionen beror bland annat på vilka ämnen som finns tillgängliga. Därför går det inte att avgöra hur mycket butyrat som bildas bara genom att räkna bakterierna (1, 2).",
     "areas": {
-      "digestiveHealth": "Stödjer tarmbarriär, minskar inflammation och främjar regelbundenhet. Smörsyra (butyrat) är avgörande för kolonens hälsa och antiinflammatoriska effekter. Även Lawsinobacter asaccharolyticus kan tillverka smörsyra."
+      "digestiveHealth": "Stödjer tarmbarriär, minskar inflammation och främjar regelbundenhet. Smörsyra (butyrat) är avgörande för kolonens hälsa och antiinflammatoriska effekter. Även Lawsonibacter asaccharolyticus kan tillverka smörsyra."
     }
   },
   "Veillonella_atypica": {
     "title": "Veillonella atypica",
-    "description": "Veillonella atypica är en tarmbakterie som kopplas till uthållighet. Den använder laktat (mjölksyra) som bildas vid hård träning och omvandlar det till propionat.",
+    "description": "Veillonella atypica kan använda laktat som näring och omvandla det till propionat, en kortkedjig fettsyra. Laktat bildas bland annat i musklerna när vi tränar (1).\n\n## Vad såg forskarna efter ett maraton?\n\nHos maratonlöpare ökade andelen bakterier av släktet Veillonella efter loppet. I ett separat försök kunde möss som fick Veillonella atypica springa längre på löpband. Det är fortfarande oklart om bakterien förbättrar uthålligheten hos människor (1).",
     "areas": {
       "cardioFitness": "Genom att omvandla laktat till propionat kan Veillonella atypica potentiellt påverka energi och prestation, men evidensen är fortfarande under utveckling och bör tolkas försiktigt."
     }

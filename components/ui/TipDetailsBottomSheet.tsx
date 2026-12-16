@@ -1,14 +1,17 @@
-import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView, useBottomSheetModal } from '@gorhom/bottom-sheet';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/ThemedText';
+import ReferencedText from '@/components/ui/ReferencedText';
 import { tips } from '@/locales/tips';
 
 import AppButton from './AppButton';
 import { useBottomSheetDesign } from './BottomSheetDesign';
+import { CancelButton } from './CancelButton';
 
 export default function TipDetailsBottomSheet({ tipId, onDismiss }: { tipId: string | null; onDismiss: () => void }) {
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -16,6 +19,13 @@ export default function TipDetailsBottomSheet({ tipId, onDismiss }: { tipId: str
   const insets = useSafeAreaInsets();
   const design = useBottomSheetDesign();
   const tip = tips.find(item => item.id === tipId);
+  const { dismissAll } = useBottomSheetModal();
+  const openFullTip = () => {
+    const areaId = tip?.areas[0]?.id;
+    if (!tip || !areaId) return;
+    dismissAll();
+    router.push({ pathname: '/dashboard/area/[areaId]/details', params: { areaId, tipId: tip.id } });
+  };
   const backdrop = useCallback(
     (props: React.ComponentProps<typeof BottomSheetBackdrop>) => (
       <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} pressBehavior="close" />
@@ -45,10 +55,17 @@ export default function TipDetailsBottomSheet({ tipId, onDismiss }: { tipId: str
             <ThemedText type="title2" accessibilityRole="header">
               {t(`tips:${tip.title}`)}
             </ThemedText>
-            <ThemedText>{t(`tips:${tip.description.descriptionKey}`)}</ThemedText>
+            <ReferencedText text={t(`tips:${tip.description.descriptionKey}`)} textType="default" />
+            <AppButton
+              title={t('common:tipDetails.viewFullTip')}
+              variant="primary"
+              rightIcon="chevron.right"
+              rightIconAtEdge
+              onPress={openFullTip}
+            />
           </>
         )}
-        <AppButton title={t('common:general.close')} variant="secondary" onPress={() => sheetRef.current?.dismiss()} />
+        <CancelButton title={t('common:general.close')} onPress={() => sheetRef.current?.dismiss()} />
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

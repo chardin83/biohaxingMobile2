@@ -320,7 +320,7 @@ export default function PlanDetailsScreen() {
                   </ThemedText>
                 </View>
                 <ThemedText type="default" style={styles.descriptionText} numberOfLines={3}>
-                  {descriptionText}
+                  {descriptionText.replace(/^## /gm, '')}
                 </ThemedText>
               </View>
               <IconSymbol name="chevron.right" size={16} color={colors.icon} />

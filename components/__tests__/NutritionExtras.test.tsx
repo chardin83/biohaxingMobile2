@@ -17,7 +17,8 @@ jest.mock('expo-router/react-navigation', () => ({
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
     i18n: { language: 'sv' },
-    t: (key: string, options?: { value?: number }) =>
+    t: (key: string, options?: { value?: number; name?: string }) =>
+      key.endsWith('.microbiomeInfo') ? `Information om ${options?.name}` :
       key.endsWith('.calories')
         ? `Kalorier: ${options?.value} kcal`
         : key.endsWith('.polyphenols')
@@ -37,6 +38,10 @@ jest.mock('../ui/IconSymbol', () => ({ IconSymbol: () => null }));
 jest.mock('../ui/PremiumOffer', () => () => {
   const { Text } = require('react-native');
   return <Text>Premium offer</Text>;
+});
+jest.mock('../ui/MicrobiomeDetailsBottomSheet', () => ({ bacteriaId, onDismiss }: { bacteriaId: string; onDismiss: () => void }) => {
+  const { Text } = require('react-native');
+  return <Text onPress={onDismiss}>Info: {bacteriaId}</Text>;
 });
 jest.mock('../journal/AlcoholInfoBottomSheet', () => () => null);
 
@@ -267,10 +272,17 @@ test('microbiome shows only named bacteria, even for older meals with nutrient a
     { ...legacy, microbe: 'Faecalibacterium prausnitzii' },
     { ...legacy, microbe: 'Kostfibrer' },
     { ...legacy, microbe: 'Tarmbakterier' },
+    { ...legacy, microbe: 'Akkermansia', supportLevel: 'low' },
     { ...legacy, microbe: 'Roseburia', supportLevel: 'unknown' },
   ] }} />);
   await fireEvent.press(screen.getByText('journal:nutritionLogger.microbiomeTitle'));
-  expect(screen.getByText('• Bifidobacterium')).toBeTruthy();
+  expect(screen.getByText('Bifidobacterium')).toBeTruthy();
+  expect(screen.getByText('journal:nutritionLogger.microbiomeLowEvidence')).toBeTruthy();
+  for (const name of ['Bifidobacterium', 'Akkermansia']) {
+    await fireEvent.press(screen.getByText(name));
+    await fireEvent.press(screen.getByText(`Info: ${name}`));
+    expect(screen.queryByText(`Info: ${name}`)).toBeNull();
+  }
   expect(screen.queryByText(/Faecalibacterium/)).toBeNull();
   expect(screen.queryByText(/Kostfibrer|Blåbär|Tarmbakterier|Roseburia|linkedNutrients/)).toBeNull();
 });

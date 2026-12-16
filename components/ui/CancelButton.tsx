@@ -7,15 +7,16 @@ import { ThemedText } from '@/components/ThemedText';
 
 interface CancelButtonProps {
   onPress: () => void;
+  title?: string;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   accessibilityHint?: string;
 }
 
-export const CancelButton: React.FC<CancelButtonProps> = ({ onPress, style, disabled = false, accessibilityHint }) => {
+export const CancelButton: React.FC<CancelButtonProps> = ({ onPress, title, style, disabled = false, accessibilityHint }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const label = t('general.cancel');
+  const label = title ?? t('general.cancel');
   return (
     <TouchableOpacity
       onPress={onPress}

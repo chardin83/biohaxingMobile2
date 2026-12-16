@@ -29,6 +29,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }]
   },
   garlic: {
+    microbiomeSupport: [
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['garlic'],
+        rationale: 'In vitro fermentation of cooked garlic. https://pubmed.ncbi.nlm.nih.gov/38380654/',
+      },
+    ],
     plantName: 'garlic',
     vegetableColor: 'white',
     sulfurRichVegetable: true,
@@ -39,6 +48,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 3 }, { grams: 6 }, { grams: 9 }]
   },
   onions: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['onions'],
+        rationale: 'In vitro fermentation of cooked onions. https://pubmed.ncbi.nlm.nih.gov/38380654/',
+      },
+    ],
     plantName: 'onion',
     vegetableColor: 'white',
     sulfurRichVegetable: true,
@@ -99,26 +117,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       anthocyanins: 4,
       lignans: 2.3,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'pectin', 'polyphenols_total'],
-        likelyFoods: ['kale'],
-      },
-      {
-        microbe: 'Lactobacillus',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_total', 'flavonoids_total'],
-        likelyFoods: ['kale'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'quercetin'],
-        likelyFoods: ['kale'],
-      },
-    ],
     defaultServings: [{"grams":90,"labelKey":"halfCup"},{"grams":180,"labelKey":"oneCup"},{"grams":360,"labelKey":"twoCups"}]
   },
   chard: {
@@ -133,11 +131,36 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
   },
   almonds: {
+    microbiomeSupport: [
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['almonds'],
+        rationale: 'Human trial. Response varied by processing and was seen with chopped almonds. https://pubmed.ncbi.nlm.nih.gov/29373513/',
+      },
+    ],
     plantName: 'almond',
     fiberByType: { fiber_non_gel_forming: 8.7, fiber_fermentable: 2.9 },
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
   },
   darkChocolate: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['darkChocolate'],
+        rationale: 'Human study of a high-flavanol cocoa drink. Flavanol levels vary in chocolate. https://pubmed.ncbi.nlm.nih.gov/21068351/',
+      },
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['darkChocolate'],
+        rationale: 'Human study of a high-flavanol cocoa drink. Flavanol levels vary in chocolate. https://pubmed.ncbi.nlm.nih.gov/21068351/',
+      },
+    ],
     plantName: 'cocoa',
     fiberByType: { fiber_non_gel_forming: 7.9, fiber_fermentable: 2.2 },
     polyphenolByType: { polyphenols_total: 1700, flavonoids_total: 1100, flavanols: 500 },
@@ -157,6 +180,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   chickpeas: {
+    microbiomeSupport: [
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['chickpeas'],
+        rationale: 'Human chickpea feeding study found more F. prausnitzii than in controls. https://pubmed.ncbi.nlm.nih.gov/21831757/',
+      },
+    ],
     plantName: 'chickpea',
     // GI (glucose = 100): Cooked chickpeas; pooled mean, Table 1.
     // https://doi.org/10.2337/dc08-1239
@@ -170,6 +202,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
   },
   oatBran: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['oatBran'],
+        rationale: 'In vitro fermentation of oat bran. Isolated beta-glucan did not reproduce the effect. https://pubmed.ncbi.nlm.nih.gov/30688188/',
+      },
+    ],
     plantName: 'oat',
     // Dry oat-bran reference: Kungsörnen product declaration, per 100 g.
     // https://www.kungsornen.se/produkter/havrekli-300g/
@@ -186,6 +227,22 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 15 }, { grams: 30 }, { grams: 50 }],
   },
   oats: {
+    microbiomeSupport: [
+      {
+        microbe: 'Akkermansia',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['oats'],
+        rationale: 'Human trial of oats versus rice in adults with mildly elevated cholesterol. https://pubmed.ncbi.nlm.nih.gov/34956218/',
+      },
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['oats'],
+        rationale: 'Human trial of oats versus rice in adults with mildly elevated cholesterol. https://pubmed.ncbi.nlm.nih.gov/34956218/',
+      },
+    ],
     plantName: 'oat',
     // Estimated raw-oat beta-glucans: mean 4.40 g/100 g; varies by cultivar/product.
     // https://pmc.ncbi.nlm.nih.gov/articles/PMC8063794/
@@ -194,6 +251,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":40,"labelKey":"halfCup"},{"grams":80,"labelKey":"oneCup"},{"grams":160,"labelKey":"twoCups"}]
   },
   soybeans: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['soybeans'],
+        rationale: 'Human trial of isolated soybean oligosaccharides. Whole beans were not tested. https://pubmed.ncbi.nlm.nih.gov/15585783/',
+      },
+    ],
     plantName: 'soybean',
     // Cooked soybeans, 9.7 mg per 190 g. https://pmc.ncbi.nlm.nih.gov/articles/PMC3022763/#T0002
     spermidineMg: 5.1,
@@ -217,23 +283,32 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       lignans: 150,
       catechins: 14,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'fiber_gel_forming'],
-        likelyFoods: ['chiaSeeds'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['chiaSeeds'],
-      },
-    ],
     defaultServings: [{"grams":12,"labelKey":"oneTablespoon"},{"grams":24,"labelKey":"twoTablespoons"},{"grams":48,"labelKey":"fourTablespoons"}]
   },
   greenBanana: {
+    microbiomeSupport: [
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['greenBanana'],
+        rationale: 'Green banana fibre powder produced transient changes. Whole bananas may differ. https://pubmed.ncbi.nlm.nih.gov/39246394/',
+      },
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['greenBanana'],
+        rationale: 'Green banana fibre powder produced transient changes. Whole bananas may differ. https://pubmed.ncbi.nlm.nih.gov/39246394/',
+      },
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['greenBanana'],
+        rationale: 'Green banana fibre powder produced transient changes. Whole bananas may differ. https://pubmed.ncbi.nlm.nih.gov/39246394/',
+      },
+    ],
     preparation: 'raw',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'banana',
@@ -250,6 +325,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}],
   },
   chicoryRoot: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['chicoryRoot'],
+        rationale: 'Human intervention with dried chicory root. https://pubmed.ncbi.nlm.nih.gov/39295776/',
+      },
+    ],
     plantName: 'chicory',
     fiberByType: { fiber_fermentable: 3.1 },
     polyphenolByType: {
@@ -328,6 +412,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
   },
   cookedCooledPotato: {
+    microbiomeSupport: [
+      {
+        microbe: 'Ruminococcus',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['cookedCooledPotato'],
+        rationale: 'Indirect evidence from a resistant starch diet. The effect of cooled potatoes alone is uncertain. https://pubmed.ncbi.nlm.nih.gov/20686513/',
+      },
+    ],
     preparation: 'cooked_cooled',
     catalogTrackingCounts: { resistant_starch_meals: 1 },
     plantName: 'potato',
@@ -352,6 +445,22 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{"grams":85,"labelKey":"halfCup"},{"grams":170,"labelKey":"oneCup"},{"grams":340,"labelKey":"twoCups"}],
   },
   psylliumHusk: {
+    microbiomeSupport: [
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['psylliumHusk'],
+        rationale: 'Increases were seen in participants with constipation. Healthy controls responded differently. https://pubmed.ncbi.nlm.nih.gov/30669509/',
+      },
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['psylliumHusk'],
+        rationale: 'Increases were seen in participants with constipation. Healthy controls responded differently. https://pubmed.ncbi.nlm.nih.gov/30669509/',
+      },
+    ],
     plantName: 'psyllium',
     calories: 200,
     protein: 2,
@@ -366,12 +475,24 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 2.5 }, { grams: 5 }, { grams: 10 }],
   },
   apples: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['apples'],
+        rationale: 'Small uncontrolled study of eight adults eating apples. https://pubmed.ncbi.nlm.nih.gov/20304079/',
+      },
+    ],
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'apple',
     // GI (glucose = 100): Raw apple; pooled mean, Table 1.
     // https://doi.org/10.2337/dc08-1239
     glycemicIndex: 36,
-    fiberByType: { fiber_fermentable: 1.1, fiber_gel_forming: 1 },
+    // Mean pectin per 100 g fresh fruit across 22 apple cultivars (Table 1).
+    // https://doi.org/10.1007/s00217-017-2989-9
+    fiberSubtypeTotals: { pectin: 1.19 },
+    fiberByType: { fiber_fermentable: 1.19, fiber_gel_forming: 1.19 },
     polyphenolByType: {
       polyphenols_total: 170,
       phenolic_acids: 50,
@@ -417,14 +538,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     aminoAcidsByType: { glutamine: 1800 },
     vitaminsByType: { vitamin_b7: 0.00002 },
     mineralsByType: { iodine: 0.024 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'low',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['eggs'],
-      },
-    ],
     defaultServings: [
       { grams: 50, labelKey: 'oneEgg' },
       { grams: 100, labelKey: 'twoEggs' },
@@ -432,6 +545,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     ]
   },
   broccoli: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['broccoli'],
+        rationale: 'Simulated gut fermentation with broccoli extract at high concentration. https://pubmed.ncbi.nlm.nih.gov/36530270/',
+      },
+    ],
     plantName: 'broccoli',
     vegetableColor: 'green',
     sulfurRichVegetable: true,
@@ -464,26 +586,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       anthocyanins: 1,
       lignans: 0.8,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'pectin', 'polyphenols_total'],
-        likelyFoods: ['broccoli'],
-      },
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'fiber_total', 'pectic_oligosaccharides'],
-        likelyFoods: ['broccoli'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'quercetin'],
-        likelyFoods: ['broccoli'],
-      },
-    ],
     defaultServings: [{"grams":78,"labelKey":"halfCup"},{"grams":156,"labelKey":"oneCup"},{"grams":312,"labelKey":"twoCups"}]
   },
   boiledBroccoli: {
@@ -503,17 +605,18 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       polyphenols_total: 0,
       flavonoids_total: 0,
     },
+    defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
+  },
+  avocado: {
     microbiomeSupport: [
       {
         microbe: 'Faecalibacterium',
         supportLevel: 'medium',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['salmon'],
+        linkedNutrients: [],
+        likelyFoods: ['avocado'],
+        rationale: 'Human avocado trial in adults with overweight or obesity. https://pubmed.ncbi.nlm.nih.gov/32805028/',
       },
     ],
-    defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
-  },
-  avocado: {
     plantName: 'avocado',
     vegetableColor: 'green',
     fiberByType: { fiber_non_gel_forming: 4.2, fiber_fermentable: 1.6 },
@@ -552,20 +655,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       catechins: 6,
       anthocyanins: 2,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'pectin', 'polyphenols_total'],
-        likelyFoods: ['redBellPepper'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'quercetin'],
-        likelyFoods: ['redBellPepper'],
-      },
-    ],
     defaultServings: [{"grams":60,"labelKey":"halfBellPepper"},{"grams":120,"labelKey":"oneBellPepper"},{"grams":240,"labelKey":"twoBellPeppers"}]
   },
   greenBellPepper: {
@@ -581,9 +670,29 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
   gooseberries: {
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'gooseberry',
+    // Conservative estimate at the lower end of the reported 1–3% range by weight.
+    // https://www.apni.net/wp-content/uploads/2020/05/IPNI-FOPS-2017-Proceedings.pdf#page=399
+    fiberSubtypeTotals: { pectin: 1 },
+    fiberByType: { fiber_fermentable: 1, fiber_gel_forming: 1 },
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
   },
   blackCurrants: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['blackCurrants'],
+        rationale: 'Human study of blackcurrant products containing extracts. Whole berries may differ. https://pubmed.ncbi.nlm.nih.gov/23674271/',
+      },
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['blackCurrants'],
+        rationale: 'Human study of blackcurrant products containing extracts. Whole berries may differ. https://pubmed.ncbi.nlm.nih.gov/23674271/',
+      },
+    ],
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'black currant',
     vegetableColor: 'purple',
@@ -605,26 +714,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       flavonols: 60,
       catechins: 25,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'high',
-        linkedNutrients: ['anthocyanins', 'polyphenols_total', 'fiber_fermentable'],
-        likelyFoods: ['blackCurrants'],
-      },
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'pectin'],
-        likelyFoods: ['blackCurrants'],
-      },
-      {
-        microbe: 'Ruminococcus',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'fiber_total'],
-        likelyFoods: ['blackCurrants'],
-      },
-    ],
     defaultServings: [{"grams":85,"labelKey":"halfCup"},{"grams":170,"labelKey":"oneCup"},{"grams":340,"labelKey":"twoCups"}]
   },
   brazilNuts: {
@@ -654,20 +743,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       catechins: 9,
       ellagitannins: 12,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'pectic_oligosaccharides'],
-        likelyFoods: ['brazilNuts'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['brazilNuts'],
-      },
-    ],
     defaultServings: [
       { grams: 5, labelKey: 'oneBrazilNut' },
       { grams: 10, labelKey: 'twoBrazilNuts' },
@@ -677,31 +752,31 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     catalogTrackingCounts: { fish_meals: 1 },
     aminoAcidsByType: { glutamine: 3800 },
     mineralsByType: { iodine: 0.02 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['canTuna'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   chickenBreast: {
     aminoAcidsByType: { glutamine: 4700 },
     mineralsByType: { iodine: 0.004 },
     vitaminsByType: { vitamin_b7: 0.000004 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['chickenBreast'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   orange: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['orange'],
+        rationale: 'Human trial using orange juice. Whole oranges were not tested. https://pubmed.ncbi.nlm.nih.gov/30638420/',
+      },
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['orange'],
+        rationale: 'Human trial using orange juice. Whole oranges were not tested. https://pubmed.ncbi.nlm.nih.gov/30638420/',
+      },
+    ],
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'orange',
     vegetableColor: 'orange',
@@ -717,14 +792,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       mucilage: 0.2,
     },
     polyphenolByType: { polyphenols_total: 140, flavonoids_total: 90, flavanols: 35 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_total', 'fiber_fermentable', 'pectin'],
-        likelyFoods: ['orange'],
-      },
-    ],
     defaultServings: [
       { grams: 65, labelKey: 'halfOrange' },
       { grams: 130, labelKey: 'oneOrange' },
@@ -734,10 +801,18 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
   coconutOil: {
     microbiomeSupport: [
       {
-        microbe: 'Faecalibacterium',
+        microbe: 'Lactobacillus',
         supportLevel: 'low',
-        linkedNutrients: ['fiber_total'],
+        linkedNutrients: [],
         likelyFoods: ['coconutOil'],
+        rationale: 'Rat study of virgin coconut oil. Human effects are uncertain. https://pubmed.ncbi.nlm.nih.gov/30168039/',
+      },
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['coconutOil'],
+        rationale: 'Rat study of virgin coconut oil. Human effects are uncertain. https://pubmed.ncbi.nlm.nih.gov/30168039/',
       },
     ],
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
@@ -770,46 +845,16 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       flavanols: 2,
       catechins: 1,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'low',
-        linkedNutrients: ['fiber_fermentable', 'pectic_oligosaccharides'],
-        likelyFoods: ['coconutWater'],
-      },
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'low',
-        linkedNutrients: ['fiber_fermentable'],
-        likelyFoods: ['coconutWater'],
-      },
-    ],
     defaultServings: [{"grams":120,"labelKey":"halfCup"},{"grams":240,"labelKey":"oneCup"},{"grams":480,"labelKey":"twoCups"}]
   },
   cod: {
     catalogTrackingCounts: { fish_meals: 1 },
     aminoAcidsByType: { glutamine: 2600 },
     mineralsByType: { iodine: 0.11 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['cod'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   beefShank: {
     aminoAcidsByType: { glutamine: 2400 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'low',
-        linkedNutrients: ['glycine'],
-        likelyFoods: ['beefShank'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   cottageCheese: {
@@ -878,6 +923,22 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 3 }, { grams: 6 }, { grams: 12 }],
   },
   kefir: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['kefir'],
+        rationale: 'Three of four human studies in this review reported an increase. https://pubmed.ncbi.nlm.nih.gov/42036973/',
+      },
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['kefir'],
+        rationale: 'Changes in faecal lactobacilli in a kefir trial in patients with inflammatory bowel disease. https://pubmed.ncbi.nlm.nih.gov/30662004/',
+      },
+    ],
     preparation: 'fermented',
     calories: 61,
     protein: 3.5,
@@ -925,23 +986,18 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       polyphenols_total: 9,
       flavonoids_total: 2,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Lactobacillus',
-        supportLevel: 'high',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['kefir'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['kefir'],
-      },
-    ],
     defaultServings: [{"grams":120,"labelKey":"halfCup"},{"grams":240,"labelKey":"oneCup"},{"grams":480,"labelKey":"twoCups"}],
   },
   kimchi: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['kimchi'],
+        rationale: 'B. adolescentis increased in the functional kimchi group only. Results may differ for standard kimchi. https://pubmed.ncbi.nlm.nih.gov/35721806/',
+      },
+    ],
     preparation: 'fermented',
     fiberByType: { fiber_fermentable: 0.8, fiber_non_gel_forming: 0.6 },
     fiberSubtypeTotals: {
@@ -986,29 +1042,25 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       catechins: 3,
       phenolic_acids: 28,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Lactobacillus',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['kimchi'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'pectin'],
-        likelyFoods: ['kimchi'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'quercetin'],
-        likelyFoods: ['kimchi'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   kiwi: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['kiwi'],
+        rationale: 'Small kiwifruit intervention with substantial individual variation. https://pubmed.ncbi.nlm.nih.gov/23990838/',
+      },
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['kiwi'],
+        rationale: 'Small kiwifruit intervention with substantial individual variation. https://pubmed.ncbi.nlm.nih.gov/23990838/',
+      },
+    ],
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'kiwi',
     vegetableColor: 'green',
@@ -1041,20 +1093,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       catechins: 4,
       phenolic_acids: 24,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'pectin'],
-        likelyFoods: ['kiwi'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'flavonoids_total'],
-        likelyFoods: ['kiwi'],
-      },
-    ],
     defaultServings: [{"grams":38,"labelKey":"halfKiwi"},{"grams":76,"labelKey":"oneKiwi"},{"grams":152,"labelKey":"twoKiwis"}]
   },
   chanterelles: {
@@ -1093,9 +1131,62 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       flavonoids_total: 150,
       phenolic_acids: 50,
     },
+    microbiomeSupport: [
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'low',
+        linkedNutrients: ['polyphenols_total'],
+        likelyFoods: ['pomegranate'],
+        rationale: 'Relative abundance of R. faecis and R. inulinivorans increased in a human trial of pomegranate extract. Effects of whole arils are uncertain. https://pubmed.ncbi.nlm.nih.gov/38201042/',
+      },
+      {
+        microbe: 'Coprococcus',
+        supportLevel: 'low',
+        linkedNutrients: ['polyphenols_total'],
+        likelyFoods: ['pomegranate'],
+        rationale: 'Relative abundance of C. eutectus increased in a human trial of pomegranate extract. Effects of whole arils are uncertain. https://pubmed.ncbi.nlm.nih.gov/38201042/',
+      },
+      {
+        microbe: 'Gordonibacter',
+        supportLevel: 'low',
+        linkedNutrients: ['ellagitannins'],
+        likelyFoods: ['pomegranate'],
+        rationale: 'Gordonibacter increased in a human trial using pomegranate extract. The effect of whole arils is uncertain. https://pubmed.ncbi.nlm.nih.gov/27879044/',
+      },
+      {
+        microbe: 'Akkermansia',
+        supportLevel: 'low',
+        linkedNutrients: ['ellagitannins'],
+        likelyFoods: ['pomegranate'],
+        rationale: 'Preclinical evidence for pomegranate ellagitannins. https://pubmed.ncbi.nlm.nih.gov/27940244/',
+      },
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: ['polyphenols_total'],
+        likelyFoods: ['pomegranate'],
+        rationale: 'In vitro evidence from pomegranate juice and extract. https://pubmed.ncbi.nlm.nih.gov/26051169/',
+      },
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'low',
+        linkedNutrients: ['polyphenols_total'],
+        likelyFoods: ['pomegranate'],
+        rationale: 'In vitro evidence from pomegranate juice and extract. https://pubmed.ncbi.nlm.nih.gov/26051169/',
+      },
+    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   potatoes: {
+    microbiomeSupport: [
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['potatoes'],
+        rationale: 'A daily potato side dish increased the relative abundance of R. faecis. https://pubmed.ncbi.nlm.nih.gov/35277080/',
+      },
+    ],
     plantName: 'potato',
     vegetableColor: 'white',
     fiberByType: { fiber_fermentable: 0.8, fiber_non_gel_forming: 1.1, fiber_gel_forming: 0.3 },
@@ -1123,26 +1214,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       chlorogenic_acids: 15,
       catechins: 2,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['resistant_starch', 'fiber_fermentable'],
-        likelyFoods: ['potatoes'],
-      },
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['resistant_starch', 'fiber_total'],
-        likelyFoods: ['potatoes'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'low',
-        linkedNutrients: ['fiber_fermentable', 'pectin'],
-        likelyFoods: ['potatoes'],
-      },
-    ],
     defaultServings: [{"grams":150},{"grams":300},{"grams":450}]
   },
   blueberries: {
@@ -1175,9 +1246,8 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
         supportLevel: 'medium',
         linkedNutrients: [],
         likelyFoods: ['blueberries'],
-        rationale: 'Enriched in a small human pilot using a blueberry blend. The contribution of highbush blueberries alone is uncertain.',
+        rationale: 'Enriched in a small human pilot using a blueberry blend. The contribution of highbush blueberries alone is uncertain. https://pmc.ncbi.nlm.nih.gov/articles/PMC7551244/',
       },
-      // Indirect evidence only. Keep these out of the journal's supported bacteria list.
       {
         microbe: 'Bifidobacterium',
         supportLevel: 'low',
@@ -1196,6 +1266,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 75 }, { grams: 100 }, { grams: 150 }],
   },
   bilberries: {
+    microbiomeSupport: [
+      {
+        microbe: 'Akkermansia',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['bilberries'],
+        rationale: 'Mouse study of bilberry anthocyanins. Effects of whole V. myrtillus in humans are uncertain. https://pubmed.ncbi.nlm.nih.gov/33114130/',
+      },
+    ],
     // Vaccinium myrtillus, raw. Livsmedelsverket #555, per 100 g edible berries.
     // https://matdata.se/sv/livsmedel/blabar-555/
     preparation: 'raw',
@@ -1257,6 +1336,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 75 }, { grams: 100 }, { grams: 150 }],
   },
   raspberries: {
+    microbiomeSupport: [
+      {
+        microbe: 'Akkermansia',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['raspberries'],
+        rationale: 'Preliminary human findings reported in a conference abstract. https://doi.org/10.1096/fasebj.31.1_supplement.965.29',
+      },
+    ],
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'raspberry',
     vegetableColor: 'red',
@@ -1284,26 +1372,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       quercetin: 3,
       lignans: 0.4,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'high',
-        linkedNutrients: ['ellagitannins', 'polyphenols_total', 'fiber_fermentable'],
-        likelyFoods: ['raspberries'],
-      },
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'pectin', 'pectic_oligosaccharides'],
-        likelyFoods: ['raspberries'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['raspberries'],
-      },
-    ],
     defaultServings: [{"grams":75,"labelKey":"halfCup"},{"grams":150,"labelKey":"oneCup"},{"grams":300,"labelKey":"twoCups"}]
   },
   sardines: {
@@ -1311,14 +1379,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     catalogTrackingCounts: { fish_meals: 1, fatty_fish_meals: 1 },
     aminoAcidsByType: { glutamine: 3100 },
     mineralsByType: { iodine: 0.035 },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['protein'],
-        likelyFoods: ['sardines'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   mackerel: {
@@ -1327,6 +1387,15 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 60 }, { grams: 120 }, { grams: 240 }],
   },
   sauerkraut: {
+    microbiomeSupport: [
+      {
+        microbe: 'Lactobacillus',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['sauerkraut'],
+        rationale: 'Sauerkraut bacteria were detected more often after unpasteurised sauerkraut. Detection may be transient. https://pubmed.ncbi.nlm.nih.gov/30256365/',
+      },
+    ],
     plantName: 'cabbage',
     fiberByType: { fiber_fermentable: 1.4, fiber_non_gel_forming: 1.2 },
     fiberSubtypeTotals: {
@@ -1355,29 +1424,18 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       catechins: 4,
       phenolic_acids: 32,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Lactobacillus',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['sauerkraut'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'high',
-        linkedNutrients: ['fiber_fermentable', 'pectin', 'fructooligosaccharides'],
-        likelyFoods: ['sauerkraut'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['polyphenols_total', 'quercetin'],
-        likelyFoods: ['sauerkraut'],
-      },
-    ],
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   sesameSeeds: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['sesameSeeds'],
+        rationale: 'In vitro fermentation of a purified sesame lignan. Effects of whole seeds are uncertain. https://pubmed.ncbi.nlm.nih.gov/23387872/',
+      },
+    ],
     plantName: 'sesame',
     fiberByType: { fiber_non_gel_forming: 8.5, fiber_fermentable: 2.2 },
     aminoAcidsByType: { glutamine: 3800 },
@@ -1390,20 +1448,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       lignans: 320,
       catechins: 12,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['sesameSeeds'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'lignans'],
-        likelyFoods: ['sesameSeeds'],
-      },
-    ],
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
   },
   parmesan: {
@@ -1450,6 +1494,36 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }],
   },
   shiitakeMushrooms: {
+    microbiomeSupport: [
+      {
+        microbe: 'Bifidobacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['shiitakeMushrooms'],
+        rationale: 'Review of experimental studies of shiitake polysaccharides. Effects of whole mushrooms in humans are uncertain. https://pubmed.ncbi.nlm.nih.gov/42316508/',
+      },
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['shiitakeMushrooms'],
+        rationale: 'Review of experimental studies of shiitake polysaccharides. Effects of whole mushrooms in humans are uncertain. https://pubmed.ncbi.nlm.nih.gov/42316508/',
+      },
+      {
+        microbe: 'Roseburia',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['shiitakeMushrooms'],
+        rationale: 'Review of experimental studies of shiitake polysaccharides. Effects of whole mushrooms in humans are uncertain. https://pubmed.ncbi.nlm.nih.gov/42316508/',
+      },
+      {
+        microbe: 'Akkermansia',
+        supportLevel: 'low',
+        linkedNutrients: [],
+        likelyFoods: ['shiitakeMushrooms'],
+        rationale: 'Review of experimental studies of shiitake polysaccharides. Effects of whole mushrooms in humans are uncertain. https://pubmed.ncbi.nlm.nih.gov/42316508/',
+      },
+    ],
     // Fresh shiitake, 0.112 mg/g wet weight. https://pubmed.ncbi.nlm.nih.gov/28530594/ (Table 1)
     ergothioneineMg: 11.2,
     // Fresh shiitake, 56.4 mg/kg. https://pmc.ncbi.nlm.nih.gov/articles/PMC5807879/
@@ -1470,26 +1544,28 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       chlorogenic_acids: 10,
       flavonoids_total: 8,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['mushroom_beta_glucans', 'fiber_fermentable'],
-        likelyFoods: ['shiitakeMushrooms'],
-      },
-      {
-        microbe: 'Lactobacillus',
-        supportLevel: 'medium',
-        linkedNutrients: ['mushroom_beta_glucans', 'fiber_total'],
-        likelyFoods: ['shiitakeMushrooms'],
-      },
-    ],
     defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
   },
   chickenWings: {
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
   strawberries: {
+    microbiomeSupport: [
+      {
+        microbe: 'Faecalibacterium',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['strawberries'],
+        rationale: 'Strawberry dietary intervention in healthy adults. https://pubmed.ncbi.nlm.nih.gov/39772703/',
+      },
+      {
+        microbe: 'Prevotella',
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['strawberries'],
+        rationale: 'Strawberry dietary intervention in healthy adults. https://pubmed.ncbi.nlm.nih.gov/39772703/',
+      },
+    ],
     catalogTrackingGrams: ['pectin_rich_fruit_grams'],
     plantName: 'strawberry',
     vegetableColor: 'red',
@@ -1521,26 +1597,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       quercetin: 2,
       lignans: 0.3,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'high',
-        linkedNutrients: ['anthocyanins', 'polyphenols_total', 'fiber_fermentable'],
-        likelyFoods: ['strawberries'],
-      },
-      {
-        microbe: 'Bifidobacterium',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'pectin', 'polyphenols_total'],
-        likelyFoods: ['strawberries'],
-      },
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'pectic_oligosaccharides'],
-        likelyFoods: ['strawberries'],
-      },
-    ],
     defaultServings: [{"grams":75,"labelKey":"halfCup"},{"grams":150,"labelKey":"oneCup"},{"grams":300,"labelKey":"twoCups"}]
   },
   sunflowerSeeds: {
@@ -1557,23 +1613,25 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       phenolic_acids: 190,
       chlorogenic_acids: 120,
     },
+    defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
+  },
+  walnuts: {
     microbiomeSupport: [
       {
         microbe: 'Roseburia',
         supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['sunflowerSeeds'],
+        linkedNutrients: [],
+        likelyFoods: ['walnuts'],
+        rationale: 'Higher relative abundance in a controlled human walnut feeding trial. https://pubmed.ncbi.nlm.nih.gov/29726951/',
       },
       {
         microbe: 'Faecalibacterium',
-        supportLevel: 'low',
-        linkedNutrients: ['fiber_total'],
-        likelyFoods: ['sunflowerSeeds'],
+        supportLevel: 'medium',
+        linkedNutrients: [],
+        likelyFoods: ['walnuts'],
+        rationale: 'Higher relative abundance in a controlled human walnut feeding trial. https://pubmed.ncbi.nlm.nih.gov/29726951/',
       },
     ],
-    defaultServings: [{"grams":30},{"grams":60},{"grams":90}]
-  },
-  walnuts: {
     plantName: 'walnut',
     fiberByType: { fiber_non_gel_forming: 4.8, fiber_fermentable: 1.4 },
     aminoAcidsByType: { glutamine: 290 },
@@ -1587,20 +1645,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       catechins: 10,
       phenolic_acids: 220,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'medium',
-        linkedNutrients: ['ellagitannins', 'polyphenols_total'],
-        likelyFoods: ['walnuts'],
-      },
-      {
-        microbe: 'Roseburia',
-        supportLevel: 'medium',
-        linkedNutrients: ['fiber_fermentable', 'polyphenols_total'],
-        likelyFoods: ['walnuts'],
-      },
-    ],
     defaultServings: [{"grams":30,"labelKey":"quarterCup"},{"grams":60,"labelKey":"halfCup"},{"grams":120,"labelKey":"oneCup"}]
   },
   watermelon: {
@@ -1631,20 +1675,6 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
       flavanols: 2,
       phenolic_acids: 8,
     },
-    microbiomeSupport: [
-      {
-        microbe: 'Faecalibacterium',
-        supportLevel: 'low',
-        linkedNutrients: ['fiber_fermentable', 'pectin'],
-        likelyFoods: ['watermelon'],
-      },
-      {
-        microbe: 'Akkermansia',
-        supportLevel: 'low',
-        linkedNutrients: ['polyphenols_total'],
-        likelyFoods: ['watermelon'],
-      },
-    ],
     defaultServings: [{"grams":150},{"grams":300},{"grams":450}]
   },
   wheyProtein: {

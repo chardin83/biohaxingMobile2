@@ -11,7 +11,7 @@ export type MicrobiomeSupportEntry = {
 const gutBacteria = new Set(microbiome.map(item => item.id));
 
 export const hasNamedMicrobiomeSupport = ({ microbe, supportLevel }: Pick<MicrobiomeSupportEntry, 'microbe' | 'supportLevel'>) =>
-  gutBacteria.has(microbe) && (supportLevel === 'medium' || supportLevel === 'high');
+  gutBacteria.has(microbe) && (supportLevel === 'low' || supportLevel === 'medium' || supportLevel === 'high');
 
 const supportLevelScore = (value: MicrobiomeSupportEntry['supportLevel']): number => {
   if (value === 'high') return 3;

@@ -1,10 +1,14 @@
+import enTips from '@/locales/en/tips.json';
 import { microbiome } from '@/locales/microbiome';
+import svTips from '@/locales/sv/tips.json';
+import { tips } from '@/locales/tips';
 import { hasNamedMicrobiomeSupport } from '@/types/microbiome';
 import { USDA_FOOD_NUTRIENT_PROFILES, USDA_FOOD_SOURCES } from '@/types/nutrition/foodCatalog';
 import { FOOD_SUPPLEMENTARY_PROFILES } from '@/types/nutrition/foodCatalogSupplementary';
 import { FOOD_IMAGES, FOOD_NUTRIENT_PROFILES } from '@/types/nutrition/foodProfiles';
 import { addNutritionServings } from '@/utils/addCatalogDrinkNutrition';
 import { findCatalogFoodKey, getBarcodeFoodImage, getFoodProduct } from '@/utils/foodProduct';
+import { getMicrobiomeFoods, getMicrobiomeTips, getTipsForFood } from '@/utils/microbiomeTips';
 import { scaleNutritionComposition } from '@/utils/nutritionComposition';
 
 it('keeps complementary estimates outside USDA records', () => {
@@ -299,13 +303,69 @@ it('retains the named blueberry association once in a mixed meal without attribu
   expect(meal.microbiomeSupport).toContainEqual(expect.objectContaining({ microbe: 'Akkermansia', supportLevel: 'low' }));
   expect(meal.microbiomeSupport?.filter(hasNamedMicrobiomeSupport)).toEqual([
     expect.objectContaining({ microbe: 'Faecalibacterium', supportLevel: 'medium', linkedNutrients: [] }),
+    expect.objectContaining({ microbe: 'Bifidobacterium', supportLevel: 'low' }),
+    expect.objectContaining({ microbe: 'Akkermansia', supportLevel: 'low' }),
   ]);
-  expect(getFoodProduct('bilberries', 'Bilberries').composition?.microbiomeSupport).toBeUndefined();
+  expect(getFoodProduct('bilberries', 'Bilberries').composition?.microbiomeSupport).toEqual([
+    expect.objectContaining({ microbe: 'Akkermansia', supportLevel: 'low', likelyFoods: ['bilberries'] }),
+  ]);
 });
 
-it('uses only registered microbiome IDs for catalog associations', () => {
+it('shows Roseburia and Coprococcus for pomegranate', () => {
+  const support = getFoodProduct('pomegranate', 'Pomegranate').composition?.microbiomeSupport;
+  expect(support?.filter(hasNamedMicrobiomeSupport).map(entry => entry.microbe)).toEqual(
+    expect.arrayContaining(['Roseburia', 'Coprococcus'])
+  );
+});
+
+it('uses only registered microbiome IDs and sourced associations for the correct food', () => {
   const ids = new Set(microbiome.map(item => item.id));
-  for (const profile of Object.values(FOOD_NUTRIENT_PROFILES)) {
-    for (const entry of profile.microbiomeSupport ?? []) expect(ids.has(entry.microbe)).toBe(true);
+  for (const [key, profile] of Object.entries(FOOD_NUTRIENT_PROFILES)) {
+    for (const entry of profile.microbiomeSupport ?? []) {
+      expect(entry.likelyFoods).toEqual([key]);
+      expect(ids.has(entry.microbe)).toBe(true);
+      expect(entry.rationale).toMatch(/https:\/\//);
+    }
   }
+});
+
+it('provides pectin for every fruit counted by the pectin tip and keeps the goal in fruit grams', () => {
+  const tip = tips.find(item => item.id === 'pectin_fruit_berries')!;
+  const tracked = Object.entries(FOOD_NUTRIENT_PROFILES).filter(([, profile]) =>
+    profile.catalogTrackingGrams?.includes('pectin_rich_fruit_grams')
+  );
+  expect(tip.nutritionFoods?.map(item => item.key).sort()).toEqual(tracked.map(([key]) => key).sort());
+  for (const [, profile] of tracked) {
+    expect(profile.fiberSubtypeTotals?.pectin).toBeGreaterThan(0);
+    expect(profile.fiberSubtypeTotals?.pectin).toBeLessThanOrEqual(profile.fiber);
+  }
+  const apple = { ...getFoodProduct('apples', 'Apple').composition!, name: 'Apple' };
+  const berries = scaleNutritionComposition(getFoodProduct('gooseberries', 'Gooseberries').composition!, 0.5);
+  const meal = addNutritionServings(apple, [{ ...berries, name: 'Gooseberries' }]);
+  expect(meal.fiberSubtypeTotals?.pectin).toBeCloseTo(1.69);
+  expect(meal.fiberByType?.fiber_total).toBeCloseTo(4.55);
+  expect(tip.trackingTargets?.[0]).toMatchObject({ trackingKey: 'pectin_rich_fruit_grams', amount: 150, unit: 'g' });
+});
+
+it('keeps direct tips separate from all matching foods, even foods outside tips', () => {
+  const roseburia = getMicrobiomeTips('Roseburia').map(tip => tip.id);
+  expect(roseburia).toContain('fiber_butyrate');
+  expect(roseburia).not.toContain('psyllium_ldl');
+  expect(getMicrobiomeFoods('Roseburia')).toContainEqual({ key: 'psylliumHusk', limited: false });
+  expect(getMicrobiomeFoods('Coprococcus')).toEqual([{ key: 'pomegranate', limited: true }]);
+  expect(getMicrobiomeTips('Coprococcus')).toEqual([]);
+  expect(getMicrobiomeFoods('Bifidobacterium')).toContainEqual({ key: 'onions', limited: true });
+  expect(getMicrobiomeFoods('unknown')).toEqual([]);
+});
+
+it('shows only food-specific descriptions in both languages for foods linked to gut bacteria', () => {
+  const foods = new Set(microbiome.flatMap(({ id }) => getMicrobiomeFoods(id).map(food => food.key)));
+  for (const key of foods) {
+    for (const { detailsKey } of getTipsForFood(key)) {
+      for (const locale of [svTips, enTips]) {
+        expect(locale).toHaveProperty(detailsKey, expect.stringMatching(/\S/));
+      }
+    }
+  }
+  expect(getTipsForFood('apples').map(({ tip }) => tip.id)).toContain('pectin_fruit_berries');
 });

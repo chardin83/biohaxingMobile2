@@ -42,7 +42,15 @@
       "description": "This target is the same daily protein goal saved in your macro settings. Complete the macro guide using age, body measurements, and PAL, or save individually tailored manual macro goals. The tip does not create its own g/kg target or add extra protein on top of your macros."
     },
     "nutritionFoods": {
-      "title": "Protein-rich foods to vary between"
+      "title": "Protein-rich foods to vary between",
+      "items": {
+        "soybeans": {
+          "details": "100 g of boiled soybeans provides about 18 g of protein. Try them in a salad or stew."
+        },
+        "chickpeas": {
+          "details": "100 g of boiled chickpeas provides about 9 g of protein. Blend them into hummus or add them to soup."
+        }
+      }
     }
   },
   "ashwagandha_adaptogen": {
@@ -272,7 +280,7 @@
       "title": "Vitamin C-rich foods",
       "items": {
         "orange": {
-          "details": "One medium orange (~130 g) provides about 69 mg vitamin C and 3.1 g fiber (including 1.6 g fermentable fiber supporting Faecalibacterium)."
+          "details": "One medium orange (~130 g) provides about 69 mg vitamin C and 3.1 g fiber (including 1.6 g fermentable fiber)."
         },
         "redBellPepper": {
           "details": "Half a cup raw red pepper (~75 g) gives about 95 mg vitamin C."
@@ -772,18 +780,29 @@
     "targets": {
       "summary": "Eat 150 g of blueberries on three separate days each week, for example Monday, Wednesday and Friday.",
       "description": "In a six-week study, 36 participants ate 150 g of frozen bilberries three days a week. Researchers observed favorable changes in blood lipids. The berries grew wild in Slovakia and were the same species as Swedish wild bilberries (Vaccinium myrtillus). The study did not use American blueberries (1).\n\nThe app counts both bilberries and American blueberries, fresh or frozen. Choose bilberries to match the study. You can split 150 g across meals on the same day. Each day counts once at most.\n\nThe study on blood vessel dilation used the equivalent of 150 g every day (2). The digestive symptom study used 180 g daily (3). Whether three servings per week have the same effects is unclear."
+    },
+    "nutritionFoods": {
+      "title": "Types of blueberries",
+      "items": {
+        "bilberries": {
+          "details": "Stir fresh or thawed bilberries into porridge or yoghurt. Start with a small serving if you have a sensitive stomach."
+        },
+        "blueberries": {
+          "details": "American blueberries also count towards the goal. Enjoy them as a snack or blend them into a smoothie."
+        }
+      }
     }
   },
   "pectin_fruit_berries": {
     "targets": {
       "summary": "Log 150 g of pectin-rich fruit and berries per day, for example 100 g of apple and 50 g of blackcurrants.",
-      "description": "The app uses 150 g as a practical serving to track. It refers to the edible weight of the fruit and berries. Pectin content varies by food. Apples, blackcurrants, and gooseberries are examples. Other pectin-rich fruit identified in a meal also counts.\n\nThis serving can count toward the Swedish Food Agency’s broader advice for adults to eat at least 500 g of vegetables, fruit, and berries per day (1). The guidance gives no separate amount for pectin-rich foods. In the study on apples and LDL cholesterol, participants ate two whole apples a day, about 340 g without the cores (2). The study therefore cannot tell us what effect a 150 g serving would have."
+      "description": "We chose 150 g as a practical daily portion. There is no scientifically established dose, and pectin content varies across fruits and berries.\n\nThis portion can count towards the Swedish Food Agency’s recommendation that adults eat at least 500 g of vegetables, fruit and berries daily (1).\n\nIn a study that found a reduction in LDL cholesterol, participants ate about 340 g of apples daily (2). The effects of 150 g on LDL cholesterol or ImP remain unknown."
     },
     "title": "Eat pectin-rich fruit and berries",
-    "description": "Apples, blackcurrants and gooseberries contain pectin, a soluble fibre in plant cell walls (1). Try chopped apple and unsweetened blackcurrants in porridge or plain yoghurt. Frozen berries work well too.\n\nGut health. In laboratory experiments, gut bacteria can break down pectin and produce acetate, a short-chain fatty acid (2). Some other bacteria can then use acetate to make butyrate, which provides energy for cells lining the colon. This cooperation is called cross-feeding (3). The experiments show how it can happen. The effect of a typical serving of fruit in the body is harder to predict.\n\nLDL cholesterol. In a randomised crossover trial in adults with mildly elevated cholesterol, eating two whole apples a day for eight weeks lowered LDL compared with a sugar- and energy-matched control drink. The trial studied whole apples, so the effect cannot be attributed to pectin alone (4).\n\nBlood glucose. Pectin can form a gel that slows carbohydrate absorption. EFSA's assessment of a smaller rise in blood glucose after a meal applies to 10 g of pectin consumed with the meal (5). A typical serving of apple or blackcurrants cannot be assumed to provide that amount.",
+    "description": "Pectin is a soluble fibre found in apples, blackcurrants and gooseberries (1). It feeds bacteria in the colon. As they break down pectin, they produce acetate. Other bacteria can use this acetate to make butyrate, which fuels the cells lining the colon (2, 3).\n\nPectin can also form a gel in the gut that slows carbohydrate absorption. Some types of pectin have lowered LDL cholesterol in clinical trials. The effect depends on the amount and properties of the pectin (4, 5).\n\n## How does histidine fit in?\n\nHistidine is an essential amino acid found in protein-rich foods. Some gut bacteria can convert histidine into imidazole propionate (ImP). Earlier research has linked higher ImP levels to insulin resistance and higher long-term blood sugar levels (HbA1c) (7).\n\nIn a 2026 study of 7,432 people, the fifth with the highest blood ImP levels had an 82% higher relative risk of coronary heart disease than the fifth with the lowest levels. Histidine intake itself was not associated with increased risk (6).\n\nPectin stood out among the types of fibre researchers examined in a substudy of 296 men. Among men whose gut microbiome had a high potential to produce ImP, higher histidine intake was linked to higher ImP levels only when pectin intake was low. Whether eating more pectin can lower ImP levels remains unknown (6).",
     "areas": {
-      "digestiveHealth": "Gut bacteria can use pectin and produce short-chain fatty acids.",
-      "longevity": "Pectin has been studied for cholesterol and post-meal glucose responses. Effects depend on the dose and food."
+      "digestiveHealth": "Gut bacteria break down pectin into compounds that other bacteria can use to make butyrate. Butyrate fuels the cells lining the colon.",
+      "longevity": "Some types of pectin can lower LDL cholesterol. Researchers are also studying how dietary pectin relates to the conversion of histidine into ImP by gut bacteria."
     },
     "nutritionFoods": {
       "title": "Sources of pectin",
@@ -796,6 +815,18 @@
         },
         "blackCurrants": {
           "details": "Blackcurrants provide pectin. Try fresh or frozen unsweetened berries."
+        },
+        "orange": {
+          "details": "Log the weight of the orange segments without the peel. Juice does not count."
+        },
+        "kiwi": {
+          "details": "Slice kiwi into yoghurt and log the amount you eat."
+        },
+        "raspberries": {
+          "details": "Combine 50 g of raspberries with 100 g of apple to reach the daily goal."
+        },
+        "strawberries": {
+          "details": "Try strawberries as a snack or pair them with kiwi."
         }
       }
     }
@@ -902,6 +933,9 @@
         },
         "kale": {
           "details": "Swap between spinach, kale, arugula, romaine, and herbs instead of repeating one green every day."
+        },
+        "soybeans": {
+          "details": "Soybeans count as one plant for the week. Try adding other legumes such as lentils and chickpeas."
         }
       }
     }

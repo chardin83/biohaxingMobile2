@@ -179,7 +179,6 @@ export type TipNutritionFood = {
   detailsKey?: string; // Optional override when detail uses a separate translation key
   nutrientTags?: NutrientTag[];
   fiberSubtypes?: FiberSubtype[];
-  microbiomeSupport?: string[];
   sourceRefs?: string[];
   defaultConfidence?: EvidenceConfidence;
 };
@@ -460,28 +459,24 @@ const rawTips: Tip[] = [
       {
         key: 'pomegranate',
         nutrientTags: ['ellagitannins', 'polyphenols_total'],
-        microbiomeSupport: ['Gordonibacter'],
         sourceRefs: ['Phenol-Explorer', 'USDA FoodData Central'],
         defaultConfidence: 'high',
       },
       {
         key: 'walnuts',
         nutrientTags: ['ellagitannins', 'polyphenols_total'],
-        microbiomeSupport: ['Gordonibacter'],
         sourceRefs: ['Phenol-Explorer'],
         defaultConfidence: 'medium',
       },
       {
         key: 'strawberries',
         nutrientTags: ['ellagitannins', 'polyphenols_total'],
-        microbiomeSupport: ['Gordonibacter'],
         sourceRefs: ['Phenol-Explorer'],
         defaultConfidence: 'medium',
       },
       {
         key: 'raspberries',
         nutrientTags: ['ellagitannins', 'polyphenols_total'],
-        microbiomeSupport: ['Gordonibacter'],
         sourceRefs: ['Phenol-Explorer'],
         defaultConfidence: 'high',
       },
@@ -1886,7 +1881,6 @@ const rawTips: Tip[] = [
         key: 'oats',
         nutrientTags: ['fiber_fermentable'],
         fiberSubtypes: ['beta_glucans', 'resistant_starch'],
-        microbiomeSupport: ['Roseburia', 'Faecalibacterium'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -1894,7 +1888,6 @@ const rawTips: Tip[] = [
         key: 'soybeans',
         nutrientTags: ['fiber_fermentable'],
         fiberSubtypes: ['resistant_starch', 'galactooligosaccharides', 'inulin'],
-        microbiomeSupport: ['Roseburia', 'Faecalibacterium', 'Ruminococcus'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -1902,7 +1895,6 @@ const rawTips: Tip[] = [
         key: 'chicoryRoot',
         nutrientTags: ['fiber_fermentable'],
         fiberSubtypes: ['inulin', 'fructooligosaccharides'],
-        microbiomeSupport: ['Roseburia', 'Faecalibacterium'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -2015,16 +2007,28 @@ const rawTips: Tip[] = [
           url: 'https://pubmed.ncbi.nlm.nih.gov/15182395/',
         },
         {
-          authors: 'Koutsos et al.',
-          year: 2020,
-          label: 'Two apples a day lower serum cholesterol and improve cardiometabolic biomarkers in mildly hypercholesterolemic adults: a randomized, controlled, crossover trial',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/31840162/',
+          authors: 'Brouns et al.',
+          year: 2012,
+          label: 'Cholesterol-lowering properties of different pectin types in mildly hyper-cholesterolemic men and women',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/22190137/',
         },
         {
           authors: 'EFSA Panel on Dietetic Products, Nutrition and Allergies',
           year: 2010,
           label: "Scientific Opinion on the substantiation of health claims related to pectins and reduction of post-prandial glycaemic responses (ID 786), maintenance of normal blood cholesterol concentrations (ID 818) and increase in satiety leading to a reduction in energy intake (ID 4692) pursuant to Article 13(1) of Regulation (EC) No 1924/2006",
           url: 'https://doi.org/10.2903/j.efsa.2010.1747',
+        },
+        {
+          authors: 'Liang et al.',
+          year: 2026,
+          label: 'Circulating imidazole propionate and coronary heart disease risk: interplay between histidine intake, fiber, and gut microbiome',
+          url: 'https://doi.org/10.1186/s12916-026-05012-6',
+        },
+        {
+          authors: 'Molinaro et al.',
+          year: 2020,
+          label: 'Imidazole propionate is increased in diabetes and associated with dietary patterns and altered microbial ecology',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/33208748/',
         },
       ],
     },
@@ -2045,6 +2049,10 @@ const rawTips: Tip[] = [
       { key: 'apples', fiberSubtypes: ['pectin'] },
       { key: 'blackCurrants', fiberSubtypes: ['pectin'] },
       { key: 'gooseberries', fiberSubtypes: ['pectin'], sourceRefs: ['https://pubmed.ncbi.nlm.nih.gov/37107409/'] },
+      { key: 'orange', fiberSubtypes: ['pectin'] },
+      { key: 'kiwi', fiberSubtypes: ['pectin'] },
+      { key: 'raspberries', fiberSubtypes: ['pectin'] },
+      { key: 'strawberries', fiberSubtypes: ['pectin'] },
     ],
   },
   {
@@ -2154,7 +2162,6 @@ const rawTips: Tip[] = [
         key: 'kale',
         nutrientTags: ['fiber_total', 'fiber_non_gel_forming'],
         fiberSubtypes: ['cellulose', 'hemicellulose'],
-        microbiomeSupport: ['Ruminococcus', 'Faecalibacterium'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -2187,7 +2194,6 @@ const rawTips: Tip[] = [
         key: 'soybeans',
         nutrientTags: ['fiber_total', 'fiber_fermentable'],
         fiberSubtypes: ['resistant_starch', 'galactooligosaccharides'],
-        microbiomeSupport: ['Roseburia', 'Faecalibacterium', 'Akkermansia'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -2196,7 +2202,6 @@ const rawTips: Tip[] = [
         key: 'kale',
         nutrientTags: ['fiber_total', 'fiber_non_gel_forming'],
         fiberSubtypes: ['cellulose', 'hemicellulose'],
-        microbiomeSupport: ['Ruminococcus', 'Faecalibacterium'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -2249,7 +2254,6 @@ const rawTips: Tip[] = [
       {
         key: 'sardines',
         nutrientTags: ['fiber_total'],
-        microbiomeSupport: ['Akkermansia', 'Roseburia'],
         sourceRefs: ['USDA FoodData Central'],
         defaultConfidence: 'high',
       },
@@ -2283,28 +2287,24 @@ const rawTips: Tip[] = [
       {
         key: 'darkChocolate',
         nutrientTags: ['polyphenols_total', 'flavonoids_total', 'catechins', 'flavanols'],
-        microbiomeSupport: ['Akkermansia', 'Lactobacillus'],
         sourceRefs: ['Phenol-Explorer'],
         defaultConfidence: 'high',
       },
       {
         key: 'blackCurrants',
         nutrientTags: ['polyphenols_total', 'anthocyanins', 'flavonoids_total'],
-        microbiomeSupport: ['Akkermansia', 'Roseburia', 'Ruminococcus'],
         sourceRefs: ['Phenol-Explorer', 'USDA FoodData Central'],
         defaultConfidence: 'high',
       },
       {
         key: 'pomegranate',
         nutrientTags: ['polyphenols_total', 'ellagitannins', 'flavonoids_total'],
-        microbiomeSupport: ['Akkermansia', 'Gordonibacter'],
         sourceRefs: ['Phenol-Explorer', 'USDA FoodData Central'],
         defaultConfidence: 'high',
       },
       {
         key: 'extraVirginOliveOil',
         nutrientTags: ['polyphenols_total'],
-        microbiomeSupport: ['Akkermansia', 'Faecalibacterium'],
         sourceRefs: ['Phenol-Explorer'],
         defaultConfidence: 'medium',
       },

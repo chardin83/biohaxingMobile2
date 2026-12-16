@@ -1,7 +1,7 @@
 {
     "Bifidobacterium": {
         "title": "Bifidobacterium",
-        "description": "Supports digestion, reduces inflammation and helps maintain gut barrier integrity. Certain strains can break down ellagitannins to ellagic acid (first step in Urolithin A formation).",
+        "description": "Bifidobacteria break down carbohydrates that reach the colon. When Bifidobacterium adolescentis has access to starch, it can produce acetate and lactate (1).\n\n## How do other bacteria benefit?\n\nIn laboratory studies, other gut bacteria used acetate and lactate to make butyrate. Some also used smaller sugars released by bifidobacteria. Several species can therefore work together to break down the same food (1).",
         "areas": {
             "digestiveHealth": "Promotes healthy digestion and regularity. Helps break down dietary fiber and produce beneficial short-chain fatty acids.",
             "immune": "Enhances immune response and protects against pathogens."
@@ -9,7 +9,7 @@
     },
     "Lactobacillus": {
         "title": "Lactobacillus",
-        "description": "Produces lactic acid, supports gut health, and inhibits harmful bacteria.",
+        "description": "Lactobacilli are lactic acid bacteria. When they convert sugars into lactic acid, their surroundings become more acidic. This helps give fermented foods their tangy flavour (1, 2).\n\n## Do they stay in the gut?\n\nSome lactobacilli are adapted to life in the gut, while others pass through with food. To qualify as a probiotic, a strain needs evidence of a health benefit at the amount consumed (1, 2).",
         "areas": {
             "digestiveHealth": "Improves digestion, reduces bloating, and supports nutrient absorption.",
             "immune": "Strengthens immune defense and reduces inflammation."
@@ -17,7 +17,7 @@
     },
     "Akkermansia": {
         "title": "Akkermansia",
-        "description": "Maintains gut lining and metabolic health.",
+        "description": "Akkermansia muciniphila lives in the mucus layer of the gut. It can feed on mucin, a major component of that layer (1).\n\n## What do we know about blood sugar?\n\nIn a small trial of adults with overweight or obesity and insulin resistance, insulin sensitivity improved with pasteurised Akkermansia compared with placebo. The trial tested a specific supplement. Whether increasing the bacteria already in the gut has the same effect is unclear (2).",
         "areas": {
             "digestiveHealth": "Improves gut barrier function and metabolic health.",
             "longevity": "Akkermansia is associated with better gut barrier integrity and metabolic function, both strongly linked to healthier aging and long-term resilience."
@@ -25,52 +25,59 @@
     },
     "Gordonibacter": {
         "title": "Gordonibacter",
-        "description": "Specialized gut bacterium. Converts ellagic acid (from pomegranate and berries) to Urolithin A, which supports mitochondrial and cellular health.",
+        "description": "Gordonibacter helps break down plant compounds found in foods such as pomegranates. The breakdown of ellagitannins releases ellagic acid, which some Gordonibacter species can convert into urolithins (1, 2).\n\n## Does it make urolithin A?\n\nIn laboratory studies, two species produced several compounds including urolithin C. Neither produced urolithin A on its own. The presence of Gordonibacter alone therefore cannot tell us whether someone can produce urolithin A (1).",
         "areas": {
-            "digestiveHealth": "Converts ellagic acid to Urolithin A, supporting gut and cellular health.",
-            "energy": "Produces Urolithin A, which supports mitochondrial function and energy metabolism."
+            "digestiveHealth": "Some species convert ellagic acid into compounds including urolithin C.",
+            "energy": "Gordonibacter takes part in the early steps of urolithin production. Its effects on energy metabolism remain unclear."
         }
     },
     "Roseburia": {
         "title": "Roseburia",
-        "description": "Produces butyrate and supports anti-inflammatory effects.",
+        "description": "Roseburia intestinalis can break down xylan, a fibre in plant cell walls. Different bacteria use different parts of the fibre, allowing several species to feed on the same material in the colon (1).\n\n## Why does butyrate matter?\n\nRoseburia intestinalis produces butyrate. The cells lining the colon use this short-chain fatty acid as fuel. This gives them access to energy from fibres we struggle to digest on our own (1, 2).",
         "areas": {
             "digestiveHealth": "Promotes anti-inflammatory effects and gut health.",
             "strength": "Roseburia inulinivorans, a specific form in the Roseburia-family, has been associated in observational data with up to around 30% higher muscle strength. Likely mechanisms include butyrate production, lower inflammation, and a more favorable metabolic environment for muscle function and recovery.",
             "cardioFitness": "The cardio link appears weaker: people with higher VO2 max often have more Roseburia, but intervention data has not consistently shown faster performance after adding this bacterium alone."
         }
     },
+    "Coprococcus": {
+        "title": "Coprococcus",
+        "description": "Coprococcus is a group of gut bacteria that can produce butyrate when breaking down carbohydrates. The compounds they produce vary by species and depend on the nutrients available (1).\n\n## What is the link to pomegranate?\n\nIn a small study, Coprococcus eutectus made up a larger share of the gut microbiota after participants took pomegranate extract. Whether whole pomegranate arils have the same effect and what this change means for health remain unclear (2).",
+        "areas": {
+            "digestiveHealth": "Some species produce butyrate, which cells lining the colon use for energy."
+        }
+    },
     "Ruminococcus": {
         "title": "Ruminococcus",
-        "description": "Breaks down complex carbohydrates and produces beneficial metabolites.",
+        "description": "Ruminococcus bromii specialises in breaking down resistant starch. This starch escapes digestion in the small intestine and reaches the bacteria in the colon (1).\n\n## How does it help other bacteria?\n\nAs Ruminococcus bromii breaks apart starch granules, it releases smaller fragments that other bacteria can use. In laboratory experiments, adding this species to gut communities that struggled to digest resistant starch improved starch breakdown (1).",
         "areas": {
             "digestiveHealth": "Helps digest fiber and supports gut health."
         }
     },
     "Prevotella": {
         "title": "Prevotella",
-        "description": "Associated with plant-rich diets and fiber breakdown.",
+        "description": "Some members of the Prevotella copri group can break down complex carbohydrates from plants. In laboratory tests, different strains were able to use different types of plant fibre (1).\n\n## Why does this vary between people?\n\nWhat was once called Prevotella copri includes several genetically distinct groups. The groups present in the gut vary across people and populations. The amount of Prevotella alone tells us little about which fibres someone can break down (1, 2).",
         "areas": {
             "digestiveHealth": "Supports fiber breakdown and gut health."
         }
     },
-    "Lawsinobacter_asaccharolyticus": {
-        "title": "Lawsinobacter asaccharolyticus",
-        "description": "Emerging gut bacterium. May help break down fiber and produce butyrate (butyric acid), which is important for gut health.",
+    "Lawsonibacter_asaccharolyticus": {
+        "title": "Lawsonibacter asaccharolyticus",
+        "description": "Lawsonibacter asaccharolyticus is a gut bacterium that can produce butyrate. Researchers first described it in 2018 after isolating it from a human stool sample (1).\n\n## What is the link to coffee?\n\nAcross several populations, researchers found this bacterium more often in coffee drinkers. The association also appeared with decaffeinated coffee. Whether the bacterium explains any health effects linked to coffee remains unknown (2).",
         "areas": {
-            "digestiveHealth": "Potentially supports fiber breakdown and gut health through butyrate (butyric acid) production. More research needed."
+            "digestiveHealth": "This species can produce butyrate and is more common in coffee drinkers."
         }
     },
     "Faecalibacterium": {
         "title": "Faecalibacterium",
-        "description": "Produces butyrate (butyric acid), a key short-chain fatty acid for gut health. Butyrate nourishes colon cells, strengthens the gut barrier, and reduces inflammation. Lawsinobacter asaccharolyticus may also produce butyrate.",
+        "description": "Faecalibacterium prausnitzii is one of the bacteria that produce butyrate in the colon. It can use acetate, a short-chain fatty acid released by other gut bacteria as they break down carbohydrates (1).\n\n## How do cells in the colon get energy?\n\nCells lining the colon use butyrate as fuel. Production depends in part on the compounds available to the bacteria. Counting bacteria alone therefore cannot tell us how much butyrate they make (1, 2).",
         "areas": {
-            "digestiveHealth": "Supports gut barrier, reduces inflammation, and promotes regularity. Butyrate (butyric acid) is essential for colon health and anti-inflammatory effects. Lawsinobacter asaccharolyticus may also produce butyrate."
+            "digestiveHealth": "Supports gut barrier, reduces inflammation, and promotes regularity. Butyrate (butyric acid) is essential for colon health and anti-inflammatory effects. Lawsonibacter asaccharolyticus may also produce butyrate."
         }
     },
     "Veillonella_atypica": {
         "title": "Veillonella atypica",
-        "description": "Veillonella atypica is a gut bacterium linked to endurance. It uses lactate produced during hard exercise and converts it into propionate.",
+        "description": "Veillonella atypica can use lactate as a nutrient and convert it into propionate, a short-chain fatty acid. Muscles produce lactate during exercise (1).\n\n## What did researchers see after a marathon?\n\nVeillonella accounted for a larger share of runners’ gut bacteria after the race. In a separate experiment, mice given Veillonella atypica ran longer on a treadmill. Whether the bacterium improves endurance in humans remains unclear (1).",
         "areas": {
             "cardioFitness": "By converting lactate into propionate, Veillonella atypica may influence energy and performance, but the evidence is still emerging and should be interpreted cautiously."
         }

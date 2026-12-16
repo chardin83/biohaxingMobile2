@@ -1,33 +1,41 @@
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetScrollView, useBottomSheetModal } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CatalogSaveContext } from '@/components/journal/CatalogSaveContext';
 import { ThemedText } from '@/components/ThemedText';
+import ReferencedText from '@/components/ui/ReferencedText';
 import { microbiome } from '@/locales/microbiome';
-import { tips } from '@/locales/tips';
+import type { Tip } from '@/locales/tips';
 
 import { useBottomSheetDesign } from './BottomSheetDesign';
-import { PressableCard } from './PressableCard';
+import MicrobiomeTipLinks from './MicrobiomeTipLinks';
+import TipDetailsBottomSheet from './TipDetailsBottomSheet';
 
 interface MicrobiomeDetailsBottomSheetProps {
   bacteriaId: string | null;
-  areaId: string;
+  areaId?: string;
   onDismiss: () => void;
 }
 
 export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDismiss }: Readonly<MicrobiomeDetailsBottomSheetProps>) {
+  const saveFood = React.useContext(CatalogSaveContext);
   const sheetRef = useRef<BottomSheetModal>(null);
   const { colors } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { dismissAll } = useBottomSheetModal();
-  const relatedTips = tips.filter(tip => bacteriaId && tip.microbiomeIds?.includes(bacteriaId));
-  const handleTipPress = (tipId: string, tipAreaIds: string[]) => {
-    const targetAreaId = tipAreaIds.includes(areaId) ? areaId : tipAreaIds[0];
+  const [selectedTip, setSelectedTip] = useState<string | null>(null);
+  const handleTipPress = ({ id: tipId, areas }: Tip) => {
+    if (!areaId) {
+      setSelectedTip(tipId);
+      return;
+    }
+    const targetAreaId = areas.some(area => area.id === areaId) ? areaId : areas[0]?.id;
     if (!targetAreaId) return;
     dismissAll();
     router.push({ pathname: '/dashboard/area/[areaId]/details', params: { areaId: targetAreaId, tipId } });
@@ -51,8 +59,8 @@ export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDis
     <BottomSheetModal
       ref={sheetRef}
       stackBehavior="push"
-      snapPoints={['85%']}
-      enableDynamicSizing={false}
+      snapPoints={areaId ? ['85%'] : undefined}
+      enableDynamicSizing={!areaId}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
       backgroundStyle={sheetDesign.backgroundStyle}
@@ -60,38 +68,23 @@ export default function MicrobiomeDetailsBottomSheet({ bacteriaId, areaId, onDis
       onDismiss={onDismiss}
     >
       <BottomSheetScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
-        {bacteria && area && (
+        {bacteria && (
           <>
             <ThemedText type="title2" accessibilityRole="header">
-              {bacteria.id}
-            </ThemedText>
-            <ThemedText type="title2" style={{ color: colors.textSecondary }}>
               {t(`microbiome:${bacteria.titleKey}`)}
             </ThemedText>
-            <ThemedText>{t(`microbiome:${area.descriptionKey}`)}</ThemedText>
+            {area && <ThemedText style={{ color: colors.textSecondary }}>{t(`microbiome:${area.descriptionKey}`)}</ThemedText>}
+            <ReferencedText
+              key={bacteria.id}
+              text={t(`microbiome:${bacteria.descriptionKey}`)}
+              textType="default"
+              references={bacteria.references}
+              referencesTitle={t('common:nutritionTargetSection.references')}
+            />
           </>
         )}
-        {relatedTips.length > 0 && (
-          <>
-            <ThemedText type="title3" accessibilityRole="header">
-              Kopplade tips
-            </ThemedText>
-            {relatedTips.map(tip => (
-              <PressableCard
-                key={tip.id}
-                onPress={() =>
-                  handleTipPress(
-                    tip.id,
-                    tip.areas.map(item => item.id)
-                  )
-                }
-              >
-                <ThemedText type="title3">{t(`tips:${tip.title}`)}</ThemedText>
-                <ThemedText>{t(`tips:${tip.description.descriptionKey}`)}</ThemedText>
-              </PressableCard>
-            ))}
-          </>
-        )}
+        {bacteria && <MicrobiomeTipLinks microbe={bacteria.id} onPress={handleTipPress} onSaveFood={saveFood} />}
+        {selectedTip ? <TipDetailsBottomSheet tipId={selectedTip} onDismiss={() => setSelectedTip(null)} /> : null}
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

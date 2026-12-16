@@ -1,6 +1,6 @@
 import { BottomSheetModal, BottomSheetScrollView, type BottomSheetScrollViewMethods } from '@gorhom/bottom-sheet';
 import { useTheme } from 'expo-router/react-navigation';
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { forwardRef, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
@@ -25,6 +25,7 @@ import { useBottomSheetDesign } from '../ui/BottomSheetDesign';
 import { DateTimeInput } from '../ui/inputs/DateTimeInput';
 import OptionSelector from '../ui/inputs/OptionSelector';
 import Notice from '../ui/Notice';
+import { CatalogSaveContext } from './CatalogSaveContext';
 
 export interface ProductAmountBottomSheetRef {
   present: (product: BarcodeProduct, details?: string) => void;
@@ -32,6 +33,8 @@ export interface ProductAmountBottomSheetRef {
 }
 
 interface ProductAmountBottomSheetProps {
+  onDismiss?: () => void;
+  stackBehavior?: 'push';
   focusedNutrient?: string;
   onDiscoverPremium?: () => void;
   onAnalyzePremium?: (product: BarcodeProduct, amount: number, productType: BarcodeProductType, time: Date) => void;
@@ -74,11 +77,12 @@ const ProductEnergyWarning = ({ product, productType, calorieOverride, onChange 
 };
 
 const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, ProductAmountBottomSheetProps>(
-  ({ onSave, onAnalyzePremium, onDiscoverPremium, focusedNutrient }, ref) => {
+  ({ onSave, onDismiss, stackBehavior, onAnalyzePremium, onDiscoverPremium, focusedNutrient }, ref) => {
     const { colors } = useTheme();
     const { t, i18n } = useTranslation();
     const sheetDesign = useBottomSheetDesign();
 
+    const saveRelatedFood = useContext(CatalogSaveContext) ?? onSave;
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     const scrollRef = useRef<BottomSheetScrollViewMethods>(null);
     const typePosition = useRef(0);
@@ -443,6 +447,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
     return (
       <BottomSheetModal
         ref={bottomSheetRef}
+        stackBehavior={stackBehavior}
         snapPoints={snapPoints}
         enablePanDownToClose={!isSaving}
         backgroundStyle={sheetDesign.backgroundStyle}
@@ -451,6 +456,7 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
           setHasSubmitted(false);
           setProduct(null);
           setProductType(undefined);
+          onDismiss?.();
         }}
       >
         <BottomSheetScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -582,7 +588,9 @@ const ProductAmountBottomSheet = forwardRef<ProductAmountBottomSheetRef, Product
 
               {scaledNutrition && (
                 <View style={[styles.nutrition, { borderColor: colors.border }]}>
-                  <NutritionBreakdown nutrition={scaledNutrition} keyPrefix="product" focusedNutrient={focusedNutrient} existingDataOnly={product.fromCatalog === true} />
+                  <CatalogSaveContext.Provider value={saveRelatedFood}>
+                    <NutritionBreakdown nutrition={scaledNutrition} keyPrefix="product" focusedNutrient={focusedNutrient} existingDataOnly={product.fromCatalog === true} />
+                  </CatalogSaveContext.Provider>
                 </View>
               )}
 

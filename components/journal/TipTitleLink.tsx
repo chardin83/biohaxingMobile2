@@ -1,11 +1,10 @@
-import { useTheme } from 'expo-router/react-navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { ThemedText, type ThemedTextVariant } from '@/components/ThemedText';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import type { ThemedTextVariant } from '@/components/ThemedText';
 import TipDetailsBottomSheet from '@/components/ui/TipDetailsBottomSheet';
+import TitleLink from '@/components/ui/TitleLink';
 
 export default function TipTitleLink({
   tipId,
@@ -18,23 +17,11 @@ export default function TipTitleLink({
   type?: ThemedTextVariant;
   style?: StyleProp<ViewStyle>;
 }>) {
-  const { colors } = useTheme();
   const { t } = useTranslation('journal');
   const [open, setOpen] = useState(false);
   return (
     <View style={[styles.container, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        accessibilityHint={t('tipDetails.openHint')}
-        onPress={() => setOpen(true)}
-        style={styles.link}
-      >
-        <ThemedText type={type} selectable={false} style={styles.title}>
-          {title}
-        </ThemedText>
-        <IconSymbol name="chevron.right" size={26} color={colors.primary} />
-      </Pressable>
+      <TitleLink title={title} type={type} accessibilityHint={t('tipDetails.openHint')} onPress={() => setOpen(true)} />
       {open && <TipDetailsBottomSheet tipId={tipId} onDismiss={() => setOpen(false)} />}
     </View>
   );
@@ -42,6 +29,4 @@ export default function TipTitleLink({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
-  title: { flexShrink: 1 },
 });

@@ -18,8 +18,10 @@ import AlcoholInfoBottomSheet from './journal/AlcoholInfoBottomSheet';
 import { ThemedModal } from './ThemedModal';
 import { ThemedText } from './ThemedText';
 import { IconSymbol } from './ui/IconSymbol';
+import MicrobiomeDetailsBottomSheet from './ui/MicrobiomeDetailsBottomSheet';
 import PremiumLink from './ui/PremiumLink';
 import PremiumOffer from './ui/PremiumOffer';
+import TitleLink from './ui/TitleLink';
 
 type ConfidenceLevel = 'high' | 'medium' | 'low' | 'unknown';
 
@@ -466,6 +468,7 @@ const MicrobiomeSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalys
   const { t } = useTranslation();
   const { colors } = useTheme();
   const showPrompt = showAnalysisInfo && !nutrition.analysisTier && !nutrition.analysisCompleted;
+  const [selectedBacteriaId, setSelectedBacteriaId] = useState<string | null>(null);
   const microbiomeSupport = mergeMicrobiomeSupportLists(nutrition.microbiomeSupport ?? []).filter(hasNamedMicrobiomeSupport);
 
   return (
@@ -488,13 +491,20 @@ const MicrobiomeSection = ({ nutrition, keyPrefix, hasAnalysisAccess, showAnalys
           </ThemedText>
         ) : null}
         {microbiomeSupport?.map(item => (
-          <View key={`${keyPrefix}_${item.microbe}`} style={styles.microbeRow}>
-            <ThemedText type="default">
-              • {item.microbe}
-            </ThemedText>
-          </View>
+          <TitleLink
+            key={`${keyPrefix}_${item.microbe}`}
+            title={item.microbe}
+            muted
+            compact
+            caption={item.supportLevel === 'low' ? t('journal:nutritionLogger.microbiomeLowEvidence') : undefined}
+            accessibilityLabel={t('journal:nutritionLogger.microbiomeInfo', { name: item.microbe })}
+            onPress={() => setSelectedBacteriaId(item.microbe)}
+          />
         ))}
       </Collapsible>
+      {selectedBacteriaId && (
+        <MicrobiomeDetailsBottomSheet bacteriaId={selectedBacteriaId} onDismiss={() => setSelectedBacteriaId(null)} />
+      )}
     </View>
   );
 };
@@ -868,9 +878,6 @@ const styles = StyleSheet.create({
   fiberSubtypeText: {
     marginLeft: 14,
     opacity: 0.85,
-  },
-  microbeRow: {
-    marginBottom: 6,
   },
   aminoGroupHeader: {
     marginTop: 4,

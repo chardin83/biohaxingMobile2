@@ -42,7 +42,15 @@
       "description": "Målet är samma dagliga proteinmål som du har sparat i dina makroinställningar. Slutför makroguiden med ålder, kroppsmått och PAL, eller spara individuellt anpassade manuella makromål. Tipset skapar inget eget g/kg-mål och lägger inte till extra protein ovanpå dina makron."
     },
     "nutritionFoods": {
-      "title": "Proteinrik mat att variera mellan"
+      "title": "Proteinrik mat att variera mellan",
+      "items": {
+        "soybeans": {
+          "details": "100 g kokta sojabönor ger cirka 18 g protein. Blanda dem i en sallad eller gryta."
+        },
+        "chickpeas": {
+          "details": "100 g kokta kikärtor ger cirka 9 g protein. Mixa dem till hummus eller tillsätt dem i en soppa."
+        }
+      }
     }
   },
   "ashwagandha_adaptogen": {
@@ -241,7 +249,7 @@
       "title": "Livsmedel rika på C-vitamin",
       "items": {
         "orange": {
-          "details": "En medelstor apelsin (~130 g) ger ungefär 69 mg C-vitamin och 3,1 g fiber (inklusive 1,6 g fermenterbara fiber som stödjer Faecalibacterium)."
+          "details": "En medelstor apelsin (~130 g) ger ungefär 69 mg C-vitamin och 3,1 g fiber (inklusive 1,6 g fermenterbara fibrer)."
         },
         "redBellPepper": {
           "details": "1/2 kopp rå röd paprika (~75 g) ger cirka 95 mg C-vitamin."
@@ -666,18 +674,29 @@
     "targets": {
       "summary": "Ät 150 g blåbär vid tre tillfällen i veckan på olika dagar, till exempel måndag, onsdag och fredag.",
       "description": "I en sex veckor lång studie åt 36 deltagare 150 g frysta skogsblåbär tre dagar i veckan. Forskarna såg gynnsamma förändringar i blodfetterna. Bären växte vilt i Slovakien och var av samma art som svenska skogsblåbär (Vaccinium myrtillus). Studien använde alltså inte amerikanska blåbär (1).\n\nAppen räknar både skogsblåbär och amerikanska blåbär, färska eller frysta. För att följa studiens upplägg väljer du skogsblåbär. Du kan dela upp 150 g på flera måltider samma dag. Varje dag räknas högst en gång.\n\nStudien om kärlens förmåga att vidga sig använde motsvarande 150 g varje dag (2). I studien om magbesvär var mängden 180 g per dag (3). Det är oklart om tre portioner i veckan ger samma effekter."
+    },
+    "nutritionFoods": {
+      "title": "Blåbär att välja mellan",
+      "items": {
+        "bilberries": {
+          "details": "Blanda färska eller tinade skogsblåbär i gröten eller yoghurten. Börja gärna med en liten portion om du har känslig mage."
+        },
+        "blueberries": {
+          "details": "Amerikanska blåbär räknas också mot målet. Ät dem som mellanmål eller mixa dem i en smoothie."
+        }
+      }
     }
   },
   "pectin_fruit_berries": {
     "targets": {
       "summary": "Logga 150 g pektinrik frukt och bär per dag, till exempel 100 g äpple och 50 g svarta vinbär.",
-      "description": "150 g är en praktisk portion att följa i appen. Det är vikten på den ätliga frukten och bären. Pektininnehållet varierar mellan livsmedel. Äpple, svarta vinbär och krusbär är exempel. Annan pektinrik frukt som identifieras i en måltid räknas också.\n\nPortionen kan ingå i Livsmedelsverkets bredare råd om minst 500 g grönsaker, frukt och bär per dag för vuxna (1). Det rådet anger ingen särskild mängd för pektinrika livsmedel. I studien om äpplen och LDL åt deltagarna två hela äpplen om dagen, cirka 340 g utan kärnhus (2). Vilken effekt en portion på 150 g har går därför inte att avgöra från den studien."
+      "description": "Vi har valt 150 g som en praktisk dagsportion. Det finns ingen vetenskapligt fastställd dos och pektinhalten varierar mellan frukter och bär.\n\nPortionen kan ingå i de minst 500 g grönsaker, frukt och bär som Livsmedelsverket rekommenderar vuxna att äta varje dag (1).\n\nI en studie där LDL-kolesterolet sjönk åt deltagarna cirka 340 g äpple per dag (2). Effekten av 150 g på LDL-kolesterol eller ImP är ännu okänd."
     },
     "title": "Ät pektinrika frukter och bär",
-    "description": "Äpplen, svarta vinbär och krusbär innehåller pektin, en löslig fiber som finns i växternas cellväggar (1). Prova äppelbitar och osötade svarta vinbär i gröt eller naturell yoghurt. Frysta bär fungerar också.\n\nTarmhälsa. I laboratorieförsök kan tarmbakterier bryta ner pektin och bilda acetat, en kortkedjig fettsyra (2). Vissa andra bakterier kan sedan använda acetatet för att bilda butyrat, som är en energikälla för cellerna i tjocktarmens slemhinna. Det här samarbetet kallas korsmatning (3). Laboratorieförsöken visar hur det kan gå till. Effekten av en vanlig portion frukt i kroppen är svårare att förutsäga.\n\nLDL-kolesterol. I en randomiserad överkorsningsstudie på vuxna med lätt förhöjt kolesterol gav två hela äpplen om dagen under åtta veckor lägre LDL än en kontrolldryck med motsvarande socker- och energiinnehåll. Studien undersökte hela äpplen, så effekten kan inte tillskrivas pektin ensamt (4).\n\nBlodsocker. När pektin bildar en gel kan det bromsa upptaget av kolhydrater. EFSA:s bedömning av en mindre blodsockerhöjning efter en måltid gäller 10 g pektin tillsammans med måltiden (5). Det är mer än vad man kan räkna med från en vanlig portion äpple eller vinbär.",
+    "description": "Pektin är en löslig fiber i bland annat äpplen, svarta vinbär och krusbär (1). I tjocktarmen fungerar pektin som mat för bakterier. När de bryter ner det bildas bland annat acetat. Andra bakterier kan använda acetatet för att bilda butyrat, som ger energi åt cellerna i tarmens slemhinna (2, 3).\n\nPektin kan också bilda en gel i tarmen som bromsar upptaget av kolhydrater. Vissa typer av pektin har i studier sänkt LDL-kolesterolet. Effekten beror på mängden och pektinets egenskaper (4, 5).\n\n## Vad har histidin med pektin att göra?\n\nHistidin är en essentiell aminosyra som finns i proteinrik mat. Vissa tarmbakterier kan omvandla histidin till imidazolpropionat (ImP). Tidigare studier har kopplat högre ImP-nivåer till insulinresistens och högre långtidsblodsocker (HbA1c) (7).\n\nI en studie från 2026 med 7 432 deltagare hade den femtedel som hade högst ImP-nivåer i blodet 82 % högre relativ risk för kranskärlssjukdom än den femtedel som hade lägst nivåer. Histidinintaget i sig var inte kopplat till någon ökad risk (6).\n\nPektin utmärkte sig bland de fibertyper som forskarna undersökte i en delstudie med 296 män. Hos män vars tarmflora hade stor potential att bilda ImP var ett högre histidinintag kopplat till högre ImP-nivåer bara när pektinintaget var lågt. Det återstår att undersöka om mer pektin i kosten kan sänka ImP-nivåerna (6).",
     "areas": {
-      "digestiveHealth": "Tarmbakterier kan använda pektin och bilda kortkedjiga fettsyror.",
-      "longevity": "Pektin har studerats för kolesterol och blodsockersvaret efter måltider. Effekterna beror på dos och livsmedel."
+      "digestiveHealth": "Tarmbakterier bryter ner pektin och bildar ämnen som andra bakterier kan använda för att producera butyrat. Butyrat ger energi åt cellerna i tjocktarmens slemhinna.",
+      "longevity": "Vissa typer av pektin kan sänka LDL-kolesterolet. Forskare undersöker också hur pektin i kosten hänger ihop med tarmbakteriernas omvandling av histidin till ImP."
     },
     "nutritionFoods": {
       "title": "Pektinkällor",
@@ -690,6 +709,18 @@
         },
         "blackCurrants": {
           "details": "Svarta vinbär bidrar med pektin. Använd gärna färska eller frysta osötade bär."
+        },
+        "orange": {
+          "details": "Logga vikten av apelsinklyftorna utan skal. Juice räknas inte."
+        },
+        "kiwi": {
+          "details": "Skiva kiwi i yoghurten och logga den mängd du äter."
+        },
+        "raspberries": {
+          "details": "Blanda 50 g hallon med 100 g äpple för att nå dagsmålet."
+        },
+        "strawberries": {
+          "details": "Prova jordgubbar som mellanmål eller tillsammans med kiwi."
         }
       }
     }
@@ -799,6 +830,9 @@
         },
         "kale": {
           "details": "Växla mellan spenat, grönkål, ruccola, romansallad och örter i stället för samma gröna varje dag."
+        },
+        "soybeans": {
+          "details": "Sojabönor räknas som en växt under veckan. Variera gärna med andra baljväxter som linser och kikärtor."
         }
       }
     }

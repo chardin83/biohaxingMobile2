@@ -47,6 +47,7 @@ import PremiumBottomSheet, { type PremiumBottomSheetRef } from '../ui/PremiumBot
 import AnalysisStatus from './AnalysisStatus';
 import BarcodeInfoBottomSheet from './BarcodeInfoBottomSheet';
 import BarcodeScannerBottomSheet from './BarcodeScannerBottomSheet';
+import { CatalogSaveContext } from './CatalogSaveContext';
 import DrinkPickerBottomSheet from './DrinkPickerBottomSheet';
 import EntryEditBottomSheet from './EntryEditBottomSheet';
 import FoodIdentificationModal from './FoodIdentificationModal';
@@ -63,7 +64,7 @@ import NutritionAnalysisReviewModal from './NutritionAnalysisReviewModal';
 import { journalMealLogButtonStyle } from './NutritionLoggerPlaceholder';
 import NutritionPlanTargetsSection from './NutritionPlanTargetsSection';
 import PackagingAnalysisModal from './PackagingAnalysisModal';
-import ProductAmountBottomSheet from './ProductAmountBottomSheet';
+import ProductAmountBottomSheet, { type ProductAmountBottomSheetRef } from './ProductAmountBottomSheet';
 
 interface NutritionLoggerTabProps {
   reanalyzeTipId?: string;
@@ -170,7 +171,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
   const mealLoggerBottomSheetRef = useRef<BottomSheetModal>(null);
   const drinkPickerBottomSheetRef = useRef<BottomSheetModal>(null);
   const foodPickerBottomSheetRef = useRef<BottomSheetModal>(null);
-  const productAmountBottomSheetRef = useRef<BottomSheetModal>(null);
+  const productAmountBottomSheetRef = useRef<ProductAmountBottomSheetRef>(null);
   const barcodeScannerBottomSheetRef = useRef<BottomSheetModal>(null);
   const barcodeInfoBottomSheetRef = useRef<BottomSheetModal>(null);
   const handleSelectNutritionEntry = useCallback((entry: NutritionEntry) => {
@@ -699,7 +700,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
   );
   const inlineLogAction = useJournalHeaderAction(logAction);
 
-  return (
+  const content = (
     <KeyboardAvoidingView style={globalStyles.flex1} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.container}>
         {inlineLogAction}
@@ -976,6 +977,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
       </View>
     </KeyboardAvoidingView>
   );
+  return <CatalogSaveContext.Provider value={handleSaveBarcodeProduct}>{content}</CatalogSaveContext.Provider>;
 };
 
 const styles = StyleSheet.create({
