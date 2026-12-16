@@ -3,7 +3,7 @@
     "name": "Biohaxing",
     "slug": "Biohaxing",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/app-icon-light.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",

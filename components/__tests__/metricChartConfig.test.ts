@@ -16,6 +16,7 @@ it.each(['hrv_rmssd', 'hrv_sdnn'] as const)('uses the explicit %s chart selector
   const { result } = await renderHook(() => useMetricConfig({ metricId }));
   expect(result.current?.metricName).toBe(`metrics:${metricId}.name`);
   expect(result.current?.data).toEqual([expect.objectContaining({ value: 45 })]);
+  expect(result.current?.showPeriodAverage).toBe(true);
   expect(result.current?.unit).toBe('ms');
   expect(mockHistory).not.toHaveBeenCalledWith('hrv');
 });

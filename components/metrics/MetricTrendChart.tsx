@@ -1,8 +1,9 @@
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Menu } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
 import { Collapsible } from '@/components/Collapsible';
@@ -11,6 +12,7 @@ import AppButton from '@/components/ui/AppButton';
 import { CloseButton } from '@/components/ui/CloseButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { LIFE_STYLE_ITEMS, type LifeStyleId } from '@/constants/lifeStyle';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { LifeStyleDay } from '@/src/context/storage/lifeStyle/lifeStyleTypes';
 import { useStorage } from '@/src/context/StorageContext';
 import { lifeStyleChartColors } from '@/src/theme/Colors';
@@ -53,6 +55,7 @@ export type MetricComparisonSeries = {
 };
 
 interface MetricTrendChartProps {
+  readonly landscapeFullscreen?: boolean;
   readonly comparison?: MetricComparisonSeries;
   readonly data: MetricTrendPoint[];
   readonly metricName: string;
@@ -73,6 +76,7 @@ interface MetricTrendChartProps {
     label?: string;
     color?: string;
     labelOffsetY?: number;
+    strokeOpacity?: number;
   }>;
   readonly seriesSelector?: MetricTrendSelector;
 }
@@ -164,6 +168,11 @@ function getLifeStyleHighlights(
 export function MetricTrendChart(props: Readonly<MetricTrendChartProps>) {
   const { colors } = useTheme();
   const { t } = useTranslation('metrics');
+  const { landscapeFullscreen = false } = props;
+  const [fullscreen, setFullscreen] = React.useState(landscapeFullscreen);
+  React.useEffect(() => {
+    setFullscreen(landscapeFullscreen);
+  }, [landscapeFullscreen]);
   const [ready, setReady] = React.useState(false);
 
   React.useEffect(() => {
@@ -188,10 +197,141 @@ export function MetricTrendChart(props: Readonly<MetricTrendChartProps>) {
     );
   }
 
-  return <MetricTrendChartContent {...props} />;
+  return (
+    <>
+      <MetricTrendChartContent {...props} onExpand={() => setFullscreen(true)} />
+      {fullscreen && <FullscreenChart chart={props} onClose={() => setFullscreen(false)} />}
+    </>
+  );
+}
+
+function FullscreenChart({ chart, onClose }: Readonly<{ chart: MetricTrendChartProps; onClose: () => void }>) {
+  const { colors } = useTheme();
+  const { t } = useTranslation('metrics');
+  const insets = useSafeAreaInsets();
+  const windowSize = useWindowDimensions();
+  const [size, setSize] = React.useState({ width: windowSize.width, height: windowSize.height });
+  const rotate = size.height > size.width;
+  const width = Math.max(size.width, size.height);
+  const height = Math.min(size.width, size.height);
+  const selected = chart.seriesSelector?.options.find(option => option.value === chart.seriesSelector?.value);
+  const title = selected?.metricName ?? chart.metricName;
+
+  return (
+    <Modal
+      animationType="fade"
+      presentationStyle="fullScreen"
+      supportedOrientations={chart.landscapeFullscreen == null ? ['portrait'] : ['portrait', 'landscape-left', 'landscape-right']}
+      onRequestClose={onClose}
+    >
+      <View
+        style={[styles.fullscreen, { backgroundColor: colors.background }]}
+        onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}
+      >
+        <View
+          testID="fullscreen-chart"
+          style={{
+            width,
+            height,
+            paddingTop: rotate ? 0 : insets.top,
+            paddingLeft: 28 + (rotate ? insets.top ?? 0 : insets.left ?? 0),
+            paddingRight: 20 + (rotate ? insets.bottom : insets.right ?? 0),
+            transform: [{ rotate: rotate ? '90deg' : '0deg' }],
+          }}
+        >
+          <View style={styles.chartTitleRow}>
+            <ThemedText type="title3" numberOfLines={1} style={styles.chartTitle}>
+              {title}{chart.comparison ? ` · ${chart.comparison.metricName}` : ''}
+            </ThemedText>
+            <CloseButton onPress={onClose} accessibilityLabel={t('trendChart.closeFullscreen')} />
+          </View>
+          <MetricTrendChartContent {...chart} height={height - 96 - (rotate ? 0 : (insets.top ?? 0) + insets.bottom)} />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+interface MetricTrendSummaryProps {
+  readonly chartData: readonly MetricTrendPoint[];
+  readonly previousMean?: number;
+  readonly unit?: string;
+  readonly formatValue: (value: number) => string;
+  readonly subtitleStyle: { color: string };
+}
+
+function MetricTrendSummary({ chartData, previousMean, unit, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
+  const { t } = useTranslation('metrics');
+  const formatChange = useNumberFormat(1, 1);
+  const displayValue = (value?: number) => (value == null ? '—' : formatValue(value));
+  const latestValue = chartData.at(-1)?.value;
+  const { meanValue, medianValue, minValue, maxValue } = React.useMemo(() => {
+    const values = chartData.map(entry => entry.value).sort((a, b) => a - b);
+    if (!values.length) return {};
+
+    const middle = Math.floor(values.length / 2);
+    return {
+      meanValue: values.reduce((sum, value) => sum + value, 0) / values.length,
+      medianValue: values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
+      minValue: values[0],
+      maxValue: values.at(-1),
+    };
+  }, [chartData]);
+  const meanChange = meanValue == null || previousMean == null ? undefined : meanValue - previousMean;
+  const changeMagnitude = Number(Math.abs(meanChange ?? 0).toFixed(1));
+  let changeArrow = '→';
+  if (meanChange != null && changeMagnitude > 0) {
+    changeArrow = meanChange > 0 ? '↑' : '↓';
+  }
+
+  return (
+    <>
+      <View style={styles.summary}>
+        <View style={styles.summaryItem}>
+          <ThemedText type="caption" style={subtitleStyle}>
+            {t('metrics:trendChart.meanLabel')}
+          </ThemedText>
+          <ThemedText type="title2">{displayValue(meanValue)}</ThemedText>
+          {meanChange != null && (
+            <ThemedText type="caption" style={subtitleStyle}>
+              {changeArrow} {formatChange(changeMagnitude)}
+              {unit ? ` ${unit}` : ''} ({t('trendChart.vsPreviousPeriod')})
+            </ThemedText>
+          )}
+        </View>
+        <View style={styles.summaryItem}>
+          <ThemedText type="caption" style={subtitleStyle}>
+            {t('metrics:trendChart.medianLabel')}
+          </ThemedText>
+          <ThemedText type="title2">{displayValue(medianValue)}</ThemedText>
+        </View>
+      </View>
+      <View style={styles.summary}>
+        <View style={styles.summaryItem}>
+          <ThemedText type="caption" style={subtitleStyle}>
+            {t('metrics:trendChart.latestLabel')}
+          </ThemedText>
+          <ThemedText type="defaultSemiBold">{displayValue(latestValue)}</ThemedText>
+        </View>
+        <View style={styles.summaryItem}>
+          <ThemedText type="caption" style={subtitleStyle}>
+            {t('metrics:trendChart.lowLabel')}
+          </ThemedText>
+          <ThemedText type="defaultSemiBold">{displayValue(minValue)}</ThemedText>
+        </View>
+        <View style={styles.summaryItem}>
+          <ThemedText type="caption" style={subtitleStyle}>
+            {t('metrics:trendChart.highLabel')}
+          </ThemedText>
+          <ThemedText type="defaultSemiBold">{displayValue(maxValue)}</ThemedText>
+        </View>
+      </View>
+    </>
+  );
 }
 
 function MetricTrendChartContent({
+  onExpand,
   data: defaultData,
   metricName: defaultMetricName,
   unit,
@@ -204,14 +344,15 @@ function MetricTrendChartContent({
   onViewRegisteredValues,
   xAxisLabelFormatter,
   referenceLines,
-  showPeriodAverage = false,
+  showPeriodAverage = true,
   glycemicIndexCoverage,
   yAxisBounds,
   seriesSelector,
   comparison,
-}: Readonly<MetricTrendChartProps>) {
+}: Readonly<MetricTrendChartProps & { onExpand?: () => void }>) {
   const { colors } = useTheme();
   const { t } = useTranslation('metrics');
+  const formatNumber = useNumberFormat(1);
   const [chartWidth, setChartWidth] = React.useState(0);
   const { lifeStyleLog } = useStorage();
   const [menuVisible, setMenuVisible] = React.useState(false);
@@ -275,29 +416,44 @@ function MetricTrendChartContent({
     [colors.borderLight, colors.overlayLight, colors.primary, colors.text, colors.textMuted, height]
   );
 
-  const chartData = React.useMemo<MetricTrendPoint[]>(() => {
-    const MS_PER_DAY = 24 * 60 * 60 * 1000;
-    const todayTs = toDateTimestamp(endDate);
-    const windowStartTs = todayTs - (daysToShow - 1) * MS_PER_DAY;
-    const sortedData = [...data].sort((left, right) => toDateTimestamp(left.date) - toDateTimestamp(right.date));
-    return sortedData.filter(entry => {
-      const ts = toDateTimestamp(entry.date);
-      return Number.isFinite(entry.value) && ts >= windowStartTs && ts <= todayTs;
-    });
+  const { chartData, previousMean } = React.useMemo(() => {
+    const day = 86400000;
+    const end = toDateTimestamp(endDate);
+    const start = end - (daysToShow - 1) * day;
+    const previousStart = start - daysToShow * day;
+    const current: MetricTrendPoint[] = [];
+    let previousSum = 0;
+    let previousCount = 0;
+    for (const point of data) {
+      if (!Number.isFinite(point.value)) continue;
+      const date = toDateTimestamp(point.date);
+      if (date >= start && date <= end) {
+        current.push(point);
+      } else if (date >= previousStart && date < start) {
+        previousSum += point.value;
+        previousCount++;
+      }
+    }
+    current.sort((a, b) => toDateTimestamp(a.date) - toDateTimestamp(b.date));
+    return {
+      chartData: current,
+      previousMean: previousCount ? previousSum / previousCount : undefined,
+    };
   }, [data, daysToShow, endDate]);
 
   const displayedReferenceLines = React.useMemo(() => {
-    if (!showPeriodAverage || chartData.length === 0) return referenceLines ?? [];
+    if (!showPeriodAverage || comparison || chartData.length === 0) return referenceLines ?? [];
     const average = chartData.reduce((total, point) => total + point.value, 0) / chartData.length;
     return [
       ...(referenceLines ?? []),
       {
         value: average,
-        label: t('trendChart.periodAverage', { value: Number(average.toFixed(1)) }),
-        color: colors.warmColor,
+        label: t('trendChart.periodAverage', { value: valueFormatter?.(average) ?? formatNumber(average) }),
+        color: lineColor,
+        strokeOpacity: 0.6,
       },
     ];
-  }, [chartData, colors.warmColor, referenceLines, showPeriodAverage, t]);
+  }, [chartData, comparison, formatNumber, lineColor, referenceLines, showPeriodAverage, t, valueFormatter]);
 
   const subtitleText = React.useMemo(() => {
     if (endDate !== getTodayUtcDateString()) {
@@ -378,9 +534,6 @@ function MetricTrendChartContent({
       </View>
     ) : null;
 
-  const latestValue = chartData.at(-1)?.value;
-  const minValue = chartData.length > 0 ? Math.min(...chartData.map(entry => entry.value)) : undefined;
-  const maxValue = chartData.length > 0 ? Math.max(...chartData.map(entry => entry.value)) : undefined;
   const formatValue = React.useCallback(
     (value: number) => {
       if (valueFormatter) {
@@ -388,9 +541,9 @@ function MetricTrendChartContent({
       }
 
       const unitSuffix = unit ? ` ${unit}` : '';
-      return `${Number(value.toFixed(1))}${unitSuffix}`;
+      return `${formatNumber(value)}${unitSuffix}`;
     },
-    [unit, valueFormatter]
+    [formatNumber, unit, valueFormatter]
   );
 
   const handleLayout = React.useCallback((event: LayoutChangeEvent) => {
@@ -456,6 +609,7 @@ function MetricTrendChartContent({
       value: line.value,
       label: line.label,
       color: line.color,
+      strokeOpacity: line.strokeOpacity,
       labelY: Math.max(
         CHART_PADDING.top + 10,
         Math.min(height - CHART_PADDING.bottom - 2, CHART_PADDING.top + ((paddedMax - line.value) / paddedRange) * innerHeight + (line.labelOffsetY ?? -4))
@@ -659,36 +813,8 @@ function MetricTrendChartContent({
     );
   }
 
-  return (
-    <View style={[styles.container, dynamicStyles.containerBorder]}>
-      <View style={styles.header}>
-        <View>
-          <ThemedText type="title3">{t('metrics:trendChart.title', { metric: metricName })}</ThemedText>
-          {periodControls}
-          {coverageLabel}
-        </View>
-        <View style={styles.summary}>
-          <View style={styles.summaryItem}>
-            <ThemedText type="caption" style={dynamicStyles.subtitleText}>
-              {t('metrics:trendChart.latestLabel')}
-            </ThemedText>
-            <ThemedText type="defaultSemiBold">{latestValue == null ? '—' : formatValue(latestValue)}</ThemedText>
-          </View>
-          <View style={styles.summaryItem}>
-            <ThemedText type="caption" style={dynamicStyles.subtitleText}>
-              {t('metrics:trendChart.lowLabel')}
-            </ThemedText>
-            <ThemedText type="defaultSemiBold">{minValue == null ? '—' : formatValue(minValue)}</ThemedText>
-          </View>
-          <View style={styles.summaryItem}>
-            <ThemedText type="caption" style={dynamicStyles.subtitleText}>
-              {t('metrics:trendChart.highLabel')}
-            </ThemedText>
-            <ThemedText type="defaultSemiBold">{maxValue == null ? '—' : formatValue(maxValue)}</ThemedText>
-          </View>
-        </View>
-      </View>
-
+  const plot = (
+    <>
       <View style={[styles.chartRow, dynamicStyles.chartRow]}>
         <View style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
           {!!unit && showYAxisUnit && (
@@ -742,7 +868,7 @@ function MetricTrendChartContent({
               {chartGeometry.referenceLinePoints.map(referenceLine => {
                 const color = referenceLine.color ?? colors.textMuted;
                 return (
-                  <React.Fragment key={`reference-${referenceLine.value}`}>
+                  <React.Fragment key={`reference-${referenceLine.label}-${referenceLine.value}`}>
                     <Line
                       testID="metric-chart-reference-line"
                       accessibilityLabel={referenceLine.label}
@@ -751,6 +877,7 @@ function MetricTrendChartContent({
                       y1={referenceLine.y}
                       y2={referenceLine.y}
                       stroke={color}
+                      strokeOpacity={referenceLine.strokeOpacity}
                       strokeDasharray="3 4"
                       strokeWidth={1.5}
                     />
@@ -782,7 +909,7 @@ function MetricTrendChartContent({
               })}
               {chartGeometry.referenceLinePoints.map(referenceLine => (
                 <SvgText
-                  key={`reference-label-${referenceLine.value}`}
+                  key={`reference-label-${referenceLine.label}-${referenceLine.value}`}
                   x={CHART_PADDING.left + 2}
                   y={referenceLine.labelY}
                   fontSize="10"
@@ -870,6 +997,34 @@ function MetricTrendChartContent({
           })}
         </View>
       )}
+    </>
+  );
+
+  if (!onExpand) return plot;
+
+  return (
+    <View style={[styles.container, dynamicStyles.containerBorder]}>
+      <View style={styles.header}>
+        <View>
+          <View style={styles.chartTitleRow}>
+            <ThemedText type="title3" style={styles.chartTitle}>{t('metrics:trendChart.title', { metric: metricName })}</ThemedText>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('trendChart.openFullscreen')} onPress={onExpand} style={styles.expandButton}>
+              <IconSymbol name="rotateChart" size={24} color={colors.text} />
+            </Pressable>
+          </View>
+          {periodControls}
+          {coverageLabel}
+        </View>
+        <MetricTrendSummary
+          chartData={chartData}
+          previousMean={previousMean}
+          unit={unit}
+          formatValue={formatValue}
+          subtitleStyle={dynamicStyles.subtitleText}
+        />
+      </View>
+
+      {plot}
 
       <View style={styles.legend}>
         <View style={styles.legendItem}>
@@ -1040,14 +1195,16 @@ function MetricTrendChartContent({
       {!!onViewRegisteredValues && (
         <AppButton onPress={onViewRegisteredValues} title={t('trendChart.viewRegisteredValues')} variant="secondary" style={styles.ctaButton} />
       )}
-      {lifeStyleInfoFactor && (
-        <LifeStyleFactorBottomSheet factor={lifeStyleInfoFactor} onClose={() => setLifeStyleInfoFactor(undefined)} />
-      )}
+      {lifeStyleInfoFactor && <LifeStyleFactorBottomSheet factor={lifeStyleInfoFactor} onClose={() => setLifeStyleInfoFactor(undefined)} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  fullscreen: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  chartTitleRow: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
+  chartTitle: { flex: 1 },
+  expandButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   downChevron: { transform: [{ rotate: '90deg' }] },
   lifeStyleDetails: { marginTop: 8, borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
   lifeStyleDetailHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },

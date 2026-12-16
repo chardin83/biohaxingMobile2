@@ -185,7 +185,9 @@
         "description": "HRV (SDNN), ms."
     },
     "trendChart": {
-    "periodAverage": "Period average: {{value}}",
+    "openFullscreen": "Show chart in landscape full screen",
+    "closeFullscreen": "Exit full screen",
+    "periodAverage": "Mean: {{value}}",
         "lifeStyleLog": "Lifestyle log",
         "noLifeStyleEntries": "No lifestyle entries logged for this day.",
         "clearLifeStyleFilter": "Clear lifestyle filter",
@@ -204,6 +206,9 @@
         "subtitleWeeks_other": "Last {{count}} weeks",
         "emptyTitle": "Not enough data yet",
         "empty": "Register {{metric}} on at least two days to see the trend over time.",
+        "vsPreviousPeriod": "vs. previous period",
+        "meanLabel": "Mean",
+        "medianLabel": "Median",
         "latestLabel": "Latest",
         "lowLabel": "Low",
         "highLabel": "High",

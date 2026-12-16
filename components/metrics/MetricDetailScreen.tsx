@@ -1,9 +1,9 @@
 import BottomSheet from '@gorhom/bottom-sheet';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { type ImageStyle, Platform, StyleSheet, View, type ViewInstance, type ViewStyle } from 'react-native';
+import { type ImageStyle, Platform, StyleSheet, useWindowDimensions, View, type ViewInstance, type ViewStyle } from 'react-native';
 import DropDownPicker from 'react-native-dropdown-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,6 +29,8 @@ type TimeWindowOption = 7 | 30 | 90;
 
 export default function MetricDetailScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
+  const { width, height } = useWindowDimensions();
 
   const { colors, dark } = useTheme();
 
@@ -213,6 +215,7 @@ export default function MetricDetailScreen() {
           </Card>
 
           <MetricTrendChart
+            landscapeFullscreen={Platform.OS !== 'web' && isFocused && width > height}
             comparison={
               comparisonConfig && comparisonMetricId
                 ? {

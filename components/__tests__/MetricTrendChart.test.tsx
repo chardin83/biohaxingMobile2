@@ -16,10 +16,16 @@ jest.mock('@gorhom/bottom-sheet', () => {
     BottomSheetScrollView: View,
   };
 });
+let mockLanguage = 'sv';
+afterEach(() => {
+  mockLanguage = 'sv';
+});
+
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
+    i18n: { language: mockLanguage },
     t: (key: string, options?: { value?: number; count?: number; factor?: string }) => {
-      if (key === 'trendChart.periodAverage') return `Period average: ${options?.value}`;
+      if (key === 'trendChart.periodAverage') return `Mean: ${options?.value}`;
       if (key === 'glycemic_index.coverage') return `Coverage: ${options?.value}%`;
       if (key === 'trendChart.lifeStyleDayCount') return options?.count === 1 ? '1 day' : `${options?.count} days`;
       if (key === 'lifeStyle.aboutFactor') return `About ${options?.factor}`;
@@ -89,6 +95,76 @@ describe('MetricTrendChart series selector', () => {
     expect(queryByRole('progressbar')).toBeNull();
   });
 
+  it('follows rotation and allows closing and reopening while still in landscape', async () => {
+    const chart = (landscape: boolean) => <MetricTrendChart data={options[0].data} metricName="HRV" landscapeFullscreen={landscape} />;
+    const screen = await render(chart(false));
+    await screen.findByLabelText('trendChart.openFullscreen');
+    expect(screen.queryByTestId('fullscreen-chart')).toBeNull();
+    await screen.rerender(chart(true));
+    expect(screen.getByTestId('fullscreen-chart')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('trendChart.closeFullscreen'));
+    expect(screen.queryByTestId('fullscreen-chart')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('trendChart.openFullscreen'));
+    expect(screen.getByTestId('fullscreen-chart')).toBeTruthy();
+    await screen.rerender(chart(false));
+    expect(screen.queryByTestId('fullscreen-chart')).toBeNull();
+    expect(screen.getByTestId('metric-chart-frame')).toBeTruthy();
+  });
+
+  it('opens the interactive chart in landscape and returns to the inline chart', async () => {
+    const screen = await render(<MetricTrendChart data={options[0].data} metricName="HRV" unit="ms" />);
+    await fireEvent.press(await screen.findByLabelText('trendChart.openFullscreen'));
+    const fullscreen = screen.getByTestId('fullscreen-chart');
+    expect(fullscreen.props.style.width).toBeGreaterThan(fullscreen.props.style.height);
+    const chart = within(fullscreen);
+    await fireEvent(chart.getByTestId('metric-chart-frame'), 'layout', { nativeEvent: { layout: { width: 600 } } });
+    await fireEvent(chart.getByTestId('metric-chart-touch-area'), 'responderGrant', { nativeEvent: { locationX: 600 } });
+    expect(chart.getByText('HRV: 45 ms')).toBeTruthy();
+    await fireEvent.press(chart.getByLabelText('trendChart.closeFullscreen'));
+    expect(screen.queryByTestId('fullscreen-chart')).toBeNull();
+    expect(screen.getByTestId('metric-chart-frame')).toBeTruthy();
+  });
+
+  it('shows the mean and median of the displayed measurements', async () => {
+    const data = [
+      { date: new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10), value: 50 },
+      { date: yesterday, value: 20 },
+      { date: today, value: 110 },
+    ];
+    const { getByText } = await render(<MetricTrendChart data={data} metricName="HRV" unit="ms" />);
+    await waitFor(() => expect(getByText('60 ms')).toBeTruthy());
+    expect(getByText('50 ms')).toBeTruthy();
+  });
+
+  it.each([
+    ['sv', '61,4 bpm'],
+    ['en', '61.4 bpm'],
+  ])('formats the mean in %s', async (language, expected) => {
+    mockLanguage = language;
+    const data = [
+      { date: yesterday, value: 60 },
+      { date: today, value: 62.8 },
+    ];
+    const { getAllByText } = await render(<MetricTrendChart data={data} metricName="Pulse" unit="bpm" />);
+    await waitFor(() => expect(getAllByText(expected)).toHaveLength(2));
+  });
+
+  it.each([
+    [60, '↑ 1,4'],
+    [62.8, '↓ 1,4'],
+    [61.4, '→ 0,0'],
+  ] as const)('compares the mean with the preceding window averaging %s', async (previous, change) => {
+    const data = [
+      { date: '2026-01-01', value: 100 },
+      { date: '2026-01-02', value: previous - 1 },
+      { date: '2026-01-08', value: previous + 1 },
+      { date: '2026-01-09', value: 60 },
+      { date: '2026-01-15', value: 62.8 },
+    ];
+    const { getByText } = await render(<MetricTrendChart data={data} metricName="Pulse" unit="bpm" endDate="2026-01-15" />);
+    await waitFor(() => expect(getByText(`${change} bpm (trendChart.vsPreviousPeriod)`)).toBeTruthy());
+  });
+
   it('switches the displayed values from RMSSD to SDNN', async () => {
     const { getByLabelText, getByText, queryByText, getAllByText } = await render(<SelectableChart />);
     await waitFor(() => expect(getAllByText('45 ms').length).toBeGreaterThan(0));
@@ -126,6 +202,7 @@ it('draws comparison data on the shared time axis with a separate right scale', 
   const frame = screen.getByTestId('metric-chart-frame');
   await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 260, height: 180, x: 0, y: 0 } } });
   expect(screen.getByTestId('comparison-line').props.d).toMatch(/^M .* L /);
+  expect(screen.queryByTestId('metric-chart-reference-line')).toBeNull();
   const rightAxis = screen.getByTestId('comparison-y-axis');
   expect(rightAxis).toBeTruthy();
   expect(screen.getAllByText('2000').length).toBeGreaterThan(0);
@@ -267,18 +344,20 @@ it('draws the average for only the displayed period and recomputes it when the p
   const older = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
   const future = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const data = [{ date: today, value: 40 }, { date: yesterday, value: 60 }, { date: older, value: 80 }, { date: future, value: 100 }, { date: today, value: NaN }];
-  const screen = await render(<MetricTrendChart data={data} metricName="GI" daysToShow={7} showPeriodAverage />);
+  const screen = await render(<MetricTrendChart data={data} metricName="GI" daysToShow={7} accentColor="#123456" />);
   await screen.findByTestId('metric-chart-frame');
   await fireEvent(screen.getByTestId('metric-chart-frame'), 'layout', { nativeEvent: { layout: { width: 256 } } });
   const firstLine = screen.getByTestId('metric-chart-reference-line');
+  expect(firstLine.props.stroke.payload).toBe(0xff123456);
+  expect(firstLine.props.strokeOpacity).toBe(0.6);
   expect(firstLine.props.y1).toBe(firstLine.props.y2);
-  expect(firstLine.props.accessibilityLabel).toBe('Period average: 50');
+  expect(firstLine.props.accessibilityLabel).toBe('Mean: 50');
   await screen.rerender(<MetricTrendChart data={data} metricName="GI" daysToShow={30} showPeriodAverage />);
   // With 40, 60, 80 the average is 60; no future or missing-day zero is included.
-  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Period average: 60');
-  await screen.rerender(<MetricTrendChart data={[{ date: today, value: 0 }]} metricName="GI" daysToShow={7} showPeriodAverage />);
-  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Period average: 0');
-  await screen.rerender(<MetricTrendChart data={[]} metricName="GI" daysToShow={7} showPeriodAverage />);
+  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 60');
+  await screen.rerender(<MetricTrendChart data={[{ date: today, value: 0 }]} metricName="GI" daysToShow={7} />);
+  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 0');
+  await screen.rerender(<MetricTrendChart data={[]} metricName="GI" daysToShow={7} />);
   expect(screen.queryByTestId('metric-chart-reference-line')).toBeNull();
 });
 
@@ -310,7 +389,7 @@ it('moves the chart and period average to the selected historical window', async
   const screen = await render(<MetricTrendChart data={data} metricName="GI" daysToShow={7} endDate="2020-01-07" showPeriodAverage />);
   await screen.findByTestId('metric-chart-frame');
   await fireEvent(screen.getByTestId('metric-chart-frame'), 'layout', { nativeEvent: { layout: { width: 256 } } });
-  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Period average: 20');
+  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 20');
   await screen.rerender(<MetricTrendChart data={data} metricName="GI" daysToShow={7} endDate="2020-01-14" showPeriodAverage />);
-  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Period average: 80');
+  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 80');
 });

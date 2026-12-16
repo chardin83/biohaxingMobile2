@@ -139,6 +139,7 @@ export default function RootLayout() {
                         <ScreenBackdrop ref={androidBlurTarget} style={globalStyles.flex1}>
                           <Stack
                             screenOptions={{
+                              orientation: 'portrait_up',
                               headerShown: false,
                               contentStyle: { backgroundColor: startupBackground },
                               headerTransparent: true,
@@ -192,6 +193,8 @@ export default function RootLayout() {
                                 title: '',
                               }}
                             />
+                            <Stack.Screen name="(stack)/metrics/[metricId]" options={{ orientation: 'default' }} />
+                            <Stack.Screen name="(stack)/plan/[tipId]/metric/[metricId]" options={{ orientation: 'default' }} />
                           </Stack>
                         </ScreenBackdrop>
                         <StatusBar style="auto" />

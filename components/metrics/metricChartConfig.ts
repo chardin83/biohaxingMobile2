@@ -37,7 +37,6 @@ type MetricMeta = {
   unit?: string;
   yAxisBounds?: { min: number; max: number };
   accentColor: (colors: ThemeColors) => string;
-  showPeriodAverage?: boolean;
   glycemicIndexCoverage?: GlycemicIndexCoveragePoint[];
   daysToShow?: number;
   xAxisLabelFormatter?: (date: string) => string;
@@ -75,13 +74,11 @@ function formatSleepDuration(valueInMinutes: number) {
 const ALL_METRIC_CHART_META: Partial<Record<MetricId, MetricMeta>> = {
   calories: {
     unit: 'kcal',
-    showPeriodAverage: true,
     accentColor: colors => colors.primary,
   },
   glycemic_index: {
     metricNameKey: 'metrics:glycemic_index.name',
     unit: 'GI',
-    showPeriodAverage: true,
     accentColor: colors => colors.primary,
   },
   recovery_status: {
@@ -209,7 +206,7 @@ export function useMetricConfig({ metricId, data: dataOverride }: UseMetricConfi
       data,
       accentColor: meta?.accentColor(colors) ?? colors.primary,
       daysToShow: meta?.daysToShow,
-      showPeriodAverage: meta?.showPeriodAverage,
+      showPeriodAverage: true,
       glycemicIndexCoverage: metricId === 'glycemic_index' ? buildGlycemicIndexCoverage(dailyNutritionTracking ?? {}) : undefined,
       xAxisLabelFormatter: meta?.xAxisLabelFormatter,
       valueFormatter: meta?.valueFormatter,
