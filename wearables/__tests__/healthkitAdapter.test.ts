@@ -62,3 +62,21 @@ it('attaches pulse-based intensity to the imported workout and leaves missing pu
   pulse.mockResolvedValue([]);
   expect((await adapter.getDailyActivity(range))[0].workouts?.[0].intensityMinutes).toBeUndefined();
 });
+
+it.each([
+  ['2', '10', 60],
+  [0, '1', 60],
+  ['', '1', 0],
+  [undefined, '1', 0],
+  ['invalid', '1', 0],
+] as const)('resolves awake version %s against deep version %s', async (awakeVersion, deepVersion, expected) => {
+  const health = require('react-native-health');
+  const raw = [awakeVersion, deepVersion].map((syncVersion, index) => ({
+    syncVersion, sourceId: 'com.ouraring.oura', id: String(index),
+    value: index === 0 ? 'AWAKE' : 'DEEP',
+    startDate: '2026-10-20T01:00:00Z', endDate: '2026-10-20T02:00:00Z',
+  }));
+  health.getSleepSamples.mockImplementationOnce((_options: unknown, callback: (error: null, result: unknown[]) => void) => callback(null, raw));
+  const result = await new HealthKitAdapter().getSleep({ start: '2026-10-20T00:00:00Z', end: '2026-10-21T00:00:00Z' });
+  expect(result[0]?.stages?.deepMinutes ?? 0).toBe(expected);
+});

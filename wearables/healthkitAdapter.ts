@@ -25,7 +25,7 @@ type RawSourceMetadata = { id?: string; sourceId?: string; sourceName?: string }
 type HealthKitModule = {
   initHealthKit?: (...args: any[]) => any;
   getSleepSamples?: (...args: any[]) => any;
-  //getDailyStepCountSamples?: (...args: any[]) => any;
+  getDailyStepCountSamples?: (...args: any[]) => any;
   getStepCount?: (...args: any[]) => any;
   getSamples?: (...args: any[]) => any;
   getHeartRateSamples?: (...args: any[]) => any;
@@ -78,6 +78,8 @@ function minutesBetween(start: string, end: string): number {
 
 // Minimal shape for HealthKit sleep samples we consume
 type RawSleepSample = RawSourceMetadata & {
+  syncVersion?: string | number;
+  appVersion?: string;
   value?: string | number | null;
   metadata?: Record<string, unknown> | string | null;
   startDate?: string;
@@ -133,6 +135,13 @@ type RawVO2MaxSample = RawSourceMetadata & {
   sourceId?: string;
   sourceName?: string;
 };
+
+function getSleepSyncVersion(sample: RawSleepSample) {
+  const raw = sample.syncVersion;
+  if (raw == null || !/^\d+$/.test(String(raw))) return undefined;
+  const version = Number(raw);
+  return Number.isSafeInteger(version) ? version : undefined;
+}
 
 function getSleepState(sample: RawSleepSample): SleepState {
   const value = String(sample.value ?? '').toLowerCase();
@@ -279,6 +288,8 @@ export class HealthKitAdapter implements WearableAdapter {
         startTime: sample.startDate ?? '',
         endTime: sample.endDate ?? '',
         state: getSleepState(sample),
+        syncVersion: getSleepSyncVersion(sample),
+        appVersion: sample.appVersion,
       }));
       return normalizeSleep(intervals, this.source);
     } catch (error) {
@@ -555,6 +566,19 @@ export class HealthKitAdapter implements WearableAdapter {
           resolve(results ?? []);
         }
       );
+    });
+  }
+
+  async getStepHistory(range: TimeRange): Promise<DailyActivity[]> {
+    await this.ensureInit();
+    const read = AppleHealthKit?.getDailyStepCountSamples;
+    if (!read) throw new Error('Step history unavailable');
+    return new Promise((resolve, reject) => {
+      read({ startDate: range.start, endDate: range.end, period: 1440, includeManuallyAdded: true },
+        (error: unknown, rows: { startDate: string; value: number }[] = []) => {
+          if (error) return reject(this.toError(error));
+          resolve(rows.map(row => ({ source: this.source, date: toLocalDateISO(row.startDate), steps: Math.round(row.value) })));
+        });
     });
   }
 

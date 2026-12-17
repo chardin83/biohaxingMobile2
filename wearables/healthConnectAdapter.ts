@@ -1,7 +1,10 @@
 import {
   aggregateRecord,
+  FeatureStatus,
+  getFeatureStatus,
   getGrantedPermissions,
   getSdkStatus,
+  HealthConnectFeature,
   initialize,
   Permission,
   readRecords,
@@ -148,6 +151,23 @@ export class HealthConnectAdapter implements WearableAdapter {
     }
   }
 
+  async requestHistoryAccess() {
+    await this.ensureInit();
+    if (await getFeatureStatus(HealthConnectFeature.READ_HEALTH_DATA_HISTORY) === FeatureStatus.AVAILABLE) {
+      await requestPermission([{ accessType: 'read', recordType: 'ReadHealthDataHistory' }]);
+    }
+  }
+
+  async getStepHistory(range: TimeRange): Promise<DailyActivity[]> {
+    await this.ensureInit();
+    const totals = new Map<string, number>();
+    for (const record of await this.getSteps(range)) {
+      const day = toLocalDateISO(record.endTime);
+      totals.set(day, (totals.get(day) ?? 0) + record.count);
+    }
+    return Array.from(totals, ([date, steps]) => ({ date, steps, source: this.source }));
+  }
+
   async requestPermissions() {
     await this.ensureInit();
 
@@ -269,21 +289,27 @@ export class HealthConnectAdapter implements WearableAdapter {
     }
   }
 
+  private async readHistoryPages<T extends 'BloodPressure' | 'RestingHeartRate' | 'Vo2Max'>(type: T, range: TimeRange) {
+    const records = [];
+    let pageToken: string | undefined;
+    do {
+      const page = await readRecords(type, {
+        timeRangeFilter: { operator: 'between', startTime: range.start, endTime: range.end },
+        ascendingOrder: true,
+        pageToken,
+      });
+      records.push(...page.records);
+      pageToken = page.pageToken;
+    } while (pageToken);
+    return records;
+  }
+
   async getBloodPressure(range: TimeRange): Promise<BloodPressureReading[]> {
     try {
       await this.ensureInit();
 
-      const result = await readRecords('BloodPressure', {
-        timeRangeFilter: {
-          operator: 'between',
-          startTime: range.start,
-          endTime: range.end,
-        },
-        ascendingOrder: true,
-      });
-
-
-      return result.records.flatMap(record => {
+      const records = await this.readHistoryPages('BloodPressure', range);
+      return records.flatMap(record => {
         const systolic = getPressureInMmHg(record.systolic);
 
         const diastolic = getPressureInMmHg(record.diastolic);
@@ -347,15 +373,8 @@ export class HealthConnectAdapter implements WearableAdapter {
   async getRestingHeartRate(range: TimeRange): Promise<RestingHeartRateSummary[]> {
     try {
       await this.ensureInit();
-      const result = await readRecords('RestingHeartRate', {
-        timeRangeFilter: {
-          operator: 'between',
-          startTime: range.start,
-          endTime: range.end,
-        },
-        ascendingOrder: true,
-      });
-      return result.records
+      const records = await this.readHistoryPages('RestingHeartRate', range);
+      return records
         .filter(record => typeof record.beatsPerMinute === 'number')
         .map(record => ({
           source: this.source,
@@ -372,16 +391,8 @@ export class HealthConnectAdapter implements WearableAdapter {
   async getVO2Max(range: TimeRange): Promise<VO2MaxSummary[]> {
     try {
       await this.ensureInit();
-      const result = await readRecords('Vo2Max', {
-        timeRangeFilter: {
-          operator: 'between',
-          startTime: range.start,
-          endTime: range.end,
-        },
-        ascendingOrder: true,
-      });
-
-      return result.records
+      const records = await this.readHistoryPages('Vo2Max', range);
+      return records
         .filter(record => typeof record.vo2MillilitersPerMinuteKilogram === 'number')
         .map(record => ({
           source: this.source,

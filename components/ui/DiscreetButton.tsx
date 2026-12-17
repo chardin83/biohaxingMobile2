@@ -15,6 +15,7 @@ interface DiscreetButtonProps {
   color?: string;
   icon?: IconSymbolName;
   rightIcon?: IconSymbolName;
+  rightIconColor?: string;
   accessibilityRole?: 'button' | 'link';
 }
 
@@ -27,6 +28,7 @@ const DiscreetButton: React.FC<DiscreetButtonProps> = ({
   color,
   icon,
   rightIcon,
+  rightIconColor,
   accessibilityRole = 'button',
 }) => {
   const { colors } = useTheme();
@@ -52,7 +54,7 @@ const DiscreetButton: React.FC<DiscreetButtonProps> = ({
           </ThemedText>
         )}
       </View>
-      {rightIcon && <IconSymbol name={rightIcon} size={18} color={disabled ? colors.textMuted : (color ?? colors.primaryText)} />}
+      {rightIcon && <IconSymbol name={rightIcon} size={18} color={disabled ? colors.textMuted : (rightIconColor ?? color ?? colors.primaryText)} />}
     </TouchableOpacity>
   );
 };

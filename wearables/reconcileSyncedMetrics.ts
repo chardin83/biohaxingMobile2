@@ -2,7 +2,7 @@ import { METRIC_SOURCE_PRIORITIES } from '@/constants/MetricSourcePriority';
 import { getMetricOrigin } from '@/src/context/storage/metrics/metricProvenance';
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 
-const SLEEP_METRICS = new Set(['sleep_duration', 'deep_sleep', 'rem_sleep', 'sleep_bedtime']);
+import { sleepMetricIds } from './sleepMetricEntries';
 
 /** Replace prior source selections in refreshed metric/day buckets; retain manual entries. */
 export function reconcileSyncedMetrics(previous: MetricEntry[], incoming: MetricEntry[]) {
@@ -16,7 +16,7 @@ export function reconcileSyncedMetrics(previous: MetricEntry[], incoming: Metric
   );
   return previous.filter(
     entry =>
-      !(SLEEP_METRICS.has(entry.metricId) && replacedDays.has(`${getMetricOrigin(entry)}|${entry.recordedAt.slice(0, 10)}`)) &&
+      !(sleepMetricIds.has(entry.metricId) && replacedDays.has(`${getMetricOrigin(entry)}|${entry.recordedAt.slice(0, 10)}`)) &&
       !preferredDays.has(`${getMetricOrigin(entry)}|${entry.metricId}|${entry.recordedAt.slice(0, 10)}`)
   );
 }

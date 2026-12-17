@@ -28,7 +28,7 @@
       "minSdkVersion": 26,
       "permissions": [
         "CAMERA",
-        "CAMERA"
+        "android.permission.health.READ_HEALTH_DATA_HISTORY"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",

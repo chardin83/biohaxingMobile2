@@ -26,3 +26,13 @@ diff --git a/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKi
      [self sendEventWithName:notification.name
                     body:notification.userInfo];
    }
+diff --git a/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit+Queries.m b/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit+Queries.m
+--- a/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit+Queries.m
++++ b/node_modules/react-native-health/RCTAppleHealthKit/RCTAppleHealthKit+Queries.m
+@@ -645,4 +645,6 @@
+                             @"endDate" : endDateString,
+                             @"sourceName" : [[[sample sourceRevision] source] name],
+                             @"sourceId" : [[[sample sourceRevision] source] bundleIdentifier],
++                            @"syncVersion" : [sample.metadata[HKMetadataKeySyncVersion] description] ?: @"",
++                            @"appVersion" : sample.sourceRevision.version ?: @"",
+                     };

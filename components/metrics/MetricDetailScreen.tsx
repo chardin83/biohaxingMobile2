@@ -22,6 +22,7 @@ import { Colors } from '@/src/theme/Colors';
 import { MetricValuesBottomSheet } from '../sections/metrics/MetricValuesBottomSheet';
 import MetricAnalysis from './MetricAnalysis';
 import { useMetricConfig } from './metricChartConfig';
+import MetricHistoryLink from './MetricHistoryLink';
 import { MetricTrendChart } from './MetricTrendChart';
 import TipGoalConfirmation from './TipGoalConfirmation';
 
@@ -172,29 +173,32 @@ export default function MetricDetailScreen() {
 
           <ThemedText style={styles.subtitle}>{description}</ThemedText>
 
-          <View style={styles.periodRow}>
-            <OptionSelector<'7' | '30' | '90'>
-              compact
-              value={String(selectedDays) as '7' | '30' | '90'}
-              onChange={value => setSelectedDays(Number(value) as TimeWindowOption)}
-              options={(['7', '30', '90'] as const).map(value => ({
-                value,
-                label: value,
-                accessibilityLabel: t('metrics:aiAnalysis.periodDays', { count: Number(value) }),
-              }))}
-            />
-            <ProgressDateNavigator
-              compact
-              label={[analysisMetric.period.from, periodEnd]
-                .map(date => {
-                  const dayMonth = date.slice(5).split('-').reverse().join('/');
-                  return date.slice(0, 4) === String(new Date().getFullYear()) ? dayMonth : `${dayMonth} ${date.slice(0, 4)}`;
-                })
-                .join(' – ')}
-              canGoForward={periodEnd < new Date().toISOString().slice(0, 10)}
-              onBack={() => movePeriod(-1)}
-              onForward={() => movePeriod(1)}
-            />
+          <View>
+            <View style={styles.periodRow}>
+              <OptionSelector<'7' | '30' | '90'>
+                compact
+                value={String(selectedDays) as '7' | '30' | '90'}
+                onChange={value => setSelectedDays(Number(value) as TimeWindowOption)}
+                options={(['7', '30', '90'] as const).map(value => ({
+                  value,
+                  label: value,
+                  accessibilityLabel: t('metrics:aiAnalysis.periodDays', { count: Number(value) }),
+                }))}
+              />
+              <ProgressDateNavigator
+                compact
+                label={[analysisMetric.period.from, periodEnd]
+                  .map(date => {
+                    const dayMonth = date.slice(5).split('-').reverse().join('/');
+                    return date.slice(0, 4) === String(new Date().getFullYear()) ? dayMonth : `${dayMonth} ${date.slice(0, 4)}`;
+                  })
+                  .join(' – ')}
+                canGoForward={periodEnd < new Date().toISOString().slice(0, 10)}
+                onBack={() => movePeriod(-1)}
+                onForward={() => movePeriod(1)}
+              />
+            </View>
+            <MetricHistoryLink metricId={resolvedMetricId} metricName={selectedConfig.metricName} />
           </View>
 
           <Card title={t('metrics:trendChart.compareMetrics')}>

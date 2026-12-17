@@ -12,33 +12,12 @@ import { prioritizeSyncedMetrics } from './metricSourcePriority';
 import { reconcileSyncedMetrics } from './reconcileSyncedMetrics';
 import { buildSyncedRecoveryMetrics } from './recoveryMetrics';
 import { copyProvenance } from './sampleProvenance';
+import { sleepMetricEntries } from './sleepMetricEntries';
 import { BloodPressureReading, WearableAdapter } from './types';
 
 export const WEARABLE_SYNC_INTERVAL_MS = 5 * 60 * 1000;
 
 type UpsertMetricEntries = (entries: MetricEntry[], deletionRange?: MetricDeletionRange) => void;
-
-function hasDeep(entry: any): entry is typeof entry & {
-  stages: {
-    deepMinutes: number;
-  };
-} {
-  return typeof entry?.stages?.deepMinutes === 'number';
-}
-
-function hasRem(entry: any): entry is typeof entry & {
-  stages: {
-    remMinutes: number;
-  };
-} {
-  return typeof entry?.stages?.remMinutes === 'number';
-}
-
-function hasBedtime(entry: any): entry is typeof entry & {
-  bedtimeMinutes: number;
-} {
-  return typeof entry?.bedtimeMinutes === 'number';
-}
 
 function isValidBloodPressureReading(reading: BloodPressureReading) {
   return (
@@ -53,21 +32,6 @@ function isValidBloodPressureReading(reading: BloodPressureReading) {
 
 function toRecordedAt(date: string) {
   return `${date}T00:00:00.000Z`;
-}
-
-function toBedtimeMinutes(startTime?: string) {
-  if (!startTime) {
-    return null;
-  }
-
-  const parsed = new Date(startTime);
-  const timestamp = parsed.getTime();
-
-  if (Number.isNaN(timestamp)) {
-    return null;
-  }
-
-  return parsed.getHours() * 60 + parsed.getMinutes();
 }
 
 export function shouldSyncWearableData(lastSyncAt?: string, intervalMs = WEARABLE_SYNC_INTERVAL_MS) {
@@ -165,62 +129,7 @@ export async function syncWearableMetricsToStorage(
   });
 
   const entries: MetricEntry[] = [
-    ...sleep
-      .filter(entry => typeof entry.durationMinutes === 'number')
-      .map(
-        entry =>
-          ({
-            metricId: 'sleep_duration',
-            value: entry.durationMinutes,
-            unit: 'min',
-            recordedAt: toRecordedAt(entry.date),
-            notes: notesLabel,
-            ...copyProvenance(entry),
-          }) satisfies MetricEntry
-      ),
-
-    ...sleep.filter(hasDeep).map(
-      entry =>
-        ({
-          metricId: 'deep_sleep',
-          value: entry.stages.deepMinutes,
-          unit: 'min',
-          recordedAt: toRecordedAt(entry.date),
-          notes: notesLabel,
-          ...copyProvenance(entry),
-        }) satisfies MetricEntry
-    ),
-
-    ...sleep.filter(hasRem).map(
-      entry =>
-        ({
-          metricId: 'rem_sleep',
-          value: entry.stages.remMinutes,
-          unit: 'min',
-          recordedAt: toRecordedAt(entry.date),
-          notes: notesLabel,
-          ...copyProvenance(entry),
-        }) satisfies MetricEntry
-    ),
-
-    ...sleep
-      .map(entry => ({
-        date: entry.date,
-        bedtimeMinutes: toBedtimeMinutes(entry.startTime),
-        ...copyProvenance(entry),
-      }))
-      .filter(hasBedtime)
-      .map(
-        entry =>
-          ({
-            metricId: 'sleep_bedtime',
-            value: entry.bedtimeMinutes,
-            unit: 'min_from_midnight',
-            recordedAt: toRecordedAt(entry.date),
-            notes: notesLabel,
-            ...copyProvenance(entry),
-          }) satisfies MetricEntry
-      ),
+    ...sleep.flatMap(sleepMetricEntries).map(entry => ({ ...entry, notes: notesLabel })),
 
     ...vo2Max.map(
       entry =>

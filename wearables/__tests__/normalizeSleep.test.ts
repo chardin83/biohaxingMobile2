@@ -78,3 +78,90 @@ it('assigns an overnight sleep to its wake date without losing the pre-midnight 
   ];
   expect(normalizeSleep(inputs, 'healthkit')[0]).toMatchObject({ date: '2026-10-20', durationMinutes: 480, stages: { deepMinutes: 120, remMinutes: 120, lightMinutes: 240 } });
 });
+
+it('uses whole Oura samples across a night and preserves a nearby nap', () => {
+  const oura = 'com.ouraring.oura';
+  const samples = [
+    interval(oura, '00:00', '01:03', 'deep', 'first'),
+    interval(oura, '01:03', '07:00', 'light', 'second'),
+    interval(oura, '00:01', '01:04', 'deep', 'other'),
+    interval(oura, '01:04', '06:50', 'rem', 'other-end'),
+    interval(oura, '07:30', '07:45', 'light', 'nap'),
+  ];
+  const result = normalizeSleep(samples, 'healthkit');
+  expect(result[0]).toMatchObject({ durationMinutes: 435, stages: { deepMinutes: 63, lightMinutes: 372, remMinutes: 0 } });
+  expect(result[0].sourceRecords?.map(record => record.sourceRecordId)).toEqual(['first', 'second', 'nap']);
+  expect(normalizeSleep(samples.map(item => ({ ...item, syncVersion: 1 })), 'healthkit')).toEqual(result);
+  expect(normalizeSleep([...samples].reverse(), 'healthkit')).toEqual(result);
+});
+
+it('uses the original resolver for ambiguous Oura chains and partial overlaps', () => {
+  const oura = 'com.ouraring.oura';
+  const samples = [
+    interval(oura, '00:00', '01:00', 'light'),
+    interval(oura, '00:00', '00:30', 'deep'),
+    interval(oura, '00:30', '01:00', 'rem'),
+  ];
+  expect(normalizeSleep(samples, 'healthkit')[0].stages).toMatchObject({ deepMinutes: 30, remMinutes: 30 });
+  expect(normalizeSleep(samples, 'healthconnect')[0].stages?.deepMinutes).toBe(30);
+  const partial = [samples[0], interval(oura, '00:45', '01:30', 'rem')];
+  expect(normalizeSleep(partial, 'healthkit')[0].durationMinutes).toBe(90);
+});
+
+it('prioritizes the latest Oura version across stages only for the time it covers', () => {
+  const oura = 'com.ouraring.oura';
+  const samples = [
+    { ...interval(oura, '00:00', '01:00', 'awake', 'a'), syncVersion: 2 },
+    { ...interval(oura, '01:00', '07:00', 'deep', 'b'), syncVersion: 2 },
+    { ...interval(oura, '00:15', '01:15', 'light', 'c'), syncVersion: 10 },
+    { ...interval(oura, '01:15', '02:15', 'rem', 'd'), syncVersion: 10 },
+    { ...interval(oura, '02:15', '03:15', 'deep', 'e'), syncVersion: 10 },
+    { ...interval(oura, '03:15', '04:15', 'awake', 'f'), syncVersion: 10 },
+    { ...interval(oura, '04:15', '05:15', 'asleep', 'g'), syncVersion: 10 },
+  ];
+  const result = normalizeSleep(samples, 'healthkit');
+  expect(result[0]).toMatchObject({
+    durationMinutes: 345, stages: { deepMinutes: 165, remMinutes: 60, lightMinutes: 60, awakeMinutes: 75 },
+  });
+  expect(normalizeSleep([...samples].reverse(), 'healthkit')).toEqual(result);
+});
+
+it('retains the original rules for equal versions or unversioned Garmin records', () => {
+  const base = interval('com.garmin.connect', '00:00', '02:00', 'light');
+  const awake = interval('com.garmin.connect', '00:30', '00:45', 'awake');
+  for (const syncVersion of [undefined, 0]) {
+    const samples = [{ ...base, syncVersion }, { ...awake, syncVersion }];
+    expect(normalizeSleep(samples, 'healthkit')[0].durationMinutes).toBe(105);
+  }
+  expect(normalizeSleep([{ ...base, syncVersion: 3 }, awake], 'healthkit')[0].durationMinutes).toBe(105);
+});
+
+it.each([
+  ['4.9', '4.10', undefined, undefined, 60],
+  ['2610011517', '2611100442', 7, 7, 60],
+  ['4.9', '4.10', 10, 7, 0],
+  ['4.9', '4.10', undefined, 7, 60],
+  ['4.9', '4.9.0', undefined, undefined, 0],
+  ['4.9', '4.10-beta', undefined, undefined, 0],
+  [undefined, '4.10', undefined, undefined, 0],
+  ['123456', '4.10', undefined, undefined, 0],
+] as const)('uses comparable app versions %s and %s after sync versions %s and %s', (a, b, x, y, expected) => {
+  const samples = [
+    { ...interval('com.garmin.connect', '00:00', '01:00', 'awake'), appVersion: a, syncVersion: x },
+    { ...interval('com.garmin.connect', '00:00', '01:00', 'rem'), appVersion: b, syncVersion: y },
+  ];
+  expect(normalizeSleep(samples, 'healthkit')[0]?.stages?.remMinutes ?? 0).toBe(expected);
+});
+
+it('keeps newer Oura app samples available before selecting a continuous chain', () => {
+  const source = 'com.ouraring.oura';
+  const samples = [
+    { ...interval(source, '00:00', '01:00', 'awake'), appVersion: '100' },
+    { ...interval(source, '01:00', '02:00', 'light'), appVersion: '100' },
+    { ...interval(source, '00:15', '01:15', 'deep'), appVersion: '101' },
+    { ...interval(source, '01:15', '01:45', 'rem'), appVersion: '101' },
+  ];
+  expect(normalizeSleep(samples, 'healthkit')[0].stages).toEqual({
+    awakeMinutes: 15, lightMinutes: 15, deepMinutes: 60, remMinutes: 30,
+  });
+});

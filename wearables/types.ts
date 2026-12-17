@@ -122,6 +122,8 @@ export interface WearableAdapter {
   disconnect?(): Promise<void>;
 
   // Data fetches
+  requestHistoryAccess?(): Promise<void>;
+  getStepHistory?(range: TimeRange): Promise<DailyActivity[]>;
   getSleep(range: TimeRange): Promise<SleepSummary[]>;
   getHRV(range: TimeRange): Promise<HRVSummary[]>;
   getRestingHeartRate(range: TimeRange): Promise<RestingHeartRateSummary[]>;
