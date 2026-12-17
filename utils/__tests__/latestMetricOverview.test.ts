@@ -21,3 +21,7 @@ it('formats clock times and recovery scores as readable values', () => {
   expect(formatLatestMetricValue({ ...entry(now), unit: 'min_from_midnight', value: 1350 }, 'sv', t, now)).toBe('22:30');
   expect(formatLatestMetricValue({ ...entry(now), unit: 'score_0_100', value: 70 }, 'sv', t, now)).toBe('70/100');
 });
+
+it.each([[46, '46 min'], [73, '1 h 13 min'], [479.5, '8 h 0 min']] as const)('formats %s minutes in the overview', (value, label) => {
+  expect(formatLatestMetricValue({ ...entry(now), metricId: 'deep_sleep', unit: 'min', value }, 'sv', t, now)).toBe(label);
+});

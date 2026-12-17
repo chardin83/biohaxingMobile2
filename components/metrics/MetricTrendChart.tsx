@@ -16,6 +16,7 @@ import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { useStorage } from '@/src/context/StorageContext';
 import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { getGlycemicIndexCoverage, type GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
+import { formatDurationAxis, formatMetricDuration } from '@/utils/metricDuration';
 import { buildSupplementPeriod } from '@/utils/supplementPeriod';
 
 import { LifeStyleFactorBottomSheet, LifeStyleFactorTitle } from './LifeStyleFactorBottomSheet';
@@ -313,11 +314,12 @@ interface MetricTrendSummaryProps {
   readonly chartData: readonly MetricTrendPoint[];
   readonly previousMean?: number;
   readonly unit?: string;
+  readonly duration: boolean;
   readonly formatValue: (value: number) => string;
   readonly subtitleStyle: { color: string };
 }
 
-function MetricTrendSummary({ children, chartData, previousMean, unit, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
+function MetricTrendSummary({ children, chartData, previousMean, unit, duration, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
   const { t } = useTranslation('metrics');
   const formatChange = useNumberFormat(1, 1);
   const displayValue = (value?: number) => (value == null ? '—' : formatValue(value));
@@ -335,7 +337,9 @@ function MetricTrendSummary({ children, chartData, previousMean, unit, formatVal
     };
   }, [chartData]);
   const meanChange = meanValue == null || previousMean == null ? undefined : meanValue - previousMean;
-  const changeMagnitude = Number(Math.abs(meanChange ?? 0).toFixed(1));
+  const magnitude = Math.abs(meanChange ?? 0);
+  const changeMagnitude = duration ? Math.round(magnitude) : Number(magnitude.toFixed(1));
+  const changeLabel = duration ? formatValue(changeMagnitude) : [formatChange(changeMagnitude), unit].filter(Boolean).join(' ');
   let changeArrow = '→';
   if (meanChange != null && changeMagnitude > 0) {
     changeArrow = meanChange > 0 ? '↑' : '↓';
@@ -360,8 +364,7 @@ function MetricTrendSummary({ children, chartData, previousMean, unit, formatVal
         </View>
         {meanChange != null && (
           <ThemedText type="caption" style={subtitleStyle}>
-            {changeArrow} {formatChange(changeMagnitude)}
-            {unit ? ` ${unit}` : ''} {t('trendChart.vsPreviousPeriod')}
+            {changeArrow} {changeLabel} {t('trendChart.vsPreviousPeriod')}
           </ThemedText>
         )}
       </View>
@@ -412,6 +415,11 @@ function MetricTrendChartContent({
 }: Readonly<MetricTrendChartProps & { onExpand?: () => void }>) {
   const { colors } = useTheme();
   const { t } = useTranslation('metrics');
+  const duration = valueFormatter === formatMetricDuration;
+  const axisUnit = duration ? 'h:min' : unit;
+  const axisFormatter = duration ? formatDurationAxis : valueFormatter;
+  const comparisonDuration = comparison?.valueFormatter === formatMetricDuration;
+  const comparisonFormatter = comparisonDuration ? formatDurationAxis : comparison?.valueFormatter;
   const formatNumber = useNumberFormat(1);
   const [chartWidth, setChartWidth] = React.useState(0);
   const { lifeStyleLog, takenDates = {} } = useStorage();
@@ -799,7 +807,7 @@ function MetricTrendChartContent({
           <View style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
             {!!unit && (
               <ThemedText type="caption" style={[styles.yAxisUnit, dynamicStyles.yAxisUnit]}>
-                {unit}
+                {axisUnit}
               </ThemedText>
             )}
             {emptyGridLineRows.map(index => (
@@ -895,12 +903,12 @@ function MetricTrendChartContent({
         <View style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
           {!!unit && showYAxisUnit && (
             <ThemedText type="caption" style={[styles.yAxisUnit, dynamicStyles.yAxisUnit]}>
-              {unit}
+              {axisUnit}
             </ThemedText>
           )}
           {yAxisEntries.map(({ id, value }, index) => (
             <ThemedText key={id} type="caption" style={[styles.yAxisValue, dynamicStyles.yAxisValue, yAxisLabelStyles[index]]}>
-              {valueFormatter ? valueFormatter(value) : value.toFixed(1)}
+              {axisFormatter ? axisFormatter(value) : value.toFixed(1)}
             </ThemedText>
           ))}
         </View>
@@ -1045,11 +1053,11 @@ function MetricTrendChartContent({
         {comparison && (
           <View testID="comparison-y-axis" style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
             <ThemedText type="caption" style={[styles.yAxisUnit, { color: comparison.color }]}>
-              {comparison.unit}
+              {comparisonDuration ? 'h:min' : comparison.unit}
             </ThemedText>
             {chartGeometry?.comparisonAxis.map(axis => (
               <ThemedText key={axis.id} type="caption" style={[styles.yAxisValue, { top: axis.y - Y_AXIS_LABEL_OFFSET, color: comparison.color }]}>
-                {comparison.valueFormatter ? comparison.valueFormatter(axis.value) : Number(axis.value.toFixed(1))}
+                {comparisonFormatter ? comparisonFormatter(axis.value) : Number(axis.value.toFixed(1))}
               </ThemedText>
             ))}
           </View>
@@ -1095,6 +1103,7 @@ function MetricTrendChartContent({
           chartData={chartData}
           previousMean={previousMean}
           unit={unit}
+          duration={duration}
           formatValue={formatValue}
           subtitleStyle={dynamicStyles.subtitleText}
         >
@@ -1110,7 +1119,7 @@ function MetricTrendChartContent({
           <View style={[styles.legendDot, { backgroundColor: lineColor }]} />
           <ThemedText type="caption">
             {metricName}
-            {unit ? ` (${unit})` : ''}
+            {unit && !duration ? ` (${unit})` : ''}
           </ThemedText>
         </View>
 
@@ -1119,7 +1128,7 @@ function MetricTrendChartContent({
             <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
             <ThemedText type="caption">
               {comparison.metricName}
-              {comparison.unit ? ` (${comparison.unit})` : ''}
+              {comparison.unit && !comparisonDuration ? ` (${comparison.unit})` : ''}
             </ThemedText>
           </View>
         )}

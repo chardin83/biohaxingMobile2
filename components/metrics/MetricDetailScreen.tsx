@@ -18,6 +18,7 @@ import { type MetricId, metrics } from '@/locales/metrics';
 import { tips } from '@/locales/tips';
 import { buildMetricAnalysisContext } from '@/services/metricAnalysis';
 import { Colors } from '@/src/theme/Colors';
+import { formatMetricDuration } from '@/utils/metricDuration';
 
 import { MetricValuesBottomSheet } from '../sections/metrics/MetricValuesBottomSheet';
 import MetricAnalysis from './MetricAnalysis';
@@ -235,7 +236,7 @@ export default function MetricDetailScreen() {
                     metricName: comparisonConfig.metricName,
                     unit: comparisonConfig.unit ?? metrics[comparisonMetricId].canonicalUnit,
                     color: colors.warmColor,
-                    valueFormatter: comparisonConfig.valueFormatter,
+                    valueFormatter: comparisonConfig.unit === 'min' ? formatMetricDuration : comparisonConfig.valueFormatter,
                     yAxisBounds: comparisonConfig.yAxisBounds,
                   }
                 : undefined
@@ -243,6 +244,7 @@ export default function MetricDetailScreen() {
             data={selectedConfig.data}
             metricName={selectedConfig.metricName}
             unit={selectedConfig.unit || undefined}
+            valueFormatter={selectedConfig.unit === 'min' ? formatMetricDuration : selectedConfig.valueFormatter}
             daysToShow={selectedDays}
             endDate={periodEnd}
             accentColor={selectedConfig.accentColor}
@@ -277,7 +279,9 @@ export default function MetricDetailScreen() {
 
         <MetricValuesBottomSheet bottomSheetRef={metricValuesBottomSheetRef} metricId={resolvedMetricId} metricName={selectedConfig.metricName} />
       </Container>
-      {!isAnalysisVisible && <AIShortcut androidBlurTarget={androidBlurTarget} label={t('metrics:aiAnalysis.title')} bottomInset={bottomInset} onPress={scrollToAnalysis} />}
+      {!isAnalysisVisible && (
+        <AIShortcut androidBlurTarget={androidBlurTarget} label={t('metrics:aiAnalysis.title')} bottomInset={bottomInset} onPress={scrollToAnalysis} />
+      )}
     </View>
   );
 }

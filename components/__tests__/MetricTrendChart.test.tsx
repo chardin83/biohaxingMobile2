@@ -1,6 +1,8 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import React from 'react';
 
+import { formatMetricDuration } from '@/utils/metricDuration';
+
 import { MetricTrendChart, type MetricTrendOption } from '../metrics/MetricTrendChart';
 
 jest.mock('expo-router/react-navigation', () => ({ useTheme: () => ({ colors: jest.requireActual('@/src/theme/Colors').Colors.light, dark: false }) }));
@@ -479,4 +481,15 @@ it('synchronizes supplement dots, selected doses and distinct days in the visibl
   await screen.rerender(<MetricTrendChart data={data} metricName="HRV" daysToShow={7} endDate="2026-01-14" />);
   expect(screen.queryByTestId('supplement-dot-2026-01-07')).toBeNull();
   expect(card.queryByText('trendChart.periodSupplements')).toBeNull();
+});
+
+it('formats durations in the summary, average line and compact axis', async () => {
+  const data = [{ date: '2026-12-03', value: 70 }, { date: '2026-12-04', value: 76 }];
+  const screen = await render(<MetricTrendChart data={data} metricName="Deep sleep" unit="min"
+    valueFormatter={formatMetricDuration} endDate="2026-12-04" />);
+  const frame = await screen.findByTestId('metric-chart-frame');
+  expect(screen.getAllByText('1 h 13 min')).toHaveLength(2);
+  expect(screen.getByText('h:min')).toBeTruthy();
+  await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 320 } } });
+  expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 1 h 13 min');
 });

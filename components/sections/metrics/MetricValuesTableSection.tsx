@@ -9,6 +9,7 @@ import { SwipeableRow } from '@/components/ui/SwipeableRow';
 import { canEditMetric, getMetricOrigin, getMetricSyncKey, isImportedMetric } from '@/src/context/storage/metrics/metricProvenance';
 import type { MetricEntry } from '@/src/context/storage/metrics/metricTypes';
 import { toLocalDateKey } from '@/utils/metricDateUtils';
+import { formatMetricDuration } from '@/utils/metricDuration';
 
 type MetricValueEntry = MetricEntry;
 
@@ -37,18 +38,10 @@ function formatEntrySource(entry: MetricValueEntry, t: ReturnType<typeof useTran
   return `${origin} · ${[...sourceNames].join(', ')}`;
 }
 
-function formatDuration(minutesTotal: number) {
-  const roundedMinutes = Math.max(0, Math.round(minutesTotal));
-  const hours = Math.floor(roundedMinutes / 60);
-  const minutes = roundedMinutes % 60;
-  return `${hours}h ${String(minutes).padStart(2, '0')}m`;
-}
-
 function formatMetricValue(entry: MetricValueEntry) {
   if (entry.metricId === 'glycemic_index') return String(Number(entry.value.toFixed(1)));
-  if (entry.metricId === 'sleep_duration' || entry.metricId === 'deep_sleep' || entry.metricId === 'rem_sleep') {
-    return formatDuration(entry.value);
-  }
+  if (entry.unit === 'min') return formatMetricDuration(entry.value);
+  if (entry.unit === 'hours') return formatMetricDuration(entry.value * 60);
   if (entry.metricId === 'sleep_bedtime') {
     const normalizedMinutes = ((Math.round(entry.value) % 1440) + 1440) % 1440;
     const hours = Math.floor(normalizedMinutes / 60);

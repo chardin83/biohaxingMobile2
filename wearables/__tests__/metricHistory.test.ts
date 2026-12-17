@@ -1,28 +1,41 @@
 import { rememberDeletedMetric } from '@/src/context/storage/metrics/deletedMetricStorage';
 import { toDateKey } from '@/utils/dateUtils';
 
-import { applySleepUpdates, fetchSleepUpdates, fetchMetricHistory, historyRange } from '../metricHistory';
+import { applySleepUpdates, fetchMetricHistory, fetchSleepUpdates, historyRange } from '../metricHistory';
 import { reconcileSyncedMetrics } from '../reconcileSyncedMetrics';
 import type { SleepSummary, WearableAdapter } from '../types';
 
 const night: SleepSummary = {
-  source: 'healthkit', date: '2026-03-30', durationMinutes: 460,
-  startTime: '2026-03-29T22:30:00', endTime: '2026-03-30T06:30:00',
+  source: 'healthkit',
+  date: '2026-03-30',
+  durationMinutes: 460,
+  startTime: '2026-03-29T22:30:00',
+  endTime: '2026-03-30T06:30:00',
   stages: { deepMinutes: 55, remMinutes: 95 },
-  sourceName: 'Oura', normalizationVersion: 'sleep-v1', isAggregate: true,
+  sourceName: 'Oura',
+  normalizationVersion: 'sleep-v1',
+  isAggregate: true,
 };
 
 const adapter: WearableAdapter = {
-  source: 'healthkit', hasPermission: jest.fn(), getStatus: jest.fn(),
-  getSleep: jest.fn(), getHRV: jest.fn(), getDailyActivity: jest.fn(), getVO2Max: jest.fn(),
-  getRestingHeartRate: jest.fn(), getBloodPressure: jest.fn(),
+  source: 'healthkit',
+  hasPermission: jest.fn(),
+  getStatus: jest.fn(),
+  getSleep: jest.fn(),
+  getHRV: jest.fn(),
+  getDailyActivity: jest.fn(),
+  getVO2Max: jest.fn(),
+  getRestingHeartRate: jest.fn(),
+  getBloodPressure: jest.fn(),
 };
 
 beforeEach(() => {
   jest.useFakeTimers().setSystemTime(new Date(2026, 2, 31, 12));
   jest.clearAllMocks();
 });
-afterEach(() => { jest.useRealTimers(); });
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 it.each([
   ['days90', '2026-01-01'],
@@ -34,7 +47,8 @@ it.each([
 });
 
 it.each(['deep_sleep', 'sleep_duration', 'rem_sleep', 'sleep_bedtime', 'sleep_wake', 'sleep_quality', 'sleep_latency'] as const)(
-  'fetches all available sleep measurements together from %s', async id => {
+  'fetches all available sleep measurements together from %s',
+  async id => {
     jest.mocked(adapter.getSleep).mockResolvedValueOnce([night, { ...night, date: '2025-12-31' }]);
     const entries = await fetchMetricHistory(adapter, id, 'days90', []);
     expect(adapter.getSleep).toHaveBeenCalledTimes(1);
@@ -42,7 +56,11 @@ it.each(['deep_sleep', 'sleep_duration', 'rem_sleep', 'sleep_bedtime', 'sleep_wa
     expect(adapter.getHRV).not.toHaveBeenCalled();
     expect(entries).toHaveLength(5);
     expect(Object.fromEntries(entries.map(entry => [entry.metricId, entry.value]))).toEqual({
-      sleep_duration: 460, deep_sleep: 55, rem_sleep: 95, sleep_bedtime: 1350, sleep_wake: 390,
+      sleep_duration: 460,
+      deep_sleep: 55,
+      rem_sleep: 95,
+      sleep_bedtime: 1350,
+      sleep_wake: 390,
     });
     expect(entries.every(entry => entry.sourceName === 'Oura' && entry.recordedAt.startsWith(night.date))).toBe(true);
     const manual = { ...entries[0], origin: 'manual' as const };
@@ -68,8 +86,12 @@ it('limits non-sleep requests to the requested metric', async () => {
 it('stops before the first saved night and ignores overlapping and later November nights', async () => {
   jest.setSystemTime(new Date(2026, 11, 16, 12));
   const saved = {
-    metricId: 'sleep_duration', recordedAt: '2026-11-01T00:00:00.000Z', value: 415,
-    unit: 'min', sourceName: 'Garmin', origin: 'healthkit',
+    metricId: 'sleep_duration',
+    recordedAt: '2026-11-01T00:00:00.000Z',
+    value: 415,
+    unit: 'min',
+    sourceName: 'Garmin',
+    origin: 'healthkit',
   } as const;
   jest.mocked(adapter.getSleep).mockResolvedValueOnce([
     { ...night, date: '2026-10-31' },
