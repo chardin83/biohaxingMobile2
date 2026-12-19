@@ -72,42 +72,47 @@ export default function MetricAnalysis({
     };
   }, []);
 
-  const analyze = async (question?: string, sharing?: ApprovedAnalysis) => {
+  const canAnalyze = (question?: string, sharing?: ApprovedAnalysis) => {
     if (!PREMIUM) {
       setPremiumVisible(true);
-      return;
+      return false;
     }
-    if (pending.current || (!question && !hasData)) return;
+    if (pending.current || (!question && !hasData)) return false;
     if (!question && !sharing) {
       setSharingVisible(true);
-      return;
+      return false;
     }
-    const request = sharing ?? approved;
+    return true;
+  };
+
+  const requestAnalysis = (nextHistory: ChatMessage[], request?: ApprovedAnalysis) => {
+    const messages = nextHistory.map(({ role, content }) => ({ role, content }));
+    const language = i18n.resolvedLanguage ?? i18n.language;
+    if (request) return analyzeMetric(request.data, language, messages);
+
+    const descriptionKey = metrics[metricId].descriptionKey;
+    const description = descriptionKey ? t(`metrics:${descriptionKey}`, { defaultValue: '' }) : '';
+    return askMetricQuestion({ name: metricNames[0], description }, language, messages);
+  };
+
+  const isCurrentRequest = (id: number) => mounted.current && id === requestId.current;
+
+  const analyze = async (question?: string, sharing?: ApprovedAnalysis) => {
+    if (!canAnalyze(question, sharing)) return;
     const id = requestId.current;
     pending.current = true;
     setBusy(true);
     setError(false);
     const nextHistory: ChatMessage[] = question ? [...history, createChatMessage({ role: 'user', content: question })] : [];
     try {
-      const messages = nextHistory.map(({ role, content }) => ({ role, content }));
-      const language = i18n.resolvedLanguage ?? i18n.language;
-      const descriptionKey = metrics[metricId].descriptionKey;
-      const content =
-        !request
-          ? await askMetricQuestion(
-              { name: metricNames[0], description: descriptionKey ? t(`metrics:${descriptionKey}`, { defaultValue: '' }) : '' },
-              language,
-              messages
-            )
-          : await analyzeMetric(request.data, language, messages);
-      if (mounted.current && id === requestId.current) {
-        setResult(content);
-        setHistory([...(question ? nextHistory : history), createChatMessage({ role: 'assistant', content: JSON.stringify(content) })]);
-        if (sharing) setApproved(sharing);
-        setFailedQuestion(undefined);
-      }
+      const content = await requestAnalysis(nextHistory, sharing ?? approved);
+      if (!isCurrentRequest(id)) return;
+      setResult(content);
+      setHistory([...(question ? nextHistory : history), createChatMessage({ role: 'assistant', content: JSON.stringify(content) })]);
+      if (sharing) setApproved(sharing);
+      setFailedQuestion(undefined);
     } catch {
-      if (mounted.current && id === requestId.current) {
+      if (isCurrentRequest(id)) {
         setError(true);
         setFailedQuestion(question);
       }

@@ -393,6 +393,16 @@ function MetricTrendSummary({ children, chartData, previousMean, unit, duration,
   );
 }
 
+function getSeriesDisplay(unit?: string, formatter?: (value: number) => string) {
+  const duration = formatter === formatMetricDuration;
+  return {
+    duration,
+    axisUnit: duration ? 'h:min' : unit,
+    axisFormatter: duration ? formatDurationAxis : formatter,
+    legendSuffix: unit && !duration ? ` (${unit})` : '',
+  };
+}
+
 function MetricTrendChartContent({
   onExpand,
   data: defaultData,
@@ -415,11 +425,8 @@ function MetricTrendChartContent({
 }: Readonly<MetricTrendChartProps & { onExpand?: () => void }>) {
   const { colors } = useTheme();
   const { t } = useTranslation('metrics');
-  const duration = valueFormatter === formatMetricDuration;
-  const axisUnit = duration ? 'h:min' : unit;
-  const axisFormatter = duration ? formatDurationAxis : valueFormatter;
-  const comparisonDuration = comparison?.valueFormatter === formatMetricDuration;
-  const comparisonFormatter = comparisonDuration ? formatDurationAxis : comparison?.valueFormatter;
+  const primaryDisplay = getSeriesDisplay(unit, valueFormatter);
+  const comparisonDisplay = getSeriesDisplay(comparison?.unit, comparison?.valueFormatter);
   const formatNumber = useNumberFormat(1);
   const [chartWidth, setChartWidth] = React.useState(0);
   const { lifeStyleLog, takenDates = {} } = useStorage();
@@ -807,7 +814,7 @@ function MetricTrendChartContent({
           <View style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
             {!!unit && (
               <ThemedText type="caption" style={[styles.yAxisUnit, dynamicStyles.yAxisUnit]}>
-                {axisUnit}
+                {primaryDisplay.axisUnit}
               </ThemedText>
             )}
             {emptyGridLineRows.map(index => (
@@ -903,12 +910,12 @@ function MetricTrendChartContent({
         <View style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
           {!!unit && showYAxisUnit && (
             <ThemedText type="caption" style={[styles.yAxisUnit, dynamicStyles.yAxisUnit]}>
-              {axisUnit}
+              {primaryDisplay.axisUnit}
             </ThemedText>
           )}
           {yAxisEntries.map(({ id, value }, index) => (
             <ThemedText key={id} type="caption" style={[styles.yAxisValue, dynamicStyles.yAxisValue, yAxisLabelStyles[index]]}>
-              {axisFormatter ? axisFormatter(value) : value.toFixed(1)}
+              {primaryDisplay.axisFormatter?.(value) ?? value.toFixed(1)}
             </ThemedText>
           ))}
         </View>
@@ -1053,11 +1060,11 @@ function MetricTrendChartContent({
         {comparison && (
           <View testID="comparison-y-axis" style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
             <ThemedText type="caption" style={[styles.yAxisUnit, { color: comparison.color }]}>
-              {comparisonDuration ? 'h:min' : comparison.unit}
+              {comparisonDisplay.axisUnit}
             </ThemedText>
             {chartGeometry?.comparisonAxis.map(axis => (
               <ThemedText key={axis.id} type="caption" style={[styles.yAxisValue, { top: axis.y - Y_AXIS_LABEL_OFFSET, color: comparison.color }]}>
-                {comparisonFormatter ? comparisonFormatter(axis.value) : Number(axis.value.toFixed(1))}
+                {comparisonDisplay.axisFormatter?.(axis.value) ?? Number(axis.value.toFixed(1))}
               </ThemedText>
             ))}
           </View>
@@ -1103,7 +1110,7 @@ function MetricTrendChartContent({
           chartData={chartData}
           previousMean={previousMean}
           unit={unit}
-          duration={duration}
+          duration={primaryDisplay.duration}
           formatValue={formatValue}
           subtitleStyle={dynamicStyles.subtitleText}
         >
@@ -1119,7 +1126,7 @@ function MetricTrendChartContent({
           <View style={[styles.legendDot, { backgroundColor: lineColor }]} />
           <ThemedText type="caption">
             {metricName}
-            {unit && !duration ? ` (${unit})` : ''}
+            {primaryDisplay.legendSuffix}
           </ThemedText>
         </View>
 
@@ -1128,7 +1135,7 @@ function MetricTrendChartContent({
             <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
             <ThemedText type="caption">
               {comparison.metricName}
-              {comparison.unit && !comparisonDuration ? ` (${comparison.unit})` : ''}
+              {comparisonDisplay.legendSuffix}
             </ThemedText>
           </View>
         )}

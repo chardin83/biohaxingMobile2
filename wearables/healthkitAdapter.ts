@@ -183,6 +183,38 @@ async function callInitHealthKit(mod: HealthKitModule) {
   });
 }
 
+function prepareWorkout(workout: RawWorkoutSample) {
+  const startTime = workout.startDate ?? workout.start;
+  const endTime = workout.endDate ?? workout.end;
+  if (!startTime || !endTime) return [];
+  const activeMinutes = minutesBetween(startTime, endTime);
+  if (!Number.isFinite(activeMinutes) || activeMinutes <= 0) return [];
+
+  const provenance = healthKitProvenance(workout);
+  const { distance, activityName } = workout;
+  const session: WorkoutSession = {
+    source: 'healthkit',
+    ...provenance,
+    startTime,
+    endTime,
+    activityType: healthKitWorkoutType(activityName),
+    activityName,
+    // react-native-health returns workout distances in miles.
+    distanceKm: typeof distance === 'number' && Number.isFinite(distance) && distance >= 0 ? distance * 1.609344 : undefined,
+  };
+  return [{ ...provenance, date: toLocalDateISO(endTime), activeMinutes, session }];
+}
+
+function selectWorkoutHeartRates(samples: RawHeartRateSample[], session: WorkoutSession) {
+  const start = Date.parse(session.startTime);
+  const end = Date.parse(session.endTime);
+  const matching = samples.filter(sample => {
+    const time = Date.parse(sample.startDate ?? sample.endDate ?? '');
+    return time >= start && time <= end && Number.isFinite(Number(sample.value));
+  });
+  return selectMetricSource(matching.map(sample => ({ ...sample, ...healthKitProvenance(sample) })), 'intensity_minutes');
+}
+
 export class HealthKitAdapter implements WearableAdapter {
   source = 'healthkit' as const;
   private initialized = false;
@@ -614,78 +646,13 @@ export class HealthKitAdapter implements WearableAdapter {
         const day = getDay(entry.date);
         day.steps = entry.steps;
       }
-      const preferredWorkouts = selectMetricSourcesByDay(
-        workoutSamples.flatMap(workout => {
-          const start = workout.startDate ?? workout.start;
-          const end = workout.endDate ?? workout.end;
-          if (!start || !end || !Number.isFinite(Date.parse(end)) || !Number.isFinite(minutesBetween(start, end)) || minutesBetween(start, end) <= 0) return [];
-          return [{ ...workout, ...healthKitProvenance(workout), date: toLocalDateISO(end) }];
-        }),
-        'active_minutes'
-      );
-      for (const workout of preferredWorkouts) {
-        const start = workout.startDate ?? workout.start;
-        const end = workout.endDate ?? workout.end;
-        if (!start || !end) {
-          continue;
-        }
-        const activeMinutes = minutesBetween(start, end);
-        if (!Number.isFinite(activeMinutes) || activeMinutes <= 0) {
-          continue;
-        }
-        const day = getDay(end);
+      const preferredWorkouts = selectMetricSourcesByDay(workoutSamples.flatMap(prepareWorkout), 'active_minutes');
+      for (const { session, activeMinutes } of preferredWorkouts) {
+        const day = getDay(session.endTime);
+        this.addWorkoutHeartRates(day, session, heartRateSamples, maxHeartRate);
         day.activeMinutes = (day.activeMinutes ?? 0) + activeMinutes;
-        const workoutProvenance = healthKitProvenance(workout);
-        const importedWorkout: WorkoutSession = {
-          source: 'healthkit',
-          ...workoutProvenance,
-          startTime: start,
-          endTime: end,
-          activityType: healthKitWorkoutType(workout.activityName),
-          activityName: workout.activityName,
-          // react-native-health's getSamples workout query returns miles.
-          distanceKm: typeof workout.distance === 'number' && Number.isFinite(workout.distance) && workout.distance >= 0 ? workout.distance * 1.609344 : undefined,
-        };
-        day.workouts = [...(day.workouts ?? []), importedWorkout];
-        day.activeProvenance = aggregateProvenance([...(day.activeProvenance ? [day.activeProvenance] : []), workoutProvenance]);
-        const sessionHeartRates = selectMetricSource(
-          heartRateSamples
-            .filter(sample => {
-              const time = Date.parse(sample.startDate ?? sample.endDate ?? '');
-              return time >= Date.parse(start) && time <= Date.parse(end) && Number.isFinite(Number(sample.value));
-            })
-            .map(sample => ({ ...sample, ...healthKitProvenance(sample) })),
-          'intensity_minutes'
-        );
-        const pulseValues = sessionHeartRates.map(sample => ({
-          time: Date.parse(sample.startDate ?? sample.endDate ?? ''), value: Number(sample.value),
-        }));
-        importedWorkout.averageHeartRate = calculateWorkoutAverageHeartRate(pulseValues, start, end);
-        if (!maxHeartRate) continue;
-        const intensityHrThreshold = maxHeartRate * VIGOROUS_HEART_RATE_FRACTION;
-        const workoutIntensity = calculateWorkoutIntensity(pulseValues, start, end, intensityHrThreshold, maxHeartRate * MODERATE_HEART_RATE_FRACTION, maxHeartRate * HIGH_INTENSITY_HEART_RATE_FRACTION);
-        if (workoutIntensity) {
-          Object.assign(importedWorkout, workoutIntensity);
-          day.intensityMinutes = (day.intensityMinutes ?? 0) + workoutIntensity.intensityMinutes;
-        }
-        const intensityProvenance = aggregateProvenance([
-          workoutProvenance,
-          ...sessionHeartRates
-            .filter(sample => {
-              const time = new Date(sample.startDate ?? sample.endDate ?? '').getTime();
-              return time >= new Date(start).getTime() && time <= new Date(end).getTime();
-            })
-            .map(healthKitProvenance),
-        ]);
-        day.intensityProvenance = aggregateProvenance([...(day.intensityProvenance ? [day.intensityProvenance] : []), intensityProvenance]);
-        const lastIntenseExerciseAt = this.getLastIntenseExerciseAt(sessionHeartRates, start, end, intensityHrThreshold);
-
-        if (
-          lastIntenseExerciseAt &&
-          (!day.lastIntenseExerciseAt || new Date(lastIntenseExerciseAt).getTime() > new Date(day.lastIntenseExerciseAt).getTime())
-        ) {
-          day.lastIntenseExerciseAt = lastIntenseExerciseAt;
-        }
+        day.workouts = [...(day.workouts ?? []), session];
+        day.activeProvenance = aggregateProvenance([...(day.activeProvenance ? [day.activeProvenance] : []), session]);
       }
       return [...activityByDay.values()].map(entry => ({
         ...entry,
@@ -696,6 +663,34 @@ export class HealthKitAdapter implements WearableAdapter {
     } catch (error) {
       console.warn('[HealthKitAdapter] getDailyActivity failed', error);
       return [];
+    }
+  }
+
+  private addWorkoutHeartRates(day: DailyActivity, session: WorkoutSession, samples: RawHeartRateSample[], maxHeartRate?: number) {
+    const { startTime, endTime } = session;
+    const heartRates = selectWorkoutHeartRates(samples, session);
+    const pulseValues = heartRates.map(sample => ({
+      time: Date.parse(sample.startDate ?? sample.endDate ?? ''),
+      value: Number(sample.value),
+    }));
+    session.averageHeartRate = calculateWorkoutAverageHeartRate(pulseValues, startTime, endTime);
+    if (!maxHeartRate) return;
+
+    const threshold = maxHeartRate * VIGOROUS_HEART_RATE_FRACTION;
+    const intensity = calculateWorkoutIntensity(
+      pulseValues, startTime, endTime, threshold,
+      maxHeartRate * MODERATE_HEART_RATE_FRACTION,
+      maxHeartRate * HIGH_INTENSITY_HEART_RATE_FRACTION
+    );
+    if (intensity) {
+      Object.assign(session, intensity);
+      day.intensityMinutes = (day.intensityMinutes ?? 0) + intensity.intensityMinutes;
+    }
+    const previous = day.intensityProvenance ? [day.intensityProvenance] : [];
+    day.intensityProvenance = aggregateProvenance([...previous, session, ...heartRates]);
+    const last = this.getLastIntenseExerciseAt(heartRates, startTime, endTime, threshold);
+    if (last && (!day.lastIntenseExerciseAt || Date.parse(last) > Date.parse(day.lastIntenseExerciseAt))) {
+      day.lastIntenseExerciseAt = last;
     }
   }
 
