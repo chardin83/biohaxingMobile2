@@ -3,6 +3,9 @@ import type { BlurTint } from 'expo-blur';
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#00FFFF'; // anpassad till din accentfärg
 
+export const darkMetricComparison = { color: '#7B9FC2', textColor: '#8BAFD0', pillColor: '#8BAFD0', pillBackground: 'rgba(139, 175, 208, 0.14)' };
+export const lightMetricComparison = { color: '#527DA3', textColor: '#527DA3', pillBackground: '#E4EDF5' };
+
 export const goldenGlowButtonFallback = 'rgba(255,180,80,1)';
 
 const macroColors = {

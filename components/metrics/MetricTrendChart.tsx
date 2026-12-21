@@ -16,6 +16,7 @@ import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { useStorage } from '@/src/context/StorageContext';
 import { lifeStyleChartColors } from '@/src/theme/Colors';
 import { getGlycemicIndexCoverage, type GlycemicIndexCoveragePoint } from '@/utils/glycemicIndex';
+import { formatChartDate } from '@/utils/metricComparison';
 import { formatDurationAxis, formatMetricDuration } from '@/utils/metricDuration';
 import { buildSupplementPeriod } from '@/utils/supplementPeriod';
 
@@ -50,6 +51,12 @@ type AxisEntry = {
 type LifeStyleFilter = { id: LifeStyleId; value: boolean };
 
 export type MetricComparisonSeries = {
+  readonly periodEnd?: string;
+  readonly legendLabel?: string;
+  readonly onRemove?: () => void;
+  readonly textColor?: string;
+  readonly pillColor?: string;
+  readonly pillBackground?: string;
   readonly data: MetricTrendPoint[];
   readonly metricName: string;
   readonly unit?: string;
@@ -309,33 +316,89 @@ function FullscreenChart({ chart, onClose }: Readonly<{ chart: MetricTrendChartP
   );
 }
 
+function ComparisonPill({ comparison }: Readonly<{ comparison?: MetricComparisonSeries }>) {
+  const { t } = useTranslation('metrics');
+  if (!comparison?.onRemove) return null;
+  const { pillColor: color = comparison.color, metricName, onRemove, pillBackground } = comparison;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('comparison.remove', { name: metricName })}
+      onPress={onRemove}
+      hitSlop={6}
+      style={[styles.comparisonPill, { backgroundColor: pillBackground }]}
+    >
+      {!pillBackground && <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.pillTint, { backgroundColor: color }]} />}
+      <IconSymbol name="chart" size={16} color={color} />
+      <ThemedText type="caption" style={[styles.pillLabel, { color }]}>{metricName}</ThemedText>
+      <IconSymbol name="close" size={16} color={color} />
+    </Pressable>
+  );
+}
+
+function summarizeTrend(chartData: readonly MetricTrendPoint[]) {
+  const values = chartData.map(entry => entry.value);
+  values.sort((a, b) => a - b);
+  if (!values.length) return {};
+
+  const middle = Math.floor(values.length / 2);
+  return {
+    meanValue: values.reduce((sum, value) => sum + value, 0) / values.length,
+    medianValue: values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
+    minValue: values[0],
+    maxValue: values.at(-1),
+  };
+}
+
+function comparisonChange(
+  current: number,
+  previous: number,
+  format: (value: number) => string,
+  formatPercent: (value: number) => string,
+  unchanged: string
+) {
+  const difference = current - previous;
+  if (difference === 0) return unchanged;
+  const magnitude = format(Math.abs(difference));
+  const change = `${difference > 0 ? '↑' : '↓'} ${magnitude}`;
+  if (previous === 0) return change;
+
+  const percent = formatPercent(Math.abs(difference / previous) * 100);
+  if (percent === formatPercent(0)) {
+    return magnitude === format(0) ? unchanged : `${change} (${percent}%)`;
+  }
+  return `${change} (${difference > 0 ? '+' : '-'}${percent}%)`;
+}
+
 interface MetricTrendSummaryProps {
   readonly children: React.ReactNode;
   readonly chartData: readonly MetricTrendPoint[];
   readonly previousMean?: number;
+  readonly comparisonPeriod?: { data: readonly MetricTrendPoint[]; color: string };
   readonly unit?: string;
   readonly duration: boolean;
   readonly formatValue: (value: number) => string;
   readonly subtitleStyle: { color: string };
 }
 
-function MetricTrendSummary({ children, chartData, previousMean, unit, duration, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
+function MetricTrendSummary({ children, chartData, previousMean, comparisonPeriod, unit, duration, formatValue, subtitleStyle }: MetricTrendSummaryProps) {
   const { t } = useTranslation('metrics');
   const formatChange = useNumberFormat(1, 1);
   const displayValue = (value?: number) => (value == null ? '—' : formatValue(value));
   const latestValue = chartData.at(-1)?.value;
-  const { meanValue, medianValue, minValue, maxValue } = React.useMemo(() => {
-    const values = chartData.map(entry => entry.value).sort((a, b) => a - b);
-    if (!values.length) return {};
-
-    const middle = Math.floor(values.length / 2);
-    return {
-      meanValue: values.reduce((sum, value) => sum + value, 0) / values.length,
-      medianValue: values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2,
-      minValue: values[0],
-      maxValue: values.at(-1),
-    };
-  }, [chartData]);
+  const { meanValue, medianValue, minValue, maxValue } = React.useMemo(() => summarizeTrend(chartData), [chartData]);
+  const compared = React.useMemo(() => summarizeTrend(comparisonPeriod?.data ?? []), [comparisonPeriod?.data]);
+  const renderComparison = (previous?: number, current?: number) => {
+    if (previous == null || !comparisonPeriod) return null;
+    return (
+      <>
+        <ThemedText type="caption" style={{ color: comparisonPeriod.color }}>{formatValue(previous)}</ThemedText>
+        {current != null && (
+          <ThemedText type="caption" style={subtitleStyle}>{comparisonChange(current, previous, formatValue, formatChange, t('comparison.unchanged'))}</ThemedText>
+        )}
+      </>
+    );
+  };
   const meanChange = meanValue == null || previousMean == null ? undefined : meanValue - previousMean;
   const magnitude = Math.abs(meanChange ?? 0);
   const changeMagnitude = duration ? Math.round(magnitude) : Number(magnitude.toFixed(1));
@@ -354,12 +417,14 @@ function MetricTrendSummary({ children, chartData, previousMean, unit, duration,
               {t('metrics:trendChart.meanLabel')}
             </ThemedText>
             <ThemedText type="title2">{displayValue(meanValue)}</ThemedText>
+            {renderComparison(compared.meanValue, meanValue)}
           </View>
           <View style={styles.summaryItem}>
             <ThemedText type="caption" style={subtitleStyle}>
               {t('metrics:trendChart.medianLabel')}
             </ThemedText>
             <ThemedText type="title2">{displayValue(medianValue)}</ThemedText>
+            {renderComparison(compared.medianValue, medianValue)}
           </View>
         </View>
         {meanChange != null && (
@@ -375,18 +440,21 @@ function MetricTrendSummary({ children, chartData, previousMean, unit, duration,
             {t('metrics:trendChart.latestLabel')}
           </ThemedText>
           <ThemedText type="defaultSemiBold">{displayValue(latestValue)}</ThemedText>
+          {renderComparison(comparisonPeriod?.data.at(-1)?.value)}
         </View>
         <View style={styles.summaryItem}>
           <ThemedText type="caption" style={subtitleStyle}>
             {t('metrics:trendChart.lowLabel')}
           </ThemedText>
           <ThemedText type="defaultSemiBold">{displayValue(minValue)}</ThemedText>
+          {renderComparison(compared.minValue)}
         </View>
         <View style={styles.summaryItem}>
           <ThemedText type="caption" style={subtitleStyle}>
             {t('metrics:trendChart.highLabel')}
           </ThemedText>
           <ThemedText type="defaultSemiBold">{displayValue(maxValue)}</ThemedText>
+          {renderComparison(compared.maxValue)}
         </View>
       </View>
     </>
@@ -424,8 +492,9 @@ function MetricTrendChartContent({
   comparison,
 }: Readonly<MetricTrendChartProps & { onExpand?: () => void }>) {
   const { colors } = useTheme();
-  const { t } = useTranslation('metrics');
+  const { t, i18n } = useTranslation('metrics');
   const primaryDisplay = getSeriesDisplay(unit, valueFormatter);
+  const comparisonTextStyle = comparison?.textColor ? { color: comparison.textColor } : undefined;
   const comparisonDisplay = getSeriesDisplay(comparison?.unit, comparison?.valueFormatter);
   const formatNumber = useNumberFormat(1);
   const [chartWidth, setChartWidth] = React.useState(0);
@@ -650,17 +719,22 @@ function MetricTrendChartContent({
     return [getDateString(windowStartTs), getDateString(middleTs), getDateString(todayTs)];
   }, [daysToShow, endDate]);
 
+  const comparisonEnd = comparison?.periodEnd;
   const comparisonData = React.useMemo(() => {
-    const end = toDateTimestamp(endDate);
+    const end = toDateTimestamp(comparisonEnd ?? endDate);
+    const offset = toDateTimestamp(endDate) - end;
     const start = end - (daysToShow - 1) * 86400000;
     return (comparison?.data ?? [])
       .filter(point => {
         const date = toDateTimestamp(point.date);
         return Number.isFinite(point.value) && date >= start && date <= end;
       })
+      .map(point => ({
+        ...point,
+        date: new Date(toDateTimestamp(point.date) + offset).toISOString().slice(0, 10),
+      }))
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [comparison?.data, daysToShow, endDate]);
-
+  }, [comparison?.data, comparisonEnd, daysToShow, endDate]);
   const chartGeometry = React.useMemo(() => {
     if (chartWidth === 0 || (chartData.length === 0 && comparisonData.length === 0)) {
       return null;
@@ -670,7 +744,9 @@ function MetricTrendChartContent({
     const innerHeight = Math.max(height - CHART_PADDING.top - CHART_PADDING.bottom, 1);
     const dataValues = chartData.map(entry => entry.value);
     const referenceValues = displayedReferenceLines.map(line => line.value);
+    const comparisonValues = comparisonData.map(point => point.value);
     const allValues = [...dataValues, ...referenceValues];
+    if (comparisonEnd) allValues.push(...comparisonValues);
     const rawMin = yAxisBounds?.min ?? Math.min(...(allValues.length ? allValues : [0, 1]));
     const rawMax = yAxisBounds?.max ?? Math.max(...(allValues.length ? allValues : [0, 1]));
 
@@ -710,21 +786,21 @@ function MetricTrendChartContent({
       return CHART_PADDING.left + ((ts - windowStartTs) / windowRange) * innerWidth;
     };
 
+    const primaryY = (value: number) => CHART_PADDING.top + ((paddedMax - value) / paddedRange) * innerHeight;
     const points = chartData.map(entry => {
       const x = getXForDate(entry.date);
 
-      const y = CHART_PADDING.top + ((paddedMax - entry.value) / paddedRange) * innerHeight;
+      const y = primaryY(entry.value);
 
       return { x, y };
     });
 
-    const comparisonValues = comparisonData.map(point => point.value);
     const comparisonMin = comparison?.yAxisBounds?.min ?? Math.min(...comparisonValues);
     const comparisonMax = comparison?.yAxisBounds?.max ?? Math.max(...comparisonValues);
     const comparisonRange = Math.max(comparisonMax - comparisonMin, 1);
     const comparisonBottom = comparison?.yAxisBounds?.min ?? comparisonMin - comparisonRange * 0.2;
     const comparisonTop = comparisonMax + comparisonRange * Y_AXIS_HEADROOM;
-    const comparisonY = (value: number) => CHART_PADDING.top + ((comparisonTop - value) / Math.max(comparisonTop - comparisonBottom, 1)) * innerHeight;
+    const comparisonY = comparisonEnd ? primaryY : (value: number) => CHART_PADDING.top + ((comparisonTop - value) / Math.max(comparisonTop - comparisonBottom, 1)) * innerHeight;
     const comparisonPoints = comparisonData.map(point => ({ date: point.date, x: getXForDate(point.date), y: comparisonY(point.value) }));
     const comparisonAxis = comparisonData.length
       ? [comparisonMax, (comparisonMax + comparisonMin) / 2, comparisonMin].map((value, index) => ({ id: index, value, y: comparisonY(value) }))
@@ -746,7 +822,7 @@ function MetricTrendChartContent({
       referenceLinePoints,
       xAxisPoints,
     };
-  }, [chartData, comparisonData, comparison?.yAxisBounds, chartWidth, daysToShow, endDate, height, displayedReferenceLines, xAxisDates, yAxisBounds]);
+  }, [chartData, comparisonData, comparisonEnd, comparison?.yAxisBounds, chartWidth, daysToShow, endDate, height, displayedReferenceLines, xAxisDates, yAxisBounds]);
 
   const yAxisEntries = chartGeometry?.axisEntries ?? [];
   const selectDateAtX = (x: number) => {
@@ -755,7 +831,11 @@ function MetricTrendChartContent({
     setSelectedDate(new Date(toDateTimestamp(endDate) - daysAgo * 86400000).toISOString().slice(0, 10));
   };
   const selectedValue = chartData.find(point => point.date === selectedDate)?.value;
-  const selectedComparisonValue = comparisonData.find(point => point.date === selectedDate)?.value;
+  const comparisonPoint = comparisonData.find(point => point.date === selectedDate);
+  const comparisonDate = comparisonEnd && selectedDate
+    ? new Date(toDateTimestamp(comparisonEnd) + toDateTimestamp(selectedDate) - toDateTimestamp(endDate)).toISOString().slice(0, 10)
+    : undefined;
+  const selectedComparisonValue = comparisonPoint?.value;
   const selectedComparisonLabel = formatComparisonValue(selectedComparisonValue, comparison);
   const lifeStyleDate = selectedDate ?? endDate;
   const lifeStyleDay = lifeStyleLog[lifeStyleDate] ?? {};
@@ -807,6 +887,7 @@ function MetricTrendChartContent({
         <View style={styles.header}>
           <ThemedText type="title3">{t('metrics:trendChart.title', { metric: metricName })}</ThemedText>
           {periodControls}
+          <ComparisonPill comparison={comparison} />
           {coverageLabel}
         </View>
 
@@ -1038,7 +1119,7 @@ function MetricTrendChartContent({
               style={[styles.tooltip, { backgroundColor: colors.chartTooltipBackground, borderColor: colors.borderLight }]}
             >
               <ThemedText type="defaultSemiBold" style={dynamicStyles.tooltipText}>
-                {formatShortDate(selectedDate)} {selectedDate.slice(0, 4)}
+                {formatChartDate(selectedDate, i18n.language)}
               </ThemedText>
               <View style={styles.tooltipRow}>
                 <View style={[styles.legendDot, { backgroundColor: lineColor }]} />
@@ -1049,21 +1130,21 @@ function MetricTrendChartContent({
               {comparison && (
                 <View style={styles.tooltipRow}>
                   <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
-                  <ThemedText type="caption" style={[dynamicStyles.tooltipText, styles.tooltipValue]}>
-                    {comparison.metricName}: {selectedComparisonLabel}
+                  <ThemedText type="caption" style={[dynamicStyles.tooltipText, styles.tooltipValue, comparisonTextStyle]}>
+                    {comparisonDate ? formatChartDate(comparisonDate, i18n.language) : comparison.metricName}: {selectedComparisonLabel}
                   </ThemedText>
                 </View>
               )}
             </View>
           )}
         </View>
-        {comparison && (
+        {comparison && !comparisonEnd && (
           <View testID="comparison-y-axis" style={[styles.yAxisColumn, dynamicStyles.yAxisColumn]}>
-            <ThemedText type="caption" style={[styles.yAxisUnit, { color: comparison.color }]}>
+            <ThemedText type="caption" style={[styles.yAxisUnit, { color: comparison.textColor ?? comparison.color }]}>
               {comparisonDisplay.axisUnit}
             </ThemedText>
             {chartGeometry?.comparisonAxis.map(axis => (
-              <ThemedText key={axis.id} type="caption" style={[styles.yAxisValue, { top: axis.y - Y_AXIS_LABEL_OFFSET, color: comparison.color }]}>
+              <ThemedText key={axis.id} type="caption" style={[styles.yAxisValue, { top: axis.y - Y_AXIS_LABEL_OFFSET, color: comparison.textColor ?? comparison.color }]}>
                 {comparisonDisplay.axisFormatter?.(axis.value) ?? Number(axis.value.toFixed(1))}
               </ThemedText>
             ))}
@@ -1104,22 +1185,33 @@ function MetricTrendChartContent({
             </Pressable>
           </View>
           {periodControls}
+          <ComparisonPill comparison={comparison} />
           {coverageLabel}
         </View>
         <MetricTrendSummary
           chartData={chartData}
-          previousMean={previousMean}
+          previousMean={comparisonEnd ? undefined : previousMean}
+          comparisonPeriod={comparison?.periodEnd ? { data: comparisonData, color: comparison.textColor ?? comparison.color } : undefined}
           unit={unit}
           duration={primaryDisplay.duration}
           formatValue={formatValue}
           subtitleStyle={dynamicStyles.subtitleText}
         >
-          <MetricSourceNotice data={data} days={daysToShow} endDate={endDate} metricName={comparison && metricName} />
-          {comparison && <MetricSourceNotice data={comparison.data} days={daysToShow} endDate={endDate} metricName={comparison.metricName} />}
+          <MetricSourceNotice
+            data={data} days={daysToShow} endDate={endDate}
+            metricName={comparison && metricName} includePrevious={!comparisonEnd}
+          />
+          {comparison && (
+            <MetricSourceNotice
+              data={comparison.data} days={daysToShow} endDate={comparisonEnd ?? endDate}
+              metricName={comparison.metricName} includePrevious={!comparisonEnd}
+            />
+          )}
         </MetricTrendSummary>
       </View>
 
       {plot}
+      {comparisonEnd && !comparisonData.length && <ThemedText type="caption">{t('comparison.empty')}</ThemedText>}
 
       <View style={styles.legend}>
         <View style={styles.legendItem}>
@@ -1133,8 +1225,8 @@ function MetricTrendChartContent({
         {comparison && (
           <View style={styles.legendItem}>
             <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
-            <ThemedText type="caption">
-              {comparison.metricName}
+            <ThemedText type="caption" style={comparisonTextStyle}>
+              {comparison.legendLabel ?? comparison.metricName}
               {comparisonDisplay.legendSuffix}
             </ThemedText>
           </View>
@@ -1366,6 +1458,20 @@ const styles = StyleSheet.create({
   header: {
     gap: 12,
     marginBottom: 12,
+  },
+  pillTint: { opacity: 0.14 },
+  pillLabel: { flexShrink: 1 },
+  comparisonPill: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: '100%',
+    gap: 6,
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 24,
+    overflow: 'hidden',
   },
   periodControls: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
   seriesButton: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderWidth: 1, borderRadius: 10 },

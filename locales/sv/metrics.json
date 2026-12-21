@@ -1,4 +1,19 @@
 {
+  "comparison": {
+    "unchanged": "Oförändrad",
+    "remove": "Ta bort jämförelsen med {{name}}",
+    "title": "Jämför",
+    "apply": "Visa",
+    "periods": "Jämför perioder",
+    "month": "Förra månaden",
+    "year1": "1 år sedan",
+    "year2": "2 år sedan",
+    "year3": "3 år sedan",
+    "custom": "Valfri period",
+    "start": "Startdatum",
+    "other": "Annat mätvärde",
+    "empty": "Inga värden för jämförelseperioden."
+  },
   "history": {
     "title": "Hämta äldre data",
     "days90": "90 dagar",

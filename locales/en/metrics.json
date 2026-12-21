@@ -1,4 +1,19 @@
 {
+  "comparison": {
+    "unchanged": "Unchanged",
+    "remove": "Remove comparison with {{name}}",
+    "title": "Compare",
+    "apply": "Show",
+    "periods": "Compare periods",
+    "month": "Last month",
+    "year1": "1 year ago",
+    "year2": "2 years ago",
+    "year3": "3 years ago",
+    "custom": "Custom period",
+    "start": "Start date",
+    "other": "Another metric",
+    "empty": "No data for the comparison period."
+  },
   "history": {
     "title": "Fetch older data",
     "days90": "90 days",

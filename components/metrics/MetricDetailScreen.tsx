@@ -3,31 +3,46 @@ import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { type ImageStyle, Platform, StyleSheet, useWindowDimensions, View, type ViewInstance, type ViewStyle } from 'react-native';
-import DropDownPicker from 'react-native-dropdown-picker';
+import { Platform, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import ProgressDateNavigator from '@/components/journal/progress/ProgressDateNavigator';
 import { ThemedText } from '@/components/ThemedText';
 import AIShortcut, { AI_SHORTCUT_HEIGHT } from '@/components/ui/AIShortcut';
-import { Card } from '@/components/ui/Card';
 import Container, { type ContainerScrollRef } from '@/components/ui/Container';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import OptionSelector from '@/components/ui/inputs/OptionSelector';
 import { type MetricId, metrics } from '@/locales/metrics';
 import { tips } from '@/locales/tips';
 import { buildMetricAnalysisContext } from '@/services/metricAnalysis';
-import { Colors } from '@/src/theme/Colors';
+import { Colors, darkMetricComparison, lightMetricComparison } from '@/src/theme/Colors';
+import { type ComparisonChoice, comparisonRange, formatComparisonRange } from '@/utils/metricComparison';
 import { formatMetricDuration } from '@/utils/metricDuration';
 
 import { MetricValuesBottomSheet } from '../sections/metrics/MetricValuesBottomSheet';
 import MetricAnalysis from './MetricAnalysis';
-import { useMetricConfig } from './metricChartConfig';
+import { type MetricChartConfig, useMetricConfig } from './metricChartConfig';
+import MetricComparisonLink from './MetricComparisonLink';
 import MetricHistoryLink from './MetricHistoryLink';
 import { MetricTrendChart } from './MetricTrendChart';
 import TipGoalConfirmation from './TipGoalConfirmation';
 
 type TimeWindowOption = 7 | 30 | 90;
+
+function useMetricComparison(
+  choice: ComparisonChoice,
+  selectedConfig: MetricChartConfig | null,
+  periodEnd: string,
+  selectedDays: TimeWindowOption
+) {
+  const { i18n } = useTranslation();
+  const range = comparisonRange(choice, periodEnd, selectedDays);
+  const comparisonMetricId = choice.mode === 'metric' ? choice.id : null;
+  const otherMetric = useMetricConfig({ metricId: comparisonMetricId });
+  const comparisonConfig = range ? selectedConfig : otherMetric;
+  const comparisonName = range ? formatComparisonRange(range, i18n.language) : comparisonConfig?.metricName;
+  return { comparisonConfig, comparisonName, comparisonMetricId, range };
+}
 
 export default function MetricDetailScreen() {
   const router = useRouter();
@@ -43,11 +58,9 @@ export default function MetricDetailScreen() {
     metricId?: string | string[];
   }>();
 
-  const [comparisonMetricId, setComparisonMetricId] = React.useState<MetricId | ''>('');
-  const [comparisonDropdownOpen, setComparisonDropdownOpen] = React.useState(false);
+  const [choice, setChoice] = React.useState<ComparisonChoice>({ mode: 'none' });
   const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
   const shortcutBarHeight = AI_SHORTCUT_HEIGHT + bottomInset;
-  const comparisonMenuTopPadding = Platform.OS === 'android' ? topInset + 8 : 8;
   const [selectedDays, setSelectedDays] = React.useState<TimeWindowOption>(30);
 
   const [periodEnd, setPeriodEnd] = React.useState(() => new Date().toISOString().slice(0, 10));
@@ -87,7 +100,9 @@ export default function MetricDetailScreen() {
     metricId: resolvedMetricId,
   });
 
-  const comparisonConfig = useMetricConfig({ metricId: comparisonMetricId || null });
+  const { comparisonConfig, comparisonName, comparisonMetricId, range } = useMetricComparison(
+    choice, selectedConfig, periodEnd, selectedDays
+  );
 
   const containerRef = React.useRef<ContainerScrollRef>(null);
   const androidBlurTarget = React.useRef<ViewInstance>(null);
@@ -128,17 +143,19 @@ export default function MetricDetailScreen() {
   });
 
   const analysisEnd = new Date(`${periodEnd}T00:00:00Z`);
+  const comparisonLegend = choice.mode === 'year1' ? range?.to.slice(0, 4) : undefined;
+  const comparisonEnd = range ? new Date(range.to) : analysisEnd;
   const analysisMetric = buildMetricAnalysisContext(selectedConfig, selectedDays, analysisEnd);
   analysisMetric.unit ??= metrics[resolvedMetricId].canonicalUnit;
   analysisMetric.description = description;
   const analysisContext = {
     metric: analysisMetric,
     comparison:
-      comparisonMetricId && comparisonConfig
+      comparisonName && comparisonConfig
         ? buildMetricAnalysisContext(
-            { ...comparisonConfig, unit: comparisonConfig.unit ?? metrics[comparisonMetricId].canonicalUnit },
+            { ...comparisonConfig, unit: comparisonConfig.unit ?? metrics[comparisonMetricId ?? resolvedMetricId].canonicalUnit },
             selectedDays,
-            analysisEnd
+            comparisonEnd
           )
         : undefined,
   };
@@ -199,43 +216,24 @@ export default function MetricDetailScreen() {
                 onForward={() => movePeriod(1)}
               />
             </View>
-            <MetricHistoryLink metricId={resolvedMetricId} metricName={selectedConfig.metricName} />
+            <View style={styles.actions}>
+              <MetricHistoryLink metricId={resolvedMetricId} metricName={selectedConfig.metricName} />
+              <MetricComparisonLink metricId={resolvedMetricId} days={selectedDays} end={periodEnd} choice={choice} onChange={setChoice} />
+            </View>
           </View>
-
-          <Card title={t('metrics:trendChart.compareMetrics')}>
-            <DropDownPicker<MetricId | ''>
-              open={comparisonDropdownOpen}
-              setOpen={setComparisonDropdownOpen}
-              value={comparisonMetricId}
-              setValue={setComparisonMetricId}
-              items={[
-                { label: t('metrics:trendChart.noComparison'), value: '' },
-                ...(Object.keys(metrics) as MetricId[]).map(id => ({ label: t(`metrics:${metrics[id].nameKey}`, { defaultValue: id }), value: id })),
-              ]}
-              listMode="MODAL"
-              modalProps={{ statusBarTranslucent: Platform.OS === 'android' }}
-              searchable
-              searchPlaceholder={t('metrics:trendChart.compareMetrics')}
-              style={{ backgroundColor: colors.cardBackground, borderColor: colors.borderLight }}
-              textStyle={{ color: colors.text }}
-              arrowIconStyle={{ tintColor: colors.text } as ImageStyle & ViewStyle}
-              closeIconStyle={{ tintColor: colors.text } as ImageStyle & ViewStyle}
-              modalContentContainerStyle={{ backgroundColor: colors.background }}
-              closeIconContainerStyle={styles.comparisonCloseButton}
-              searchContainerStyle={{ borderBottomColor: colors.borderLight, paddingTop: comparisonMenuTopPadding }}
-              searchTextInputStyle={{ color: colors.text, borderColor: colors.borderLight }}
-            />
-          </Card>
 
           <MetricTrendChart
             landscapeFullscreen={Platform.OS !== 'web' && isFocused && width > height}
             comparison={
-              comparisonConfig && comparisonMetricId
+              comparisonConfig && comparisonName
                 ? {
                     data: comparisonConfig.data,
-                    metricName: comparisonConfig.metricName,
-                    unit: comparisonConfig.unit ?? metrics[comparisonMetricId].canonicalUnit,
-                    color: colors.warmColor,
+                    metricName: comparisonName,
+                    periodEnd: range?.to,
+                    legendLabel: comparisonLegend,
+                    onRemove: () => setChoice({ mode: 'none' }),
+                    unit: comparisonConfig.unit ?? metrics[comparisonMetricId ?? resolvedMetricId].canonicalUnit,
+                    ...(dark ? darkMetricComparison : lightMetricComparison),
                     valueFormatter: comparisonConfig.unit === 'min' ? formatMetricDuration : comparisonConfig.valueFormatter,
                     yAxisBounds: comparisonConfig.yAxisBounds,
                   }
@@ -273,7 +271,7 @@ export default function MetricDetailScreen() {
             metricId={resolvedMetricId}
             hasData={analysisMetric.values.length > 0}
             days={selectedDays}
-            metricNames={[selectedConfig.metricName, ...(comparisonMetricId && comparisonConfig ? [comparisonConfig.metricName] : [])]}
+            metricNames={[selectedConfig.metricName, ...(comparisonName ? [comparisonName] : [])]}
           />
         </View>
 
@@ -289,7 +287,7 @@ export default function MetricDetailScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   analysisSection: { marginTop: 12 },
-  comparisonCloseButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'flex-start', columnGap: 4 },
   periodRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   metricHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   metricTitle: { flex: 1 },

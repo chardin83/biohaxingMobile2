@@ -1,6 +1,7 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import React from 'react';
 
+import { darkMetricComparison, lightMetricComparison } from '@/src/theme/Colors';
 import { formatMetricDuration } from '@/utils/metricDuration';
 
 import { MetricTrendChart, type MetricTrendOption } from '../metrics/MetricTrendChart';
@@ -492,4 +493,102 @@ it('formats durations in the summary, average line and compact axis', async () =
   expect(screen.getByText('h:min')).toBeTruthy();
   await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 320 } } });
   expect(screen.getByTestId('metric-chart-reference-line').props.accessibilityLabel).toBe('Mean: 1 h 13 min');
+});
+
+it('aligns a historical period by day on the same vertical scale', async () => {
+  const data = [{ date: '2026-03-01', value: 10 }, { date: '2026-03-07', value: 20 }];
+  const screen = await render(<MetricTrendChart data={data} endDate="2026-03-07" daysToShow={7} metricName="HRV" comparison={{
+    data: [{ date: '2025-03-01', value: 30 }, { date: '2025-03-07', value: 80 }],
+    periodEnd: '2025-03-07', metricName: 'March 2025', color: 'orange',
+  }} />);
+  const frame = await screen.findByTestId('metric-chart-frame');
+  await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 260, height: 180, x: 0, y: 0 } } });
+  expect(screen.getByTestId('comparison-line').props.d).toMatch(/^M .* L /);
+  expect(screen.queryByTestId('comparison-y-axis')).toBeNull();
+  expect(screen.getByText('80.0')).toBeTruthy();
+  await fireEvent(screen.getByTestId('metric-chart-touch-area'), 'responderGrant', { nativeEvent: { locationX: 260 } });
+  const tooltip = within(screen.getByTestId('metric-chart-tooltip'));
+  expect(tooltip.getByText('7 mars 2026')).toBeTruthy();
+  expect(tooltip.getByText('7 mars 2025: 80')).toBeTruthy();
+});
+
+it('compares mean and median independently in the comparison text color', async () => {
+  const data = [80, 90, 175].map((value, i) => ({ date: `2026-03-0${i + 1}`, value }));
+  const screen = await render(<MetricTrendChart data={data} metricName="Pulse" unit="bpm" endDate="2026-03-07" comparison={{
+    data: [70, 100, 130].map((value, i) => ({ date: `2025-03-0${i + 1}`, value })),
+    periodEnd: '2025-03-07', metricName: 'March 2025', ...lightMetricComparison,
+  }} />);
+  const compared = await screen.findAllByText('100 bpm');
+  await fireEvent(screen.getByTestId('metric-chart-frame'), 'layout', { nativeEvent: { layout: { width: 320 } } });
+  expect(screen.getByTestId('comparison-line').props.stroke.payload).toBe(0xff527da3);
+  expect(compared).toHaveLength(2);
+  for (const value of compared) expect(value).toHaveStyle({ color: '#527DA3' });
+  expect(screen.getByText('70 bpm')).toHaveStyle({ color: '#527DA3' });
+  const latestAndHighest = screen.getAllByText('130 bpm');
+  expect(latestAndHighest).toHaveLength(2);
+  for (const value of latestAndHighest) expect(value).toHaveStyle({ color: '#527DA3' });
+  expect(screen.getAllByText(/^[↑↓→]/)).toHaveLength(2);
+  expect(screen.getByText('↑ 15 bpm (+15,0%)')).toBeTruthy();
+  expect(screen.getByText('↓ 10 bpm (-10,0%)')).toBeTruthy();
+  expect(screen.queryByText(/vsPreviousPeriod|comparison.versus/)).toBeNull();
+});
+
+it('shows the active comparison in a removable pill in the line color', async () => {
+  const onRemove = jest.fn();
+  const screen = await render(<MetricTrendChart data={options[0].data} metricName="Pulse" comparison={{
+    data: options[0].data, metricName: 'Steps', onRemove, ...lightMetricComparison,
+  }} />);
+  const pill = await screen.findByRole('button', { name: 'comparison.remove' });
+  expect(pill).toHaveStyle({ backgroundColor: '#E4EDF5' });
+  expect(within(pill).getByText('Steps')).toHaveStyle({ color: '#527DA3' });
+  await fireEvent.press(pill);
+  expect(onRemove).toHaveBeenCalledTimes(1);
+});
+
+it('limits source changes to the two selected periods without inferring changes across their boundaries', async () => {
+  const data = ['2025', '2026'].flatMap(year => [
+    { date: `${year}-11-25`, value: 50, sources: ['fitbit'] },
+    { date: `${year}-11-29`, value: 60, sources: ['oura'] },
+    { date: `${year}-12-01`, value: 65, sources: ['garmin'] },
+    { date: `${year}-12-04`, value: 70, sources: ['apple'] },
+  ]);
+  const props = { data, metricName: 'Sleep', daysToShow: 7, endDate: '2026-12-07' };
+  const screen = await render(<MetricTrendChart {...props} comparison={{
+    data, metricName: 'December 2025', periodEnd: '2025-12-07', color: 'orange',
+  }} />);
+  expect(await screen.findByText('Garmin → Apple • 2026-12-04')).toBeTruthy();
+  expect(screen.getByText('Garmin → Apple • 2025-12-04')).toBeTruthy();
+  expect(screen.queryByText('trendChart.sourceChangedPrevious')).toBeNull();
+  expect(screen.queryAllByText(/Fitbit → Oura|Oura → Garmin/)).toHaveLength(0);
+  await screen.rerender(<MetricTrendChart {...props} />);
+  expect(screen.getByText('Fitbit → Oura • 2026-11-29')).toBeTruthy();
+});
+
+it('uses a translucent pill with light blue text and a blue line in dark mode', async () => {
+  const screen = await render(<MetricTrendChart data={options[0].data} metricName="Pulse" comparison={{
+    data: options[0].data, metricName: 'Steps', onRemove: jest.fn(), ...darkMetricComparison,
+  }} />);
+  const pill = await screen.findByRole('button', { name: 'comparison.remove' });
+  expect(pill).toHaveStyle({ backgroundColor: 'rgba(139, 175, 208, 0.14)' });
+  expect(within(pill).getByText('Steps')).toHaveStyle({ color: '#8BAFD0' });
+  await fireEvent(screen.getByTestId('metric-chart-frame'), 'layout', { nativeEvent: { layout: { width: 320 } } });
+  expect(screen.getByTestId('comparison-line').props.stroke.payload).toBe(0xff7b9fc2);
+});
+
+it.each([
+  ['sv', 100, 100, 'comparison.unchanged'],
+  ['sv', 100.01, 100, 'comparison.unchanged'],
+  ['sv', 0, 0, 'comparison.unchanged'],
+  ['sv', 73, 60, '↑ 13 bpm (+21,7%)'],
+  ['en', 73, 60, '↑ 13 bpm (+21.7%)'],
+] as const)('formats the %s comparison of %s against %s', async (language, current, previous, expected) => {
+  mockLanguage = language;
+  const screen = await render(<MetricTrendChart metricName="Pulse" unit="bpm" endDate="2026-03-07"
+    data={[{ date: '2026-03-07', value: current }]} comparison={{
+      data: [{ date: '2025-03-07', value: previous }], periodEnd: '2025-03-07',
+      metricName: '1 mars - 7 mars 2025', legendLabel: '2025', color: 'orange', onRemove: jest.fn(),
+    }} />);
+  expect(await screen.findAllByText(expected)).toHaveLength(2);
+  expect(screen.getByText('2025')).toBeTruthy();
+  expect(screen.getByText('1 mars - 7 mars 2025')).toBeTruthy();
 });

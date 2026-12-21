@@ -13,6 +13,7 @@ type Props = {
   days: number;
   endDate: string;
   metricName?: string;
+  includePrevious?: boolean;
 };
 
 const brands: Record<string, string> = {
@@ -20,16 +21,16 @@ const brands: Record<string, string> = {
   polar: 'Polar', whoop: 'WHOOP', omron: 'Omron', withings: 'Withings', hume: 'Hume',
 };
 
-export default function MetricSourceNotice({ data, days, endDate, metricName }: Readonly<Props>) {
+export default function MetricSourceNotice({ data, days, endDate, metricName, includePrevious = true }: Readonly<Props>) {
   const { t } = useTranslation('metrics');
   const { current, previous } = React.useMemo(() => {
     const { points, from } = metricPeriodPoints(data, days, endDate);
-    const changes = observedSourceChanges(points);
+    const changes = observedSourceChanges(includePrevious ? points : points.filter(point => point.date >= from));
     return {
       current: changes.filter(change => change.firstObserved >= from),
       previous: changes.filter(change => change.firstObserved < from),
     };
-  }, [data, days, endDate]);
+  }, [data, days, endDate, includePrevious]);
 
   if (!current.length && !previous.length) return null;
   const label = (source: string) => brands[source] ?? t(`origins.${source}`);
