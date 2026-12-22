@@ -25,6 +25,7 @@ export const scaleNutritionComposition = (composition: NutritionComposition, fac
     fiberByType: scaleRecord(composition.fiberByType, factor),
     fiberSubtypeTotals: scaleRecord(composition.fiberSubtypeTotals, factor),
     polyphenolByType: scaleRecord(composition.polyphenolByType, factor),
+    carotenoidsByType: scaleRecord(composition.carotenoidsByType, factor),
     vitaminsByType: scaleRecord(composition.vitaminsByType, factor),
     vitaminLikeByType: scaleRecord(composition.vitaminLikeByType, factor),
     aminoAcidsByType: scaleRecord(composition.aminoAcidsByType, factor),

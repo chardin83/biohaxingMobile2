@@ -25,3 +25,9 @@ it('supports repeated citation links and ranges after a heading', async () => {
   await fireEvent.press(screen.getByText('(2–3)'));
   expect(screen.getByText('2,3')).toBeTruthy();
 });
+
+it('uses title4 for all referenced text headings by default', async () => {
+  const screen = await render(<ReferencedText text={'## Mål\n### Så räknar appen\nText'} />);
+  expect(screen.getByRole('header', { name: 'Mål' }).props.type).toBe('title4');
+  expect(screen.getByRole('header', { name: 'Så räknar appen' }).props.type).toBe('title4');
+});

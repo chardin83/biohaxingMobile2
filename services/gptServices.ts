@@ -8,8 +8,7 @@ import { ENDPOINTS } from '@/config';
 import { AIPrompts } from '@/constants/AIPrompts';
 import { PREMIUM } from '@/constants/Premium';
 import type { InsightQuestionType } from '@/constants/tipXP';
-import englishFood from '@/locales/en/food.json';
-import swedishFood from '@/locales/sv/food.json';
+import { type FoodLabel, foodLocales } from '@/locales/foodLocales';
 import { tips } from '@/locales/tips';
 import { parseAnswerWithFollowUps } from '@/services/answerWithFollowUps';
 import { type ArchivedPlansByCategory, type PlanDraft, PlansByCategory } from '@/src/context/storage/plans/planTypes';
@@ -337,7 +336,7 @@ function appendNutritionOptions(form: FormData, params: AnalyseParams, locale: '
   );
   if (params.stage) form.append('stage', params.stage);
   if (params.stage === 'identify') {
-    const labels: Partial<Record<FoodKey, { name: string }>> = (locale === 'sv' ? swedishFood : englishFood).foods;
+    const labels: Partial<Record<FoodKey, FoodLabel>> = foodLocales[locale].foods;
     const catalog = (Object.keys(FOOD_NUTRIENT_PROFILES) as FoodKey[]).flatMap(key => {
       const { preparation } = FOOD_NUTRIENT_PROFILES[key];
       return preparation ? [{ key, name: labels[key]?.name ?? key, preparation }] : [];

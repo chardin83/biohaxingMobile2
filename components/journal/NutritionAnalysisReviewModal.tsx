@@ -22,6 +22,7 @@ interface NutritionAnalysisReviewModalProps {
   isAnalyzing: boolean;
   canReAnalyze: boolean;
   onReAnalyze: () => void;
+  onToggleFavorite?: () => void;
   onToggleDrink: (index: number) => void;
   onClose: () => void;
   onSave: () => void;
@@ -36,6 +37,7 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
   isAnalyzing,
   canReAnalyze,
   onReAnalyze,
+  onToggleFavorite,
   onToggleDrink,
   onClose,
   onSave,
@@ -102,7 +104,12 @@ const NutritionAnalysisReviewModal: React.FC<NutritionAnalysisReviewModalProps> 
               <ThemedText type="title3">
                 {t(isDrink ? 'journal:nutritionLogger.detectedDrinksTitle' : 'journal:nutritionLogger.detectedfFoodTitle', { st: '1' })}
               </ThemedText>
-              <MealNutritionCard nutrition={pendingReview.analysis} isDrink={isDrink} />
+              <MealNutritionCard
+                nutrition={pendingReview.analysis}
+                isDrink={isDrink}
+                favorite={pendingReview.favorite}
+                onToggleFavorite={isDrink || pendingReview.updateMealId ? undefined : onToggleFavorite}
+              />
             </View>
           </>
         ) : null}

@@ -210,6 +210,10 @@ export const useNutritionAnalysis = ({
     [t]
   );
 
+  const toggleReviewFavorite = useCallback(() => {
+    setPendingAnalysisReview(current => current ? { ...current, favorite: !current.favorite } : current);
+  }, []);
+
   const handleToggleDrinkConfirmation = useCallback((index: number) => {
     setPendingAnalysisReview(current => {
       if (!current) return current;
@@ -738,6 +742,7 @@ export const useNutritionAnalysis = ({
     packagingMealImage,
     canReAnalyze: Boolean(lastAnalyzedFilesRef.current),
     closeAnalysisReviewModal,
+    toggleReviewFavorite,
     handleToggleDrinkConfirmation,
     handleReAnalyze,
     handleAnalyzeCopiedMeal,

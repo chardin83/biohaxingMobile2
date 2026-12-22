@@ -15,8 +15,9 @@ import Container from '@/components/ui/Container';
 import DiscreetButton from '@/components/ui/DiscreetButton';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { isAminoAcidTargetTag } from '@/constants/aminoAcids';
-import { isFiberSubtypeTargetTag, isFiberTargetTag } from '@/constants/fiber';
+import { type FiberSubtype, isFiberSubtypeTargetTag, isFiberTargetTag } from '@/constants/fiber';
 import { isMineralTargetTag } from '@/constants/minerals';
+import { isNutrientTargetTag, type NutrientType } from '@/constants/nutrients';
 import { dailyGramsForWeeklyGoal } from '@/constants/nutritionPortions';
 import { isPolyphenolTargetTag } from '@/constants/polyphenols';
 import { isVitaminTargetTag } from '@/constants/vitamins';
@@ -177,11 +178,11 @@ const calculateIntakeForTarget = (
     };
   }
 
-  const foodAmount = nutritionSummaries.reduce(
+  const foodAmount = isEntryTargetTag(targetTag) ? nutritionSummaries.reduce(
     (sum, summary) =>
       sum + (summary?.entries ?? []).reduce((entrySum, entry) => entrySum + getNutritionEntryContributionForTarget(entry, targetTag, targetUnit), 0),
     0
-  );
+  ) : 0;
 
   const supplementAmount = supplementsForPeriod.reduce(
     (sum, supplement) => sum + getSupplementContributionForTargetUnit(Number(supplement.quantity) || 0, (supplement.unit || '').toLowerCase(), targetUnit),
@@ -227,54 +228,42 @@ const getSupplementContributionForTargetUnit = (quantity: number, unit: string, 
 
 const getTargetValueFromMilligrams = (value: number, targetUnit: NutritionTargetUnit): number => (targetUnit === 'μg' ? value * 1000 : value);
 
-const getNutritionEntryContributionForTarget = (entry: NutritionEntry, targetTag: string, targetUnit: NutritionTargetUnit): number => {
-  if (targetUnit === 'items' || targetUnit === 'count' || targetUnit === 'plants') {
-    return 0;
-  }
+type EntryTargetTag = NutrientTag | FiberSubtype | NutrientType;
 
-  if (targetTag === 'spermidine' || targetTag === 'ergothioneine') {
-    return getTargetValueFromMilligrams(entry[`${targetTag}Mg`] ?? 0, targetUnit);
-  }
+const isFoodNutrientTag = (tag: string): tag is NutrientTag =>
+  isMineralTargetTag(tag) || isVitaminTargetTag(tag) || isAminoAcidTargetTag(tag) || isFiberTargetTag(tag) || isPolyphenolTargetTag(tag);
 
-  if (targetTag === 'caffeine') {
-    return getTargetValueFromMilligrams(entry.caffeineMg ?? 0, targetUnit);
-  }
+const isEntryTargetTag = (tag: string): tag is EntryTargetTag =>
+  isFoodNutrientTag(tag) || isFiberSubtypeTargetTag(tag) || isNutrientTargetTag(tag);
 
-  if (targetTag === 'coq10') {
-    return getTargetValueFromMilligrams(entry.vitaminLikeByType?.coq10 ?? 0, targetUnit);
-  }
+const nutrientReaders: Record<NutrientType, (entry: NutritionEntry) => number | undefined> = {
+  caffeine: entry => entry.caffeineMg,
+  spermidine: entry => entry.spermidineMg,
+  ergothioneine: entry => entry.ergothioneineMg,
+  lycopene: entry => entry.carotenoidsByType?.lycopene,
+  lutein_zeaxanthin: entry => entry.carotenoidsByType?.lutein_zeaxanthin,
+  coq10: entry => entry.vitaminLikeByType?.coq10,
+};
 
-  if (isMineralTargetTag(targetTag) && entry.mineralsByType?.[targetTag]) {
-    return getTargetValueFromMilligrams(Number(entry.mineralsByType[targetTag]) || 0, targetUnit);
-  }
+const getNutritionEntryContributionForTarget = (entry: NutritionEntry, targetTag: EntryTargetTag, targetUnit: NutritionTargetUnit): number => {
+  if (targetUnit === 'items' || targetUnit === 'count' || targetUnit === 'plants') return 0;
+  if (isFiberSubtypeTargetTag(targetTag)) return Number(entry.fiberSubtypeTotals?.[targetTag]) || 0;
+  if (isFiberTargetTag(targetTag)) return Number(entry.fiberByType?.[targetTag]) || 0;
 
-  if (isVitaminTargetTag(targetTag) && entry.vitaminsByType?.[targetTag]) {
-    return getTargetValueFromMilligrams(Number(entry.vitaminsByType[targetTag]) || 0, targetUnit);
-  }
+  let amount: number | undefined;
+  if (isNutrientTargetTag(targetTag)) amount = nutrientReaders[targetTag](entry);
+  else if (isMineralTargetTag(targetTag)) amount = entry.mineralsByType?.[targetTag];
+  else if (isVitaminTargetTag(targetTag)) amount = entry.vitaminsByType?.[targetTag];
+  else if (isAminoAcidTargetTag(targetTag)) amount = entry.aminoAcidsByType?.[targetTag];
+  else if (isPolyphenolTargetTag(targetTag)) amount = entry.polyphenolByType?.[targetTag];
 
-  if (isAminoAcidTargetTag(targetTag) && entry.aminoAcidsByType?.[targetTag]) {
-    return getTargetValueFromMilligrams(Number(entry.aminoAcidsByType[targetTag]) || 0, targetUnit);
-  }
-
-  if (isFiberSubtypeTargetTag(targetTag)) {
-    return Number(entry.fiberSubtypeTotals?.[targetTag]) || 0;
-  }
-
-  if (isFiberTargetTag(targetTag) && entry.fiberByType?.[targetTag]) {
-    return Number(entry.fiberByType[targetTag]) || 0;
-  }
-
-  if (isPolyphenolTargetTag(targetTag) && entry.polyphenolByType?.[targetTag]) {
-    return getTargetValueFromMilligrams(Number(entry.polyphenolByType[targetTag]) || 0, targetUnit);
-  }
-
-  return 0;
+  return getTargetValueFromMilligrams(Number(amount) || 0, targetUnit);
 };
 
 const getContributingNutritionEntriesForTarget = (
   entries: NutritionEntry[],
   selectedDateKey: string,
-  targetTag: string,
+  targetTag: EntryTargetTag,
   targetUnit: NutritionTargetUnit,
   t: (key: string) => string
 ): ContributingNutritionEntry[] =>
@@ -544,7 +533,7 @@ export default function TipTargetDetailsScreen() {
       return [];
     }
 
-    const matchingFoods = targetTagParam ? tipMeta.nutritionFoods.filter(food => food.nutrientTags?.includes(targetTagParam as NutrientTag)) : [];
+    const matchingFoods = isFoodNutrientTag(targetTagParam) ? tipMeta.nutritionFoods.filter(food => food.nutrientTags?.includes(targetTagParam)) : [];
     const foodsToRender = matchingFoods.length > 0 ? matchingFoods : tipMeta.nutritionFoods;
 
     return foodsToRender.map(food => {
@@ -598,10 +587,7 @@ export default function TipTargetDetailsScreen() {
   }, [isWeeklyTarget, weeklyNutritionTracking, selectedWeekBounds.weekStartKey, selectedDateKey, targetTagParam]);
 
   const { foodAmount, supplementAmount } = useMemo(() => {
-    if (
-      !isWeeklyTarget &&
-      (currentTarget?.trackingKey === 'spermidine' || currentTarget?.trackingKey === 'ergothioneine' || currentTarget?.trackingKey === 'coq10')
-    ) {
+    if (!isWeeklyTarget && currentTarget && isNutrientTargetTag(currentTarget.trackingKey) && currentTarget.trackingKey !== 'caffeine') {
       const { foodActual, supplementActual } = resolveDailyNutritionTargetDetails({
         target: currentTarget,
         dateKey: selectedDateKey,
@@ -678,6 +664,7 @@ export default function TipTargetDetailsScreen() {
         .sort((left, right) => right.amount - left.amount);
     }
 
+    if (!isEntryTargetTag(targetTagParam)) return [];
     return selectedDateKeys
       .flatMap(dateKey => {
         const entries = dailyNutritionTracking[dateKey]?.entries ?? [];

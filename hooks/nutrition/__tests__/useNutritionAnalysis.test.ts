@@ -306,6 +306,12 @@ test('reviews a catalog drink alongside food and adds its nutrition after analyz
   expect(NutritionAnalyze).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'analyze', confirmedFoods: [food] }));
   expect(result.current.pendingAnalysisReview?.detectedDrinks).toEqual([{ ...drink, catalogMatched: true, confirmed: true }]);
   expect(result.current.pendingAnalysisReview?.analysis).toMatchObject({ calories: 390, carbohydrates: 61 });
+  await act(() => result.current.toggleReviewFavorite());
+  expect(result.current.pendingAnalysisReview?.favorite).toBe(true);
+  await act(() => result.current.toggleReviewFavorite());
+  expect(result.current.pendingAnalysisReview?.favorite).toBe(false);
+  await act(() => result.current.closeAnalysisReviewModal());
+  expect(result.current.pendingAnalysisReview).toBeNull();
 });
 
 test('uses the catalog for matched broccoli and skips the second AI request', async () => {

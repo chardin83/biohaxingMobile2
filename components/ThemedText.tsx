@@ -9,6 +9,7 @@ export type ThemedTextVariant =
   | 'title'
   | 'title2'
   | 'title3'
+  | 'title4'
   | 'defaultSemiBold'
   | 'subtitle'
   | 'link'
@@ -50,6 +51,8 @@ function getTextStyle(type: ThemedTextProps['type'], colors: AppTheme['colors'])
       return styles.title2;
     case 'title3':
       return styles.title3;
+    case 'title4':
+      return styles.title4;
     case 'defaultSemiBold':
       return styles.defaultSemiBold;
     case 'subtitle':
@@ -121,6 +124,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     lineHeight: 20,
+    marginBottom: 4,
+  },
+  title4: {
+    fontSize: 14,
+    fontWeight: '700',
+    lineHeight: 18,
     marginBottom: 4,
   },
   subtitle: {

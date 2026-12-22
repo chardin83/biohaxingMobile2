@@ -18,20 +18,21 @@ function createKeyGenerator() {
 }
 
 function splitBlocks(text: string) {
-  const blocks: { key: string; heading: boolean; value: string }[] = [];
+  const blocks: { key: string; heading?: boolean; value: string }[] = [];
   const keyFor = createKeyGenerator();
   const lines: string[] = [];
   const flushText = () => {
     const value = lines.join('\n');
-    if (value) blocks.push({ key: keyFor(value), heading: false, value });
+    if (value) blocks.push({ key: keyFor(value), value });
     lines.length = 0;
   };
 
   for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith('## ') && line.length > 3) {
+    const heading = /^#{2,3} (.+)$/.exec(line);
+    if (heading) {
       while (lines.at(-1) === '') lines.pop();
       flushText();
-      blocks.push({ key: keyFor(line), heading: true, value: line.slice(3) });
+      blocks.push({ key: keyFor(line), heading: true, value: heading[1] });
     } else if (line || lines.length || !blocks.length) {
       lines.push(line);
     }
@@ -68,7 +69,7 @@ export default function ReferencedText({
   const content = blocks.map(block => {
     if (block.heading) {
       return (
-        <ThemedText key={block.key} type="title3" accessibilityRole="header" style={block === blocks[0] ? undefined : styles.heading}>
+        <ThemedText key={block.key} type="title4" accessibilityRole="header" style={block === blocks[0] ? undefined : styles.heading}>
           {block.value}
         </ThemedText>
       );

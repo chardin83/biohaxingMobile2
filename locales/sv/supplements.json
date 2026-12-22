@@ -30,6 +30,7 @@
         { "id": "ashwagandha", "name": "Ashwagandha", "quantity": "500", "unit": "mg" },
         { "id": "turmeric", "name": "Gurkmeja (Curcumin)", "quantity": "500", "unit": "mg" },
         { "id": "greenTeaExtract", "name": "Grönt te-extrakt", "quantity": "500", "unit": "mg" },
+        { "id": "zeaxanthin", "name": "Zeaxantin", "quantity": "", "unit": "mg" },
         { "id": "lutein", "name": "Lutein", "quantity": "10", "unit": "mg" },
         { "id": "spermidine", "name": "Spermidin", "quantity": "", "unit": "mg" },
         { "id": "resveratrol", "name": "Resveratrol", "quantity": "200", "unit": "mg" },

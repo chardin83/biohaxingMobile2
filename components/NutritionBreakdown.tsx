@@ -648,6 +648,45 @@ const AlcoholSection = ({ nutrition, onAlcoholInfo }: AlcoholSectionProps) => {
   );
 };
 
+const formatCarotenoids = (mg: number) => {
+  const micrograms = Math.round(mg * 1000);
+  return `${mg > 0 && !micrograms ? '<1' : micrograms} µg`;
+};
+
+const CarotenoidsSection = ({ nutrition, focusedNutrient }: Pick<NutritionBreakdownProps, 'nutrition' | 'focusedNutrient'>) => {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const amounts = Object.entries(nutrition.carotenoidsByType ?? {}).filter(([, amount]) => Number.isFinite(amount));
+  const total = amounts.reduce((sum, [, amount]) => sum + amount, 0);
+  const value = amounts.length ? formatCarotenoids(total) : '—';
+  const message = t(PREMIUM ? 'journal:nutritionLogger.carotenoidsMissing' : 'journal:nutritionLogger.carotenoidsPremium');
+
+  return (
+    <View style={[styles.nutrientRow, { borderBottomColor: PREMIUM ? colors.infoDefault : colors.goldSoft }]} testID="nutrition-carotenoids">
+      <Collapsible
+        title={t('journal:nutritionLogger.carotenoids')}
+        titleType="default"
+        rightContent={<ThemedText type="default">{PREMIUM ? value : t('common:premium.premium')}</ThemedText>}
+        initialCollapsed={focusedNutrient !== 'lutein_zeaxanthin' && focusedNutrient !== 'lycopene'}
+      >
+        {!PREMIUM || !amounts.length ? (
+          <ThemedText type="caption" style={{ color: colors.textMuted }}>
+            {message}
+          </ThemedText>
+        ) : (
+          amounts.map(([key, amount]) => (
+            <FocusedNutrientRow key={key} focused={focusedNutrient === key}>
+              <ThemedText type="default">
+                • {t(`journal:nutritionLogger.carotenoidLabels.${key}`)}: {formatCarotenoids(amount)}
+              </ThemedText>
+            </FocusedNutrientRow>
+          ))
+        )}
+      </Collapsible>
+    </View>
+  );
+};
+
 const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyPrefix, existingDataOnly = false, focusedNutrient }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -788,6 +827,8 @@ const NutritionBreakdown: React.FC<NutritionBreakdownProps> = ({ nutrition, keyP
           hasAnalysisAccess={hasAnalysisAccess}
           showAnalysisInfo={showAnalysisInfo}
         />
+
+        <CarotenoidsSection nutrition={nutrition} focusedNutrient={focusedNutrient} />
 
         <BioactiveCompoundsSection
           focusedNutrient={focusedNutrient}

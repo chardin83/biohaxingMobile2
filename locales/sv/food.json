@@ -85,6 +85,15 @@
     "chickenBreast": {
       "name": "Kycklingbröst"
     },
+    "tomato": { "name": "Rå tomat", "aliases": ["tomater"] },
+    "cookedTomato": { "name": "Kokt tomat", "aliases": ["tomater", "tillagad tomat", "kokta tomater"] },
+    "corn": {
+      "name": "Majs"
+    },
+    "cannedCorn": {
+      "name": "Konserverad majs",
+      "aliases": ["burkmajs", "majs på burk"]
+    },
     "chickpeas": {
       "name": "Kikärtor"
     },
@@ -182,7 +191,7 @@
       "name": "Pumpakärnor"
     },
     "blueberries": { "name": "Amerikanska blåbär" },
-    "bilberries": { "name": "Skogsblåbär" },
+    "bilberries": { "name": "Skogsblåbär", "aliases": ["blåbär", "svenska blåbär"] },
     "raspberries": {
       "name": "Hallon"
     },

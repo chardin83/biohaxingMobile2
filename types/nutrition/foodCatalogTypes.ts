@@ -9,6 +9,7 @@ export type FoodPreparation = CookingMethod | 'cooked_cooled';
 
 export type FoodNutrientProfile = NutritionComposition & {
   preparation?: FoodPreparation;
+  preparationAliases?: CookingMethod[];
   sulfurRichVegetable?: boolean;
   vegetableColor?: FoodColor;
   /** Canonical plant identity, shared by preparations of the same plant. */

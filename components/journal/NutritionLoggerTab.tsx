@@ -17,6 +17,7 @@ import { tips } from '@/locales/tips';
 import type { DrinkType } from '@/services/gptServices';
 import type { BarcodeProduct, BarcodeProductType } from '@/services/openFoodFacts';
 import { willLogLargeMealForEntry } from '@/src/context/storage/lifeStyle/largeMealLifeStyle';
+import { getFavoriteMeals } from '@/src/context/storage/nutrition/nutritionStorage';
 import type { MealEntry, NutritionData, NutritionEntry, NutritionTrackingContribution } from '@/src/context/storage/nutrition/nutritionTypes';
 import { useStorage } from '@/src/context/StorageContext';
 import { globalStyles } from '@/src/theme/globalStyles';
@@ -249,6 +250,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
     packagingMealImage,
     canReAnalyze,
     closeAnalysisReviewModal,
+    toggleReviewFavorite,
     handleToggleDrinkConfirmation,
     handleReAnalyze,
     handleAnalyzeCopiedMeal,
@@ -504,6 +506,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
         ? { type: 'drink' as const }
         : {
             type: 'meal' as const,
+            ...(pendingAnalysisReview.favorite && { favorite: true }),
             ingredients: pendingAnalysisReview.analyzedFoods?.map(
               ({ name: ingredientName, amount, unit, preparation, cookingMethod, cooledAfterCooking, catalogFoodKey }) => ({
                 name: ingredientName,
@@ -560,6 +563,12 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
     closeAnalysisReviewModal();
   };
 
+  const favoriteMeals = useMemo(() => getFavoriteMeals(dailyNutritionTracking), [dailyNutritionTracking]);
+  const toggleFavorite = (meal: MealEntry) => {
+    const date = Object.keys(dailyNutritionTracking).find(key => dailyNutritionTracking[key].entries.some(entry => entry.id === meal.id));
+    if (date) updateNutritionEntry(date, meal.id, { favorite: !meal.favorite });
+  };
+
   const handleCopyMeal = (sourceEntry: MealEntry) => {
     handleCloseCopyMealModal();
     const product = getMealProduct(sourceEntry);
@@ -582,7 +591,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
       if (hasCaffeine({ type: product.drinkType, caffeinated: product.caffeinated })) setCaffeineInfoRequest(current => current + 1);
     };
 
-    const source = recentMeals.find(meal => meal.id === product.sourceMealId);
+    const source = recentMeals.find(meal => meal.id === product.sourceMealId) ?? favoriteMeals.find(meal => meal.id === product.sourceMealId);
     if (!source) {
       save();
       return;
@@ -785,7 +794,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
           </Card>
         )}
         {loggedMeals.length > 0 && (
-          <LoggedMealsSection meals={loggedMeals} onEdit={handleStartEditMeal} onDelete={handleRemoveMeal} onSelect={handleSelectNutritionEntry} />
+          <LoggedMealsSection onToggleFavorite={toggleFavorite} meals={loggedMeals} onEdit={handleStartEditMeal} onDelete={handleRemoveMeal} onSelect={handleSelectNutritionEntry} />
         )}
         {drinks.length > 0 && (
           <LoggedDrinksSection drinks={drinks} onEdit={handleStartEditDrink} onDelete={handleRemoveDrink} onSelect={handleSelectLoggedDrink} />
@@ -877,6 +886,7 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
           isAnalyzing={isAnalyzing}
           canReAnalyze={canReAnalyze}
           onReAnalyze={handleReAnalyze}
+          onToggleFavorite={toggleReviewFavorite}
           onToggleDrink={handleToggleDrinkConfirmation}
           onClose={closeAnalysisReviewModal}
           onSave={handleSaveAnalyzedMeal}
@@ -900,6 +910,8 @@ const NutritionLoggerTab: React.FC<NutritionLoggerTabProps> = ({
           styles={styles}
           t={t}
           recentMeals={recentMeals}
+          favoriteMeals={favoriteMeals}
+          onToggleFavorite={toggleFavorite}
           handleCopyMeal={handleCopyMeal}
           roundToOneDecimal={roundToOneDecimal}
         />

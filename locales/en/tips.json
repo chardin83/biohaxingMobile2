@@ -1362,11 +1362,79 @@
       "cardioFitness": "NO helps regulate vascular tone through cGMP. Nasal NO has been studied for pulmonary effects, but nasal breathing is not an established treatment for hypertension or cardiovascular disease."
     }
   },
-  "lutein_zeaxanthin_eye_health": {
-    "title": "Lutein and Zeaxanthin for Eye Health",
-    "description": "Lutein and zeaxanthin are antioxidants that protect the eyes from harmful light and may reduce the risk of age-related macular degeneration. Found in kale, spinach, and egg yolk.",
+  "lycopene": {
+    "title": "Eat foods rich in lycopene",
+    "description": "Lycopene is a carotenoid that gives red tomatoes and watermelon their color. It acts as an antioxidant and can neutralize reactive forms of oxygen that may otherwise damage fats in cell membranes (1).\n\n## Why study lycopene and heart health?\nA review of observational studies found that people with higher lycopene intake or higher blood levels had a lower risk of cardiovascular disease and stroke. Other aspects of diet and lifestyle may also explain this association (2).",
     "areas": {
-      "energy": "Supports eye energy metabolism and protection."
+      "longevity": "Heart and blood vessel health matter as we age. Tomatoes and watermelon are two easy ways to get lycopene while adding variety to your diet."
+    },
+    "nutritionFoods": {
+      "title": "Lycopene per 100 g",
+      "items": {
+        "tomato": {
+          "details": "Raw tomato provides 2.57 mg of lycopene. Try sliced tomato with basil and olive oil."
+        },
+        "cookedTomato": {
+          "details": "Cooked tomato provides 3.04 mg of lycopene. Try a simple tomato sauce with garlic."
+        },
+        "watermelon": {
+          "details": "Watermelon provides 4.53 mg of lycopene. Dice it into a cucumber and mint salad."
+        }
+      }
+    },
+    "targets": {
+      "summary": "5 mg of lycopene per day is about 200 g of raw tomato, 165 g of cooked tomato or 110 g of watermelon.",
+      "description": "## How to reach the goal\nChop about 200 g of ripe tomatoes. Simmer them with a little olive oil until soft. Mash lightly with a fork and serve the sauce with pasta or beans.\n\n## Why olive oil and heat?\nLycopene is fat-soluble. In a short study, blood lycopene levels rose more in participants who ate tomatoes cooked with olive oil than in those who ate tomatoes cooked without oil (1). Processing can also make lycopene easier to absorb. In another study, participants absorbed more lycopene from tomato paste than from fresh tomatoes when both provided the same amount of lycopene (2).\n\n## How the app counts lycopene\nThe journal adds up the lycopene in the foods you log. It cannot measure how much you absorb. Choose raw or cooked tomato based on when you weighed your portion. 1,000 µg equals 1 mg.\n\nThere is no official recommended daily intake for lycopene. The app uses 5 mg as a reference based on what one serving of a lycopene-rich food can provide."
+    }
+  },
+  "lutein_zeaxanthin_eye_health": {
+    "title": "Lutein and zeaxanthin for eye health",
+    "description": "Lutein and zeaxanthin are carotenoids that accumulate in the macula, the part of the retina responsible for sharp central vision. They form a pigment that filters some blue light. Spinach, chard, kale, corn and eggs provide these carotenoids.",
+    "nutritionFoods": {
+      "title": "Foods with lutein and zeaxanthin",
+      "items": {
+        "spinach": {
+          "details": "100 g provides 12200 µg of lutein and zeaxanthin combined."
+        },
+        "boiledSpinach": {
+          "details": "100 g provides 11300 µg of lutein and zeaxanthin combined."
+        },
+        "chard": {
+          "details": "100 g provides 11000 µg of lutein and zeaxanthin combined."
+        },
+        "kale": {
+          "details": "100 g provides 6260 µg of lutein and zeaxanthin combined."
+        },
+        "leeks": {
+          "details": "100 g provides 1900 µg of lutein and zeaxanthin combined."
+        },
+        "brusselsSprouts": {
+          "details": "100 g provides 1590 µg of lutein and zeaxanthin combined."
+        },
+        "broccoli": {
+          "details": "100 g provides 1400 µg of lutein and zeaxanthin combined."
+        },
+        "boiledBroccoli": {
+          "details": "100 g provides 1080 µg of lutein and zeaxanthin combined."
+        },
+        "cannedCorn": {
+          "details": "100 g of drained canned corn provides 695 µg of lutein and zeaxanthin combined."
+        },
+        "corn": {
+          "details": "100 g provides 906 µg of lutein and zeaxanthin combined."
+        },
+        "eggs": {
+          "details": "100 g provides 503 µg of lutein and zeaxanthin combined."
+        }
+      }
+    },
+    "areas": {
+      "energy": "When light reaches the retina, lutein and zeaxanthin absorb some of the blue light. These pigments also act as antioxidants.",
+      "longevity": "The macula helps you read and recognize faces. Maintaining central vision is part of healthy aging."
+    },
+    "targets": {
+      "summary": "The app uses 6 mg per day for lutein and zeaxanthin combined. It adds known amounts from food and logged supplements.",
+      "description": "## Why 6 mg?\nA review describes 6 mg per day as a proposed dietary target. There is no official recommended daily intake. A lower logged amount does not establish a deficiency (1).\n\n## What does that look like in food?\n50 g of raw spinach provides about 6.1 mg. For comparison, 100 g of boiled corn provides about 0.9 mg. The food catalog reports the two carotenoids together. 1,000 µg equals 1 mg. Missing food data can lead to an underestimate.\n\n## What does the research show?\nA review of 46 studies in adults with healthy eyes found that macular pigment density increased on average in the groups studying intakes of 5 mg per day or more. The effect of food alone was less clear. The amount needed for a noticeable improvement in vision remains uncertain (2).\n\nUse the goal to track dietary intake. It does not specify a supplement dose."
     }
   },
   "msm_joint_health": {

@@ -1,7 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import englishFood from '@/locales/en/food.json';
-import swedishFood from '@/locales/sv/food.json';
+import { type FoodLabel, foodLocales } from '@/locales/foodLocales';
 import type { BarcodeProduct } from '@/services/openFoodFacts';
 import type { MealEntry } from '@/src/context/storage/nutrition/nutritionTypes';
 import type { CookingMethod } from '@/types/nutrition/foodCatalogTypes';
@@ -13,45 +12,53 @@ export const FOOD_KEYS = Object.keys(FOOD_NUTRIENT_PROFILES) as FoodKey[];
 
 const normalizeFoodName = (name: string) =>
   name
+    .normalize('NFC')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim();
 
-const foodLocales = [englishFood, swedishFood];
-const preparationPrefixes = foodLocales
-  .flatMap(locale => locale.preparationNamePrefixes)
-  .sort((a, b) => b.length - a.length)
-  .map(prefix => prefix + ' ');
-const preparationSuffixes = foodLocales.flatMap(locale => locale.preparationNameSuffixes.map(suffix => ' ' + suffix));
+const catalogIndexes = Object.values(foodLocales).map(locale => {
+  const labels: Partial<Record<FoodKey, FoodLabel>> = locale.foods;
+  const prefixes = locale.preparationNamePrefixes.map(value => normalizeFoodName(value) + ' ').sort((a, b) => b.length - a.length);
+  const suffixes = locale.preparationNameSuffixes.map(value => ' ' + normalizeFoodName(value)).sort((a, b) => b.length - a.length);
+  const identity = (name: string) => {
+    const prefix = prefixes.find(candidate => name.startsWith(candidate));
+    const base = prefix ? name.slice(prefix.length) : name;
+    const suffix = suffixes.find(candidate => base.endsWith(candidate));
+    return suffix ? base.slice(0, -suffix.length) : base;
+  };
 
-const catalogIdentity = (name: string) => {
-  const normalized = normalizeFoodName(name);
-  const prefix = preparationPrefixes.find(candidate => normalized.startsWith(candidate));
-  const base = prefix ? normalized.slice(prefix.length) : normalized;
-  const suffix = preparationSuffixes.find(candidate => base.endsWith(candidate));
-  return suffix ? base.slice(0, -suffix.length) : base;
-};
+  const index = new Map<string, Set<FoodKey>>();
+  for (const key of FOOD_KEYS) {
+    const label = labels[key];
+    if (!label || !FOOD_NUTRIENT_PROFILES[key].preparation) continue;
+    for (const name of [label.name, ...(label.aliases ?? [])]) {
+      const id = identity(normalizeFoodName(name));
+      if (!id) continue;
+      const matches = index.get(id) ?? new Set<FoodKey>();
+      matches.add(key);
+      index.set(id, matches);
+    }
+  }
+  return { identity, index, labels };
+});
 
 export function findCatalogFoodCandidates(name: string): FoodKey[] {
-  const identity = catalogIdentity(name);
-  if (!identity) return [];
-  if (identity === 'blåbär' || identity === 'svenska blåbär' || identity === 'bilberry') return ['bilberries'];
-
-  return FOOD_KEYS.filter(
-    key =>
-      FOOD_NUTRIENT_PROFILES[key].preparation &&
-      foodLocales.some(({ foods }) => {
-        const label = (foods as Partial<Record<FoodKey, { name: string }>>)[key]?.name;
-        return label && catalogIdentity(label) === identity;
-      })
-  );
+  const normalized = normalizeFoodName(name);
+  const matches = new Set<FoodKey>();
+  for (const { identity, index } of catalogIndexes) {
+    for (const key of index.get(identity(normalized)) ?? []) matches.add(key);
+  }
+  return [...matches];
 }
 
 export function findCatalogFoodKey(name: string, method: CookingMethod, cooled: boolean): FoodKey | undefined {
   const matches = findCatalogFoodCandidates(name);
   const cooledMatches = cooled ? matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation === 'cooked_cooled') : [];
   const candidates = cooledMatches.length ? cooledMatches : matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparation === method);
-  return candidates.length === 1 ? candidates[0] : undefined;
+  if (candidates.length) return candidates.length === 1 ? candidates[0] : undefined;
+  const alternatives = matches.filter(key => FOOD_NUTRIENT_PROFILES[key].preparationAliases?.includes(method));
+  return alternatives.length === 1 ? alternatives[0] : undefined;
 }
 
 export function getBarcodeFoodImage(product: BarcodeProduct): ImageSourcePropType | undefined {
@@ -63,13 +70,15 @@ export function getBarcodeFoodImage(product: BarcodeProduct): ImageSourcePropTyp
   const matches = FOOD_KEYS.filter(
     key =>
       FOOD_IMAGES[key] &&
-      foodLocales.some(({ foods }) => {
-        const label = (foods as Record<string, { name: string }>)[key]?.name;
+      catalogIndexes.some(({ labels }) => {
+        const label = labels[key]?.name;
         if (!label) return false;
         const qualifierStart = label.lastIndexOf('(');
         const hasTrailingQualifier = qualifierStart >= 0 && label.endsWith(')') && label.indexOf(')', qualifierStart) === label.length - 1;
         const baseLabel = hasTrailingQualifier ? label.slice(0, qualifierStart) : label;
-        return [baseLabel, baseLabel.split(',')[0]].some(candidate => normalizeFoodName(candidate).replaceAll(' ', '') === compactName);
+        return [baseLabel, baseLabel.split(',')[0], ...(labels[key]?.aliases ?? [])].some(
+          candidate => normalizeFoodName(candidate).replaceAll(' ', '') === compactName
+        );
       })
   );
   if (matches.length === 1) return FOOD_IMAGES[matches[0]];
@@ -87,6 +96,7 @@ export const getFoodProduct = (key: FoodKey, name: string): BarcodeProduct => {
     ...composition
   } = FOOD_NUTRIENT_PROFILES[key] as FoodNutrientProfile;
   delete composition.preparation;
+  delete composition.preparationAliases;
   delete composition.sulfurRichVegetable;
 
   return {

@@ -315,3 +315,30 @@ test('saved meals show a dash in the fiber panel only when there are no fiber de
   expect(screen.getAllByText('—')).toHaveLength(initialDashes);
   expect(screen.getAllByText(/fiberSubtypeLabels.pectin/).length).toBeGreaterThan(0);
 });
+
+test('daily carotenoids show a Premium total and the combined lutein and zeaxanthin amount', async () => {
+  mockPremium = true;
+  const daily = { ...nutrition, carotenoidsByType: { lutein_zeaxanthin: 0.906, beta_carotene: 0.066 } };
+  const screen = await render(<NutritionBreakdown nutrition={daily} keyPrefix="daily" existingDataOnly />);
+  expect(screen.getByText('972 µg')).toBeTruthy();
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.carotenoids'));
+  expect(screen.getByText(/lutein_zeaxanthin.*906 µg/)).toBeTruthy();
+});
+
+test('daily carotenoid amounts stay private without Premium even with trial analyses left', async () => {
+  const daily = { ...nutrition, carotenoidsByType: { lutein_zeaxanthin: 0.906 } };
+  const screen = await render(<NutritionBreakdown nutrition={daily} keyPrefix="daily" existingDataOnly />);
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.carotenoids'));
+  expect(screen.getByText('journal:nutritionLogger.carotenoidsPremium')).toBeTruthy();
+  expect(screen.queryByText(/906 µg/)).toBeNull();
+});
+
+test('Premium distinguishes missing carotenoid data from a measured zero', async () => {
+  mockPremium = true;
+  const screen = await render(<NutritionBreakdown nutrition={nutrition} keyPrefix="daily" existingDataOnly />);
+  await fireEvent.press(screen.getByText('journal:nutritionLogger.carotenoids'));
+  expect(screen.getByText('journal:nutritionLogger.carotenoidsMissing')).toBeTruthy();
+  await screen.rerender(<NutritionBreakdown nutrition={{ ...nutrition, carotenoidsByType: { lycopene: 0 } }} keyPrefix="daily" existingDataOnly />);
+  expect(screen.queryByText('journal:nutritionLogger.carotenoidsMissing')).toBeNull();
+  expect(screen.getByText(/lycopene.*0 µg/)).toBeTruthy();
+});

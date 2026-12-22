@@ -4,7 +4,6 @@ import { initReactI18next } from 'react-i18next';
 
 import enAreas from '../locales/en/areas.json';
 import enCommon from '../locales/en/common.json';
-import enFood from '../locales/en/food.json';
 import enGenes from '../locales/en/genes.json';
 import enJournal from '../locales/en/journal.json';
 import enLevels from '../locales/en/levels.json';
@@ -16,9 +15,9 @@ import enSupplements from '../locales/en/supplements.json';
 import enTipGroups from '../locales/en/tipGroups.json';
 import enTips from '../locales/en/tips.json';
 import enTraining from '../locales/en/training.json';
+import { foodLocales } from '../locales/foodLocales';
 import svAreas from '../locales/sv/areas.json';
 import svCommon from '../locales/sv/common.json';
-import svFood from '../locales/sv/food.json';
 import svGenes from '../locales/sv/genes.json';
 import svJournal from '../locales/sv/journal.json';
 import svLevels from '../locales/sv/levels.json';
@@ -35,7 +34,7 @@ import svTraining from '../locales/sv/training.json';
 const resources = {
   en: {
     common: enCommon,
-    food: enFood,
+    food: foodLocales.en,
     tips: enTips,
     tipGroups: enTipGroups,
     supplements: enSupplements,
@@ -51,7 +50,7 @@ const resources = {
   },
   sv: {
     common: svCommon,
-    food: svFood,
+    food: foodLocales.sv,
     tips: svTips,
     tipGroups: svTipGroups,
     supplements: svSupplements,

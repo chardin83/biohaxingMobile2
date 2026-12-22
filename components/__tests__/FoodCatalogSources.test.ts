@@ -20,6 +20,7 @@ it('keeps complementary estimates outside USDA records', () => {
     'sugarsGrams',
     'fat',
     'fiber',
+    'carotenoidsByType',
     'vitaminsByType',
     'mineralsByType',
     'aminoAcidsByType',
@@ -368,4 +369,67 @@ it('shows only food-specific descriptions in both languages for foods linked to 
     }
   }
   expect(getTipsForFood('apples').map(({ tip }) => tip.id)).toContain('pectin_fruit_berries');
+});
+
+it('matches boiled corn in both languages and uses the USDA profile and catalog image', () => {
+  expect(findCatalogFoodKey('Majs', 'boiled', false)).toBe('corn');
+  expect(findCatalogFoodKey('Corn', 'boiled', false)).toBe('corn');
+  expect(FOOD_IMAGES.corn).toBeDefined();
+  expect(getFoodProduct('corn', 'Majs').composition).toMatchObject({ calories: 96, fiber: 2.4 });
+});
+
+it('scales and sums the combined USDA lutein and zeaxanthin measurement in milligrams', () => {
+  const corn = getFoodProduct('corn', 'Majs').composition!;
+  expect(corn.carotenoidsByType).toEqual({
+    lutein_zeaxanthin: 0.906, beta_carotene: 0.066, alpha_carotene: 0.023, lycopene: 0, beta_cryptoxanthin: 0.161,
+  });
+  const serving = scaleNutritionComposition(corn, 0.5);
+  expect(serving.carotenoidsByType?.lutein_zeaxanthin).toBeCloseTo(0.453, 5);
+  const meal = addNutritionServings({ ...serving, name: 'Majs' }, [{ ...serving, name: 'Majs' }]);
+  expect(meal.carotenoidsByType).toEqual(corn.carotenoidsByType);
+});
+
+it('links the eye health tip to catalog foods with a measured lutein and zeaxanthin value', () => {
+  const tip = tips.find(item => item.id === 'lutein_zeaxanthin_eye_health')!;
+  const keys = tip.nutritionFoods!.map(food => food.key);
+  expect(keys).toEqual(expect.arrayContaining(['corn', 'eggs', 'spinach', 'kale']));
+  const profiles = new Map(Object.entries(FOOD_NUTRIENT_PROFILES));
+  for (const key of keys) {
+    expect(profiles.get(key)?.carotenoidsByType?.lutein_zeaxanthin).toBeGreaterThan(0);
+  }
+});
+
+it('distinguishes drained canned corn from boiled corn and shares its image', () => {
+  for (const name of ['Majs', 'Konserverad majs', 'Majs på burk', 'Burkmajs', 'Canned corn']) {
+    expect(findCatalogFoodKey(name, 'canned', false)).toBe('cannedCorn');
+  }
+  expect(findCatalogFoodKey('Majs', 'boiled', false)).toBe('corn');
+  expect(FOOD_IMAGES.cannedCorn).toBe(FOOD_IMAGES.corn);
+  expect(getFoodProduct('cannedCorn', 'Konserverad majs').composition).toMatchObject({
+    calories: 67, fiber: 2, mineralsByType: { sodium: 205 }, carotenoidsByType: { lutein_zeaxanthin: 0.695 },
+  });
+});
+
+it('resolves localized aliases for catalog matching and barcode images without matching partial names', () => {
+  expect(findCatalogFoodKey('Bilberry', 'raw', false)).toBe('bilberries');
+  expect(findCatalogFoodKey('BLÅBÄR'.normalize('NFD'), 'raw', false)).toBe('bilberries');
+  expect(findCatalogFoodKey('Majs på burk', 'boiled', false)).toBeUndefined();
+  expect(findCatalogFoodKey('Burkmajs med chili', 'canned', false)).toBeUndefined();
+  expect(getBarcodeFoodImage(getFoodProduct('cannedCorn', 'Burkmajs'))).toBe(FOOD_IMAGES.cannedCorn);
+});
+
+it('distinguishes raw and cooked tomatoes and scales their USDA lycopene amounts', () => {
+  expect(findCatalogFoodKey('Rå tomat', 'raw', false)).toBe('tomato');
+  expect(findCatalogFoodKey('Kokt tomat', 'boiled', false)).toBe('cookedTomato');
+  expect(findCatalogFoodKey('Tillagad tomat', 'cooked', false)).toBe('cookedTomato');
+  expect(findCatalogFoodKey('Cooked tomatoes', 'cooked', false)).toBe('cookedTomato');
+  expect(findCatalogFoodKey('Tomat', 'canned', false)).toBeUndefined();
+  const raw = getFoodProduct('tomato', 'Rå tomat');
+  const cooked = getFoodProduct('cookedTomato', 'Kokt tomat');
+  expect(raw.composition?.carotenoidsByType?.lycopene).toBe(2.57);
+  expect(cooked.composition?.carotenoidsByType?.lycopene).toBe(3.04);
+  expect(scaleNutritionComposition(cooked.composition!, 0.5).carotenoidsByType?.lycopene).toBe(1.52);
+  expect(raw.plantName).toBe(cooked.plantName);
+  expect(raw.image).toBeDefined();
+  expect(cooked.image).toBeDefined();
 });

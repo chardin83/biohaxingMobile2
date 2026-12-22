@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 
 import NutritionAnalysisReviewModal from '../journal/NutritionAnalysisReviewModal';
 
@@ -9,7 +9,7 @@ jest.mock('@/services/gptServices', () => ({ isAlcohol: jest.fn() }));
 jest.mock('../ThemedText', () => ({ ThemedText: require('react-native').Text }));
 jest.mock('../ThemedModal', () => ({ ThemedModal: ({ children }: any) => children }));
 jest.mock('../ui/Card', () => ({ Card: require('react-native').View }));
-jest.mock('../Collapsible', () => ({ Collapsible: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../NutritionBreakdown', () => () => null);
 jest.mock('../ui/AddButton', () => () => null);
 jest.mock('../ui/inputs/DateTimeInput', () => ({ DateTimeInput: () => null }));
@@ -54,6 +54,7 @@ test('shows the confirmed ingredient names and exact weights instead of AI prose
 });
 
 test.each(['drink', 'food'] as const)('preserves the confirmed barcode product type %s in the review', async productType => {
+  const toggle = jest.fn();
   const screen = await render(
     <NutritionAnalysisReviewModal
       visible
@@ -72,12 +73,22 @@ test.each(['drink', 'food'] as const)('preserves the confirmed barcode product t
       isAnalyzing={false}
       canReAnalyze
       onReAnalyze={jest.fn()}
+      onToggleFavorite={toggle}
       onToggleDrink={jest.fn()}
       onClose={jest.fn()}
       onSave={jest.fn()}
     />
   );
   expect(screen.getByText('journal:nutritionLogger.aiUpdatedLegend')).toBeTruthy();
+  const star = screen.queryByLabelText('journal:nutritionLogger.addFavorite');
+  if (productType === 'food') {
+    expect(star).toBeTruthy();
+    await fireEvent.press(star!);
+    expect(toggle).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Red Bull' }).props.accessibilityState.expanded).toBe(false);
+  } else {
+    expect(star).toBeNull();
+  }
   const drinkTitle = 'journal:nutritionLogger.detectedDrinksTitle';
   const mealTitle = 'journal:nutritionLogger.detectedfFoodTitle';
   expect(screen.getByText(productType === 'drink' ? drinkTitle : mealTitle)).toBeTruthy();

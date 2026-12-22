@@ -120,7 +120,12 @@
     "unnamedMeal": "Unnamed meal",
     "editMealTitle": "Edit meal",
     "editMealNameTitle": "Edit meal name",
-    "copyMealModalTitle": "Choose one of your recent meals",
+    "copyMealModalTitle": "My meals",
+    "recentMeals": "Recent",
+    "favoriteMeals": "Favorites",
+    "favoriteMealsEmpty": "Tap the star next to a meal in Recent or in your journal to save it here.",
+    "addFavorite": "Add {{name}} to favorites",
+    "removeFavorite": "Remove {{name}} from favorites",
     "copyMealEmpty": "You have no logged meals to copy yet.",
     "copyMealMeta": "{{calories}} kcal • {{protein}} g protein • {{fiber}} g fiber",
     "mealNameLabel": "Meal name",
@@ -227,6 +232,16 @@
       "copper": "Copper",
       "manganese": "Manganese"
     },
+    "carotenoids": "Carotenoids",
+    "carotenoidsPremium": "Premium shows total carotenoids and the amount of each type, including lutein and zeaxanthin.",
+    "carotenoidsMissing": "No carotenoid data is available for this summary.",
+    "carotenoidLabels": {
+      "lutein_zeaxanthin": "Lutein + zeaxanthin",
+      "beta_carotene": "Beta-carotene",
+      "alpha_carotene": "Alpha-carotene",
+      "lycopene": "Lycopene",
+      "beta_cryptoxanthin": "Beta-cryptoxanthin"
+    },
     "vitaminLabels": {
       "vitamins_total": "Vitamins total",
       "vitamin_a": "Vitamin A",
@@ -320,8 +335,8 @@
       "takePhotoOfMeal": "Take a photo of the meal",
       "scanBarcode": "Scan barcode",
       "lookupPackagedProduct": "Lookup packaged product",
-      "previousMeal": "Previous meal",
-      "copyPreviousMeal": "Copy a previous meal",
+      "previousMeal": "My meals",
+      "copyPreviousMeal": "Copy from recent meals or favorites",
       "addDrink": "Add drink",
       "chooseDrink": "Choose a drink",
       "chooseFood": "Choose food",
@@ -407,6 +422,8 @@
       "dontShowAgain": "Don't show again"
     },
     "nutrientLabels": {
+      "lycopene": "Lycopene",
+      "lutein_zeaxanthin": "Lutein and zeaxanthin",
       "coq10": "Coenzyme Q10",
       "ergothioneine": "Ergothioneine",
       "spermidine": "Spermidine",

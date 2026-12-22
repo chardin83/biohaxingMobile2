@@ -3,6 +3,8 @@ export const NUTRIENT_TYPE_KEYS = [
   'spermidine',
   'ergothioneine',
   'coq10',
+  'lutein_zeaxanthin',
+  'lycopene',
 ] as const;
 
 export type NutrientType = (typeof NUTRIENT_TYPE_KEYS)[number];

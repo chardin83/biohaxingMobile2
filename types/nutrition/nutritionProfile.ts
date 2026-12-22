@@ -38,6 +38,8 @@ export type NutritionComposition = {
   fiberByType?: Partial<Record<FiberType, number>>;
   fiberSubtypeTotals?: Partial<Record<FiberSubtype, number>>;
   polyphenolByType?: Partial<Record<PolyphenolType, number>>;
+  // Milligrams. USDA reports lutein and zeaxanthin together.
+  carotenoidsByType?: Partial<Record<'lutein_zeaxanthin' | 'beta_carotene' | 'alpha_carotene' | 'lycopene' | 'beta_cryptoxanthin', number>>;
   vitaminsByType?: Partial<Record<VitaminType, number>>;
   vitaminLikeByType?: Partial<Record<'coq10', number>>; // Milligrams.
   aminoAcidsByType?: Partial<Record<AminoAcidType, number>>;

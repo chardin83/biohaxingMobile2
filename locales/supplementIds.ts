@@ -27,6 +27,7 @@ export const supplementIds = {
   turmeric: 'turmeric',
   greenTeaExtract: 'greenTeaExtract',
   lutein: 'lutein',
+  zeaxanthin: 'zeaxanthin',
   resveratrol: 'resveratrol',
   spermidine: 'spermidine',
   elderberry: 'elderberry',

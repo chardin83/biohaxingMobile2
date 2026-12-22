@@ -87,6 +87,7 @@ export type NutritionEntryBase = NutritionData & {
 };
 
 export type MealEntry = NutritionEntryBase & {
+  favorite?: boolean;
   ingredients?: IdentifiedFood[];
   type: Extract<NutritionEntryType, 'meal'>;
 };

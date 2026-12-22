@@ -132,6 +132,22 @@ function toDateTimestamp(date: string) {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
+function formatComparisonTooltip(
+  comparison: MetricComparisonSeries,
+  points: readonly MetricTrendPoint[],
+  selectedDate: string,
+  endDate: string,
+  language: string
+) {
+  const point = points.find(item => item.date === selectedDate);
+  const value = formatComparisonValue(point?.value, comparison);
+  if (!comparison.periodEnd) return `${comparison.metricName}: ${value}`;
+
+  const offset = toDateTimestamp(selectedDate) - toDateTimestamp(endDate);
+  const date = new Date(toDateTimestamp(comparison.periodEnd) + offset).toISOString().slice(0, 10);
+  return `${formatChartDate(date, language)}: ${value}`;
+}
+
 function getTodayUtcDateString() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -831,12 +847,6 @@ function MetricTrendChartContent({
     setSelectedDate(new Date(toDateTimestamp(endDate) - daysAgo * 86400000).toISOString().slice(0, 10));
   };
   const selectedValue = chartData.find(point => point.date === selectedDate)?.value;
-  const comparisonPoint = comparisonData.find(point => point.date === selectedDate);
-  const comparisonDate = comparisonEnd && selectedDate
-    ? new Date(toDateTimestamp(comparisonEnd) + toDateTimestamp(selectedDate) - toDateTimestamp(endDate)).toISOString().slice(0, 10)
-    : undefined;
-  const selectedComparisonValue = comparisonPoint?.value;
-  const selectedComparisonLabel = formatComparisonValue(selectedComparisonValue, comparison);
   const lifeStyleDate = selectedDate ?? endDate;
   const lifeStyleDay = lifeStyleLog[lifeStyleDate] ?? {};
   const selectedLifeStyleIds = (Object.keys(lifeStyleDay) as LifeStyleId[]).filter(id => lifeStyleDay[id] !== undefined);
@@ -1131,7 +1141,7 @@ function MetricTrendChartContent({
                 <View style={styles.tooltipRow}>
                   <View style={[styles.legendDot, { backgroundColor: comparison.color }]} />
                   <ThemedText type="caption" style={[dynamicStyles.tooltipText, styles.tooltipValue, comparisonTextStyle]}>
-                    {comparisonDate ? formatChartDate(comparisonDate, i18n.language) : comparison.metricName}: {selectedComparisonLabel}
+                    {formatComparisonTooltip(comparison, comparisonData, selectedDate, endDate, i18n.language)}
                   </ThemedText>
                 </View>
               )}

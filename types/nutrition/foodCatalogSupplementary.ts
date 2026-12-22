@@ -179,6 +179,20 @@ export const FOOD_SUPPLEMENTARY_PROFILES = {
     vitaminLikeByType: { coq10: 3 * 100 / 120 },
     defaultServings: [{"grams":50},{"grams":100},{"grams":200}]
   },
+  tomato: {
+    plantName: 'tomato',
+    vegetableColor: 'red',
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
+  },
+  cookedTomato: {
+    // USDA reports cooked tomato without specifying the cooking method.
+    preparationAliases: ['boiled'],
+    plantName: 'tomato',
+    vegetableColor: 'red',
+    defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 200 }],
+  },
+  corn: { defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }] },
+  cannedCorn: { defaultServings: [{ grams: 50 }, { grams: 100 }, { grams: 150 }] },
   chickpeas: {
     microbiomeSupport: [
       {

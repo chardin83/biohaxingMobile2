@@ -120,7 +120,12 @@
     "unnamedMeal": "Namnlös måltid",
     "editMealTitle": "Redigera måltid",
     "editMealNameTitle": "Redigera måltidsnamn",
-    "copyMealModalTitle": "Välj en av dina senaste måltider",
+    "copyMealModalTitle": "Mina måltider",
+    "recentMeals": "Senaste",
+    "favoriteMeals": "Favoriter",
+    "favoriteMealsEmpty": "Tryck på stjärnan vid en måltid i Senaste eller i journalen för att spara den här.",
+    "addFavorite": "Lägg till {{name}} i favoriter",
+    "removeFavorite": "Ta bort {{name}} från favoriter",
     "copyMealEmpty": "Du har inga loggade måltider att kopiera än.",
     "copyMealMeta": "{{calories}} kcal • {{protein}} g protein • {{fiber}} g fibrer",
     "mealNameLabel": "Måltidsnamn",
@@ -227,6 +232,16 @@
       "copper": "Koppar",
       "manganese": "Mangan"
     },
+    "carotenoids": "Karotenoider",
+    "carotenoidsPremium": "Med Premium ser du mängden karotenoider totalt och per typ, inklusive lutein och zeaxantin.",
+    "carotenoidsMissing": "Det saknas uppgifter om karotenoider för den här sammanfattningen.",
+    "carotenoidLabels": {
+      "lutein_zeaxanthin": "Lutein + zeaxantin",
+      "beta_carotene": "Betakaroten",
+      "alpha_carotene": "Alfakaroten",
+      "lycopene": "Lykopen",
+      "beta_cryptoxanthin": "Betakryptoxantin"
+    },
     "vitaminLabels": {
       "vitamins_total": "Vitaminer totalt",
       "vitamin_a": "Vitamin A",
@@ -320,8 +335,8 @@
       "takePhotoOfMeal": "Ta ett foto av måltiden",
       "scanBarcode": "Skanna streckkod",
       "lookupPackagedProduct": "Sök förpackad produkt",
-      "previousMeal": "Föregående måltid",
-      "copyPreviousMeal": "Kopiera en tidigare måltid",
+      "previousMeal": "Mina måltider",
+      "copyPreviousMeal": "Kopiera från senaste eller favoriter",
       "addDrink": "Lägg till dryck",
       "chooseDrink": "Välj en dryck",
       "chooseFood": "Välj livsmedel",
@@ -407,6 +422,8 @@
       "dontShowAgain": "Visa inte igen"
     },
     "nutrientLabels": {
+      "lycopene": "Lykopen",
+      "lutein_zeaxanthin": "Lutein och zeaxantin",
       "coq10": "Koenzym Q10",
       "ergothioneine": "Ergotionein",
       "spermidine": "Spermidin",

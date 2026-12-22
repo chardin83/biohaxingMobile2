@@ -131,6 +131,11 @@ export const getRecentMeals = (tracking: DailyNutritionTracking): MealEntry[] =>
   return meals;
 };
 
+export const getFavoriteMeals = (tracking: DailyNutritionTracking): MealEntry[] =>
+  Object.values(tracking)
+    .flatMap(day => day.entries.filter((entry): entry is MealEntry => entry.type === 'meal' && !!entry.favorite))
+    .sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt));
+
 export const addNutritionEntryToTracking = (tracking: DailyNutritionTracking, dateKey: string, entry: NutritionEntry): DailyNutritionTracking => {
   const updated = {
     ...tracking,
@@ -140,9 +145,9 @@ export const addNutritionEntryToTracking = (tracking: DailyNutritionTracking, da
 
   const recentIds = new Set(getRecentMeals(updated).map(meal => meal.id));
   for (const [key, summary] of Object.entries(updated)) {
-    if (!summary.entries.some(item => item.type === 'meal' && item.ingredients && !recentIds.has(item.id))) continue;
+    if (!summary.entries.some(item => item.type === 'meal' && item.ingredients && !item.favorite && !recentIds.has(item.id))) continue;
     const entries = summary.entries.map(item => {
-      if (item.type !== 'meal' || !item.ingredients || recentIds.has(item.id)) return item;
+      if (item.type !== 'meal' || !item.ingredients || item.favorite || recentIds.has(item.id)) return item;
       const meal = { ...item };
       delete meal.ingredients;
       return meal;

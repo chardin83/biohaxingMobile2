@@ -12,6 +12,7 @@ export function Collapsible({
   headingStyle,
   titleStyle,
   subtitleStyle,
+  leadingAction,
   leftContent,
   rightContent,
   chevronPosition = 'left',
@@ -30,6 +31,7 @@ export function Collapsible({
   headingStyle?: StyleProp<ViewStyle>;
   titleStyle?: StyleProp<TextStyle>;
   subtitleStyle?: StyleProp<TextStyle>;
+  leadingAction?: React.ReactNode;
   leftContent?: React.ReactNode;
   rightContent?: React.ReactNode;
   chevronPosition?: 'left' | 'right';
@@ -50,7 +52,7 @@ export function Collapsible({
 
   const heading = (
     <TouchableOpacity
-      style={[styles.heading, headingStyle]}
+      style={[styles.heading, leadingAction ? styles.actionHeading : undefined, headingStyle]}
       onPress={() => {
         setInternalIsOpen(!isOpen);
         onOpenChange?.(!isOpen);
@@ -78,13 +80,19 @@ export function Collapsible({
 
   return (
     <>
-      {heading}
+      {leadingAction ? (
+        <View style={styles.heading}>
+          {leadingAction}
+          {heading}
+        </View>
+      ) : heading}
       {isOpen && <View style={[styles.content, contentStyle]}>{children}</View>}
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  actionHeading: { flex: 1 },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',

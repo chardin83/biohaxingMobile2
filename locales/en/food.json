@@ -1,5 +1,5 @@
 {
-  "preparationNamePrefixes": ["cooked and cooled", "boiled and cooled", "raw", "boiled", "steamed", "simmered", "fried", "roasted", "broiled", "grilled", "dried", "canned", "fermented"],
+  "preparationNamePrefixes": ["cooked and cooled", "cooked", "boiled and cooled", "raw", "boiled", "steamed", "simmered", "fried", "roasted", "broiled", "grilled", "dried", "canned", "fermented"],
   "preparationNameSuffixes": ["cooked and cooled"],
   "servingSizes": {
     "oneTablespoon": "1 tbsp",
@@ -84,6 +84,14 @@
     },
     "chickenBreast": {
       "name": "Chicken breast"
+    },
+    "tomato": { "name": "Raw tomato", "aliases": ["tomatoes"] },
+    "cookedTomato": { "name": "Cooked tomato", "aliases": ["tomatoes"] },
+    "corn": {
+      "name": "Corn"
+    },
+    "cannedCorn": {
+      "name": "Canned corn"
     },
     "chickpeas": {
       "name": "Chickpeas"
@@ -182,7 +190,7 @@
       "name": "Pumpkin seeds"
     },
     "blueberries": { "name": "Blueberries" },
-    "bilberries": { "name": "Bilberries" },
+    "bilberries": { "name": "Bilberries", "aliases": ["bilberry"] },
     "raspberries": {
       "name": "Raspberries"
     },

@@ -1364,11 +1364,79 @@
       "cardioFitness": "NO deltar i regleringen av blodkärlens tonus via cGMP. Näsans NO har studerats för effekter i lungorna, men näsandning är inte en visad behandling för högt blodtryck eller hjärt-kärlsjukdom."
     }
   },
-  "lutein_zeaxanthin_eye_health": {
-    "title": "Lutein och Zeaxantin för ögonhälsa",
-    "description": "Lutein och zeaxantin är antioxidanter som skyddar ögonen mot skadligt ljus och kan minska risken för åldersrelaterad makuladegeneration. Finns i grönkål, spenat och äggula.",
+  "lycopene": {
+    "title": "Ät lykopenrik mat",
+    "description": "Lykopen är en karotenoid som ger röda tomater och vattenmelon deras färg. Det fungerar som en antioxidant och kan neutralisera reaktiva syreföreningar som annars kan skada bland annat fettämnen i cellernas membran (1).\n\n## Varför är lykopen intressant för hjärtat och blodkärlen?\nI en sammanställning av observationsstudier hade personer med högre intag av lykopen eller högre halter i blodet lägre risk för hjärt-kärlsjukdom och stroke. Även andra delar av kosten och livsstilen kan förklara sambandet (2).",
     "areas": {
-      "energy": "Stödjer ögonens energimetabolism och skydd."
+      "longevity": "Hjärtats och blodkärlens hälsa är viktig när vi blir äldre. Tomater och vattenmelon är två enkla sätt att få i sig lykopen och samtidigt variera kosten."
+    },
+    "nutritionFoods": {
+      "title": "Lykopen per 100 g",
+      "items": {
+        "tomato": {
+          "details": "Rå tomat ger 2,57 mg lykopen. Prova skivad tomat med basilika och olivolja."
+        },
+        "cookedTomato": {
+          "details": "Tillagad tomat ger 3,04 mg lykopen. Prova en enkel tomatsås med vitlök."
+        },
+        "watermelon": {
+          "details": "Vattenmelon ger 4,53 mg lykopen. Tärna den i en sallad med gurka och mynta."
+        }
+      }
+    },
+    "targets": {
+      "summary": "5 mg lykopen per dag motsvarar ungefär 200 g rå tomat, 165 g tillagad tomat eller 110 g vattenmelon.",
+      "description": "## Så kan du nå målet\nHacka cirka 200 g mogna tomater. Låt dem koka ihop med lite olivolja tills de mjuknar. Mosa lätt med en gaffel och servera såsen till pasta eller bönor.\n\n## Varför olivolja och värme?\nLykopen är fettlösligt. I en kort studie steg lykopenhalten i blodet mer hos deltagare som åt tomater tillagade med olivolja än hos dem som åt tomater tillagade utan olja (1). Bearbetning kan också göra lykopen lättare att ta upp. I en annan studie tog deltagarna upp mer lykopen från tomatpuré än från färska tomater vid samma mängd lykopen (2).\n\n## Så räknar appen\nJournalen summerar mängden lykopen i maten du loggar. Den mäter inte hur mycket kroppen tar upp. Välj rå eller tillagad tomat utifrån hur du vägde portionen. 1 000 µg motsvarar 1 mg.\n\nDet finns inget officiellt rekommenderat dagligt intag för lykopen. Appens jämförelsevärde på 5 mg bygger på vad en portion lykopenrik mat kan ge."
+    }
+  },
+  "lutein_zeaxanthin_eye_health": {
+    "title": "Lutein och zeaxantin för ögonhälsa",
+    "description": "Lutein och zeaxantin är karotenoider som samlas i gula fläcken, den del av näthinnan som ger skarp syn. Där bildar de ett pigment som filtrerar en del av det blå ljuset. Spenat, mangold, grönkål, majs och ägg bidrar med båda ämnena.",
+    "nutritionFoods": {
+      "title": "Livsmedel med lutein och zeaxantin",
+      "items": {
+        "spinach": {
+          "details": "100 g ger 12200 µg lutein och zeaxantin tillsammans."
+        },
+        "boiledSpinach": {
+          "details": "100 g ger 11300 µg lutein och zeaxantin tillsammans."
+        },
+        "chard": {
+          "details": "100 g ger 11000 µg lutein och zeaxantin tillsammans."
+        },
+        "kale": {
+          "details": "100 g ger 6260 µg lutein och zeaxantin tillsammans."
+        },
+        "leeks": {
+          "details": "100 g ger 1900 µg lutein och zeaxantin tillsammans."
+        },
+        "brusselsSprouts": {
+          "details": "100 g ger 1590 µg lutein och zeaxantin tillsammans."
+        },
+        "broccoli": {
+          "details": "100 g ger 1400 µg lutein och zeaxantin tillsammans."
+        },
+        "boiledBroccoli": {
+          "details": "100 g ger 1080 µg lutein och zeaxantin tillsammans."
+        },
+        "cannedCorn": {
+          "details": "100 g avrunnen burkmajs ger 695 µg lutein och zeaxantin tillsammans."
+        },
+        "corn": {
+          "details": "100 g ger 906 µg lutein och zeaxantin tillsammans."
+        },
+        "eggs": {
+          "details": "100 g ger 503 µg lutein och zeaxantin tillsammans."
+        }
+      }
+    },
+    "areas": {
+      "energy": "När ljus når näthinnan absorberar lutein och zeaxantin en del av det blå ljuset. Pigmenten fungerar också som antioxidanter.",
+      "longevity": "Gula fläcken hjälper dig att läsa och känna igen ansikten. Att bevara den centrala synen är en del av ett hälsosamt åldrande."
+    },
+    "targets": {
+      "summary": "6 mg per dag är appens jämförelsevärde för lutein och zeaxantin tillsammans. Appen summerar kända mängder från mat och loggade tillskott.",
+      "description": "## Varför 6 mg?\nEn forskningsöversikt beskriver 6 mg per dag som ett föreslaget kostmål. Det finns inget officiellt rekommenderat dagligt intag. Ett lägre värde i journalen betyder därför inte att du har brist (1).\n\n## Hur mycket är det i mat?\n50 g rå spenat ger cirka 6,1 mg. Som jämförelse ger 100 g kokt majs cirka 0,9 mg. Matkatalogen anger ämnena tillsammans. 1 000 µg motsvarar 1 mg. Om ett livsmedel saknar värden kan summan bli för låg.\n\n## Vad visar forskningen?\nEn forskningsöversikt omfattade 46 studier på vuxna med friska ögon. I grupper som fick minst 5 mg per dag ökade pigmenttätheten i gula fläcken i genomsnitt. Effekten av enbart mat var mindre tydlig. Det är fortfarande oklart vilken mängd som ger en märkbar förbättring av synen (2).\n\nAnvänd målet för att följa kosten. Det anger ingen dos för kosttillskott."
     }
   },
   "msm_joint_health": {
