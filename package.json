@@ -17,6 +17,7 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "maxWorkers": 3,
     "setupFiles": [
       "react-native-gesture-handler/jestSetup.js",
       "./jestSetup.ts"

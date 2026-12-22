@@ -1,6 +1,4 @@
-import { pruneCustomSupplementReferences } from '../../../../../app/(stack)/settings/delete-data';
-
-jest.mock('@/components/ui/IconSymbol', () => ({ IconSymbol: () => null }));
+import { pruneCustomSupplementReferences } from '@/src/context/storage/plans/pruneCustomSupplementReferences';
 
 describe('pruneCustomSupplementReferences', () => {
   it('removes custom multivitamin entries from all supplement plans', () => {

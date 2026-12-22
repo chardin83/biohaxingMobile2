@@ -20,7 +20,7 @@ import { getLifeStyleStorageSize } from '@/src/context/storage/lifeStyle/lifeSty
 import { getMetricStorageSize } from '@/src/context/storage/metrics/metricStorage';
 import { getNutritionStorageSize } from '@/src/context/storage/nutrition/nutritionStorage';
 import { getPlanStorageSize } from '@/src/context/storage/plans/planStorage';
-import { PlansByCategory } from '@/src/context/storage/plans/planTypes';
+import { pruneCustomSupplementReferences } from '@/src/context/storage/plans/pruneCustomSupplementReferences';
 import { getSupplementCustomStorageSize, getSupplementTakenDatesStorageSize } from '@/src/context/storage/supplements/supplementStorage';
 import { getTrainingStorageSize } from '@/src/context/storage/training/trainingStorage';
 import { getUserProfileStorageSize } from '@/src/context/storage/userProfile/userProfileStorage';
@@ -28,8 +28,6 @@ import { clearUserProfile } from '@/src/context/storage/userProfile/userProfileS
 import { getKnowledgeXpStorageSize, getNutritionXpStorageSize } from '@/src/context/storage/xp/xpStorage';
 import { useStorage } from '@/src/context/StorageContext';
 import { resetPreferredTheme } from '@/src/context/themeEvents';
-import { type Supplement } from '@/src/domain/Supplement';
-import { type SupplementPlanEntry } from '@/src/domain/SupplementPlanEntry';
 import { DEFAULT_METRIC_SHARING, DEFAULT_PROFILE_SHARING } from '@/types/aiSharing';
 
 const DELETE_OPTION_KEYS = {
@@ -41,22 +39,6 @@ const DELETE_OPTION_KEYS = {
   personal: 'personal',
   sharing: 'sharing',
 } as const;
-
-export const pruneCustomSupplementReferences = (plans: PlansByCategory, customSupplements: Supplement[]): PlansByCategory => {
-  const customSupplementIds = new Set(customSupplements.map(item => item.id));
-
-  return {
-    ...plans,
-    supplements: plans.supplements.map(plan => ({
-      ...plan,
-      supplements: plan.supplements.filter((entry: SupplementPlanEntry) => {
-        const isCustomSupplement = customSupplementIds.has(entry.supplement.id) || Boolean(entry.supplement.components);
-
-        return !isCustomSupplement;
-      }),
-    })),
-  };
-};
 
 export const formatStorageSize = (bytes: number): string => {
   if (bytes < 1024) {
