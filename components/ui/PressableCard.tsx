@@ -1,6 +1,6 @@
 import { useTheme } from 'expo-router/react-navigation';
 import React from 'react';
-import { Pressable, StyleProp,StyleSheet, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
 import { Card } from './Card';
 
@@ -14,7 +14,7 @@ export const PressableCard: React.FC<PressableCardProps> = ({ onPress, children,
   const { colors } = useTheme();
 
   return (
-    <Pressable onPress={onPress}>
+    <Pressable accessibilityRole="button" onPress={onPress}>
       {({ pressed }) => (
         <Card
           style={[

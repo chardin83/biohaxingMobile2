@@ -53,7 +53,9 @@ const MicrobiomeListCard: React.FC<MicrobiomeListCardProps> = ({ areaId, style, 
           {t('microbiomeList.explainer')}{' '}
         </ThemedText>
       </InformationCardLink>
-      <MicrobiomeDetailsBottomSheet bacteriaId={selectedBacteriaId} areaId={areaId} onDismiss={() => setSelectedBacteriaId(null)} />
+      {selectedBacteriaId && (
+        <MicrobiomeDetailsBottomSheet bacteriaId={selectedBacteriaId} areaId={areaId} onDismiss={() => setSelectedBacteriaId(null)} />
+      )}
     </>
   );
 };
