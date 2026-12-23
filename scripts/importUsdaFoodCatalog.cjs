@@ -32,6 +32,7 @@ function amount(nutrients, number, targetUnit) {
   if (targetUnit !== 'mg' || !(unit in factors)) throw new Error(`Unexpected USDA unit ${unit} for nutrient ${number}`);
   return Number((found.amount * factors[unit]).toPrecision(12));
 }
+const fieldUnits = { calories: 'kcal', caffeineMg: 'mg' };
 const profiles = {}, sources = {};
 for (const [key, ndb] of Object.entries(mapping)) {
   const food = byNdb.get(ndb);
@@ -39,7 +40,7 @@ for (const [key, ndb] of Object.entries(mapping)) {
   const nutrients = new Map(food.foodNutrients.map(n => [n.nutrient.number, n]));
   const record = {};
   for (const [field, number] of Object.entries(fields)) {
-    const unit = field === 'calories' ? 'kcal' : field === 'caffeineMg' ? 'mg' : 'g';
+    const unit = fieldUnits[field] ?? 'g';
     const value = amount(nutrients, number, unit);
     if (value !== undefined) record[field] = value;
   }
@@ -80,7 +81,7 @@ for (const [key, record] of Object.entries(profiles)) {
   output += `  // USDA NDB ${sources[key].ndbNumber}: ${sources[key].description}\n`;
   const preparation = getUsdaPreparation(sources[key].description);
   const profile = preparation ? { preparation, ...record } : record;
-  output += `  ${key}: ${format(profile).replace(/\n/g, '\n  ')},\n`;
+  output += `  ${key}: ${format(profile).replaceAll('\n', '\n  ')},\n`;
 }
 output += '} satisfies Record<string, Partial<NutritionComposition> & { preparation?: FoodPreparation }>;\n\n';
 output += `export const USDA_FOOD_SOURCES = ${format(sources)} as const;\n`;
